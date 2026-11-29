@@ -108,7 +108,7 @@ public sealed partial class HymnStructureParser
         // Diacritics are folded too: many exploratori decks are typed without them
         // ("Iti multumesc") while index.xml has "Îți mulțumesc".
         static string Key(string text) =>
-            FoldDiacritics(Digits().Replace(HymnTextNormalizer.NormalizeForComparison(text), "")).Replace(" ", "");
+            Whitespace().Replace(FoldDiacritics(Digits().Replace(HymnTextNormalizer.NormalizeForComparison(text), "")), "");
 
         var slideKey = Key(slide);
         return slideKey.Length > 0 && slideKey == Key(title);
@@ -541,4 +541,7 @@ public sealed partial class HymnStructureParser
 
     [GeneratedRegex(@"\d+")]
     private static partial Regex Digits();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Whitespace();
 }
