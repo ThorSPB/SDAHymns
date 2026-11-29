@@ -15,7 +15,7 @@ namespace SDAHymns.Core.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.11");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("SDAHymns.Core.Data.Models.AppSetting", b =>
                 {
@@ -236,6 +236,24 @@ namespace SDAHymns.Core.Migrations
                     b.Property<double>("BackgroundOpacity")
                         .HasColumnType("REAL");
 
+                    b.Property<string>("ChorusBackgroundColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ChorusIndentAmount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ChorusItalic")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ChorusStyle")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ChorusTextColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
@@ -244,10 +262,16 @@ namespace SDAHymns.Core.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("EnableBlackEndingSlide")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("EnableTextOutline")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("EnableTextShadow")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("EndingSlideAutoCloseDuration")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("FontFamily")
@@ -292,6 +316,20 @@ namespace SDAHymns.Core.Migrations
                     b.Property<int>("MarginTop")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("MetadataColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MetadataFontSize")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("MetadataOpacity")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("MetadataPosition")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -303,6 +341,9 @@ namespace SDAHymns.Core.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("OutlineThickness")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ParagraphSpacing")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("ShadowBlurRadius")
@@ -319,7 +360,19 @@ namespace SDAHymns.Core.Migrations
                     b.Property<int>("ShadowOffsetY")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("ShowCategory")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShowChorusLabel")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShowHymnNumber")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("ShowHymnTitle")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShowVerseIndicator")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("ShowVerseNumbers")
@@ -343,6 +396,9 @@ namespace SDAHymns.Core.Migrations
                     b.Property<int>("TitleFontSize")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("TransitionDuration")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("TransparentBackground")
                         .HasColumnType("INTEGER");
 
@@ -351,6 +407,27 @@ namespace SDAHymns.Core.Migrations
 
                     b.Property<int>("VerseFontSize")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("VerseNumberColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("VerseNumberSeparateLine")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VerseNumberSize")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("VerseNumberStyle")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VerseSpacing")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("VerseTransition")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("VerticalAlignment")
                         .IsRequired()
@@ -375,10 +452,17 @@ namespace SDAHymns.Core.Migrations
                             BackgroundImageMode = "Fill",
                             BackgroundImageOpacity = 0.29999999999999999,
                             BackgroundOpacity = 1.0,
+                            ChorusBackgroundColor = "#1A1A1A",
+                            ChorusIndentAmount = 80,
+                            ChorusItalic = false,
+                            ChorusStyle = "SameAsVerse",
+                            ChorusTextColor = "#E0E0E0",
                             CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Default black background with white text, left-aligned",
+                            EnableBlackEndingSlide = true,
                             EnableTextOutline = false,
                             EnableTextShadow = false,
+                            EndingSlideAutoCloseDuration = 10,
                             FontFamily = "Inter",
                             FontWeight = "Normal",
                             IsDefault = true,
@@ -391,22 +475,38 @@ namespace SDAHymns.Core.Migrations
                             MarginLeft = 100,
                             MarginRight = 100,
                             MarginTop = 60,
+                            MetadataColor = "#888888",
+                            MetadataFontSize = 20,
+                            MetadataOpacity = 0.69999999999999996,
+                            MetadataPosition = "None",
                             Name = "Classic Dark",
                             OutlineColor = "#000000",
                             OutlineThickness = 2,
+                            ParagraphSpacing = 40,
                             ShadowBlurRadius = 10,
                             ShadowColor = "#000000",
                             ShadowOffsetX = 2,
                             ShadowOffsetY = 2,
+                            ShowCategory = false,
+                            ShowChorusLabel = true,
+                            ShowHymnNumber = false,
                             ShowHymnTitle = true,
+                            ShowVerseIndicator = false,
                             ShowVerseNumbers = true,
                             TextAlignment = "Left",
                             TextColor = "#FFFFFF",
                             TitleColor = "#FFFFFF",
                             TitleFontSize = 36,
+                            TransitionDuration = 300,
                             TransparentBackground = false,
                             UpdatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             VerseFontSize = 48,
+                            VerseNumberColor = "#CCCCCC",
+                            VerseNumberSeparateLine = false,
+                            VerseNumberSize = 32,
+                            VerseNumberStyle = "InlinePlain",
+                            VerseSpacing = 60,
+                            VerseTransition = "None",
                             VerticalAlignment = "Center"
                         },
                         new
@@ -417,10 +517,17 @@ namespace SDAHymns.Core.Migrations
                             BackgroundImageMode = "Fill",
                             BackgroundImageOpacity = 0.29999999999999999,
                             BackgroundOpacity = 1.0,
+                            ChorusBackgroundColor = "#1A1A1A",
+                            ChorusIndentAmount = 80,
+                            ChorusItalic = false,
+                            ChorusStyle = "SameAsVerse",
+                            ChorusTextColor = "#E0E0E0",
                             CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Pure black and white with bold text and shadow for maximum visibility",
+                            EnableBlackEndingSlide = true,
                             EnableTextOutline = false,
                             EnableTextShadow = true,
+                            EndingSlideAutoCloseDuration = 10,
                             FontFamily = "Inter",
                             FontWeight = "Bold",
                             IsDefault = false,
@@ -433,22 +540,38 @@ namespace SDAHymns.Core.Migrations
                             MarginLeft = 100,
                             MarginRight = 100,
                             MarginTop = 60,
+                            MetadataColor = "#888888",
+                            MetadataFontSize = 20,
+                            MetadataOpacity = 0.69999999999999996,
+                            MetadataPosition = "None",
                             Name = "High Contrast",
                             OutlineColor = "#000000",
                             OutlineThickness = 2,
+                            ParagraphSpacing = 40,
                             ShadowBlurRadius = 15,
                             ShadowColor = "#000000",
                             ShadowOffsetX = 3,
                             ShadowOffsetY = 3,
+                            ShowCategory = false,
+                            ShowChorusLabel = true,
+                            ShowHymnNumber = false,
                             ShowHymnTitle = true,
+                            ShowVerseIndicator = false,
                             ShowVerseNumbers = true,
                             TextAlignment = "Left",
                             TextColor = "#FFFFFF",
                             TitleColor = "#FFFFFF",
                             TitleFontSize = 40,
+                            TransitionDuration = 300,
                             TransparentBackground = false,
                             UpdatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             VerseFontSize = 56,
+                            VerseNumberColor = "#CCCCCC",
+                            VerseNumberSeparateLine = false,
+                            VerseNumberSize = 32,
+                            VerseNumberStyle = "InlinePlain",
+                            VerseSpacing = 60,
+                            VerseTransition = "None",
                             VerticalAlignment = "Center"
                         },
                         new
@@ -459,10 +582,17 @@ namespace SDAHymns.Core.Migrations
                             BackgroundImageMode = "Fill",
                             BackgroundImageOpacity = 0.29999999999999999,
                             BackgroundOpacity = 0.0,
+                            ChorusBackgroundColor = "#1A1A1A",
+                            ChorusIndentAmount = 80,
+                            ChorusItalic = false,
+                            ChorusStyle = "SameAsVerse",
+                            ChorusTextColor = "#E0E0E0",
                             CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Transparent background with text outline for streaming over video",
+                            EnableBlackEndingSlide = true,
                             EnableTextOutline = true,
                             EnableTextShadow = false,
+                            EndingSlideAutoCloseDuration = 10,
                             FontFamily = "Inter",
                             FontWeight = "SemiBold",
                             IsDefault = false,
@@ -475,22 +605,38 @@ namespace SDAHymns.Core.Migrations
                             MarginLeft = 120,
                             MarginRight = 120,
                             MarginTop = 80,
+                            MetadataColor = "#888888",
+                            MetadataFontSize = 20,
+                            MetadataOpacity = 0.69999999999999996,
+                            MetadataPosition = "None",
                             Name = "OBS Stream",
                             OutlineColor = "#000000",
                             OutlineThickness = 3,
+                            ParagraphSpacing = 40,
                             ShadowBlurRadius = 10,
                             ShadowColor = "#000000",
                             ShadowOffsetX = 2,
                             ShadowOffsetY = 2,
+                            ShowCategory = false,
+                            ShowChorusLabel = true,
+                            ShowHymnNumber = false,
                             ShowHymnTitle = true,
+                            ShowVerseIndicator = false,
                             ShowVerseNumbers = true,
                             TextAlignment = "Center",
                             TextColor = "#FFFFFF",
                             TitleColor = "#FFFFFF",
                             TitleFontSize = 40,
+                            TransitionDuration = 300,
                             TransparentBackground = true,
                             UpdatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             VerseFontSize = 52,
+                            VerseNumberColor = "#CCCCCC",
+                            VerseNumberSeparateLine = false,
+                            VerseNumberSize = 32,
+                            VerseNumberStyle = "InlinePlain",
+                            VerseSpacing = 60,
+                            VerseTransition = "None",
                             VerticalAlignment = "Center"
                         },
                         new
@@ -501,10 +647,17 @@ namespace SDAHymns.Core.Migrations
                             BackgroundImageMode = "Fill",
                             BackgroundImageOpacity = 0.29999999999999999,
                             BackgroundOpacity = 1.0,
+                            ChorusBackgroundColor = "#1A1A1A",
+                            ChorusIndentAmount = 80,
+                            ChorusItalic = false,
+                            ChorusStyle = "SameAsVerse",
+                            ChorusTextColor = "#E0E0E0",
                             CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Dark blue background with yellow text for bright environments",
+                            EnableBlackEndingSlide = true,
                             EnableTextOutline = false,
                             EnableTextShadow = true,
+                            EndingSlideAutoCloseDuration = 10,
                             FontFamily = "Inter",
                             FontWeight = "Bold",
                             IsDefault = false,
@@ -517,22 +670,38 @@ namespace SDAHymns.Core.Migrations
                             MarginLeft = 100,
                             MarginRight = 100,
                             MarginTop = 60,
+                            MetadataColor = "#888888",
+                            MetadataFontSize = 20,
+                            MetadataOpacity = 0.69999999999999996,
+                            MetadataPosition = "None",
                             Name = "Bright Room",
                             OutlineColor = "#000000",
                             OutlineThickness = 2,
+                            ParagraphSpacing = 40,
                             ShadowBlurRadius = 12,
                             ShadowColor = "#000000",
                             ShadowOffsetX = 2,
                             ShadowOffsetY = 2,
+                            ShowCategory = false,
+                            ShowChorusLabel = true,
+                            ShowHymnNumber = false,
                             ShowHymnTitle = true,
+                            ShowVerseIndicator = false,
                             ShowVerseNumbers = true,
                             TextAlignment = "Center",
                             TextColor = "#FFD700",
                             TitleColor = "#FFD700",
                             TitleFontSize = 38,
+                            TransitionDuration = 300,
                             TransparentBackground = false,
                             UpdatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             VerseFontSize = 52,
+                            VerseNumberColor = "#CCCCCC",
+                            VerseNumberSeparateLine = false,
+                            VerseNumberSize = 32,
+                            VerseNumberStyle = "InlinePlain",
+                            VerseSpacing = 60,
+                            VerseTransition = "None",
                             VerticalAlignment = "Center"
                         },
                         new
@@ -543,10 +712,17 @@ namespace SDAHymns.Core.Migrations
                             BackgroundImageMode = "Fill",
                             BackgroundImageOpacity = 0.29999999999999999,
                             BackgroundOpacity = 1.0,
+                            ChorusBackgroundColor = "#1A1A1A",
+                            ChorusIndentAmount = 80,
+                            ChorusItalic = false,
+                            ChorusStyle = "SameAsVerse",
+                            ChorusTextColor = "#E0E0E0",
                             CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Clean and simple with minimal styling",
+                            EnableBlackEndingSlide = true,
                             EnableTextOutline = false,
                             EnableTextShadow = false,
+                            EndingSlideAutoCloseDuration = 10,
                             FontFamily = "Inter",
                             FontWeight = "Normal",
                             IsDefault = false,
@@ -559,22 +735,38 @@ namespace SDAHymns.Core.Migrations
                             MarginLeft = 80,
                             MarginRight = 80,
                             MarginTop = 50,
+                            MetadataColor = "#888888",
+                            MetadataFontSize = 20,
+                            MetadataOpacity = 0.69999999999999996,
+                            MetadataPosition = "None",
                             Name = "Minimalist",
                             OutlineColor = "#000000",
                             OutlineThickness = 2,
+                            ParagraphSpacing = 40,
                             ShadowBlurRadius = 10,
                             ShadowColor = "#000000",
                             ShadowOffsetX = 2,
                             ShadowOffsetY = 2,
+                            ShowCategory = false,
+                            ShowChorusLabel = true,
+                            ShowHymnNumber = false,
                             ShowHymnTitle = true,
+                            ShowVerseIndicator = false,
                             ShowVerseNumbers = true,
                             TextAlignment = "Left",
                             TextColor = "#EEEEEE",
                             TitleColor = "#EEEEEE",
                             TitleFontSize = 32,
+                            TransitionDuration = 300,
                             TransparentBackground = false,
                             UpdatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             VerseFontSize = 44,
+                            VerseNumberColor = "#CCCCCC",
+                            VerseNumberSeparateLine = false,
+                            VerseNumberSize = 32,
+                            VerseNumberStyle = "InlinePlain",
+                            VerseSpacing = 60,
+                            VerseTransition = "None",
                             VerticalAlignment = "Center"
                         },
                         new
@@ -585,10 +777,17 @@ namespace SDAHymns.Core.Migrations
                             BackgroundImageMode = "Fill",
                             BackgroundImageOpacity = 0.29999999999999999,
                             BackgroundOpacity = 1.0,
+                            ChorusBackgroundColor = "#1A1A1A",
+                            ChorusIndentAmount = 80,
+                            ChorusItalic = false,
+                            ChorusStyle = "SameAsVerse",
+                            ChorusTextColor = "#E0E0E0",
                             CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Classic church aesthetic with navy and gold colors",
+                            EnableBlackEndingSlide = true,
                             EnableTextOutline = false,
                             EnableTextShadow = false,
+                            EndingSlideAutoCloseDuration = 10,
                             FontFamily = "Georgia",
                             FontWeight = "Normal",
                             IsDefault = false,
@@ -601,22 +800,38 @@ namespace SDAHymns.Core.Migrations
                             MarginLeft = 120,
                             MarginRight = 120,
                             MarginTop = 70,
+                            MetadataColor = "#888888",
+                            MetadataFontSize = 20,
+                            MetadataOpacity = 0.69999999999999996,
+                            MetadataPosition = "None",
                             Name = "Traditional",
                             OutlineColor = "#000000",
                             OutlineThickness = 2,
+                            ParagraphSpacing = 40,
                             ShadowBlurRadius = 10,
                             ShadowColor = "#000000",
                             ShadowOffsetX = 2,
                             ShadowOffsetY = 2,
+                            ShowCategory = false,
+                            ShowChorusLabel = true,
+                            ShowHymnNumber = false,
                             ShowHymnTitle = true,
+                            ShowVerseIndicator = false,
                             ShowVerseNumbers = true,
                             TextAlignment = "Center",
                             TextColor = "#D4AF37",
                             TitleColor = "#D4AF37",
                             TitleFontSize = 40,
+                            TransitionDuration = 300,
                             TransparentBackground = false,
                             UpdatedAt = new DateTime(2025, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
                             VerseFontSize = 50,
+                            VerseNumberColor = "#CCCCCC",
+                            VerseNumberSeparateLine = false,
+                            VerseNumberSize = 32,
+                            VerseNumberStyle = "InlinePlain",
+                            VerseSpacing = 60,
+                            VerseTransition = "None",
                             VerticalAlignment = "Center"
                         });
                 });

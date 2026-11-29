@@ -113,6 +113,15 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private AutoPlayCountdown? _countdown;
 
+    // Enhanced slide formatting properties (Spec 018)
+    [ObservableProperty]
+    private bool _isOnEndingSlide = false;
+
+    [ObservableProperty]
+    private int _endingSlideCountdown = 0;
+
+    private System.Timers.Timer? _endingSlideTimer;
+
     public string AudioTimeDisplay =>
         $"{FormatTime(AudioPosition)} / {FormatTime(AudioDuration)}";
 
@@ -202,6 +211,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     public string VerseIndicator =>
         !Verses.Any() ? "No verses loaded"
         : IsTitleSlide ? "Title"
+        : IsOnEndingSlide ? "End"
         : $"Verse {CurrentVerseIndex + 1} of {Verses.Count}";
 
     partial void OnIsAspectRatio43Changed(bool value)
@@ -218,23 +228,40 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     partial void OnCurrentVerseIndexChanged(int value)
     {
+        // Moving to a stanza leaves the ending slide.
+        if (IsOnEndingSlide)
+        {
+            IsOnEndingSlide = false;
+            StopEndingSlideTimer();
+        }
+
         OnPropertyChanged(nameof(CurrentVerseContent));
         OnPropertyChanged(nameof(CurrentVerseLabel));
         OnPropertyChanged(nameof(CanGoNext));
         OnPropertyChanged(nameof(CanGoPrevious));
         OnPropertyChanged(nameof(VerseIndicator));
+        OnPropertyChanged(nameof(ShowTitleSlide));
+        OnPropertyChanged(nameof(ShowVerseContent));
+        OnPropertyChanged(nameof(IsOnFirstVerse));
     }
 
     partial void OnVersesChanged(List<Verse> value)
     {
+        // A new hymn never starts on the ending slide; LoadHymn decides the title slide.
+        IsOnEndingSlide = false;
+        StopEndingSlideTimer();
+
         OnPropertyChanged(nameof(CurrentVerseContent));
         OnPropertyChanged(nameof(CurrentVerseLabel));
         OnPropertyChanged(nameof(CanGoNext));
         OnPropertyChanged(nameof(CanGoPrevious));
         OnPropertyChanged(nameof(VerseIndicator));
+        OnPropertyChanged(nameof(ShowTitleSlide));
+        OnPropertyChanged(nameof(ShowVerseContent));
+        OnPropertyChanged(nameof(IsOnFirstVerse));
     }
 
-    public string? CurrentVerseContent => IsTitleSlide ? null : CurrentVerse?.Content;
+    public string? CurrentVerseContent => ShowVerseContent ? CurrentVerse?.Content : null;
 
     /// <summary>
     /// The caption above the lyrics: "Refren" for a refrain, "1." for a stanza, nothing
@@ -249,7 +276,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         get
         {
-            if (IsTitleSlide || CurrentVerse is null)
+            if (!ShowVerseContent || CurrentVerse is null)
             {
                 return null;
             }
@@ -280,7 +307,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// <remarks>
     /// Every deck in the library starts with a title slide and then shows lyrics alone.
     /// The display used to keep the title band up for the whole hymn, which is not what
-    /// the congregation is used to seeing.
+    /// the congregation is used to seeing. A hymn moves Title -> stanzas -> (optional)
+    /// black ending slide, and exactly one of those is on screen at a time.
     /// </remarks>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(NextVerseCommand))]
@@ -290,15 +318,38 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// <summary>A profile can drop the title slide; the hymn then opens on stanza 1.</summary>
     private bool ShowsTitleSlide => ActiveProfile?.ShowHymnTitle ?? true;
 
-    partial void OnIsTitleSlideChanged(bool value)
+    /// <summary>A profile can end on a black slide after the last stanza.</summary>
+    private bool ShowsEndingSlide => ActiveProfile?.EnableBlackEndingSlide == true;
+
+    partial void OnIsTitleSlideChanged(bool value) => RaiseSlideChanged();
+
+    partial void OnIsOnEndingSlideChanged(bool value) => RaiseSlideChanged();
+
+    private void RaiseSlideChanged()
     {
         OnPropertyChanged(nameof(CurrentVerseContent));
         OnPropertyChanged(nameof(CurrentVerseLabel));
         OnPropertyChanged(nameof(VerseIndicator));
+        OnPropertyChanged(nameof(ShowTitleSlide));
+        OnPropertyChanged(nameof(ShowVerseContent));
+        OnPropertyChanged(nameof(IsOnFirstVerse));
+        OnPropertyChanged(nameof(CanGoNext));
+        OnPropertyChanged(nameof(CanGoPrevious));
+        NextVerseCommand.NotifyCanExecuteChanged();
+        PreviousVerseCommand.NotifyCanExecuteChanged();
     }
 
-    public bool CanGoNext => IsTitleSlide ? Verses.Any() : CurrentVerseIndex < Verses.Count - 1;
-    public bool CanGoPrevious => !IsTitleSlide && (CurrentVerseIndex > 0 || ShowsTitleSlide);
+    // Names the display window binds to.
+    public bool ShowTitleSlide => IsTitleSlide;
+    public bool ShowVerseContent => !IsTitleSlide && !IsOnEndingSlide;
+    public bool IsOnFirstVerse => CurrentVerseIndex == 0 && !IsTitleSlide && !IsOnEndingSlide;
+
+    public bool CanGoNext =>
+        !IsOnEndingSlide &&
+        (IsTitleSlide ? Verses.Any() : CurrentVerseIndex < Verses.Count - 1 || (ShowsEndingSlide && Verses.Any()));
+
+    public bool CanGoPrevious =>
+        IsOnEndingSlide || (!IsTitleSlide && (CurrentVerseIndex > 0 || ShowsTitleSlide));
 
     [RelayCommand]
     public async Task LoadHymnAsync()
@@ -387,6 +438,13 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        if (CurrentVerseIndex == Verses.Count - 1)
+        {
+            IsOnEndingSlide = true;
+            StartEndingSlideTimer();
+            return;
+        }
+
         CurrentVerseIndex++;
     }
 
@@ -395,6 +453,13 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         if (!CanGoPrevious)
         {
+            return;
+        }
+
+        if (IsOnEndingSlide)
+        {
+            IsOnEndingSlide = false;
+            StopEndingSlideTimer();
             return;
         }
 
@@ -812,10 +877,61 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    // === Enhanced Slide Formatting - Ending Slide Timer ===
+
+    private void StartEndingSlideTimer()
+    {
+        StopEndingSlideTimer(); // Clean up any existing timer
+
+        if (ActiveProfile?.EndingSlideAutoCloseDuration > 0)
+        {
+            EndingSlideCountdown = ActiveProfile.EndingSlideAutoCloseDuration;
+
+            _endingSlideTimer = new System.Timers.Timer(1000); // 1 second interval
+            _endingSlideTimer.Elapsed += OnEndingSlideTimerElapsed;
+            _endingSlideTimer.AutoReset = true;
+            _endingSlideTimer.Start();
+        }
+    }
+
+    private void OnEndingSlideTimerElapsed(object? sender, System.Timers.ElapsedEventArgs e)
+    {
+        EndingSlideCountdown--;
+
+        if (EndingSlideCountdown <= 0)
+        {
+            StopEndingSlideTimer();
+            // Request display window close
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                IsDisplayWindowOpen = false;
+                DisplayWindowCloseRequested?.Invoke();
+            });
+        }
+    }
+
+    private void StopEndingSlideTimer()
+    {
+        if (_endingSlideTimer != null)
+        {
+            _endingSlideTimer.Stop();
+            _endingSlideTimer.Elapsed -= OnEndingSlideTimerElapsed;
+            _endingSlideTimer.Dispose();
+            _endingSlideTimer = null;
+        }
+        EndingSlideCountdown = 0;
+    }
+
+    // Event that DisplayWindow can subscribe to for auto-close
+    public event Action? DisplayWindowCloseRequested;
+
     public void Dispose()
     {
         if (_disposed)
             return;
+
+        // Clean up timers
+        StopEndingSlideTimer();
 
         // Unsubscribe from audio player events to prevent memory leaks
         _audioPlayer.PositionChanged -= OnAudioPositionChanged;
