@@ -25,6 +25,38 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
     }
 
+    /// <summary>
+    /// Every service and view model the app runs with. Shared with the headless renderer
+    /// (tools/SDAHymns.Render) so its screenshots come from the same wiring as the app.
+    /// </summary>
+    public static void ConfigureServices(IServiceCollection services, string dbPath)
+    {
+        services.AddDbContext<HymnsContext>(options =>
+        {
+            options.UseSqlite($"Data Source={dbPath}");
+        });
+
+        services.Configure<SDAHymns.Core.Services.UpdateOptions>(options =>
+        {
+            options.GitHubRepoUrl = "https://github.com/ThorSPB/SDAHymns";
+        });
+
+        services.AddScoped<IHymnDisplayService, HymnDisplayService>();
+        services.AddScoped<ISearchService, SearchService>();
+        services.AddScoped<IDisplayProfileService, DisplayProfileService>();
+        services.AddSingleton<IUpdateService, UpdateService>();
+        services.AddSingleton<IHotKeyManager, HotKeyManager>();
+        services.AddSingleton<IAudioPlayerService, AudioPlayerService>();
+        services.AddScoped<ISettingsService, SettingsService>();
+        services.AddScoped<IAudioLibraryService, AudioLibraryService>();
+        services.AddScoped<IAudioDownloadService, AudioDownloadService>();
+        services.AddSingleton<HttpClient>();  // For AudioDownloadService
+
+        services.AddTransient<MainWindowViewModel>();
+        services.AddTransient<SettingsWindowViewModel>();
+        services.AddTransient<RemoteWidgetViewModel>();
+    }
+
     public override void OnFrameworkInitializationCompleted()
     {
         // Velopack startup hook - MUST be called first
@@ -38,37 +70,7 @@ public partial class App : Application
 
             // Setup Dependency Injection
             var services = new ServiceCollection();
-
-            // Database - locate hymns.db in Resources folder
-            var dbPath = Path.Combine(AppContext.BaseDirectory, "Resources", "hymns.db");
-            services.AddDbContext<HymnsContext>(options =>
-            {
-                options.UseSqlite($"Data Source={dbPath}");
-            });
-
-            // Configure update options
-            services.Configure<SDAHymns.Core.Services.UpdateOptions>(options =>
-            {
-                options.GitHubRepoUrl = "https://github.com/ThorSPB/SDAHymns";
-            });
-
-            // Services
-            services.AddScoped<IHymnDisplayService, HymnDisplayService>();
-            services.AddScoped<ISearchService, SearchService>();
-            services.AddScoped<IDisplayProfileService, DisplayProfileService>();
-            services.AddSingleton<IUpdateService, UpdateService>();
-            services.AddSingleton<IHotKeyManager, HotKeyManager>();
-            services.AddSingleton<IAudioPlayerService, AudioPlayerService>();
-            services.AddScoped<ISettingsService, SettingsService>();
-            services.AddScoped<IAudioLibraryService, AudioLibraryService>();
-            services.AddScoped<IAudioDownloadService, AudioDownloadService>();
-            services.AddSingleton<HttpClient>();  // For AudioDownloadService
-
-            // ViewModels
-            services.AddTransient<MainWindowViewModel>();
-            services.AddTransient<SettingsWindowViewModel>();
-            services.AddTransient<RemoteWidgetViewModel>();
-
+            ConfigureServices(services, Path.Combine(AppContext.BaseDirectory, "Resources", "hymns.db"));
             _serviceProvider = services.BuildServiceProvider();
 
             // Check launch mode - default to RemoteWidget
