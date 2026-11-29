@@ -130,7 +130,8 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
             ok &= Capture(display, $"{options.Category}-{options.Number:D3}-{index:D2}");
         }
 
-        Console.WriteLine($"{index + 1} slides -> {options.Out}");
+        var slide = display.FindControl<SlideView>("Slide");
+        Console.WriteLine($"{index + 1} slides -> {options.Out}  (lyrics {slide?.LyricsFontSize:0}px, profile '{presentation.ActiveProfile?.Name}')");
         return ok ? 0 : 2;
     }
 
