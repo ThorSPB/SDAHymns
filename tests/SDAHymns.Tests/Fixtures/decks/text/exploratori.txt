@@ -2,6 +2,7 @@
 # category Imnuri exploratori
 ### 001.ppt | format=Ppt97 | slides=4
 --- slide 1
+1. Imnul exploratorilor
 1
 --- slide 2
 1. Suntem uniți inimi și gând,
@@ -67,6 +68,7 @@ Noi astăzi suntem blânde oi, Tu,
 Mielul Împărat!
 ### 004.ppt | format=Ppt97 | slides=2
 --- slide 1
+4. Salutul Explo
 --- slide 2
 Frumos e să-n-tinzi mâna acelui ce așteaptă
 Salutul nostru: "Pentru Domnul!" "Gata oricând!"
@@ -77,6 +79,7 @@ E unitate-n diversitate,
 E votul nostru: "Pentru Domnul!" "Gata oricând!":]
 ### 005.ppt | format=Ppt97 | slides=4
 --- slide 1
+5. Mergem înainte
 4
 --- slide 2
 Mergem înainte, Domnul e cu noi,
@@ -101,6 +104,7 @@ Iată, se zărește al măririi prag,
 Mergem înainte sub același steag!
 ### 006.ppt | format=Ppt97 | slides=5
 --- slide 1
+6. Explorator e minunat să fii!
 6
 --- slide 2
 1. Să ne pregătim să fim exploratori
@@ -227,6 +231,7 @@ S-o aprind pe-al meu drum
 Până-n cerul de minuni.
 ### 011.ppt | format=Ppt97 | slides=4
 --- slide 1
+Iti multumesc, Isus
 11
 --- slide 2
 Îți mulțumesc Isus că m-ai creat,
@@ -510,6 +515,7 @@ Tresăltați, Lui cântați, Aleluia, slavă Lui!
 Aleluia, slavă Lui! Aleluia, slavă Lui!
 ### 026.ppt | format=Ppt97 | slides=4
 --- slide 1
+26. El ascultă rugăciunea
 26
 --- slide 2
 El ascultă rugăciunea,
@@ -556,6 +562,7 @@ Azi pot visa, pot cânta, pot zbura,
 Paradisul e țara mea.
 ### 028.ppt | format=Ppt97 | slides=4
 --- slide 1
+26. Pacea Lui
 28
 --- slide 2
 1. Pacea Lui ca un fluviu,
@@ -740,6 +747,7 @@ Am citit de David împăratul,
 Vreau ca el să fiu și eu.
 ### 038.ppt | format=Ppt97 | slides=4
 --- slide 1
+38. Cand intri in Casa Domnului
 38
 --- slide 2
 Când intri în Casa Domnului,
@@ -1056,6 +1064,7 @@ Ne e dor de cer, vrem cu Tine-a sta
 Mereu privind fața Ta!
 ### 056.ppt | format=Ppt97 | slides=4
 --- slide 1
+56. Cerul ne tot cheama
 56
 --- slide 2
 1. Cerul ne tot cheamă, n-avem nici o teamă,
@@ -1311,6 +1320,7 @@ Ascultă cum Domnul
 În șoapta-I divină să-ți faci plăcut popas!
 ### 068.ppt | format=Ppt97 | slides=3
 --- slide 1
+Când stele mii
 68
 --- slide 2
 1. Când stele mii pe cer se-aprind
@@ -1416,6 +1426,7 @@ Coboară, cum ai făcut de-atâtea ori,
 Printre noi, printre exploratori!
 ### 074.ppt | format=Ppt97 | slides=4
 --- slide 1
+Focul Tău, Isuse
 74
 --- slide 2
 1. Focul Tău, Isuse, ardă-n viața mea,
@@ -1464,6 +1475,7 @@ Dumnezeu mă aprinde ca să pot lumina;
 Dimineața și seara eu ascult vocea Sa!
 ### 076.ppt | format=Ppt97 | slides=3
 --- slide 1
+Vântul suspină
 76
 --- slide 2
 1. Vântul suspină, dorul alină,
@@ -1481,6 +1493,7 @@ Bing, bang, bing, bang,
 Bing, bang, bing, bang!
 ### 077.ppt | format=Ppt97 | slides=3
 --- slide 1
+Noapte bună
 77
 --- slide 2
 Lin se lasă seara
@@ -1673,6 +1686,7 @@ Mereu, voioși,
 Căci pădurea îi ascultă.
 ### 088.ppt | format=Ppt97 | slides=4
 --- slide 1
+Frumoasă e natura
 88
 --- slide 2
 Frumoasă e natura cu râuri șerpuind,
@@ -1743,6 +1757,7 @@ Pe toți foarte mult îi iubește El
 Și pe noi, copiii, tot la fel!
 ### 091.ppt | format=Ppt97 | slides=5
 --- slide 1
+91. O dragoste cum e marea
 91
 --- slide 2
 1. O dragoste cum e marea,
@@ -1935,6 +1950,7 @@ Oricine poate printre ei să vadă
 Pe bunul Creator!
 ### 098.ppt | format=Ppt97 | slides=5
 --- slide 1
+Fii bun exemplu!
 98
 --- slide 2
 1. Învață de la mica floricică
@@ -2209,6 +2225,7 @@ Tabăra se-adună, cântece răsună,
 Lângă foc, lângă foc.
 ### 108.ppt | format=Ppt97 | slides=6
 --- slide 1
+Din zori
 108
 --- slide 2
 Din zori se-aude ciocănitoarea:
@@ -2245,6 +2262,7 @@ De-i soare sau e-nnorat,
 Fii tot harnic, harnic, harnic lucrează ne-ncetat!
 ### 109.ppt | format=Ppt97 | slides=7
 --- slide 1
+Inima e plină
 109
 --- slide 2
 1. Inima e plină, plină de avânt,
@@ -2472,6 +2490,7 @@ Minunat e-n veci tot ce El ne-a dat,
 Tot ce Domnul a creat!
 ### 117.ppt | format=Ppt97 | slides=7
 --- slide 1
+Privește-n jurul tău
 117
 --- slide 2
 Privește-n jurul tău

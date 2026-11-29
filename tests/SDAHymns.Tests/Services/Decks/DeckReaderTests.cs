@@ -86,4 +86,60 @@ public class DeckReaderTests
         deck.Slides.Should().HaveCount(7);
         deck.Slides[0].Should().Contain("422");
     }
+
+    /// <summary>
+    /// Hymn 24 keeps each stanza in the slide's placeholder and the refrain in a text box
+    /// beside it. Reading only one of the two lost all five stanzas.
+    /// </summary>
+    [Fact]
+    public void A_slide_with_a_placeholder_and_a_text_box_yields_both()
+    {
+        if (!HymnLibrary.IsAvailable)
+        {
+            return;   // see HymnLibrary.SkipReason
+        }
+
+        var path = Path.Combine(HymnLibrary.ResoursePath!, "Imnuri crestine", "ppt", "024.PPT");
+        var deck = new DeckReader().Read(path);
+
+        var slide = HymnTextNormalizer.Normalize(deck.Slides[1]);
+        slide.Should().StartWith("1. Măriți pe Isus prin cântare");
+        slide.Should().Contain("Refren:");
+        slide.IndexOf("1. Măriți", StringComparison.Ordinal)
+             .Should().BeLessThan(slide.IndexOf("Refren:", StringComparison.Ordinal), "the stanza sits above the refrain");
+    }
+
+    [Fact]
+    public void Every_stanza_of_hymn_24_survives()
+    {
+        if (!HymnLibrary.IsAvailable)
+        {
+            return;   // see HymnLibrary.SkipReason
+        }
+
+        var path = Path.Combine(HymnLibrary.ResoursePath!, "Imnuri crestine", "ppt", "024.PPT");
+        var text = string.Join("\n", new DeckReader().Read(path).Slides.Select(HymnTextNormalizer.Normalize));
+
+        foreach (var stanza in new[] { "1. ", "2. ", "3. ", "4. ", "5. " })
+        {
+            text.Should().Contain("\n" + stanza);
+        }
+    }
+
+    /// <summary>WordArt keeps its text in the shape's properties, not in a text box.</summary>
+    [Theory]
+    [InlineData("Imnuri exploratori", "001.ppt", 0, "Imnul exploratorilor")]
+    [InlineData("Imnuri tineret", "021.PPT", 0, "Tu pentru mine")]
+    [InlineData("Imnuri tineret", "021.PPT", 7, "Amin")]
+    public void WordArt_text_is_read(string category, string file, int slide, string expected)
+    {
+        if (!HymnLibrary.IsAvailable)
+        {
+            return;   // see HymnLibrary.SkipReason
+        }
+
+        var deck = new DeckReader().Read(Path.Combine(HymnLibrary.ResoursePath!, category, "ppt", file));
+
+        deck.Slides[slide].Should().Contain(expected);
+    }
 }

@@ -28,6 +28,16 @@ namespace SDAHymns.Core.Services.Decks;
 /// Scanning for SlideContainers instead - the obvious approach - picks up orphaned
 /// slides from earlier saves. On this library that inflates hymn 422 from 7 slides to 12.
 /// </para>
+/// <para>
+/// A slide's text then comes from its shapes, and a shape holds it in one of two places:
+/// a placeholder points (OutlineTextRefAtom) at a block in the document's
+/// SlideListWithText, while a text box added by hand carries its own text atoms. Many
+/// hymns use both on one slide - the stanza in the placeholder, the refrain in a text
+/// box - so every shape is read and the texts are put in on-screen order. Reading only
+/// one source, as this reader once did, dropped every stanza from 157 hymns. WordArt is
+/// a third place: its text is a shape property, which is where 20 title slides and
+/// tineret 21's closing "Amin" live.
+/// </para>
 /// </remarks>
 public sealed class Ppt97Reader : IDeckReader
 {
@@ -40,6 +50,19 @@ public sealed class Ppt97Reader : IDeckReader
     private const ushort RtSlidePersistAtom = 0x03F3;
     private const ushort RtTextCharsAtom = 0x0FA0;   // UTF-16LE
     private const ushort RtTextBytesAtom = 0x0FA8;   // one byte per character, high byte 0x00
+    private const ushort RtTextHeaderAtom = 0x0F9F;  // starts a text block in SlideListWithText
+    private const ushort RtOutlineTextRefAtom = 0x0F9E; // a shape showing a SlideListWithText block
+
+    // Office Art (drawing) records inside a slide.
+    private const ushort RtShapeContainer = 0xF004;
+    private const ushort RtChildAnchor = 0xF00F;
+    private const ushort RtClientAnchor = 0xF010;
+    private const ushort RtClientTextbox = 0xF00D;
+    private const ushort RtShapeOptions = 0xF00B;          // OfficeArtFOPT
+    private const ushort RtTertiaryShapeOptions = 0xF122;  // OfficeArtTertiaryFOPT
+
+    /// <summary>gtextUNICODE: a WordArt shape's text, kept in its properties rather than a text box.</summary>
+    private const int PropWordArtText = 0x00C0;
 
     /// <summary>SlideListWithText instance 0 holds slides; 1 is masters, 2 is notes.</summary>
     private const int SlideListInstanceSlides = 0;
@@ -175,13 +198,12 @@ public sealed class Ppt97Reader : IDeckReader
 
     /// <summary>
     /// Returns slide text in presentation order, taken from the Document container's
-    /// slide list. Text lives on the slide itself in newer saves and in the document's
-    /// SlideListWithText in older ones, so both are collected and the slide wins.
+    /// slide list, each slide's text being every text shape on it in on-screen order.
     /// </summary>
     private static List<string> ReadSlidesInOrder(byte[] ppt, Dictionary<uint, uint> persist)
     {
         var order = new List<uint>();
-        var centralText = new Dictionary<uint, List<string>>();
+        var blocks = new Dictionary<uint, List<string>>();
 
         foreach (var offset in persist.Values)
         {
@@ -196,13 +218,14 @@ public sealed class Ppt97Reader : IDeckReader
                 continue;
             }
 
-            CollectSlideList(ppt, body, Math.Min(body + length, (uint)ppt.Length), order, centralText);
+            CollectSlideList(ppt, body, Math.Min(body + length, (uint)ppt.Length), order, blocks);
         }
 
         var slides = new List<string>(order.Count);
         foreach (var reference in order)
         {
-            var parts = new List<string>();
+            var slideBlocks = blocks.GetValueOrDefault(reference) ?? [];
+            var shapes = new List<TextShape>();
 
             if (persist.TryGetValue(reference, out var slideOffset) &&
                 slideOffset + RecordHeaderSize <= (uint)ppt.Length)
@@ -210,27 +233,47 @@ public sealed class Ppt97Reader : IDeckReader
                 var (_, type, length, body) = ReadHeader(ppt, slideOffset);
                 if (type == RtSlide)
                 {
-                    CollectText(ppt, body, Math.Min(body + length, (uint)ppt.Length), parts);
+                    CollectShapes(ppt, body, Math.Min(body + length, (uint)ppt.Length), slideBlocks, shapes);
                 }
             }
 
-            if (parts.Count == 0 && centralText.TryGetValue(reference, out var fallback))
+            // Reading order is top to bottom, then left to right; the sort is stable, so
+            // shapes at the same position keep their drawing order.
+            var texts = shapes
+                .OrderBy(shape => shape.Top)
+                .ThenBy(shape => shape.Left)
+                .Select(shape => shape.Text.Trim())
+                .Where(text => text.Length > 0)
+                .ToList();
+
+            // A slide whose blocks no shape points at has nothing on screen; none in the
+            // library do, but losing text silently is the failure this reader exists to
+            // avoid, so fall back to the blocks rather than return an empty slide.
+            if (texts.Count == 0)
             {
-                parts = fallback;
+                texts = slideBlocks.Where(block => block.Trim().Length > 0).ToList();
             }
 
-            slides.Add(string.Join("\n", parts).Trim());
+            slides.Add(string.Join("\n", texts).Trim());
         }
 
         return slides;
     }
 
+    /// <summary>A shape that shows text, with where it sits on the slide.</summary>
+    private readonly record struct TextShape(int Top, int Left, string Text);
+
+    /// <summary>
+    /// Reads the slide list: presentation order, and for each slide its text blocks.
+    /// A TextHeaderAtom starts a block and the text atom after it fills it; placeholders
+    /// refer to a block by its position in this list.
+    /// </summary>
     private static void CollectSlideList(
         byte[] ppt,
         uint body,
         uint end,
         List<uint> order,
-        Dictionary<uint, List<string>> centralText)
+        Dictionary<uint, List<string>> blocks)
     {
         foreach (var (_, instance, type, childBody, childEnd) in Children(ppt, body, end))
         {
@@ -239,52 +282,199 @@ public sealed class Ppt97Reader : IDeckReader
                 continue;
             }
 
-            uint? current = null;
+            List<string>? current = null;
             foreach (var (_, _, innerType, innerBody, innerEnd) in Children(ppt, childBody, childEnd))
             {
                 switch (innerType)
                 {
                     case RtSlidePersistAtom:
                         // First field is the persist reference of the slide.
-                        current = ReadU32(ppt, innerBody);
-                        order.Add(current.Value);
-                        centralText[current.Value] = [];
+                        var reference = ReadU32(ppt, innerBody);
+                        order.Add(reference);
+                        current = [];
+                        blocks[reference] = current;
+                        break;
+
+                    case RtTextHeaderAtom when current is not null:
+                        current.Add(string.Empty);
                         break;
 
                     case RtTextCharsAtom when current is not null:
-                        centralText[current.Value].Add(DecodeUtf16(ppt, innerBody, innerEnd));
+                        SetLastBlock(current, DecodeUtf16(ppt, innerBody, innerEnd));
                         break;
 
                     case RtTextBytesAtom when current is not null:
-                        centralText[current.Value].Add(DecodeAnsi(ppt, innerBody, innerEnd));
+                        SetLastBlock(current, DecodeAnsi(ppt, innerBody, innerEnd));
                         break;
                 }
             }
         }
     }
 
-    private static void CollectText(byte[] ppt, uint body, uint end, List<string> into)
+    private static void SetLastBlock(List<string> blocks, string text)
+    {
+        if (blocks.Count == 0)
+        {
+            blocks.Add(text);   // a text atom without its header still belongs somewhere
+        }
+        else
+        {
+            blocks[^1] = text;
+        }
+    }
+
+    /// <summary>
+    /// Walks a slide's drawing and records every shape that shows text, with its anchor.
+    /// </summary>
+    private static void CollectShapes(
+        byte[] ppt, uint body, uint end, List<string> slideBlocks, List<TextShape> into)
     {
         foreach (var (version, _, type, childBody, childEnd) in Children(ppt, body, end))
         {
+            if (type == RtShapeContainer)
+            {
+                ReadShape(ppt, childBody, childEnd, slideBlocks, into);
+            }
+            else if (version == ContainerVersion)
+            {
+                CollectShapes(ppt, childBody, childEnd, slideBlocks, into);
+            }
+        }
+    }
+
+    private static void ReadShape(
+        byte[] ppt, uint body, uint end, List<string> slideBlocks, List<TextShape> into)
+    {
+        int? top = null, left = null;
+        var text = new StringBuilder();
+        var hasText = false;
+
+        foreach (var (_, _, type, childBody, childEnd) in Children(ppt, body, end))
+        {
             switch (type)
             {
-                case RtTextCharsAtom:
-                    into.Add(DecodeUtf16(ppt, childBody, childEnd));
-                    break;
-
-                case RtTextBytesAtom:
-                    into.Add(DecodeAnsi(ppt, childBody, childEnd));
-                    break;
-
-                default:
-                    if (version == ContainerVersion)
+                case RtClientAnchor:
+                    // Eight bytes as four int16, or sixteen as four int32: top, left, right, bottom.
+                    if (childEnd - childBody == 8)
                     {
-                        CollectText(ppt, childBody, childEnd, into);
+                        top = (short)ReadU16(ppt, childBody);
+                        left = (short)ReadU16(ppt, childBody + 2);
+                    }
+                    else if (childEnd - childBody >= 16)
+                    {
+                        top = (int)ReadU32(ppt, childBody);
+                        left = (int)ReadU32(ppt, childBody + 4);
+                    }
+                    break;
+
+                case RtChildAnchor when top is null && childEnd - childBody >= 16:
+                    // Shapes inside a group: left, top, right, bottom in group coordinates.
+                    left = (int)ReadU32(ppt, childBody);
+                    top = (int)ReadU32(ppt, childBody + 4);
+                    break;
+
+                case RtClientTextbox:
+                    hasText |= ReadTextbox(ppt, childBody, childEnd, slideBlocks, text);
+                    break;
+
+                case RtShapeOptions:
+                case RtTertiaryShapeOptions:
+                    var wordArt = ReadWordArtText(ppt, childBody, childEnd);
+                    if (wordArt is not null)
+                    {
+                        Append(text, wordArt);
+                        hasText = true;
                     }
                     break;
             }
         }
+
+        if (hasText)
+        {
+            into.Add(new TextShape(top ?? int.MaxValue, left ?? 0, text.ToString()));
+        }
+    }
+
+    /// <summary>A text box carries its own text, or points at a slide-list block.</summary>
+    private static bool ReadTextbox(
+        byte[] ppt, uint body, uint end, List<string> slideBlocks, StringBuilder into)
+    {
+        var found = false;
+        foreach (var (_, _, type, childBody, childEnd) in Children(ppt, body, end))
+        {
+            switch (type)
+            {
+                case RtTextCharsAtom:
+                    Append(into, DecodeUtf16(ppt, childBody, childEnd));
+                    found = true;
+                    break;
+
+                case RtTextBytesAtom:
+                    Append(into, DecodeAnsi(ppt, childBody, childEnd));
+                    found = true;
+                    break;
+
+                case RtOutlineTextRefAtom:
+                    var index = (int)ReadU32(ppt, childBody);
+                    if (index >= 0 && index < slideBlocks.Count)
+                    {
+                        Append(into, slideBlocks[index]);
+                        found = true;
+                    }
+                    break;
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// Returns a WordArt shape's text from its property table, or null if it has none.
+    /// </summary>
+    /// <remarks>
+    /// The table is a run of six-byte entries (id + flags, value), one per property, the
+    /// count being the record's instance; complex properties' data follows the table in
+    /// entry order, the value giving its length.
+    /// </remarks>
+    private static string? ReadWordArtText(byte[] ppt, uint body, uint end)
+    {
+        var count = ReadU16(ppt, body - RecordHeaderSize) >> 4;
+        var complexData = body + (uint)(count * 6);
+        if (complexData > end)
+        {
+            return null;
+        }
+
+        for (var i = 0u; i < count; i++)
+        {
+            var entry = body + i * 6;
+            var id = ReadU16(ppt, entry);
+            var value = ReadU32(ppt, entry + 2);
+            var isComplex = (id & 0x8000) != 0;
+
+            if (isComplex && (id & 0x3FFF) == PropWordArtText &&
+                complexData + value <= end && value >= 2)
+            {
+                return DecodeUtf16(ppt, complexData, complexData + value).TrimEnd('\0');
+            }
+
+            if (isComplex)
+            {
+                complexData += value;
+            }
+        }
+
+        return null;
+    }
+
+    private static void Append(StringBuilder builder, string text)
+    {
+        if (builder.Length > 0)
+        {
+            builder.Append('\n');
+        }
+
+        builder.Append(text);
     }
 
     /// <summary>Enumerates the immediate child records between <paramref name="body"/> and <paramref name="end"/>.</summary>

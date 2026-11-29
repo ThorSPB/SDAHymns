@@ -657,6 +657,8 @@ Doar un loc este pe pământ
 Un izvor de pace și cânt!
 ### 021.PPT | format=Ppt97 | slides=8
 --- slide 1
+21. Tu pentru mine
+Te-ai jertfit
 --- slide 2
 Tu pentru mine
 Te-ai jertfit
@@ -718,6 +720,9 @@ de lumea rea
 sa ma desprind!
 Eu Tie ma-nchin!...
 --- slide 8
+amin
+Amin
+Amin
 ### 022.PPT | format=Ppt97 | slides=4
 --- slide 1
 22. Spune-mi, Isuse
@@ -1228,6 +1233,7 @@ DĂ-MI TU UN DUH STATORNIC,
 ÎN TINE SĂ RĂMÂN !
 ### 041.PPT | format=Ppt97 | slides=7
 --- slide 1
+41. Ca sa fiu mai aproape
 --- slide 2
 Ca sa fiu mai aproape de Domnul
 Voia lui sa-nteleg tot mai clar
@@ -1275,16 +1281,16 @@ Eu știu că Tu poți totul pe pământ!
 DAR NU MĂ VOI OPRI DIN ALERGARE,
 CĂCI AM UN DOR ÎN INIMĂ ASCUNS.
 --- slide 5
-1-30
-31-60
-61-90
-91-120
-121-150
 Refren
 Tu, Doamne, știi totul despre mine,
 Și cred că mă iubești așa cum sunt...
 Credința și puterea mea e-n Tine,
 Eu știu că Tu poți totul pe pământ!
+1-30
+31-60
+61-90
+91-120
+121-150
 --- slide 6
 3. CÂND VĂD LUMINA VIEȚII CUM SE STINGE
 CHEMĂRII MELE NU POT SĂ SPUN:"NU"
@@ -1296,16 +1302,16 @@ CĂCI ȘTIU CĂ NUMAI DRAGOSTEA ÎNVINGE
 91-120
 121-150
 --- slide 7
-1-30
-31-60
-61-90
-91-120
-121-150
 Refren
 Tu, Doamne, știi totul despre mine,
 Și cred că mă iubești așa cum sunt...
 Credința și puterea mea e-n Tine,
 Eu știu că Tu poți totul pe pământ!
+1-30
+31-60
+61-90
+91-120
+121-150
 ### 043.PPT | format=Ppt97 | slides=4
 --- slide 1
 43. Dimineața și seara
@@ -1424,8 +1430,8 @@ Azi pentru noi Hristos S-a odihnit,
 --- slide 11
 Cruce de har să ducem spre Paradis,
 --- slide 12
-"viață"
 Domnul pentru noi
+"viață"
 a scris.
 --- slide 13
 4. Sabatul sfânt, în veci îl vom păstra
@@ -1579,10 +1585,10 @@ Tu mi-l întinzi din nou,
 Glasul Tău părintesc
 'L-ascult ca un ecou...
 --- slide 6
-Doar farul Tău etern e-aprins
-Doar vocea Ta răsună!
 2. Când noaptea e de necuprins,
 Când marea e-n furtună,
+Doar farul Tău etern e-aprins
+Doar vocea Ta răsună!
 --- slide 7
 Aripi îmi dăruiești,
 Pustiu-l faci izvor,
@@ -1753,10 +1759,10 @@ iarăși Te-așteptăm!
 Să vii la noi cu-a Ta iubire,
 veșnic să cinăm!
 --- slide 4
+Refren:
 Un rug aprins mi-e inima de lacrimă și dor
 De-a Te simți aproape, iar,
 o, scump Mântuitor!
-Refren:
 --- slide 5
 2. Suntem străini pe-acest pământ
 și noaptea s-a lăsat,
@@ -1764,10 +1770,10 @@ Refren:
 Dar dinspre stele glasul Tău
 se-aude ne-ncetat!
 --- slide 7
+Refren:
 Un rug aprins mi-e inima de lacrimă și dor
 De-a Te simți aproape, iar,
 o, scump Mântuitor!
-Refren:
 --- slide 8
 3. Din nou Te așteptăm să vii
 și-n inimi să rămâi!
@@ -1775,10 +1781,10 @@ Refren:
 La masa Ta să ne primești
 și-n veci să ne mângâi!
 --- slide 10
+Refren:
 Un rug aprins mi-e inima de lacrimă și dor
 De-a Te simți aproape, iar,
 o, scump Mântuitor!
-Refren:
 ### 058.PPT | format=Ppt97 | slides=7
 --- slide 1
 58. Vine-al păcii Împărat!
