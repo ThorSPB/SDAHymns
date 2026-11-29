@@ -173,4 +173,15 @@ public class LyricsFitterTests
 
         LyricsFitter.FitScreens([[slide]], Area(), Measure).Should().Be(LyricsFitter.FitHymn([slide], Area(), Measure));
     }
+
+    /// <summary>In the hanging layout every line starts after the gutter, so all of them are that much wider.</summary>
+    [Fact]
+    public void A_gutter_widens_every_line_not_just_the_first()
+    {
+        var lines = "x\n" + new string('x', 40);
+        var inline = LyricsFitter.FitHymn([new SlideText("1.", lines, CaptionInline: true)], Area(), Measure);
+        var hanging = LyricsFitter.FitHymn([new SlideText("1.", lines, CaptionInline: true, Gutter: "12. ")], Area(), Measure);
+
+        hanging.FontSize.Should().BeLessThan(inline.FontSize, "the widest line is not the first one");
+    }
 }

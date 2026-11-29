@@ -209,7 +209,22 @@ public partial class SlideView : UserControl
     {
         var (kind, text) = CaptionOf(verse.Label, verse.VerseNumber, verse.IsContinuation, profile);
         var inline = kind == CaptionKind.StanzaNumber && NumberInline(profile);
-        return new SlideText(text, verse.Content, inline, ScaleOf(kind, profile));
+        return new SlideText(text, verse.Content, inline, ScaleOf(kind, profile), Hanging(profile) ? GutterText() : null);
+    }
+
+    /// <summary>
+    /// The decks' layout: lyrics in a column after the stanza numbers, the number or
+    /// "Refren:" out in the gutter ("Slăviți-L" under "Măriți", not under "1."). Used when
+    /// numbers are inline and lines are left-aligned - centred text has no column to hang from.
+    /// </summary>
+    private static bool Hanging(DisplayProfile profile) =>
+        !profile.VerseNumberSeparateLine && ParseTextAlignment(profile.TextAlignment) == TextAlignment.Left;
+
+    /// <summary>The gutter is as wide as the hymn's widest stanza number, so the column lines up on every screen.</summary>
+    private string GutterText()
+    {
+        var widest = _viewModel?.Verses.Where(v => v.VerseNumber > 0).Select(v => v.VerseNumber).DefaultIfEmpty(1).Max() ?? 1;
+        return $"{widest}. ";
     }
 
     private (double Width, double Height) CanvasSize() =>
@@ -262,8 +277,9 @@ public partial class SlideView : UserControl
             Foreground = Brush(profile.TextColor),
         };
 
-        // The stanza number as a coloured run at the start of the first line, as the decks print it.
-        if (inline && caption is not null)
+        // The stanza number as a coloured run at the start of the first line - unless the
+        // layout hangs, where it sits in the gutter instead.
+        if (inline && caption is not null && !Hanging(profile))
         {
             lyrics.Inlines = [
                 new Run(caption)
@@ -282,6 +298,11 @@ public partial class SlideView : UserControl
         var body = new Border { Child = lyrics, CornerRadius = new CornerRadius(8) };
         ApplyChorusFormatting(profile, isRefrain, body, lyrics);
 
+        if (Hanging(profile))
+        {
+            return BuildHangingSection(kind, caption, profile, family, numberBrush, lyrics, body);
+        }
+
         var section = new StackPanel
         {
             HorizontalAlignment = alignment switch
@@ -299,6 +320,55 @@ public partial class SlideView : UserControl
 
         section.Children.Add(body);
         return section;
+    }
+
+    /// <summary>
+    /// Gutter + lyrics column: a stanza's number in the gutter beside its first line; a
+    /// label ("Refren:", "(continuare – 1)") on its own line starting in the gutter, its
+    /// lyrics below in the column.
+    /// </summary>
+    private Control BuildHangingSection(CaptionKind kind, string? caption, DisplayProfile profile,
+        FontFamily family, IBrush numberBrush, TextBlock lyrics, Border body)
+    {
+        var measurer = new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, ParseFontWeight(profile.FontWeight)), profile.LetterSpacing);
+        var gutter = measurer.Width(GutterText(), _fit.FontSize);
+
+        var grid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions($"{gutter.ToString(System.Globalization.CultureInfo.InvariantCulture)},Auto"),
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+
+        if (kind == CaptionKind.StanzaNumber && caption is not null)
+        {
+            grid.RowDefinitions = new RowDefinitions("Auto");
+            var number = new TextBlock
+            {
+                Text = caption,
+                FontFamily = family,
+                FontSize = _fit.FontSize,
+                LineHeight = profile.LineHeight * _fit.FontSize,
+                Foreground = numberBrush,
+                FontWeight = profile.VerseNumberStyle == "InlineBold" ? FontWeight.Bold : ParseFontWeight(profile.FontWeight),
+            };
+            grid.Children.Add(number);
+            Grid.SetColumn(body, 1);
+            grid.Children.Add(body);
+            return grid;
+        }
+
+        grid.RowDefinitions = new RowDefinitions("Auto,Auto");
+        if (caption is not null)
+        {
+            var label = BuildCaption(kind, caption, profile, family, numberBrush, TextAlignment.Left);
+            Grid.SetColumnSpan(label, 2);
+            grid.Children.Add(label);
+        }
+
+        Grid.SetRow(body, 1);
+        Grid.SetColumn(body, 1);
+        grid.Children.Add(body);
+        return grid;
     }
 
     private Control BuildCaption(CaptionKind kind, string caption, DisplayProfile profile, FontFamily family, IBrush numberBrush, TextAlignment alignment)

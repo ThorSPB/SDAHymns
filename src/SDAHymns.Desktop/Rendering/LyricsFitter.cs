@@ -14,7 +14,12 @@ public interface ITextMeasurer
 /// ("1. Măriți pe Isus..."); false when it sits on its own line above.
 /// </param>
 /// <param name="CaptionScale">A caption on its own line, as a fraction of the lyrics' size.</param>
-public sealed record SlideText(string? Caption, string Body, bool CaptionInline = false, double CaptionScale = 0.5);
+/// <param name="Gutter">
+/// The decks' hanging layout: the lyrics start in a column after the stanza numbers, and the
+/// number (or "Refren:") sits out in the gutter. Its width is that of this text ("12. "), the
+/// widest number of the hymn, so the column lines up on every slide. Null = no gutter.
+/// </param>
+public sealed record SlideText(string? Caption, string Body, bool CaptionInline = false, double CaptionScale = 0.5, string? Gutter = null);
 
 /// <param name="Width">Safe area width, in the slide canvas's pixels.</param>
 /// <param name="Height">Safe area height.</param>
@@ -89,10 +94,15 @@ public static class LyricsFitter
                 }
 
                 parts++;
-                widestEms = Math.Max(widestEms, lines.Max(line => measurer.Width(line, ReferenceSize)) / ReferenceSize);
+                var gutterEms = slide.Gutter is null ? 0 : measurer.Width(slide.Gutter, ReferenceSize) / ReferenceSize;
+                widestEms = Math.Max(widestEms, gutterEms + lines.Max(line => measurer.Width(line, ReferenceSize)) / ReferenceSize);
                 heightEms += lines.Count * settings.LineHeight;
 
-                if (!string.IsNullOrWhiteSpace(slide.Caption) && slide.CaptionInline)
+                if (!string.IsNullOrWhiteSpace(slide.Caption) && slide.CaptionInline && slide.Gutter is not null)
+                {
+                    // The number sits in the gutter, which is already counted.
+                }
+                else if (!string.IsNullOrWhiteSpace(slide.Caption) && slide.CaptionInline)
                 {
                     // "1. " widens the first line; it adds no height.
                     widestEms = Math.Max(widestEms, measurer.Width($"{slide.Caption} {lines[0]}", ReferenceSize) / ReferenceSize);
