@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SDAHymns.Desktop.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1920" d:DesignHeight="1080"
+             x:Class="SDAHymns.Desktop.Views.SlideView"
+             x:DataType="vm:MainWindowViewModel">
+
+    <!-- One slide, drawn on a fixed canvas (1920x1080, or 1440x1080 for 4:3) that the
+         host scales to fit. The projector and the main window's preview both use this,
+         so the preview is exactly what is projected. -->
+    <Border x:Name="RootBorder"
+            Width="{Binding DisplayWidth}"
+            Height="{Binding DisplayHeight}"
+            Background="Black"
+            ClipToBounds="True">
+        <Grid>
+            <!-- Title slide: number and title alone, as in the decks -->
+            <Panel x:Name="TitleLayer" IsVisible="{Binding ShowTitleSlide}">
+                <TextBlock x:Name="HymnTitleText"
+                           Text="{Binding HymnTitle}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           FontWeight="SemiBold"
+                           Foreground="White"/>
+            </Panel>
+
+            <!-- Lyrics: a caption ("1.", "Refren", "(continuare – 1)") over the text,
+                 sized by LyricsFitter to fill the safe area -->
+            <StackPanel x:Name="ContentPanel"
+                        IsVisible="{Binding ShowVerseContent}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <StackPanel x:Name="VerseLabelContainer" Orientation="Horizontal">
+                    <Border x:Name="VerseLabelBadge"
+                            Background="#6366F1"
+                            CornerRadius="8"
+                            Padding="20,6"
+                            IsVisible="False">
+                        <TextBlock x:Name="VerseLabelBadgeText"
+                                   Text="{Binding CurrentVerseLabel}"
+                                   FontWeight="Bold"
+                                   Foreground="White"/>
+                    </Border>
+                    <TextBlock x:Name="VerseLabelText"
+                               Text="{Binding CurrentVerseLabel}"
+                               Foreground="#CCCCCC"/>
+                </StackPanel>
+
+                <Border x:Name="ChorusBackground" Background="Transparent" CornerRadius="8">
+                    <TextBlock x:Name="VerseContentText"
+                               Text="{Binding CurrentVerseContent}"
+                               TextWrapping="NoWrap"
+                               Foreground="White"/>
+                </Border>
+            </StackPanel>
+
+            <!-- Black ending slide -->
+            <Border Background="Black" IsVisible="{Binding IsOnEndingSlide}"/>
+        </Grid>
+    </Border>
+</UserControl>
