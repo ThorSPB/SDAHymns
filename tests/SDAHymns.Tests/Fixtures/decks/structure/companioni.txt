@@ -1,36 +1,33 @@
 # snapshot-format 1
 # category Imnuri companioni
 ### 001.PPT | #1 | Iubirea Ta nemăsurată | title-from=LegacyIndex
-note: no title slide; first slide treated as lyrics
 note: 3 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
-Iubirea Ta nemăsurată
---- 2 Verse 1
+--- 1 Verse 1
 Iubirea Ta nemăsurată
 La răscruce stă mereu
 Ne deschizi cărări, ne-mplinești visări,
 Tu ne ești răsărit către zări!
---- 3 Refrain (by repetition)
+--- 2 Refrain (by repetition)
 A rămas doar un timp de iubire,
 Adunăm vis lângă zbor!
 Vom iubi deplin, vom sluji mereu,
 Așteptând să vii pe alb nor!
---- 4 Verse 2
+--- 3 Verse 2
 Din pâinea noastră frângem, Tată,
 Chiar atunci când este greu,
 Noi purtăm poveri, noi rostim chemări,
 Ne-mplinim oferind ajutor!
---- 5 Refrain (by repetition)
+--- 4 Refrain (by repetition)
 A rămas doar un timp de iubire,
 Adunăm vis lângă zbor!
 Vom iubi deplin, vom sluji mereu,
 Așteptând să vii pe alb nor!
---- 6 Verse 3
+--- 5 Verse 3
 În palma Ta e viața noastră,
 Nici un preț nu e prea mult:
 Noi străbatem zări, noi aprindem mări,
 Umplem lumea cu mii de cântări!
---- 7 Refrain (by repetition)
+--- 6 Refrain (by repetition)
 A rămas doar un timp de iubire,
 Adunăm vis lângă zbor!
 Vom iubi deplin, vom sluji mereu,
@@ -386,11 +383,6 @@ Chiar dacă-n suflet plouă
 Cred făgăduința Ta
 Că sigur după ploaie
 Soare va urma !
-1-30
-31-60
-61-90
-91-120
-121-150
 --- 4 Refrain
 Ești Dumnezeul meu
 Ce-mi oferi mântuirea!
@@ -400,11 +392,6 @@ S-o iei în palma Ta
 Și s-o aperi de rău!
 Tu ești speranța mea,
 Ești în veci Dumnezeu!
-1-30
-31-60
-61-90
-91-120
-121-150
 ### 018.PPT | #18 | E-o minune | title-from=LegacyIndex
 --- 1 Verse 1
 E-o minune când soarele-apune,

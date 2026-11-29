@@ -657,6 +657,8 @@ Doar un loc este pe pământ
 Un izvor de pace și cânt!
 ### 021.PPT | format=Ppt97 | slides=8
 --- slide 1
+21. Tu pentru mine
+Te-ai jertfit
 --- slide 2
 Tu pentru mine
 Te-ai jertfit
@@ -718,6 +720,9 @@ de lumea rea
 sa ma desprind!
 Eu Tie ma-nchin!...
 --- slide 8
+amin
+Amin
+Amin
 ### 022.PPT | format=Ppt97 | slides=4
 --- slide 1
 22. Spune-mi, Isuse
@@ -1228,6 +1233,7 @@ DĂ-MI TU UN DUH STATORNIC,
 ÎN TINE SĂ RĂMÂN !
 ### 041.PPT | format=Ppt97 | slides=7
 --- slide 1
+41. Ca sa fiu mai aproape
 --- slide 2
 Ca sa fiu mai aproape de Domnul
 Voia lui sa-nteleg tot mai clar

@@ -364,6 +364,8 @@ dotnet run --project src/SDAHymns.CLI -- import-orphan-ppt --path <folder>
 # Re-apply text normalisation to titles already in the database
 dotnet run --project src/SDAHymns.CLI -- import --refresh-titles
 
+# Check every hymn against the PowerPoints (LibreOffice oracle): scripts/verify-decks/README.md
+
 # Regenerate the deck golden files (read the git diff before committing)
 dotnet run --project src/SDAHymns.CLI -- snapshot-decks \
     --path "Imnuri Azs/Resurse" --out tests/SDAHymns.Tests/Fixtures/decks

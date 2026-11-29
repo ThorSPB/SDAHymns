@@ -1113,12 +1113,7 @@ Vrednic de toată slava cerului de sus!
 Prin viața Lui e mai presus de eroi,
 Căci prin iubirea Lui El trăiește în noi.
 ### 063.ppt | #63 | Bucură-te tinere! | title-from=LegacyIndex
-note: no title slide; first slide treated as lyrics
---- 1 Continuation
-BUCURĂ-TE TINERE
-BUCURĂ-TE TINERE
-63
---- 2 Verse 1
+--- 1 Verse 1
 Bucură-te, tinere în tinerețea ta,
 Veselă să-ți fie inima!
 Umblă-n căi alese de inima ta
