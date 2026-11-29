@@ -22,45 +22,63 @@
                 Height="{Binding DisplayHeight}"
                 Background="Black">
             <Grid>
-                <!-- Main Content -->
-                <Grid>
-                    <!-- Opening slide: number and title alone, as in the decks -->
-                    <Border x:Name="TitleBorder"
-                            Background="Black"
-                            Padding="80,60"
-                            IsVisible="{Binding IsTitleSlide}">
-                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
-                            <TextBlock x:Name="HymnTitleText"
-                                       Text="{Binding HymnTitle}"
-                                       FontSize="72"
-                                       FontWeight="Bold"
-                                       MaxWidth="1600"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       TextAlignment="Center"
-                                       Foreground="White"
-                                       TextWrapping="Wrap"/>
-                        </Viewbox>
-                    </Border>
-
-                    <!-- Verse Content -->
-                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly"
-                             IsVisible="{Binding !IsTitleSlide}">
-                        <StackPanel x:Name="ContentPanel"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Left"
+                <!-- Title Slide (separate slide, just the title) -->
+                <Border x:Name="TitleBorder"
+                        Background="Black"
+                        Padding="40,30"
+                        IsVisible="{Binding ShowTitleSlide}">
+                    <Viewbox Stretch="Uniform">
+                        <TextBlock x:Name="HymnTitleText"
+                                   Text="{Binding HymnTitle}"
                                    Width="1200"
-                                   Margin="100,60,100,60">
-                            <!-- Verse Label (e.g., "1.", "Refren") -->
+                                   FontSize="72"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Foreground="White"
+                                   TextWrapping="Wrap"/>
+                    </Viewbox>
+                </Border>
+
+                <!-- Verse Content (shown when NOT on title slide or ending slide) -->
+                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" IsVisible="{Binding ShowVerseContent}">
+                    <StackPanel x:Name="ContentPanel"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Left"
+                               Width="1200"
+                               Margin="100,60,100,60">
+                        <!-- Verse Number/Label Container -->
+                        <StackPanel x:Name="VerseLabelContainer" Orientation="Horizontal" Margin="0,0,0,40">
+                            <!-- Badge Style -->
+                            <Border x:Name="VerseLabelBadge"
+                                    Background="#6366F1"
+                                    CornerRadius="8"
+                                    Padding="20,10"
+                                    Margin="0,0,20,0"
+                                    IsVisible="False">
+                                <TextBlock x:Name="VerseLabelBadgeText"
+                                          Text="{Binding CurrentVerseLabel}"
+                                          FontSize="32"
+                                          FontWeight="Bold"
+                                          Foreground="White"/>
+                            </Border>
+
+                            <!-- Inline/Normal Style -->
                             <TextBlock x:Name="VerseLabelText"
                                       Text="{Binding CurrentVerseLabel}"
                                       FontSize="32"
                                       FontWeight="SemiBold"
                                       HorizontalAlignment="Left"
-                                      Margin="0,0,0,40"
-                                      Foreground="#CCCCCC"/>
+                                      Foreground="#CCCCCC"
+                                      IsVisible="True"/>
+                        </StackPanel>
 
-                            <!-- Verse Content -->
+                        <!-- Verse Content (with chorus styling support) -->
+                        <Border x:Name="ChorusBackground"
+                                Background="Transparent"
+                                CornerRadius="8"
+                                Padding="0">
                             <TextBlock x:Name="VerseContentText"
                                       Text="{Binding CurrentVerseContent}"
                                       FontSize="56"
@@ -68,9 +86,14 @@
                                       TextAlignment="Left"
                                       LineHeight="75"
                                       Foreground="White"/>
-                        </StackPanel>
-                    </Viewbox>
-                </Grid>
+                        </Border>
+                    </StackPanel>
+                </Viewbox>
+
+                <!-- Black Ending Slide (completely blank) -->
+                <Border Background="Black" IsVisible="{Binding IsOnEndingSlide}">
+                    <!-- Intentionally empty - just a black screen -->
+                </Border>
 
                 <!-- Auto-Play Countdown Overlay -->
                 <Border Background="#CC000000"
