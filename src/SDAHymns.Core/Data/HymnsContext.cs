@@ -398,8 +398,8 @@ public class HymnsContext : DbContext
             {
                 Id = 1,
                 Name = "Classic Dark",
-                Description = "Default black background with white text, left-aligned",
-                IsDefault = true,
+                Description = "Black background with white text, left-aligned",
+                IsDefault = false,
                 IsSystemProfile = true,
                 CreatedAt = now,
                 UpdatedAt = now,
@@ -693,6 +693,89 @@ public class HymnsContext : DbContext
                 ShowVerseNumbers = true,
                 ShowHymnTitle = true
             }
+            ,
+            // 7. PowerPoint (Default) - looks like the legacy decks, so moving from the old
+            // app changes nothing on the projector (docs/DECISIONS.md D2). Measured from all
+            // 1,256 decks: Georgia, left-aligned, stanza number inline, gold title/numbers.
+            new DisplayProfile
+            {
+                Id = 7,
+                Name = "PowerPoint",
+                Description = "Like the PowerPoint decks: Georgia, left-aligned, gold title and numbers",
+                IsDefault = true,
+                IsSystemProfile = true,
+                CreatedAt = now,
+                UpdatedAt = now,
+                FontFamily = "Georgia",
+                FontWeight = "Normal",
+                LineHeight = 1.2,
+                LetterSpacing = 0,
+                BackgroundColor = "#000000",
+                TextColor = "#FFFFFF",
+                TitleColor = "#FFDD4B",
+                LabelColor = "#B8B8B8",
+                AccentColor = "#FFDD4B",
+                TextAlignment = "Left",
+                VerticalAlignment = "Center",
+                MarginLeft = 120,
+                MarginRight = 120,
+                MarginTop = 80,
+                MarginBottom = 80,
+                ShowVerseNumbers = true,
+                ShowHymnTitle = true,
+                VerseNumberStyle = "InlinePlain",
+                VerseNumberSeparateLine = false,
+                VerseNumberColor = "#FFDD4B",
+                ChorusStyle = "SameAsVerse",
+                ShowChorusLabel = true,
+                EnableBlackEndingSlide = true,
+                EndingSlideAutoCloseDuration = 0,
+                AutoFitText = true,
+                MinFontSize = 40,
+                MaxFontSize = 130,
+                UniformSizePerHymn = true,
+                CaptionScale = 1.0
+            },
+            // 8. Modern - the redesign's look: centred, the stanza number on its own line.
+            new DisplayProfile
+            {
+                Id = 8,
+                Name = "Modern",
+                Description = "Centred lines, the stanza number above in gold, Atkinson Hyperlegible",
+                IsDefault = false,
+                IsSystemProfile = true,
+                CreatedAt = now,
+                UpdatedAt = now,
+                FontFamily = "Atkinson Hyperlegible Next",
+                FontWeight = "Normal",
+                LineHeight = 1.22,
+                LetterSpacing = 0,
+                BackgroundColor = "#000000",
+                TextColor = "#FFFFFF",
+                TitleColor = "#FFFFFF",
+                LabelColor = "#9A9AA6",
+                AccentColor = "#E8B84A",
+                TextAlignment = "Center",
+                VerticalAlignment = "Center",
+                MarginLeft = 134,
+                MarginRight = 134,
+                MarginTop = 76,
+                MarginBottom = 100,
+                ShowVerseNumbers = true,
+                ShowHymnTitle = true,
+                VerseNumberStyle = "InlinePlain",
+                VerseNumberSeparateLine = true,
+                VerseNumberColor = "#E8B84A",
+                ChorusStyle = "SameAsVerse",
+                ShowChorusLabel = true,
+                EnableBlackEndingSlide = true,
+                EndingSlideAutoCloseDuration = 0,
+                AutoFitText = true,
+                MinFontSize = 48,
+                MaxFontSize = 112,
+                UniformSizePerHymn = true,
+                CaptionScale = 0.42
+            }
         );
 
         // Seed initial AppSettings (key-value store)
@@ -710,7 +793,7 @@ public class HymnsContext : DbContext
             {
                 Id = 2,
                 Key = "DefaultDisplayProfileId",
-                Value = "1",
+                Value = "7",
                 Description = "Default display profile ID",
                 CreatedAt = now,
                 UpdatedAt = now
@@ -736,7 +819,7 @@ public class HymnsContext : DbContext
                 AudioAutoPlayDelay = 5,
                 GlobalVolume = 0.8f,
                 AutoAdvanceEnabled = false,
-                ActiveDisplayProfileId = 1,  // Classic Dark
+                ActiveDisplayProfileId = 7,  // PowerPoint
                 LastWindowPosition = null,
                 LastWindowSize = null,
                 CreatedAt = now,

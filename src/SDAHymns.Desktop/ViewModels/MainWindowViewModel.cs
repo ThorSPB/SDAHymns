@@ -346,8 +346,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     public bool ShowVerseContent => !IsTitleSlide && !IsOnEndingSlide;
     public bool IsOnFirstVerse => CurrentVerseIndex == 0 && !IsTitleSlide && !IsOnEndingSlide;
 
+    /// <summary>
+    /// On the end slide Next is still possible: it closes the display, as PowerPoint ends a
+    /// show (docs/DECISIONS.md D3).
+    /// </summary>
     public bool CanGoNext =>
-        !IsOnEndingSlide &&
+        IsOnEndingSlide ||
         (IsTitleSlide ? Verses.Any() : CurrentVerseIndex < Verses.Count - 1 || (ShowsEndingSlide && Verses.Any()));
 
     public bool CanGoPrevious =>
@@ -431,6 +435,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         if (!CanGoNext)
         {
+            return;
+        }
+
+        if (IsOnEndingSlide)
+        {
+            EndShow();
             return;
         }
 
@@ -880,6 +890,20 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     // === Enhanced Slide Formatting - Ending Slide Timer ===
+
+    /// <summary>
+    /// Closes the display after the end slide and rewinds, so showing the hymn again starts
+    /// from its first slide - what PowerPoint does when a show is run again.
+    /// </summary>
+    private void EndShow()
+    {
+        StopEndingSlideTimer();
+        IsOnEndingSlide = false;
+        CurrentVerseIndex = 0;
+        IsTitleSlide = ShowsTitleSlide;
+        IsDisplayWindowOpen = false;
+        DisplayWindowCloseRequested?.Invoke();
+    }
 
     private void StartEndingSlideTimer()
     {

@@ -51,15 +51,24 @@
                 </StackPanel>
 
                 <Border x:Name="ChorusBackground" Background="Transparent" CornerRadius="8">
+                    <!-- Filled in code: the stanza number can be a coloured run at the
+                         start of the first line, as the decks print it -->
                     <TextBlock x:Name="VerseContentText"
-                               Text="{Binding CurrentVerseContent}"
                                TextWrapping="NoWrap"
                                Foreground="White"/>
                 </Border>
             </StackPanel>
 
-            <!-- Black ending slide -->
-            <Border Background="Black" IsVisible="{Binding IsOnEndingSlide}"/>
+            <!-- End of the show, as PowerPoint ends one: black, a quiet line at the top,
+                 and the next press closes the display (docs/DECISIONS.md D3) -->
+            <Border Background="Black" IsVisible="{Binding IsOnEndingSlide}">
+                <TextBlock x:Name="EndOfShowText"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Top"
+                           Margin="0,36,0,0"
+                           FontSize="30"
+                           Foreground="#8C8C8C"/>
+            </Border>
         </Grid>
     </Border>
 </UserControl>

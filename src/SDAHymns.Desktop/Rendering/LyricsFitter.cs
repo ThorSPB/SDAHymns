@@ -7,14 +7,18 @@ public interface ITextMeasurer
 }
 
 /// <summary>One lyric slide as the fitter sees it: an optional caption and its lines.</summary>
-/// <param name="Caption">"1.", "Refren", "(continuare – 1)", or null when nothing is shown above.</param>
+/// <param name="Caption">"1.", "Refren:", "(continuare – 1)", or null when there is none.</param>
 /// <param name="Body">The lyrics, one hymn line per text line.</param>
-public sealed record SlideText(string? Caption, string Body);
+/// <param name="CaptionInline">
+/// True when the caption starts the first line, as the decks print a stanza number
+/// ("1. Măriți pe Isus..."); false when it sits on its own line above.
+/// </param>
+/// <param name="CaptionScale">A caption on its own line, as a fraction of the lyrics' size.</param>
+public sealed record SlideText(string? Caption, string Body, bool CaptionInline = false, double CaptionScale = 0.5);
 
 /// <param name="Width">Safe area width, in the slide canvas's pixels.</param>
 /// <param name="Height">Safe area height.</param>
 /// <param name="LineHeight">Line height as a multiple of the font size.</param>
-/// <param name="CaptionScale">Caption font size as a fraction of the lyrics' size.</param>
 /// <param name="CaptionGap">Space between caption and lyrics, in lyric ems.</param>
 /// <param name="MinSize">Below this the lyrics wrap instead of shrinking further.</param>
 /// <param name="MaxSize">Short hymns stop growing here.</param>
@@ -22,7 +26,6 @@ public sealed record FitSettings(
     double Width,
     double Height,
     double LineHeight = 1.3,
-    double CaptionScale = 0.5,
     double CaptionGap = 0.35,
     double MinSize = 40,
     double MaxSize = 150);
@@ -72,11 +75,17 @@ public static class LyricsFitter
             var widestEms = lines.Max(line => measurer.Width(line, ReferenceSize)) / ReferenceSize;
             var heightEms = lines.Count * settings.LineHeight;
 
-            if (!string.IsNullOrWhiteSpace(slide.Caption))
+            if (!string.IsNullOrWhiteSpace(slide.Caption) && slide.CaptionInline)
             {
-                var captionEms = measurer.Width(slide.Caption, ReferenceSize) / ReferenceSize * settings.CaptionScale;
+                // "1. " widens the first line; it adds no height.
+                var firstLine = measurer.Width($"{slide.Caption} {lines[0]}", ReferenceSize) / ReferenceSize;
+                widestEms = Math.Max(widestEms, firstLine);
+            }
+            else if (!string.IsNullOrWhiteSpace(slide.Caption))
+            {
+                var captionEms = measurer.Width(slide.Caption, ReferenceSize) / ReferenceSize * slide.CaptionScale;
                 widestEms = Math.Max(widestEms, captionEms);
-                heightEms += settings.CaptionScale * settings.LineHeight + settings.CaptionGap;
+                heightEms += slide.CaptionScale * settings.LineHeight + settings.CaptionGap * Math.Min(1, slide.CaptionScale * 2);
             }
 
             var fits = Math.Min(settings.Width / widestEms, settings.Height / heightEms) * Safety;

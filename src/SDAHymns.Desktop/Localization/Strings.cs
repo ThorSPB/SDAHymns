@@ -1,0 +1,33 @@
+using System.Globalization;
+using System.Resources;
+
+namespace SDAHymns.Desktop.Localization;
+
+/// <summary>
+/// The app's user-facing strings. Romanian is the default (the neutral resources); English
+/// is Strings.en.resx. Every string a user can read goes through here (docs/DECISIONS.md D4).
+/// </summary>
+public static class Strings
+{
+    private static readonly ResourceManager Resources =
+        new("SDAHymns.Desktop.Localization.Strings", typeof(Strings).Assembly);
+
+    /// <summary>The languages the UI offers, by culture name.</summary>
+    public static readonly IReadOnlyList<string> Languages = ["ro", "en"];
+
+    /// <summary>Switches the UI language; anything else than a known one falls back to Romanian.</summary>
+    public static void Use(string? language)
+    {
+        var culture = CultureInfo.GetCultureInfo(Languages.Contains(language ?? "") ? language! : "ro");
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+    }
+
+    public static string Get(string key) =>
+        Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+
+    /// <summary>The end slide's line, worded like PowerPoint's (D3).</summary>
+    public static string EndOfShow => Get(nameof(EndOfShow));
+
+    public static string RefrainLabel => Get(nameof(RefrainLabel));
+}

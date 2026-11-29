@@ -55,6 +55,16 @@ public class DisplayProfile
     public string OutlineColor { get; set; } = "#000000";
     public int OutlineThickness { get; set; } = 2;
 
+    // Text sizing (auto-fit). Lyrics are drawn at the largest size that fits the safe area
+    // (the canvas minus the margins), between these bounds; below MinFontSize they wrap.
+    public bool AutoFitText { get; set; } = true;
+    public int MinFontSize { get; set; } = 40;
+    public int MaxFontSize { get; set; } = 150;
+    public bool UniformSizePerHymn { get; set; } = true;   // one size for every slide of a hymn
+
+    /// <summary>A caption on its own line ("Refren:", "1." above the text) relative to the lyrics' size.</summary>
+    public double CaptionScale { get; set; } = 0.5;
+
     // Advanced
     public bool TransparentBackground { get; set; } = false;
     public bool ShowVerseNumbers { get; set; } = true;
