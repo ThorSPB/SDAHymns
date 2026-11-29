@@ -65,7 +65,12 @@ public sealed partial class HymnStructureParser
         List<string> slides, int number, List<string> notes)
     {
         var first = slides.Count > 0 ? slides[0] : "";
-        var isTitleSlide = LooksLikeTitleSlide(first);
+        var indexed = number > 0 && _index.TryGetTitle(number, out var t) ? t : null;
+
+        // A title slide usually carries the number. Some carry only the title (companioni
+        // 1, exploratori 63, licurici 1); index.xml recognises those, which keeps the title
+        // from being projected a second time as stanza 1.
+        var isTitleSlide = LooksLikeTitleSlide(first) || (indexed is not null && SameTitle(first, indexed));
         var bodyStart = isTitleSlide ? 1 : 0;
 
         if (!isTitleSlide && slides.Count > 0)
@@ -73,7 +78,7 @@ public sealed partial class HymnStructureParser
             notes.Add("no title slide; first slide treated as lyrics");
         }
 
-        if (number > 0 && _index.TryGetTitle(number, out var indexed))
+        if (indexed is not null)
         {
             return (indexed, TitleSource.LegacyIndex, bodyStart);
         }
@@ -90,6 +95,21 @@ public sealed partial class HymnStructureParser
 
         notes.Add("no usable title; falling back to the hymn number");
         return (number > 0 ? $"Imnul {number}" : "(fără titlu)", TitleSource.FileName, bodyStart);
+    }
+
+    /// <summary>The slide shows the title and nothing else, ignoring numbers, case and punctuation.</summary>
+    private static bool SameTitle(string slide, string title)
+    {
+        if (slide.Split('\n').Length > MaxTitleSlideLines)
+        {
+            return false;
+        }
+
+        static string Key(string text) =>
+            Digits().Replace(HymnTextNormalizer.NormalizeForComparison(text), "").Replace(" ", "");
+
+        var slideKey = Key(slide);
+        return slideKey.Length > 0 && slideKey == Key(title);
     }
 
     private static bool LooksLikeTitleSlide(string slide)
@@ -508,4 +528,7 @@ public sealed partial class HymnStructureParser
 
     [GeneratedRegex(@"^0*(\d+)")]
     private static partial Regex LeadingDigits();
+
+    [GeneratedRegex(@"\d+")]
+    private static partial Regex Digits();
 }

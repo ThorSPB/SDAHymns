@@ -34,7 +34,9 @@ namespace SDAHymns.Core.Services.Decks;
 /// SlideListWithText, while a text box added by hand carries its own text atoms. Many
 /// hymns use both on one slide - the stanza in the placeholder, the refrain in a text
 /// box - so every shape is read and the texts are put in on-screen order. Reading only
-/// one source, as this reader once did, dropped every stanza from 157 hymns.
+/// one source, as this reader once did, dropped every stanza from 157 hymns. WordArt is
+/// a third place: its text is a shape property, which is where 20 title slides and
+/// tineret 21's closing "Amin" live.
 /// </para>
 /// </remarks>
 public sealed class Ppt97Reader : IDeckReader
@@ -56,6 +58,11 @@ public sealed class Ppt97Reader : IDeckReader
     private const ushort RtChildAnchor = 0xF00F;
     private const ushort RtClientAnchor = 0xF010;
     private const ushort RtClientTextbox = 0xF00D;
+    private const ushort RtShapeOptions = 0xF00B;          // OfficeArtFOPT
+    private const ushort RtTertiaryShapeOptions = 0xF122;  // OfficeArtTertiaryFOPT
+
+    /// <summary>gtextUNICODE: a WordArt shape's text, kept in its properties rather than a text box.</summary>
+    private const int PropWordArtText = 0x00C0;
 
     /// <summary>SlideListWithText instance 0 holds slides; 1 is masters, 2 is notes.</summary>
     private const int SlideListInstanceSlides = 0;
@@ -369,6 +376,16 @@ public sealed class Ppt97Reader : IDeckReader
                 case RtClientTextbox:
                     hasText |= ReadTextbox(ppt, childBody, childEnd, slideBlocks, text);
                     break;
+
+                case RtShapeOptions:
+                case RtTertiaryShapeOptions:
+                    var wordArt = ReadWordArtText(ppt, childBody, childEnd);
+                    if (wordArt is not null)
+                    {
+                        Append(text, wordArt);
+                        hasText = true;
+                    }
+                    break;
             }
         }
 
@@ -409,6 +426,45 @@ public sealed class Ppt97Reader : IDeckReader
         }
 
         return found;
+    }
+
+    /// <summary>
+    /// Returns a WordArt shape's text from its property table, or null if it has none.
+    /// </summary>
+    /// <remarks>
+    /// The table is a run of six-byte entries (id + flags, value), one per property, the
+    /// count being the record's instance; complex properties' data follows the table in
+    /// entry order, the value giving its length.
+    /// </remarks>
+    private static string? ReadWordArtText(byte[] ppt, uint body, uint end)
+    {
+        var count = ReadU16(ppt, body - RecordHeaderSize) >> 4;
+        var complexData = body + (uint)(count * 6);
+        if (complexData > end)
+        {
+            return null;
+        }
+
+        for (var i = 0u; i < count; i++)
+        {
+            var entry = body + i * 6;
+            var id = ReadU16(ppt, entry);
+            var value = ReadU32(ppt, entry + 2);
+            var isComplex = (id & 0x8000) != 0;
+
+            if (isComplex && (id & 0x3FFF) == PropWordArtText &&
+                complexData + value <= end && value >= 2)
+            {
+                return DecodeUtf16(ppt, complexData, complexData + value).TrimEnd('\0');
+            }
+
+            if (isComplex)
+            {
+                complexData += value;
+            }
+        }
+
+        return null;
     }
 
     private static void Append(StringBuilder builder, string text)

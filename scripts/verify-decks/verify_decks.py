@@ -50,7 +50,7 @@ def words(text):
         if NAVIGATION.match(line.strip()):
             continue
         for w in re.findall(r"[^\W_]+", line.lower()):
-            if not w.isdigit() and w not in INTENTIONAL:
+            if not w.isdigit() and w not in INTENTIONAL and not re.fullmatch(r"continuare\d+", w):
                 out[w] += 1
     return out
 
@@ -62,13 +62,22 @@ def oracle_slides(pptx):
     rels = {r.get("Id"): r.get("Target") for r in ET.fromstring(z.read("ppt/_rels/presentation.xml.rels"))}
     pres = ET.fromstring(z.read("ppt/presentation.xml"))
     slides = []
-    for sid in pres.find(f"{P}sldIdLst") or []:
+    slide_list = pres.find(f"{P}sldIdLst")
+    for sid in (slide_list if slide_list is not None else []):
         target = rels[sid.get(f"{R}id")].lstrip("/")
         target = target if target.startswith("ppt/") else "ppt/" + target
         root = ET.fromstring(z.read(target))
         paras = []
         for p in root.iter(f"{A}p"):
-            paras.append("".join(t.text or "" for t in p.iter(f"{A}t")))
+            # <a:br/> is a line break inside a paragraph: without it the last word of
+            # one line glues onto the first word of the next ("tău" + "și").
+            parts = []
+            for child in p:
+                if child.tag == f"{A}br":
+                    parts.append("\n")
+                else:
+                    parts.extend(t.text or "" for t in child.iter(f"{A}t"))
+            paras.append("".join(parts))
         slides.append("\n".join(paras))
     return slides
 

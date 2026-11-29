@@ -125,4 +125,21 @@ public class DeckReaderTests
             text.Should().Contain("\n" + stanza);
         }
     }
+
+    /// <summary>WordArt keeps its text in the shape's properties, not in a text box.</summary>
+    [Theory]
+    [InlineData("Imnuri exploratori", "001.ppt", 0, "Imnul exploratorilor")]
+    [InlineData("Imnuri tineret", "021.PPT", 0, "Tu pentru mine")]
+    [InlineData("Imnuri tineret", "021.PPT", 7, "Amin")]
+    public void WordArt_text_is_read(string category, string file, int slide, string expected)
+    {
+        if (!HymnLibrary.IsAvailable)
+        {
+            return;   // see HymnLibrary.SkipReason
+        }
+
+        var deck = new DeckReader().Read(Path.Combine(HymnLibrary.ResoursePath!, category, "ppt", file));
+
+        deck.Slides[slide].Should().Contain(expected);
+    }
 }

@@ -354,6 +354,22 @@ public class HymnStructureParserTests
         hymn.Source.Should().Be(TitleSource.LegacyIndex);
     }
 
+    /// <summary>
+    /// companioni 1, exploratori 63 and licurici 1 open on the title alone, with no number.
+    /// Treated as lyrics, the title was projected a second time as stanza 1.
+    /// </summary>
+    [Fact]
+    public void A_title_slide_without_a_number_is_recognised_from_the_index()
+    {
+        var index = LegacyHymnIndex.Load(WriteIndex(1, "Iubirea Ta nemăsurată"));
+        var hymn = new HymnStructureParser(index).Parse(Deck("001.PPT",
+            "Iubirea Ta nemăsurată",
+            "1.Iubirea Ta nemăsurată\nLa răscruce stă mereu"));
+
+        hymn.Sections.Should().ContainSingle();
+        hymn.Notes.Should().NotContain(n => n.Contains("no title slide"));
+    }
+
     [Fact]
     public void Titles_from_the_index_are_normalised_too()
     {
