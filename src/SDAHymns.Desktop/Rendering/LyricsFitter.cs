@@ -1,0 +1,116 @@
+namespace SDAHymns.Desktop.Rendering;
+
+/// <summary>Measures how wide a single line of text is at a given font size.</summary>
+public interface ITextMeasurer
+{
+    double Width(string text, double fontSize);
+}
+
+/// <summary>One lyric slide as the fitter sees it: an optional caption and its lines.</summary>
+/// <param name="Caption">"1.", "Refren", "(continuare – 1)", or null when nothing is shown above.</param>
+/// <param name="Body">The lyrics, one hymn line per text line.</param>
+public sealed record SlideText(string? Caption, string Body);
+
+/// <param name="Width">Safe area width, in the slide canvas's pixels.</param>
+/// <param name="Height">Safe area height.</param>
+/// <param name="LineHeight">Line height as a multiple of the font size.</param>
+/// <param name="CaptionScale">Caption font size as a fraction of the lyrics' size.</param>
+/// <param name="CaptionGap">Space between caption and lyrics, in lyric ems.</param>
+/// <param name="MinSize">Below this the lyrics wrap instead of shrinking further.</param>
+/// <param name="MaxSize">Short hymns stop growing here.</param>
+public sealed record FitSettings(
+    double Width,
+    double Height,
+    double LineHeight = 1.3,
+    double CaptionScale = 0.5,
+    double CaptionGap = 0.35,
+    double MinSize = 40,
+    double MaxSize = 150);
+
+/// <param name="FontSize">The lyrics' font size for every slide of the hymn.</param>
+/// <param name="Wrap">True when even <see cref="FitSettings.MinSize"/> could not keep each hymn line on one line.</param>
+public sealed record FitResult(double FontSize, bool Wrap);
+
+/// <summary>
+/// Chooses how large lyrics are drawn so that they use the screen.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The display used to draw lyrics at a fixed size inside a box that could only shrink
+/// them, so a four-line stanza sat small in the middle of the projector with most of the
+/// screen empty. Now the size is the largest at which the text fits the safe area.
+/// </para>
+/// <para>
+/// One size per hymn, not per slide: the largest that every lyric slide of the hymn fits
+/// at. Sizing each slide on its own makes the text jump between stanza and refrain, which
+/// reads as a glitch from the pews. Hymn lines are meaningful breaks, so a line is never
+/// wrapped while it can be kept whole above <see cref="FitSettings.MinSize"/>.
+/// </para>
+/// </remarks>
+public static class LyricsFitter
+{
+    /// <summary>Text width scales linearly with size; measuring at 100 keeps the rounding small.</summary>
+    private const double ReferenceSize = 100;
+
+    /// <summary>Headroom for glyph overhang and rounding, so the widest line never clips.</summary>
+    private const double Safety = 0.97;
+
+    public static FitResult FitHymn(IEnumerable<SlideText> slides, FitSettings settings, ITextMeasurer measurer)
+    {
+        var best = settings.MaxSize;
+        var any = false;
+
+        foreach (var slide in slides)
+        {
+            var lines = Lines(slide.Body);
+            if (lines.Count == 0)
+            {
+                continue;
+            }
+
+            any = true;
+            var widestEms = lines.Max(line => measurer.Width(line, ReferenceSize)) / ReferenceSize;
+            var heightEms = lines.Count * settings.LineHeight;
+
+            if (!string.IsNullOrWhiteSpace(slide.Caption))
+            {
+                var captionEms = measurer.Width(slide.Caption, ReferenceSize) / ReferenceSize * settings.CaptionScale;
+                widestEms = Math.Max(widestEms, captionEms);
+                heightEms += settings.CaptionScale * settings.LineHeight + settings.CaptionGap;
+            }
+
+            var fits = Math.Min(settings.Width / widestEms, settings.Height / heightEms) * Safety;
+            best = Math.Min(best, fits);
+        }
+
+        if (!any)
+        {
+            return new FitResult(settings.MaxSize, false);
+        }
+
+        return best < settings.MinSize
+            ? new FitResult(settings.MinSize, true)
+            : new FitResult(Math.Floor(best), false);
+    }
+
+    /// <summary>
+    /// Size for a title slide: one line if it fits at <paramref name="minOneLine"/> or more,
+    /// otherwise wrapped at that size.
+    /// </summary>
+    public static FitResult FitTitle(string title, double width, double maxSize, double minOneLine, ITextMeasurer measurer)
+    {
+        var ems = measurer.Width(title, ReferenceSize) / ReferenceSize;
+        if (ems <= 0)
+        {
+            return new FitResult(maxSize, false);
+        }
+
+        var oneLine = Math.Min(maxSize, width / ems * Safety);
+        return oneLine >= minOneLine
+            ? new FitResult(Math.Floor(oneLine), false)
+            : new FitResult(minOneLine, true);
+    }
+
+    private static List<string> Lines(string body) =>
+        body.Split('\n').Select(line => line.TrimEnd()).Where(line => line.Length > 0).ToList();
+}

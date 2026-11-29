@@ -203,8 +203,10 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     public string DisplayWindowButtonLabel => IsDisplayWindowOpen ? "Hide Display" : "Show Display";
 
     // Display dimensions based on aspect ratio
-    public double DisplayWidth => IsAspectRatio43 ? 800 : 1920;
-    public double DisplayHeight => IsAspectRatio43 ? 600 : 1080;
+    // The slide canvas. 4:3 keeps the height of 16:9, so sizes and margins mean the same
+    // in both; it used to be 800x600, which made the same profile draw 2.4x larger in 4:3.
+    public double DisplayWidth => IsAspectRatio43 ? 1440 : 1920;
+    public double DisplayHeight => 1080;
 
     public string AspectRatioLabel => IsAspectRatio43 ? "4:3" : "16:9";
 

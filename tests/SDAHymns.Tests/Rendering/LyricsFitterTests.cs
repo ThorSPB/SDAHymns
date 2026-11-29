@@ -1,0 +1,123 @@
+using FluentAssertions;
+using SDAHymns.Desktop.Rendering;
+
+namespace SDAHymns.Tests.Rendering;
+
+public class LyricsFitterTests
+{
+    /// <summary>Every character half an em wide: enough to reason about fits by hand.</summary>
+    private sealed class HalfEm : ITextMeasurer
+    {
+        public double Width(string text, double fontSize) => text.Length * 0.5 * fontSize;
+    }
+
+    private static readonly ITextMeasurer Measure = new HalfEm();
+
+    private static FitSettings Area(double width = 1720, double height = 960) =>
+        new(width, height, LineHeight: 1.3, CaptionScale: 0.5, CaptionGap: 0.35, MinSize: 40, MaxSize: 150);
+
+    [Fact]
+    public void A_short_stanza_grows_well_past_the_old_fixed_size()
+    {
+        // 30-character lines: 1720 / (30 x 0.5) = 114.7 wide; 4 lines tall is no constraint.
+        var fit = LyricsFitter.FitHymn([new SlideText("1.", "123456789012345678901234567890\nline two\nline three\nline four")], Area(), Measure);
+
+        fit.FontSize.Should().BeGreaterThan(100, "the display used to draw this at 56");
+        fit.Wrap.Should().BeFalse();
+    }
+
+    [Fact]
+    public void The_widest_line_decides_when_the_slide_is_wide()
+    {
+        var fit = LyricsFitter.FitHymn([new SlideText(null, new string('x', 40))], Area(), Measure);
+
+        // 1720 / 20 = 86, less the 3% headroom.
+        fit.FontSize.Should().Be(Math.Floor(86 * 0.97));
+    }
+
+    [Fact]
+    public void The_line_count_decides_when_the_slide_is_tall()
+    {
+        var eight = string.Join("\n", Enumerable.Repeat("short", 8));
+        var fit = LyricsFitter.FitHymn([new SlideText(null, eight)], Area(), Measure);
+
+        // 960 / (8 x 1.3) = 92.3
+        fit.FontSize.Should().Be(Math.Floor(960 / (8 * 1.3) * 0.97));
+    }
+
+    /// <summary>One size for the whole hymn, so the text does not jump between slides.</summary>
+    [Fact]
+    public void Every_slide_of_a_hymn_gets_the_size_of_its_tightest_slide()
+    {
+        var shortRefrain = new SlideText("Refren", "Cântați");
+        var longStanza = new SlideText("1.", new string('x', 40));
+
+        var both = LyricsFitter.FitHymn([shortRefrain, longStanza], Area(), Measure);
+        var alone = LyricsFitter.FitHymn([longStanza], Area(), Measure);
+
+        both.FontSize.Should().Be(alone.FontSize);
+    }
+
+    [Fact]
+    public void A_caption_takes_its_share_of_the_height()
+    {
+        var body = string.Join("\n", Enumerable.Repeat("short", 6));
+        var without = LyricsFitter.FitHymn([new SlideText(null, body)], Area(), Measure);
+        var with = LyricsFitter.FitHymn([new SlideText("1.", body)], Area(), Measure);
+
+        with.FontSize.Should().BeLessThan(without.FontSize);
+    }
+
+    [Fact]
+    public void Two_short_lines_stop_at_the_maximum()
+    {
+        var fit = LyricsFitter.FitHymn([new SlideText(null, "Amin\nAmin")], Area(), Measure);
+
+        fit.FontSize.Should().Be(150);
+    }
+
+    [Fact]
+    public void A_line_too_long_even_at_the_minimum_wraps_instead()
+    {
+        var fit = LyricsFitter.FitHymn([new SlideText(null, new string('x', 200))], Area(), Measure);
+
+        fit.Should().Be(new FitResult(40, true));
+    }
+
+    [Fact]
+    public void A_4x3_canvas_fits_smaller_than_16x9_for_the_same_text()
+    {
+        var slide = new SlideText("1.", new string('x', 40));
+
+        var wide = LyricsFitter.FitHymn([slide], Area(1720, 960), Measure);
+        var square = LyricsFitter.FitHymn([slide], Area(1240, 960), Measure);
+
+        square.FontSize.Should().BeLessThan(wide.FontSize);
+    }
+
+    [Fact]
+    public void A_title_that_fits_on_one_line_stays_on_one_line()
+    {
+        var fit = LyricsFitter.FitTitle("24. Măriți pe Isus prin cântare", 1720, 120, 72, Measure);
+
+        fit.Wrap.Should().BeFalse();
+        fit.FontSize.Should().BeLessThanOrEqualTo(120);
+    }
+
+    [Fact]
+    public void A_long_title_wraps_rather_than_shrinking_past_the_floor()
+    {
+        var fit = LyricsFitter.FitTitle(new string('x', 90), 1720, 120, 72, Measure);
+
+        fit.Should().Be(new FitResult(72, true));
+    }
+
+    [Fact]
+    public void Blank_lines_do_not_count_as_lines()
+    {
+        var spaced = LyricsFitter.FitHymn([new SlideText(null, "a\n\n\nb")], Area(), Measure);
+        var tight = LyricsFitter.FitHymn([new SlideText(null, "a\nb")], Area(), Measure);
+
+        spaced.Should().Be(tight);
+    }
+}
