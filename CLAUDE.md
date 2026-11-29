@@ -6,6 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 SDAHymns is a modern, cross-platform desktop application for displaying hymns in church services, built for the Romanian Seventh Day Adventist Church. This is a **complete rewrite from scratch** of a legacy application, focusing on improved UX, streaming optimization, and automation capabilities.
 
+## Product rules
+
+- The default projection must look like the PowerPoint decks (Georgia, left-aligned, inline stanza number,
+  gold title); any other look is a preset or setting, never the default (D2).
+- New features are opt-in: the default experience stays as simple as today (D2).
+- The show ends like PowerPoint: end slide, then the next press closes the display; Blank is separate (D3).
+- Romanian is the default UI language; every user-facing string goes through the string table (D4).
+- Deck parsing changes are judged by `scripts/verify-decks/` against LibreOffice, never by a second reader of our own (D1).
+
 ## Spec-Driven Development
 
 This project follows a **specification-driven approach** to manage complexity across multiple development sessions:
