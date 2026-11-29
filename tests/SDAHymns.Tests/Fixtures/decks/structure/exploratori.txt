@@ -849,7 +849,7 @@ note: 3 refrain slide(s) identified by repetition, not by a label
 --- 1 Refrain (by repetition)
 Ne grăbim acum, la acest sfârșit de drum,
 Intrăm în Noul Canaan!
---- 2 Verse 1
+--- 2 Verse 1 +same-slide
 Suntem conduși prin stâlp de foc și nor
 De Dumnezeul nostru, viteaz biruitor!
 El e cu noi devreme și târziu,
@@ -857,7 +857,7 @@ Ne poartă pașii prin pustiu.
 --- 3 Refrain (by repetition)
 Ne grăbim acum, la acest sfârșit de drum,
 Intrăm în Noul Canaan!
---- 4 Verse 2
+--- 4 Verse 2 +same-slide
 Am învățat credința din trecut,
 Și ne-avântăm 'nainte spre noul început!
 Aproape-acasă, iată,ne simțim
@@ -865,7 +865,7 @@ Aproape-acasă, iată,ne simțim
 --- 5 Refrain (by repetition)
 Ne grăbim acum, la acest sfârșit de drum,
 Intrăm în Noul Canaan!
---- 6 Verse 3
+--- 6 Verse 3 +same-slide
 Veniți cu noi, prieteni, într-un gând,
 Veniți, căci ne așteaptă un înnoit pământ!
 Cântați cu toții imnul triumfal:

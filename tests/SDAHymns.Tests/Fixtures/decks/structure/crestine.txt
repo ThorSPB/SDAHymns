@@ -518,7 +518,7 @@ Tresăltați în cântece de bucurie,
 Lăudați-I Numele minunat!
 Ca un bun Păstor pe toți ai Săi conduce,
 Cu toiagu-i mângâie ne-ncetat.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Preamăriți-I dragostea Sa fără pată,
 Slavă, slavă Celui ce ne-a salvat!
 --- 3 Verse 2
@@ -528,7 +528,7 @@ Cei salvați în veci Îi aduc osanale,
 Căci din moarte Domnul i-a mântuit.
 Tari în adevăr, mergem cântând pe cale
 Cu Isus, Păstorul cel minunat.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Preamăriți-I dragostea Sa fără pată,
 Slavă, slavă Celui ce ne-a salvat!
 --- 5 Verse 3
@@ -538,7 +538,7 @@ Cel ce este Rege în toată zidirea
 Să domnească-n inima tuturor!
 Vezi, pe albul nor, gloria Lui regească,
 El e-al nostru Preot și Împărat!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Preamăriți-I dragostea Sa fără pată,
 Slavă, slavă Celui ce ne-a salvat!
 ### 021.PPT | #21 | Un imn de slavă | title-from=LegacyIndex
@@ -632,7 +632,7 @@ Măriți pe Isus prin cântare,
 Slăviți-L cu toții în cor,
 Cântați toți iubirea-I cea mare
 Și brațul cel sfânt, salvator!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Cântați, 'nălțați,
 Cântați acest Nume frumos!
 Cântați, 'nălțați,'
@@ -642,7 +642,7 @@ Suntem toți zidiți de-a Sa mână,
 Tot El ne-a ales ca popor,
 La apa vieții ne mână Isus,
 Bunul nostru Păstor
---- 4 Refrain
+--- 4 Refrain +same-slide
 Cântați, 'nălțați,
 Cântați acest Nume frumos!
 Cântați, 'nălțați,'
@@ -652,7 +652,7 @@ Cu toți să-I cântăm iar și iar,
 Căci El pentru noi suferi
 Ca, prin astă viață amară,
 Să trecem cu El zi de zi!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Cântați, 'nălțați,
 Cântați acest Nume frumos!
 Cântați, 'nălțați,'
@@ -662,7 +662,7 @@ Cântați iarăși cu bucurie,
 Să tremure sala-n cântat
 Ca lumea întreagă să știe:
 Isus ne-a iubit, ne-a salvat!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Cântați, 'nălțați,
 Cântați acest Nume frumos!
 Cântați, 'nălțați,'
@@ -672,7 +672,7 @@ O, Doamne, primește cântarea,
 Ce veseli noi toți Ți-o 'nălțăm,
 Tu singur, doar Tu ni-ești scăparea,
 În Tine de-acum noi sperăm!
---- 10 Refrain
+--- 10 Refrain +same-slide
 Cântați, 'nălțați,
 Cântați acest Nume frumos!
 Cântați, 'nălțați,'
@@ -874,7 +874,7 @@ Spre Cel din slăvi înalț a mea cântare,
 Spre-al meu Părinte bun și iubitor,
 Căci El a pus pământului hotare
 Și pe Isus mi-a dat ca Salvator!
---- 2 Refrain
+--- 2 Refrain +same-slide
 De-aceea-Ți cânt, divin Mântuitor:
 Ce mare ești! Ce mare ești!
 Tu ești al meu Părinte iubitor!
@@ -884,7 +884,7 @@ Când mă zbăteam și nu găseam salvare,
 Când totul se pierdea-n întunecimi
 Și, când cel rău cerca să mă doboare,
 M-a întărit Isus, din înălțimi!
---- 4 Refrain
+--- 4 Refrain +same-slide
 De-aceea-Ți cânt, divin Mântuitor:
 Ce mare ești! Ce mare ești!
 Tu ești al meu Părinte iubitor!
@@ -894,7 +894,7 @@ Lumina Sa din slăvile senine
 Mi-a răsărit pe drumul spre Calvar...
 Aici S-a dat ca jertfă pentru mine
 Și mi-a adus iertarea Lui în dar.
---- 6 Refrain
+--- 6 Refrain +same-slide
 De-aceea-Ți cânt, divin Mântuitor:
 Ce mare ești! Ce mare ești!
 Tu ești al meu Părinte iubitor!
@@ -904,7 +904,7 @@ Când va veni în ziua Lui cea mare
 Mă va lua în slăvile cerești;
 De-abia aștept să strig cu voce tare:
 ,,Isuse-al meu, ce bun și mare ești!"
---- 8 Refrain
+--- 8 Refrain +same-slide
 De-aceea-Ți cânt, divin Mântuitor:
 Ce mare ești! Ce mare ești!
 Tu ești al meu Părinte iubitor!
@@ -1170,7 +1170,7 @@ Mărim pe Cel sfânt,
 Căci pe Fiul ne-a dat,
 De-a murit pentru noi
 Și ca Domn a-nviat!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Aleluia-I dăm mărire!
 Aleluia! Amin!
 Aleluia-I dăm mărire!
@@ -1180,7 +1180,7 @@ Pe Tatăl mărim
 Pentru Spiritul Sfânt!
 Spre Isus și spre cer
 El ne-ndreaptă-orice gând.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Aleluia-I dăm mărire!
 Aleluia! Amin!
 Aleluia-I dăm mărire!
@@ -1190,7 +1190,7 @@ Mărire-nchinări
 Pentru veci Ți-am jertfit,
 Ție, blândule Miel,
 Căci Tu ne-ai mântuit!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Aleluia-I dăm mărire!
 Aleluia! Amin!
 Aleluia-I dăm mărire!
@@ -1490,7 +1490,7 @@ O, vino, scump Isuse
 Și umple-mi inima,
 Și gândul meu spre Tine
 În veci se va 'nălța!
---- 2 Refrain
+--- 2 Refrain +same-slide
 'Naintea slavei Tale
 Îmi plec ființa mea,
 Căci Tu ești Creatorul,
@@ -1500,7 +1500,7 @@ Tot lucrul mâinii Tale
 E-așa de minunat
 Și vrednic al Tău Nume
 Să fie înălțat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 'Naintea slavei Tale
 Îmi plec ființa mea,
 Căci Tu ești Creatorul,
@@ -1510,7 +1510,7 @@ Iar eu, zidirea Ta!
 De om și Dumnezeu,
 De-aceea, cu tot cerul,
 Genunchii-mi plec și eu!
---- 6 Refrain
+--- 6 Refrain +same-slide
 'Naintea slavei Tale
 Îmi plec ființa mea,
 Căci Tu ești Creatorul,
@@ -1682,7 +1682,7 @@ Un Nume, ca al nimănui,
 E Domnul meu iubit!
 Îmi e de-ajuns iubirea Lui,
 Prin care m-a găsit.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Nici sus în cer, nici pe pământ
 Nu știu, mai minunat,
 Decât că Domnul a murit,
@@ -1692,7 +1692,7 @@ De ce privirea mi-aș opri
 Pe tot ce-i trecător,
 Când știu că voi vedea, curând,
 Pe-al meu Mântuitor?
---- 4 Refrain
+--- 4 Refrain +same-slide
 Nici sus în cer, nici pe pământ
 Nu știu, mai minunat,
 Decât că Domnul a murit,
@@ -1702,7 +1702,7 @@ Vrăjmașii-s mulți pe drumul greu,
 Dar nu mă tem de ei,
 Destul să știu că El, mereu,
 Veghează pașii mei.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Nici sus în cer, nici pe pământ
 Nu știu, mai minunat,
 Decât că Domnul a murit,
@@ -1712,7 +1712,7 @@ Prin toate, câte zilnic pier,
 Chiar dacă trec, plângând,
 Un loc de-odihnă am în cer
 Și-l voi primi curând!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Nici sus în cer, nici pe pământ
 Nu știu, mai minunat,
 Decât că Domnul a murit,
@@ -1723,7 +1723,7 @@ Clădim pe o Stâncă de mult preț,
 Isus, piatra unghiulară,
 Furtuni și cutremur și-orice vreți
 Nicicând nu ne doboară!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Noi clădim pe Isus, noi clădim pe Isus,
 Clădim pe Isus, Stânca de mult preț,
 Temei pus de profeți!
@@ -1732,7 +1732,7 @@ Nebuni sunt toți care pe nisip
 Clădesc, și-s robiți plăcerii,
 Și-n loc să se-ncreadă în Isus
 Se-nchină lor și-averii...
---- 4 Refrain
+--- 4 Refrain +same-slide
 Noi clădim pe Isus, noi clădim pe Isus,
 Clădim pe Isus, Stânca de mult preț,
 Temei pus de profeți!
@@ -1741,7 +1741,7 @@ Veniți de clădiți pe adevăr,
 Pe Stânca de neclintire,
 Și puneți de-acum un bun temei
 Credinței-n mântuire!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Noi clădim pe Isus, noi clădim pe Isus,
 Clădim pe Isus, Stânca de mult preț,
 Temei pus de profeți!
@@ -1835,7 +1835,7 @@ Salvator e Isus!
 --- 1 Verse 1
 Domnu-i iubirea ce mântuiește,
 Domnu-i iubirea, El m-a iubit!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Deci voi cânta iarăși:
 Domnu-i iubirea,
 Domnu-i iubirea,
@@ -1843,7 +1843,7 @@ El m-a iubit!
 --- 3 Verse 2
 Zăceam în lanțul nelegiuirii,
 Fără speranță, făr' ajutor...
---- 4 Refrain
+--- 4 Refrain +same-slide
 Deci voi cânta iarăși:
 Domnu-i iubirea,
 Domnu-i iubirea,
@@ -1851,7 +1851,7 @@ El m-a iubit!
 --- 5 Verse 3
 Mi-a dat pe Fiul, Fiu al măririi,
 Mi-a dat pe Fiul ca Salvator!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Deci voi cânta iarăși:
 Domnu-i iubirea,
 Domnu-i iubirea,
@@ -1859,7 +1859,7 @@ El m-a iubit!
 --- 7 Verse 4
 Prin Evanghelie El tot mă cheamă,
 Prin al Său sânge să fiu spălat!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Deci voi cânta iarăși:
 Domnu-i iubirea,
 Domnu-i iubirea,
@@ -1887,7 +1887,7 @@ Cine, ca Isus, mai poate
 Să mă facă fericit?
 Domnul este-al meu în toate,
 El pe mine m-a iubit!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Drag îmi e Isus pe lume,
 Mai de preț ca viața mea!
 Dintre mii și mii de nume,
@@ -1897,7 +1897,7 @@ Ce risipă de iubire
 El trimite an de an,
 Mai presus de nemurire,
 Mai adânc ca un ocean!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Drag îmi e Isus pe lume,
 Mai de preț ca viața mea!
 Dintre mii și mii de nume,
@@ -1907,7 +1907,7 @@ El îmi satură trăirea,
 El e plin de tot ce-i bun,
 Brațul Său e mântuirea,
 El mi-e totul, pot să spun!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Drag îmi e Isus pe lume,
 Mai de preț ca viața mea!
 Dintre mii și mii de nume,
@@ -1917,7 +1917,7 @@ O, ce mare bucurie
 Pe Isus să-L pot vedea
 Și întreaga veșnicie
 Să slăvesc iubirea Sa!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Drag îmi e Isus pe lume,
 Mai de preț ca viața mea!
 Dintre mii și mii de nume,
@@ -2054,7 +2054,7 @@ O, Isus, ce dulce Nume,
 Liniștind orice dureri,
 Ne dă pace, bucurie,
 Celor slabi le dă puteri!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Dulce e, mângâios,
 Numele Isus Hristos!
 Dulce e, mângâios,
@@ -2064,7 +2064,7 @@ Deci porniți cu-Isus 'nainte,
 Nu vă temeți de nimic!
 Birui-veți totdeauna,
 Cu El, orice inamic.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Dulce e, mângâios,
 Numele Isus Hristos!
 Dulce e, mângâios,
@@ -2074,7 +2074,7 @@ O, Isus, cuvânt scump nouă,
 Cât ne faci de fericiți!
 Pacea Ta gustăm de-acuma
 Știind că suntem mântuiți.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Dulce e, mângâios,
 Numele Isus Hristos!
 Dulce e, mângâios,
@@ -2084,7 +2084,7 @@ Deci cântați lui-Isus întruna,
 Dați de veste orișicui
 Bucuria că El vine,
 Ca să-Și ia cu El pe-ai Lui.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Dulce e, mângâios,
 Numele Isus Hristos!
 Dulce e, mângâios,
@@ -2095,7 +2095,7 @@ Nu-i decât un singur Nume
 Ce mă poate mântui;
 El e rostul meu prin lume,
 În dureri și bucurii...
---- 2 Refrain
+--- 2 Refrain +same-slide
 E Isus, e Salvatorul,
 E Isus, e Domnul meu!
 Pe pământ și sus, în ceruri,
@@ -2105,7 +2105,7 @@ N-am decât un singur Frate
 Ce m-ajută când mi-e greu,
 Mi se-arată de departe,
 Cu iubire-n drumul meu...
---- 4 Refrain
+--- 4 Refrain +same-slide
 E Isus, e Salvatorul,
 E Isus, e Domnul meu!
 Pe pământ și sus, în ceruri,
@@ -2115,7 +2115,7 @@ Doar o singură speranță
 Mă înalță pân' la cer,
 Ca o veste despre viață
 Peste toate câte pier...
---- 6 Refrain
+--- 6 Refrain +same-slide
 E Isus, e Salvatorul,
 E Isus, e Domnul meu!
 Pe pământ și sus, în ceruri,
@@ -2280,7 +2280,7 @@ Mai sus de cerul înstelat
 Am un Prieten minunat:
 E Domnul, Fiu de Dumnezeu,
 Isus cel scump, El este-al meu!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Știu că e-al meu, căci m-a iubit,
 Cu mine e necontenit,
 E-atâta slavă-n jurul Său,
@@ -2290,7 +2290,7 @@ E-al meu căci S-a crucificat,
 M-a mântuit, m-a liberat,
 Deci bucuros mă-nchin mereu
 Și-s fericit că El e-al meu!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Știu că e-al meu, căci m-a iubit,
 Cu mine e necontenit,
 E-atâta slavă-n jurul Său,
@@ -2300,7 +2300,7 @@ Dar Cel slăvit, Isus, e-al meu!
 Și nu va mai pleca defel;
 Ca vița în butucul său,
 Eu sunt în El, și El e-al meu!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Știu că e-al meu, căci m-a iubit,
 Cu mine e necontenit,
 E-atâta slavă-n jurul Său,
@@ -2310,7 +2310,7 @@ Dar Cel slăvit, Isus, e-al meu!
 Mărirea-I toată voi privi
 Și-oi zice, strâns la pieptul Său:
 Acum, pe veci, Isus e-al meu!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Știu că e-al meu, căci m-a iubit,
 Cu mine e necontenit,
 E-atâta slavă-n jurul Său,
@@ -2408,7 +2408,7 @@ Vreau să fiu în veci cu Domnul,
 Cu Isus cel adorat,
 Numai El a fost și mi-este
 Bun Prieten, minunat.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Cu Isus, cu Isus,
 Tot mereu cu Isus!
 Numai El a fost și mi-este
@@ -2418,7 +2418,7 @@ Nu doresc a lumii faimă,
 Nu mă rog să fiu bogat;
 Bucuros trudesc și sufăr,
 Doar să fiu de El legat.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Cu Isus, cu Isus,
 Tot mereu cu Isus!
 Numai El a fost și mi-este
@@ -2428,7 +2428,7 @@ Am o singură dorință
 Și aceasta doar Îi cer:
 După-o viață de credință,
 Cu Isus să fiu în cer.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Cu Isus, cu Isus,
 Tot mereu cu Isus!
 Numai El a fost și mi-este
@@ -2464,7 +2464,7 @@ Isus, ce mult Tu m-ai iubit,
 Mai mult decât orice!
 De când ești Tu Păstorul meu,
 Ce pace-n suflet e!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ferice sunt că am aflat
 Ce mult Tu m-ai iubit!
 Când Tu de orice m-ai iertat,
@@ -2474,7 +2474,7 @@ Iubit-am viața pe pământ,
 De Tine n-am știut,
 Dar când cel rău m-a rătăcit,
 Atunci Te-am cunoscut.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ferice sunt că am aflat
 Ce mult Tu m-ai iubit!
 Când Tu de orice m-ai iertat,
@@ -2484,7 +2484,7 @@ O, Doamne, fii cu mine-acum,
 Și-mi dă odihna Ta!
 Iubirea Ta de n-aș avea
 Distrus eu m-aș afla!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ferice sunt că am aflat
 Ce mult Tu m-ai iubit!
 Când Tu de orice m-ai iertat,
@@ -2494,7 +2494,7 @@ Isuse, eu cu Tine-aș vrea
 În veci să locuiesc,
 Și pacea Ta și-al Tău cămin,
 Acestea le doresc!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Ferice sunt că am aflat
 Ce mult Tu m-ai iubit!
 Când Tu de orice m-ai iertat,
@@ -2629,7 +2629,7 @@ Azi avem Mântuitor,
 Bucurați-vă popoare!
 Să cântăm și noi în cor:
 Azi avem salvare!
---- 2 Verse 1
+--- 2 Verse 1 +same-slide
 Într-o iesle S-a născut
 Copilașul mult dorit,
 Dar puțini L-au cunoscut,
@@ -2639,7 +2639,7 @@ Azi avem Mântuitor,
 Bucurați-vă popoare!
 Să cântăm și noi în cor:
 Azi avem salvare!
---- 4 Verse 2
+--- 4 Verse 2 +same-slide
 Ceru-ntreg a părăsit
 Pentru noi, cei vinovați,
 Pentru noi S-a umilit,
@@ -2649,7 +2649,7 @@ Azi avem Mântuitor,
 Bucurați-vă popoare!
 Să cântăm și noi în cor:
 Azi avem salvare!
---- 6 Verse 3
+--- 6 Verse 3 +same-slide
 E Isus cel așteptat,
 Dumnezeu Emanuel;
 Și păstorii au cântat,
@@ -2723,7 +2723,7 @@ Prunc umil ni S-a născut
 Într-o iesle!
 Mântuire am avut,
 Bună veste.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Cor de îngeri cântă:
 ,,Bucurie sfântă,
 S-a născut Mesia!"
@@ -2732,7 +2732,7 @@ Voie bună pe pământ,
 Aleluia!
 S-a născut Copilul sfânt,
 Aleluia!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Cor de îngeri cântă:
 ,,Bucurie sfântă,
 S-a născut Mesia!"
@@ -2741,7 +2741,7 @@ Mii de îngeri au cântat
 Bucuria,
 Până lumea L-a aflat
 Pe Mesia!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Cor de îngeri cântă:
 ,,Bucurie sfântă,
 S-a născut Mesia!"
@@ -2750,7 +2750,7 @@ De la iesle nu plecăm
 Niciodată,
 Pruncului ne închinăm
 Viața toată.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Cor de îngeri cântă:
 ,,Bucurie sfântă,
 S-a născut Mesia!"
@@ -3129,7 +3129,7 @@ Isus, al vieții mele Domn,
 Spune-mi iubirea Ta!
 Coroana Ta de spini s-o văd,
 Du-mă la Golgota!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ah, Doamne, toată viața mea
 Nu voi uita iubirea Ta!
 Vreau să mă duci la Ghetsemani!
@@ -3139,7 +3139,7 @@ Condu-mă la mormântul Tău,
 Unde ai Tăi plângeau...
 Acolo unde îngeri sfinți
 Pe Tine Te păzeau!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ah, Doamne, toată viața mea
 Nu voi uita iubirea Ta!
 Vreau să mă duci la Ghetsemani!
@@ -3149,7 +3149,7 @@ Ca și Maria, vreau și eu
 Să văd mormântul gol;
 Și, plin de Duhul Sfânt, să fiu
 Al mântuirii sol!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ah, Doamne, toată viața mea
 Nu voi uita iubirea Ta!
 Vreau să mă duci la Ghetsemani!
@@ -3159,7 +3159,7 @@ Ajută-mă să port și eu
 Crucea ce-o am de dus,
 Urmând mereu pe calea Ta,
 Să nu Te uit, Isus!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Ah, Doamne, toată viața mea
 Nu voi uita iubirea Ta!
 Vreau să mă duci la Ghetsemani!
@@ -3170,7 +3170,7 @@ Doamne, lângă crucea Ta,
 Ține-mă aproape,
 Sufletul, cu dor, din ea
 Vreau să mi se-adape!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Crucea Ta, crucea Ta
 Doamne-aș vrea să fie
 Slava și speranța mea,
@@ -3180,7 +3180,7 @@ Lângă cruce, am aflat
 Trepte de credință;
 Sufletul mi s-a 'nălțat
 Peste suferință!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Crucea Ta, crucea Ta
 Doamne-aș vrea să fie
 Slava și speranța mea,
@@ -3190,7 +3190,7 @@ Lângă cruce, chipul Tău
 Iubitor m-așteaptă!
 Cât aș vrea să-l port și eu
 În cuvânt și faptă!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Crucea Ta, crucea Ta
 Doamne-aș vrea să fie
 Slava și speranța mea,
@@ -3200,7 +3200,7 @@ Lângă crucea Ta, privesc
 Lacrimi mari de sânge
 Și aud cum îmi șoptesc:
 "Dragostea învinge!"
---- 8 Refrain
+--- 8 Refrain +same-slide
 Crucea Ta, crucea Ta
 Doamne-aș vrea să fie
 Slava și speranța mea,
@@ -3331,7 +3331,7 @@ Isus ne atrage spre crucea Sa,
 La jertfa Lui să ne gândim!
 De-am înțeles cât de mare-i ea,
 O scumpă comoară atunci găsim!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Să privim spre Golgota,
 Mângâiere ne va da!
 Viață, viață vom avea
@@ -3342,7 +3342,7 @@ spre-al Său Cuvânt:
 Plin e de dulci făgăduinți;
 Una nu cade jos la pământ,
 De crezi și de 'nalți rugăciuni fierbinți.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Să privim spre Golgota,
 Mângâiere ne va da!
 Viață, viață vom avea
@@ -3352,7 +3352,7 @@ Privește mereu la Isus Hristos:
 El este scut ocrotitor!
 În lupte grele e credincios,
 Isus cu-al Său har îți dă ajutor!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Să privim spre Golgota,
 Mângâiere ne va da!
 Viață, viață vom avea
@@ -3363,7 +3363,7 @@ Când ești apăsat de durere
 Și nici o lumină nu vezi,
 Întoarce-ți privirea spre Domnul,
 S-asculți, să-mplinești și să crezi!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Nu privi niciodată
 Decât crucea Lui pe Calvar,
 În lumina ei minunată,
@@ -3373,7 +3373,7 @@ Citește Scriptura Golgotei
 Cu sfintele ei mângâieri,
 Iubirea mai tare ca moartea
 E singura cale spre cer...
---- 4 Refrain
+--- 4 Refrain +same-slide
 Nu privi niciodată
 Decât crucea Lui pe Calvar,
 În lumina ei minunată,
@@ -3383,7 +3383,7 @@ Pământul și cerul vor trece
 Luate de ultimul vânt,
 Doar dragostea Lui va rămâne!
 S-o știe întregul pământ!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Nu privi niciodată
 Decât crucea Lui pe Calvar,
 În lumina ei minunată,
@@ -3422,7 +3422,7 @@ Vestiți cum Domnu-a pătimit
 Pe cruce pentru noi,
 Și cât de mult El ne-a iubit
 Dând viața Sa apoi!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Domnul ne iubi,
 Pentru noi muri,
 Prin viața Sa a răscumpărat
@@ -3432,7 +3432,7 @@ E oare drept să stea Isus
 Pe cruce-n locul tău,
 Să-ndure chinuri de nespus,
 Slăvitul Dumnezeu?
---- 4 Refrain
+--- 4 Refrain +same-slide
 Domnul ne iubi,
 Pentru noi muri,
 Prin viața Sa a răscumpărat
@@ -3442,7 +3442,7 @@ Am înțeles că harul Său
 E tot ce ne-a salvat;
 Cu viața Lui de Dumnezeu
 În viață ne-a-mbrăcat.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Domnul ne iubi,
 Pentru noi muri,
 Prin viața Sa a răscumpărat
@@ -3452,7 +3452,7 @@ Aș vrea pe-o stâncă de granit
 Să fie-n veci săpat:
 Ce mare preț a fost plătit
 S-ajung răscumpărat!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Domnul ne iubi,
 Pentru noi muri,
 Prin viața Sa a răscumpărat
@@ -4075,7 +4075,7 @@ Dați-ne-n mână Biblia cea sfântă,
 Ea ne mângâie în orice nevoi,
 Nimeni nu poate stinge-a ei lumină,
 De când Isus murit-a pentru noi!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Dați-mi lumina din Scriptura Sfântă,
 Dați-ne al ei vers melodios,
 Legea, Profeții și-ntreaga Scriptură
@@ -4085,7 +4085,7 @@ Dați-ne-n mână Biblia cea sfântă,
 Prin care Domnul ne-a făgăduit
 Că El va stinge tot ce ne frământă,
 Tot ce-amărăște-un suflet obidit!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Dați-mi lumina din Scriptura Sfântă,
 Dați-ne al ei vers melodios,
 Legea, Profeții și-ntreaga Scriptură
@@ -4095,7 +4095,7 @@ Dați-mi Scriptura, ea ne protejează
 Contra vrăjmașului înverșunat,
 Veșnic în versu-i adevăr tronează
 Și-o Lege ce nicicând nu s-a schimbat!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Dați-mi lumina din Scriptura Sfântă,
 Dați-ne al ei vers melodios,
 Legea, Profeții și-ntreaga Scriptură
@@ -4105,7 +4105,7 @@ Dați-mi Scriptura, călăuza vieții,
 Ea ne conduce la orașul sfânt,
 Ea ne susține flacăra credinței
 Că pe Isus Îl vom vedea curând!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Dați-mi lumina din Scriptura Sfântă,
 Dați-ne al ei vers melodios,
 Legea, Profeții și-ntreaga Scriptură
@@ -4142,7 +4142,7 @@ Caută-n Scriptură, sfânta Scriptură,
 Să afli viața în Hristos,
 În ea stă dreapta-nvățătură,
 Tot ce e-n ea e de folos!
---- 2 Refrain
+--- 2 Refrain +same-slide
 "Caută-n Scriptură", Domnul zice,
 Te roagă Lui, cum El ți-a spus;
 Numai de-acela e ferice
@@ -4152,7 +4152,7 @@ Caută-n Scriptură, sfânta Scriptură
 Și drumul mântuirii-l ia,
 Ferește orice cotitură,
 Urmează calea spusă-n ea!
---- 4 Refrain
+--- 4 Refrain +same-slide
 "Caută-n Scriptură", Domnul zice,
 Te roagă Lui, cum El ți-a spus;
 Numai de-acela e ferice
@@ -4162,7 +4162,7 @@ Caută-n Scriptură, sfânta Scriptură
 Dar fă și altor cunoscut
 Că-n ea stă dreapta-nvățătură,
 Ea spune tot ce-i de făcut!
---- 6 Refrain
+--- 6 Refrain +same-slide
 "Caută-n Scriptură", Domnul zice,
 Te roagă Lui, cum El ți-a spus;
 Numai de-acela e ferice
@@ -4666,7 +4666,7 @@ Mai e har și pentru mine,
 Când atâta-s de căzut?
 Simt regret adânc în suflet
 Fiindcă mult m-am abătut.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Doamne, spală-mă curat
 De grozavul meu păcat!
 --- 3 Verse 2
@@ -4674,7 +4674,7 @@ Da, am meritat pedeapsa,
 Moartea chiar e plata mea...
 De ocara ce m-apasă
 Cine mă va libera?
---- 4 Refrain
+--- 4 Refrain +same-slide
 Doamne, spală-mă curat
 De grozavul meu păcat!
 --- 5 Verse 3
@@ -4682,7 +4682,7 @@ Cu povara-mi de păcate,
 Doamne, nu mă lepăda,
 Lasă-mă să vin la Tine,
 Numai Tu mă poți salva!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Doamne, spală-mă curat
 De grozavul meu păcat!
 ### 173.PPT | #173 | Stânca mântuirii | title-from=LegacyIndex
@@ -4793,7 +4793,7 @@ Eram pierdut de Tatăl meu,
 Rătăcit, străin...
 Destul de-acum cu tot ce-i rău,
 Azi acasă vin!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Iată, vin! Iată, vin
 Ca un peregrin;
 Deschide-Ți brațul iubitor!
@@ -4803,7 +4803,7 @@ Atâția ani Te-am părăsit,
 Tatăl meu divin!
 Amarnic plâng ce-am risipit...
 Azi la Tine vin!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Iată, vin! Iată, vin
 Ca un peregrin;
 Deschide-Ți brațul iubitor!
@@ -4813,7 +4813,7 @@ De vraja lumii istovit
 Și sătul de chin,
 Mi-e dor de Cel ce m-a iubit,
 Eu acasă vin!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Iată, vin! Iată, vin
 Ca un peregrin;
 Deschide-Ți brațul iubitor!
@@ -4823,7 +4823,7 @@ De vrei să ierți păcatul meu,
 Spală-mă deplin!
 Primește-mă ca rob al Tău!
 Doamne, iată, vin!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Iată, vin! Iată, vin
 Ca un peregrin;
 Deschide-Ți brațul iubitor!
@@ -5003,7 +5003,7 @@ Nu mă trece cu vederea,
 O, Isus Hristos,
 Tu ești Cel ce scapi de moarte
 Pe cel păcătos.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Doamne, Doamne,
 Pleacă-Ți fața Ta,
 Nu mă trece cu vederea,
@@ -5013,7 +5013,7 @@ Vina mea la tronul milei
 Ți-o mărturisesc,
 Pe genunchi plecat în rugă
 Pacea să-mi găsesc!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Doamne, Doamne,
 Pleacă-Ți fața Ta,
 Nu mă trece cu vederea,
@@ -5023,7 +5023,7 @@ Cu întreaga mea povară
 Vin la crucea Ta,
 În puterea milei Tale
 Pun speranța mea!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Doamne, Doamne,
 Pleacă-Ți fața Ta,
 Nu mă trece cu vederea,
@@ -5033,7 +5033,7 @@ Sfânt izvor al mângâierii,
 Sânge prețios,
 Spală-mi tot ce nu-i pe voia
 Lui Isus Hristos!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Doamne, Doamne,
 Pleacă-Ți fața Ta,
 Nu mă trece cu vederea,
@@ -5044,7 +5044,7 @@ La-a Ta chemare vin,
 'Naintea Ta pășesc
 Și-n sângele ce-odată-a curs
 Vreau să mă mântuiesc.
---- 2 Refrain
+--- 2 Refrain +same-slide
 La Tine vin cu drag,
 Mântuitor iubit,
 Mă spală-n sângele-Ți ce-a curs
@@ -5054,7 +5054,7 @@ Eu sunt așa sărac...
 Tu totul vrei să-mi fii,
 În sângele-Ți de-orice păcat
 Vrei a mă curăți!
---- 4 Refrain
+--- 4 Refrain +same-slide
 La Tine vin cu drag,
 Mântuitor iubit,
 Mă spală-n sângele-Ți ce-a curs
@@ -5064,7 +5064,7 @@ Cuvântul Tău mi-ai dat
 Și pace mi-ai promis;
 Atâtea bucurii cerești
 Ca parte Tu mi-ai scris...
---- 6 Refrain
+--- 6 Refrain +same-slide
 La Tine vin cu drag,
 Mântuitor iubit,
 Mă spală-n sângele-Ți ce-a curs
@@ -5074,7 +5074,7 @@ Isuse, fii mărit,
 Lucrarea Ți-ai sfârșit,
 Prin darul sângelui vărsat
 Pe noi ne-ai mântuit!
---- 8 Refrain
+--- 8 Refrain +same-slide
 La Tine vin cu drag,
 Mântuitor iubit,
 Mă spală-n sângele-Ți ce-a curs
@@ -5183,7 +5183,7 @@ Al rugăciunii timp frumos,
 O, cât îmi e de drag!
 Atunci m-apropii de Hristos
 Pe-al veșniciei prag.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ce frumos, cu glas divin
 Domnul zice: "Iată vin!
 Ruga ta Eu vreau să-ascult,
@@ -5193,7 +5193,7 @@ Oricât de greu e-al vieții mers,
 Isus mă va-ajuta,
 Prin har, păcatul mi l-a șters,
 Murind pe Golgota.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ce frumos, cu glas divin
 Domnul zice: "Iată vin!
 Ruga ta Eu vreau să-ascult,
@@ -5203,7 +5203,7 @@ O, cât de mult mă-nveselesc,
 Rugându-mă voios,
 Căci inima mi-o primenesc
 Spre slava lui Hristos!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ce frumos, cu glas divin
 Domnul zice: "Iată vin!
 Ruga ta Eu vreau să-ascult,
@@ -5263,7 +5263,7 @@ Doresc a Ta prezență,
 Divinul meu Stăpân,
 Ca-n slaba mea ființă,
 Tot cerul să adun...
---- 2 Refrain
+--- 2 Refrain +same-slide
 În fiecare oră,
 În fiecare zi,
 Cu inima aprinsă,
@@ -5273,7 +5273,7 @@ Când zorii se arată,
 Când soarele-a apus,
 Ființa mea plecată
 Așteaptă-al Tău răspuns.
---- 4 Refrain
+--- 4 Refrain +same-slide
 În fiecare oră,
 În fiecare zi,
 Cu inima aprinsă,
@@ -5283,7 +5283,7 @@ La sânul Tău e pace,
 Noian de bucurii,
 Cât ochiul nu cuprinde,
 Cât n-aș putea gândi...
---- 6 Refrain
+--- 6 Refrain +same-slide
 În fiecare oră,
 În fiecare zi,
 Cu inima aprinsă,
@@ -5614,7 +5614,7 @@ Azi voioși tresaltă îngerii, în cor,
 Căci un suflet rătăcit s-a-ntors;
 Cântă mica turmă-a bunului Păstor,
 O, priviți cât este de frumos!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Aleluia, îngeri tresăltați!
 Aleluia, frați, surori, cântați!
 Mare e puterea harului de sus!
@@ -5624,7 +5624,7 @@ Azi în cor tresaltă obștea lui Hristos
 Pentru harul ce s-a arătat,
 Căci a mântuit pe omul păcătos,
 Dumnezeu să fie lăudat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Aleluia, îngeri tresăltați!
 Aleluia, frați, surori, cântați!
 Mare e puterea harului de sus!
@@ -5634,7 +5634,7 @@ Bucuria-i mare-n cer, la Tatăl sfânt,
 Căci un suflet azi a fost salvat
 Și, născut din nou în sfântul Legământ,
 De la moarte-n viață a intrat!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Aleluia, îngeri tresăltați!
 Aleluia, frați, surori, cântați!
 Mare e puterea harului de sus!
@@ -5692,7 +5692,7 @@ O poartă-n ceruri s-a deschis,
 Prin ea străbate-o rază,
 E raza crucii lui Isus
 Ce-n lume luminează.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Îți mulțumesc, Isuse-al meu,
 În Tine sper, Tu mi-ai deschis,
 Deschis... deschis...
@@ -5702,7 +5702,7 @@ Păstorul bun și minunat
 Ne cheamă azi, pe nume,
 Pe cel pierdut: sărac, bogat,
 Pe orice om din lume.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Îți mulțumesc, Isuse-al meu,
 În Tine sper, Tu mi-ai deschis,
 Deschis... deschis...
@@ -5712,7 +5712,7 @@ De frică plin, pe goană pus,
 Chiar diavolul cedează,
 Căci sfânta cruce-a lui Isus
 În mers, ne luminează.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Îți mulțumesc, Isuse-al meu,
 În Tine sper, Tu mi-ai deschis,
 Deschis... deschis...
@@ -5722,7 +5722,7 @@ Deci nu vă temeți nicidecum
 De-a lumii răutate:
 Isus Hristos ne este drum
 Spre veșnica cetate!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Îți mulțumesc, Isuse-al meu,
 În Tine sper, Tu mi-ai deschis,
 Deschis... deschis...
@@ -5848,7 +5848,7 @@ Isus îmi zice blând:
 ,,Fiu scump, tu ești prea slab,
 Deci vin' la Mine-oricând,
 Eu îți ajut cu drag!"
---- 2 Refrain
+--- 2 Refrain +same-slide
 Sângele-Ți vărsat
 Spală-al meu păcat,
 Inima-mi s-a curățit,
@@ -5858,7 +5858,7 @@ Doar sângele-Ți, Isus,
 Mă spală de păcat;
 Pe cruce când a curs,
 Viața Ta mi-ai dat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Sângele-Ți vărsat
 Spală-al meu păcat,
 Inima-mi s-a curățit,
@@ -5868,7 +5868,7 @@ Eu știu că nu sunt bun,
 Nu-s demn de mila Ta,
 De-aceea-n Tine pun
 Speranța de-a scăpa!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Sângele-Ți vărsat
 Spală-al meu păcat,
 Inima-mi s-a curățit,
@@ -6090,7 +6090,7 @@ Stau pe Adevărul care-a fost rostit,
 Cred Cuvântul Celui care m-a iubit;
 Neclintit, în Stânca Vieții stau ascuns,
 Stau pe Adevărul lui Isus!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Stau pe Stâncă,
 Și aștept cu dor făgăduința scumpă,
 Stau pe Stâncă,
@@ -6100,7 +6100,7 @@ Stânca mea e Domnul, Cel de neclintit,
 Orișicâte valuri, crâncen, au lovit;
 Stau pe Adevăr, de El mă las condus,
 Stau pe Adevărul lui Isus!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Stau pe Stâncă,
 Și aștept cu dor făgăduința scumpă,
 Stau pe Stâncă,
@@ -6110,7 +6110,7 @@ Nu plec nicăieri din mâna Domnului,
 Stau legat cu funia iubirii Lui!
 Toată slava și nădejdea-n El mi-am pus,
 Stau pe Adevărul lui Isus!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Stau pe Stâncă,
 Și aștept cu dor făgăduința scumpă,
 Stau pe Stâncă,
@@ -6142,7 +6142,7 @@ Ce face Domnul, totu-i bun,
 În inima smerită...
 Chiar de nu poți vedea acum,
 Izbânda-i pregătită!
---- 2 Refrain
+--- 2 Refrain +same-slide
 O, Tată bun, să-Ți faci acum,
 În noi, în fiecare,
 Lucrarea Ta cea mare!
@@ -6151,7 +6151,7 @@ Ce face Domnul, totu-i bun,
 Chiar dacă-n ochi sunt lacrimi...
 Pe al credinței sigur drum
 Cu El n-ai să te clatini!
---- 4 Refrain
+--- 4 Refrain +same-slide
 O, Tată bun, să-Ți faci acum,
 În noi, în fiecare,
 Lucrarea Ta cea mare!
@@ -6160,7 +6160,7 @@ Ce face Domnul, totu-i bun,
 Căci totu-i din iubire...
 Când ale lumii raze-apun,
 În El e strălucire!
---- 6 Refrain
+--- 6 Refrain +same-slide
 O, Tată bun, să-Ți faci acum,
 În noi, în fiecare,
 Lucrarea Ta cea mare!
@@ -6292,7 +6292,7 @@ Fericit e tot acela,
 Care-n orice pas făcut
 Cere sfatul de la Domnul,
 El atuncea nu-i pierdut!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Fericirea din astă lume
 E ca a valurilor spume,
 Iar cea din ceruri ni-e dată-n daruri,
@@ -6302,7 +6302,7 @@ Fericit cel ce ascultă
 Glasul blândului Isus,
 Pacea lui și mulțumirea
 Le primește-n dar de sus!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Fericirea din astă lume
 E ca a valurilor spume,
 Iar cea din ceruri ni-e dată-n daruri,
@@ -6312,7 +6312,7 @@ Fericit cel ce în viață
 S'a-mpăcat cu Dumnezeu:
 Va avea un scut puternic
 Și va-nvinge tot ce-i rău!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Fericirea din astă lume
 E ca a valurilor spume,
 Iar cea din ceruri ni-e dată-n daruri,
@@ -6323,7 +6323,7 @@ Crede, frate-n orice zi,
 Crede, nu te tângui!
 Crede, chiar când vremea-i rea,
 Domnul e scăparea ta!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Lui Isus mă-nchin cu drag
 Pân' 'oi trece-al gropii prag!
 Până când va reveni
@@ -6333,7 +6333,7 @@ Raza Spiritului Său
 A pătruns în pieptul meu,
 De păcat m-a curățit,
 Și om nou am devenit.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Lui Isus mă-nchin cu drag
 Pân' 'oi trece-al gropii prag!
 Până când va reveni
@@ -6343,7 +6343,7 @@ Vesel merg sub al Lui steag,
 Nu mai sunt copil pribeag;
 Cine mă va clătina?
 Domnul e tăria mea!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Lui Isus mă-nchin cu drag
 Pân' 'oi trece-al gropii prag!
 Până când va reveni
@@ -6383,7 +6383,7 @@ Eu vin, zi de zi, unde Domnul mă cheamă;
 Dureri, câte-or fi, n-am cu El nici o teamă:
 Mă scoate din foc, dintre valuri mă scapă,
 El veghează mereu drumul meu!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vreau să cânt despre El, frumos,
 Despre Domnul Hristos,
 Ce iubire, Aleluia!
@@ -6394,7 +6394,7 @@ Eu merg, zi de zi, unde El mă trimite...
 Furtuni de-ar lovi, am izbânzi pregătite!
 Curând o s-ajung sus, pe stânca cea 'naltă,
 Mă ferește de rău brațul Său!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vreau să cânt despre El, frumos,
 Despre Domnul Hristos,
 Ce iubire, Aleluia!
@@ -6405,7 +6405,7 @@ Oricâte-aș lăsa, prea puțin mi se pare,
 Primi-voi cândva ceru-ntreg, sărbătoare;
 În dragostea Lui, El așterne îndată,
 Peste lacrima mea, Osana!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vreau să cânt despre El, frumos,
 Despre Domnul Hristos,
 Ce iubire, Aleluia!
@@ -6433,7 +6433,7 @@ Lângă Isus am găsit pacea sfântă,
 El mi-este singurul ocrotitor!
 Când mi-a fost inima tristă și-nfrântă,
 Brațul Său tare mi-a fost salvator!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Lângă Isus sunt fericit:
 Pace în suflet mi-așază;
 Lângă Isus am biruit
@@ -6443,7 +6443,7 @@ Lângă Isus astăzi n-am nici o teamă,
 Lesne îmi port crucea, făr' a cârti...
 Al Său Cuvânt către cer mă îndeamnă:
 ,,Mergi înainte, cu El, orice-ar fi!"
---- 4 Refrain
+--- 4 Refrain +same-slide
 Lângă Isus sunt fericit:
 Pace în suflet mi-așază;
 Lângă Isus am biruit
@@ -6453,7 +6453,7 @@ Lângă Isus simt nespusă plăcere,
 Cu El voi merge în fiece zi;
 Până ce viața Hristos mi-o va cere,
 Merg prin credință și voi birui!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Lângă Isus sunt fericit:
 Pace în suflet mi-așază;
 Lângă Isus am biruit
@@ -6464,7 +6464,7 @@ Sfânt izvor ceresc ne-ncetat găsesc,
 Stând pe brațele iubirii Lui;
 Sfântă pacea Sa umple inima,
 Stând pe brațele iubirii Lui.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ce iubire!
 El poartă grija orișicui.
 Fericire,
@@ -6474,7 +6474,7 @@ Nu plâng, nu suspin, chiar așa străin,
 Stând pe brațele iubirii Lui;
 Drumul meu spinos e așa frumos,
 Stând pe brațele iubirii Lui!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ce iubire!
 El poartă grija orișicui.
 Fericire,
@@ -6484,7 +6484,7 @@ N-am de ce fugi, cât de greu mi-ar fi,
 Stând pe brațele iubirii Lui;
 E aproape El, nu mă tem defel,
 Stând pe brațele iubirii Lui.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ce iubire!
 El poartă grija orișicui.
 Fericire,
@@ -6549,7 +6549,7 @@ Frumos e s-ascult glasul Său minunat,
 Cerești armonii pe pământ!....
 O rază în muzica sferelor Lui,
 Mi-e inima toată un cânt!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ca pasărea, puii, sub aripa ei,
 Când norii se-adună-n furtuni,
 În dragostea Sa mă ascunde Isus,
@@ -6560,7 +6560,7 @@ Frumos e să-ntind brațul meu către El,
 Când mersul mi-e greu și prea lung...
 Deasupra durerii mă 'nalță, să zbor,
 Pe stânca cea 'naltă s-ajung!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ca pasărea, puii, sub aripa ei,
 Când norii se-adună-n furtuni,
 În dragostea Sa mă ascunde Isus,
@@ -6571,7 +6571,7 @@ Frumos e să-mi plec fruntea mea-n așteptat,
 Veșmântul cel alb să primesc...
 Eu știu că mi-l țese din inul curat,
 Din firul de aur ceresc.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ca pasărea, puii, sub aripa ei,
 Când norii se-adună-n furtuni,
 În dragostea Sa mă ascunde Isus,
@@ -6743,7 +6743,7 @@ Bine e să crezi în Domnul
 Și s-asculți tot ce a zis,
 Așteptând făgăduința,
 Pentru că așa stă scris.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Mă încred mereu în Domnul,
 În Cuvântu-I încercat;
 Cu al meu Isus în viață
@@ -6753,7 +6753,7 @@ Bine-i să te-ascunzi în Domnul
 Să te-ncrezi în jertfa Sa;
 Cu credință ne-ndoită
 Izbăvirea vei gusta!.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Mă încred mereu în Domnul,
 În Cuvântu-I încercat;
 Cu al meu Isus în viață
@@ -6763,7 +6763,7 @@ Bine-i să te lupți în Domnul
 De mândria ta fugind;
 Doar în El găsești odihnă,
 Bucurii ce nu te mint.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Mă încred mereu în Domnul,
 În Cuvântu-I încercat;
 Cu al meu Isus în viață
@@ -6773,7 +6773,7 @@ M-am deprins să cred în Domnul
 Și-s atât de fericit!
 Știu că e mereu cu mine
 Și va fi pân' la sfârșit.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Mă încred mereu în Domnul,
 În Cuvântu-I încercat;
 Cu al meu Isus în viață
@@ -6784,7 +6784,7 @@ Pe Stânca cea tare și 'naltă, să stea
 Al meu suflet gol și rănit ar zbura;
 Așa păcătos și nevrednic cum sunt
 O, Stâncă eternă, în Tine m-ascund!
---- 2 Refrain
+--- 2 Refrain +same-slide
 O, Stânca mea, o, Stânca mea,
 În Tine, Isuse, mi-ascund inima!
 --- 3 Verse 2
@@ -6792,7 +6792,7 @@ O, Stânca mea, o, Stânca mea,
 În clipa ispitei, sub duhul lumesc,
 Când valul vrea iar să mă tragă la fund,
 O, Stâncă eternă, în Tine m-ascund!
---- 4 Refrain
+--- 4 Refrain +same-slide
 O, Stânca mea, o, Stânca mea,
 În Tine, Isuse, mi-ascund inima!
 --- 5 Verse 3
@@ -6801,7 +6801,7 @@ Scăpare-am găsit doar în meritul Tău;
 Furtuni de-ncercări
 când la mine-au ajuns,
 În Tine, Isus, liniștit m-am ascuns!
---- 6 Refrain
+--- 6 Refrain +same-slide
 O, Stânca mea, o, Stânca mea,
 În Tine, Isuse, mi-ascund inima!
 ### 247.PPT | #247 | Spre culmi de munte | title-from=LegacyIndex
@@ -6852,7 +6852,7 @@ Poți să te-ncrezi în Isus ne-ncetat!
 El a învins! El a învins!
 Biruitor peste iad și păcat,
 Domnul Hristos a învins!
---- 2 Refrain
+--- 2 Refrain +same-slide
 El nu-i învins de nimic pe pământ!
 Toată puterea e-n harul Său sfânt!
 Crede că ai tot ce El ți-a promis:
@@ -6862,7 +6862,7 @@ Poți să pășești cu Isus fericit!
 El a-nviat! El a-nviat!
 Tatăl din cer jertfa Lui a primit,
 Domnul Hristos a-nviat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 El nu-i învins de nimic pe pământ!
 Toată puterea e-n harul Său sfânt!
 Crede că ai tot ce El ți-a promis:
@@ -6872,7 +6872,7 @@ Poți să fii sigur în Domnul Hristos!
 El S-a 'nălțat! El S-a 'nălțat!
 El este-al tău Mare Preot milos
 Domnul Hristos S-a 'nălțat!
---- 6 Refrain
+--- 6 Refrain +same-slide
 El nu-i învins de nimic pe pământ!
 Toată puterea e-n harul Său sfânt!
 Crede că ai tot ce El ți-a promis:
@@ -6882,7 +6882,7 @@ Poți să vestești tot ce El a promis!
 El vine iar! El vine iar!
 Drumul spre cer pentru toți e deschis,
 Domnul Hristos vine iar!
---- 8 Refrain
+--- 8 Refrain +same-slide
 El nu-i învins de nimic pe pământ!
 Toată puterea e-n harul Său sfânt!
 Crede că ai tot ce El ți-a promis:
@@ -6893,7 +6893,7 @@ Speranța mea e doar Hristos
 Și-al Său sfânt sânge prețios!
 Oricâte șoapte m-ar chema,
 Nu pot să cred în altceva!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Hristos e Stâncă de granit,
 Doar El mă face neclintit!
 Doar El mă face neclintit!
@@ -6902,7 +6902,7 @@ Când fața nu I-o mai zăresc,
 Mă-ncred în harul Său ceresc;
 La fiecare val și vânt
 Stau ancorat de-al Său Cuvânt!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Hristos e Stâncă de granit,
 Doar El mă face neclintit!
 Doar El mă face neclintit!
@@ -6911,7 +6911,7 @@ Mi-e adăpost credința Sa
 Și jertfa Lui pe Golgota!
 În jurul meu potop de-ar fi,
 Eu știu că tot mă va iubi!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Hristos e Stâncă de granit,
 Doar El mă face neclintit!
 Doar El mă face neclintit!
@@ -6920,7 +6920,7 @@ Când va veni pe albul nor,
 Voi fi găsit biruitor!
 Zidit în El, pe veci voi sta,
 Purtând neprihănirea Sa!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Hristos e Stâncă de granit,
 Doar El mă face neclintit!
 Doar El mă face neclintit!
@@ -6986,7 +6986,7 @@ Pretutindeni cu Isus eu merg voios,
 Trec cu El prin văi de lacrimi bucuros!
 Fără El pe-acest pământ nu-s bucurii,
 Lângă Domnul însă grija va pieri.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Apărat de Isus sigur eu mă simt;
 Orișiunde merg cu El în pace sunt.
 --- 3 Verse 2
@@ -6994,7 +6994,7 @@ Pretudindeni cu Isus cel adorat!
 Oamenii mă uită dar El niciodat'!
 De s-ar duce totul în adânc de mări,
 Domnul mă salvează din orice-ntâmplări!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Apărat de Isus sigur eu mă simt;
 Orișiunde merg cu El în pace sunt.
 --- 5 Verse 3
@@ -7002,7 +7002,7 @@ Pretutindeni cu Isus în clipa grea,
 Harul Lui mă face azi să pot cânta!
 Cânt cu voie mare că veni Hristos,
 Frate și salvare omului de jos!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Apărat de Isus sigur eu mă simt;
 Orișiunde merg cu El în pace sunt.
 ### 254.PPT | #254 | "Pe veci cu Dumnezeu!" | title-from=LegacyIndex
@@ -7234,7 +7234,7 @@ Să păzesc, Isuse-nvață-mă,
 Legea Ta, Legea Ta,
 Voia-Ți sfântă vreau să-ndeplinesc,
 Tu-mi poți ajuta!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vreau să fiu doar al Tău,
 Legea Ta s-o împlinesc,
 Vreau în veci, Ție-n veci,
@@ -7244,7 +7244,7 @@ Bani, mărire, nu mă fericesc,
 Ce folos, ce folos,
 Dacă-n viață n-am vrut să primesc
 Pe Isus Hristos!...
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vreau să fiu doar al Tău,
 Legea Ta s-o împlinesc,
 Vreau în veci, Ție-n veci,
@@ -7254,7 +7254,7 @@ Am lăsat tot ce e trecător;
 Numai Tu, Numai Tu,
 Tu să-mi fii, în toate, Protector
 Și Mângâietor!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vreau să fiu doar al Tău,
 Legea Ta s-o împlinesc,
 Vreau în veci, Ție-n veci,
@@ -7488,7 +7488,7 @@ Am pe Isus!":)
 De lume, de rău și păcat;
 Mereu Tu Isuse mi-ai fost
 Și mi-ești sigur loc de salvat!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Salvat, salvat,
 Pe veci cu Isus voi domni,
 Salvat, salvat,
@@ -7498,7 +7498,7 @@ De spaimele nopții nu știu,
 De zboară săgeți, nu mă tem,
 Isus mi-este scut, și-am să fiu
 Salvat de-orice plăgi și blestem!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Salvat, salvat,
 Pe veci cu Isus voi domni,
 Salvat, salvat,
@@ -7508,7 +7508,7 @@ Chiar sute și mii de-ar cădea
 În stânga și-n dreapta, mereu,
 Eu tot în credință voi sta,
 Isus este sprijinul meu!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Salvat, salvat,
 Pe veci cu Isus voi domni,
 Salvat, salvat,
@@ -7518,7 +7518,7 @@ Isuse-alor Tăi le promiți
 Că îngeri trimiți pentru ei
 Să-i scape când sunt năpădiți
 De vipere, demoni sau de lei!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Salvat, salvat,
 Pe veci cu Isus voi domni,
 Salvat, salvat,
@@ -7528,7 +7528,7 @@ O, Doamne-adăpost umbritor,
 Strigat-am în griji și necaz
 Iar Tu mi-ai răspuns iubitor:
 Te scap și te 'nalț, nu te las!
---- 10 Refrain
+--- 10 Refrain +same-slide
 Salvat, salvat,
 Pe veci cu Isus voi domni,
 Salvat, salvat,
@@ -7538,7 +7538,7 @@ Deci vină orice strâmtorări
 Și urle Satana turbat,
 Chiar munții arunce-se-n mări,
 Eu știu că tot voi fi salvat!
---- 12 Refrain
+--- 12 Refrain +same-slide
 Salvat, salvat,
 Pe veci cu Isus voi domni,
 Salvat, salvat,
@@ -8029,7 +8029,7 @@ Lumina-i Hristos, de ce să mă tem?
 Când dau de-ntuneric, pe El am să-L chem!
 El mi-e mântuire din griji și nevoi;
 Cuvântul ne spune că El e cu noi!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Lumina mea-i El! De ce m-aș feri,
 Când Domnul mă poartă prin noapte și zi?
 Lumina mea-i El! De ce m-aș feri,
@@ -8039,7 +8039,7 @@ Lumina-i Hristos; când nori grei se strâng
 Mă-nalț în credință, curajul nu-mi frâng...
 Căci unde tronează Hristos iubitor,
 Durerea dispare și piere-orice nor!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Lumina mea-i El! De ce m-aș feri,
 Când Domnul mă poartă prin noapte și zi?
 Lumina mea-i El! De ce m-aș feri,
@@ -8049,7 +8049,7 @@ Lumina-i Hristos; puteri El îmi dă
 Să birui în lupta ce-n față ne stă!
 De-acum înainte spre El voi privi,
 Căci El mă conduce prin noapte și zi!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Lumina mea-i El! De ce m-aș feri,
 Când Domnul mă poartă prin noapte și zi?
 Lumina mea-i El! De ce m-aș feri,
@@ -8227,7 +8227,7 @@ Demult mă lupt s-ajung mai sus,
 Spre ținta pusă de Isus,
 Dar tot mereu greșeli mă-nving
 Și ținta nu pot s-o ating...
---- 2 Refrain
+--- 2 Refrain +same-slide
 În dorul meu de-a crește-n har,
 Las truda mea căci e-n zadar!
 La Tine-alerg, o, scump Isus,
@@ -8237,7 +8237,7 @@ Tu să mă faci s-ajung mai sus.
 Și binele să-l făptuiesc,
 De mine răul stă lipit
 Și fac mereu ce n-am dorit...
---- 4 Refrain
+--- 4 Refrain +same-slide
 În dorul meu de-a crește-n har,
 Las truda mea căci e-n zadar!
 La Tine-alerg, o, scump Isus,
@@ -8247,7 +8247,7 @@ Un dor mă trage ne-ncetat
 Spre-o lume fără de păcat...
 Din tot ce-ar fi aicea jos
 Eu vreau viața cu Hristos!
---- 6 Refrain
+--- 6 Refrain +same-slide
 În dorul meu de-a crește-n har,
 Las truda mea căci e-n zadar!
 La Tine-alerg, o, scump Isus,
@@ -8257,7 +8257,7 @@ Când prin credință Te zăresc,
 Pe tronul Tău împărătesc,
 Atunci mă rog mai călduros:
 Ajută-mi Tu, Isus Hristos!
---- 8 Refrain
+--- 8 Refrain +same-slide
 În dorul meu de-a crește-n har,
 Las truda mea căci e-n zadar!
 La Tine-alerg, o, scump Isus,
@@ -8268,7 +8268,7 @@ Dacă crucea grea îți pare,
 Fii credincios!
 Chiar când lacrima te doare,
 Fii credincios!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Poartă-ți crucea cu plăcere,
 Fii credincios!
 Domnul sfânt îți dă putere,
@@ -8278,7 +8278,7 @@ Fie lupta cât de-amară,
 Fii credincios!
 Chiar înfrânt te scoală iară,
 Fii credincios!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Poartă-ți crucea cu plăcere,
 Fii credincios!
 Domnul sfânt îți dă putere,
@@ -8288,7 +8288,7 @@ De-ar părea că-nvinge Satan,
 Fii credincios!
 În curând primești răsplata,
 Fii credincios!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Poartă-ți crucea cu plăcere,
 Fii credincios!
 Domnul sfânt îți dă putere,
@@ -8298,7 +8298,7 @@ Când te-apasă griji, durere,
 Fii credincios!
 În curând ai mângâiere,
 Fii credincios!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Poartă-ți crucea cu plăcere,
 Fii credincios!
 Domnul sfânt îți dă putere,
@@ -8808,7 +8808,7 @@ Un vis prea scurt și ne-nțeles
 E-a mea călătorie...
 Spre noi locașuri gându-ades'
 Mă poartă-n veșnicie.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Odată mă voi bucura
 Acolo sus, în casa Ta,
 Cu îngerii Îți voi cânta,
@@ -8818,7 +8818,7 @@ Deși în beznă locuiesc,
 În suflet am lumină
 Atunci când altora vestesc
 Iubirea Ta divină.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Odată mă voi bucura
 Acolo sus, în casa Ta,
 Cu îngerii Îți voi cânta,
@@ -8828,7 +8828,7 @@ Lovit de viscol și furtuni,
 Mi-e inima rănită,
 Dar cu Isus, Prieten bun,
 Am viața fericită.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Odată mă voi bucura
 Acolo sus, în casa Ta,
 Cu îngerii Îți voi cânta,
@@ -8903,7 +8903,7 @@ Tot cum te-a iubit și El.
 Când val de durere mă poartă spre cer, Oricât mi-ar fi pasul de greu,
 Isus îmi șoptește că-n El pot să sper!
 Este pace în sufletul meu!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Cu Isus nu mi-e greu,
 Este pace în sufletul meu!
 --- 3 Verse 2
@@ -8911,7 +8911,7 @@ Deși încercări încă multe-or veni
 Și-n beznă mă trage cel rău,
 Eu știu că voi fi cu Isus într-o zi!
 Este pace în sufletul meu!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Cu Isus nu mi-e greu,
 Este pace în sufletul meu!
 --- 5 Verse 3
@@ -8919,7 +8919,7 @@ Privesc către cer și aștept ziua Ta,
 Să fiu printre îngeri și eu;
 Cu cei înviați fericit voi cânta:
 Este pace în sufletul meu!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Cu Isus nu mi-e greu,
 Este pace în sufletul meu!
 ### 317.PPT | #317 | Suferința nu te-nvinge | title-from=LegacyIndex
@@ -8956,7 +8956,7 @@ Când necazuri întâlnești,
 Nu e greu să biruiești,
 Dacă-aproape ți-e Hristos,
 Doar în El te-ncrede!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Mari cercări de te-au pătruns,
 Dumnezeu le vede;
 Harul Lui îți e de-ajuns,
@@ -8966,7 +8966,7 @@ Când te-nșală lumea rea,
 Crede-n mare mila Sa;
 Dacă mergi cu-al Tău Isus,
 Doar în El te-ncrede!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Mari cercări de te-au pătruns,
 Dumnezeu le vede;
 Harul Lui îți e de-ajuns,
@@ -8976,7 +8976,7 @@ Când ți-e lupta în zadar,
 Fugi la rugă iar și iar,
 Dacă-L chemi pe-al Tău Isus,
 Doar în El te-ncrede!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Mari cercări de te-au pătruns,
 Dumnezeu le vede;
 Harul Lui îți e de-ajuns,
@@ -8986,7 +8986,7 @@ Dacă viața-i pe sfârșit,
 Nu fi deznădăjduit,
 Fă-ți prieten pe Hristos,
 Doar în El te-ncrede!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Mari cercări de te-au pătruns,
 Dumnezeu le vede;
 Harul Lui îți e de-ajuns,
@@ -8995,7 +8995,7 @@ Doar în El te-ncrede!
 --- 1 Verse 1
 Laudă astăzi pe Domnul, Suflet zdrobit de patimi,
 Laudă-L printre suspine, Laudă-L printre lacrimi!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Drumul slavei
 Trece și pe la cruce,
 Credincioșii
@@ -9005,7 +9005,7 @@ Mare să-ți fie credința,
 Roagă-te și fii tare,
 Nu ocoli suferința,
 Ea îți va da răbdare!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Drumul slavei
 Trece și pe la cruce,
 Credincioșii
@@ -9015,7 +9015,7 @@ Domnul ți-ntinde aproape
 Mâinile Sale bune,
 Scumpe-s oftările toate
 Spuse în rugăciune.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Drumul slavei
 Trece și pe la cruce,
 Credincioșii
@@ -9025,7 +9025,7 @@ Nu e spre cer altă cale,
 Mergi cu Isus întruna:
 Numai pe urmele Sale
 Poți dobândi cununa.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Drumul slavei
 Trece și pe la cruce,
 Credincioșii
@@ -9036,7 +9036,7 @@ Obosit și frânt de cale lungă,
 Vino la Domnul, vino la Domnul!
 Când dureri și grijile te-alungă,
 Vino la Domnul Isus!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vino la Domnul, vino la Domnul,
 N-ai alt prieten mai bun
 A Lui mână pururi e întinsă,
@@ -9046,7 +9046,7 @@ Când izvor de lacrimi se pornește,
 Vino la Domnul, vino la Domnul!
 De păcate chipul de roșește,
 Vino la Domnul Isus!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vino la Domnul, vino la Domnul,
 N-ai alt prieten mai bun
 A Lui mână pururi e întinsă,
@@ -9056,7 +9056,7 @@ Când se-adună nori de tulburare,
 Vino la Domnul, vino la Domnul!
 Viitorul trist de îți apare,
 Vino la Domnul Isus!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vino la Domnul, vino la Domnul,
 N-ai alt prieten mai bun
 A Lui mână pururi e întinsă,
@@ -9066,7 +9066,7 @@ Când fiorul morții te-mpresoară,
 Vino la Domnul, vino la Domnul!
 De voiești a sfinților coroană,
 Vino la Domnul Isus!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Vino la Domnul, vino la Domnul,
 N-ai alt prieten mai bun
 A Lui mână pururi e întinsă,
@@ -9113,7 +9113,7 @@ Când nimeni nu m-ajută
 În clipe de-ncercare,
 Când nimeni nu-nțelege
 A inimii oftare,
---- 2 Refrain
+--- 2 Refrain +same-slide
 Eu vin la Tine, Doamne,
 Doar Tu mi-ești bucurie,
 Izvor de bogății cerești,
@@ -9123,7 +9123,7 @@ Când nu Te am pe Tine
 Mi-e viața înnorată
 Și-n dorul meu Te caut
 Cu inimă curată.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Eu vin la Tine, Doamne,
 Doar Tu mi-ești bucurie,
 Izvor de bogății cerești,
@@ -9133,7 +9133,7 @@ Lucrează-n mine, Doamne,
 Voința Ta cea sfântă,
 Căci inima, spre ceruri,
 Cu dor mi se avântă.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Eu vin la Tine, Doamne,
 Doar Tu mi-ești bucurie,
 Izvor de bogății cerești,
@@ -9187,7 +9187,7 @@ Tată, toți Te rugăm,
 În Tine doar sperăm,
 Ne-ajută când strigăm
 Azi în nevoi!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Tată toți Te rugăm,
 Nu ne lăsa!
 În Tine doar sperăm
@@ -9197,7 +9197,7 @@ Trist e și-ntunecos
 Drumul îngust, spinos,
 Dacă Isus Hristos
 Nu e cu noi.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Tată toți Te rugăm,
 Nu ne lăsa!
 În Tine doar sperăm
@@ -9207,7 +9207,7 @@ Al Tău har dă-ni-l Tu,
 Cu dreapta-Ți ne condu,
 Să fim purtați de-acu'
 Pe netezi căi.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Tată toți Te rugăm,
 Nu ne lăsa!
 În Tine doar sperăm
@@ -9217,7 +9217,7 @@ Pe Tine Te mărim
 Chiar dacă suferim,
 Ne-nvață să primim
 Răbdarea Ta!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Tată toți Te rugăm,
 Nu ne lăsa!
 În Tine doar sperăm
@@ -9494,7 +9494,7 @@ Inima mea, inima mea!
 Doamne, fii al meu Stăpân!
 Eu Te voi urma întruna,
 Lângă Tine-n veci rămân!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vreau să fiu al Tău,
 Vreau să fiu al Tău!
 Tot ce am, cu trup și suflet,
@@ -9504,7 +9504,7 @@ Mă predau cu totul Ție,
 Înaintea Ta mă plec!
 Bucuria mea e-n Tine,
 Căci în lume toate trec!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vreau să fiu al Tău,
 Vreau să fiu al Tău!
 Tot ce am, cu trup și suflet,
@@ -9514,7 +9514,7 @@ Toată inima să-mi fie
 Plină de Cuvântul Tău
 Și nădejdea mântuirii
 Să inunde pieptul meu!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vreau să fiu al Tău,
 Vreau să fiu al Tău!
 Tot ce am, cu trup și suflet,
@@ -9524,7 +9524,7 @@ Schimbă, Doamne-n foc de jertfă
 Legea firii mele reci!
 Umple-mă cu-a Ta iubire,
 Ca să Te slujesc în veci!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Vreau să fiu al Tău,
 Vreau să fiu al Tău!
 Tot ce am, cu trup și suflet,
@@ -9535,7 +9535,7 @@ Pe Isus Îl vreau aproape
 Chiar de-aș pierde tot ce am!
 El rămâne peste toate
 Și e-același an de an!
---- 2 Refrain
+--- 2 Refrain +same-slide
 O, adâncă e iubirea,
 Largă cât nu poți să știi!
 Ea mi-aduce fericirea
@@ -9545,7 +9545,7 @@ Ce mi-ar da o lume toată
 Dacă-aș pierde pe Isus?
 Strălucirea ei bogată
 Nu mi-ar fi îndeajuns!
---- 4 Refrain
+--- 4 Refrain +same-slide
 O, adâncă e iubirea,
 Largă cât nu poți să știi!
 Ea mi-aduce fericirea
@@ -9555,7 +9555,7 @@ Eu renunț la lumea-ntreagă,
 Cu ispite și-nșelări!
 Crucea mi-este mult mai dragă
 Pe îngustele cărări!
---- 6 Refrain
+--- 6 Refrain +same-slide
 O, adâncă e iubirea,
 Largă cât nu poți să știi!
 Ea mi-aduce fericirea
@@ -9565,7 +9565,7 @@ Unei sfinte veșnicii!
 Moartea nu mă va-ngrozi!
 El mă va chema la viață,
 Fața Lui o voi privi!
---- 8 Refrain
+--- 8 Refrain +same-slide
 O, adâncă e iubirea,
 Largă cât nu poți să știi!
 Ea mi-aduce fericirea
@@ -9752,7 +9752,7 @@ Către cer un dor m-atrage,
 Dor de-o viață cu Isus!
 Căci iubirea Lui mă face
 Să m-avânt mai sus, mai sus.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Da, Isus m-a iubit,
 Jertfa Lui m-a mântuit;
 Sunt voios că-s salvat,
@@ -9762,7 +9762,7 @@ Azi de-aud chemarea sfântă,
 Eu de ea vreau să ascult,
 Și-n iubirea-I ne-ntrecută
 Să mă-afund mai mult, mai mult.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Da, Isus m-a iubit,
 Jertfa Lui m-a mântuit;
 Sunt voios că-s salvat,
@@ -9772,7 +9772,7 @@ Spre Golgota de-mi las gândul
 Să mă poarte ne-ncetat,
 Văd pe Hrist, L-aud zicându-mi:
 "Te-am iubit și Te-am salvat!"
---- 6 Refrain
+--- 6 Refrain +same-slide
 Da, Isus m-a iubit,
 Jertfa Lui m-a mântuit;
 Sunt voios că-s salvat,
@@ -9782,7 +9782,7 @@ Spre Isus privind întruna,
 Voia-I sfântă de-am păzit,
 Voi primi odat' cununa
 Ce atâta am dorit!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Da, Isus m-a iubit,
 Jertfa Lui m-a mântuit;
 Sunt voios că-s salvat,
@@ -9932,7 +9932,7 @@ Pe Isus, cât mai devreme
 Am să-L caut, să-L găsesc,
 Și-am să merg pe-a' Sale urme,
 Drumul strâmt vreau să-l urmez!
---- 2 Refrain
+--- 2 Refrain +same-slide
 M-a iubit Isus, știu bine,
 M-a iubit și-L prețuiesc!
 El muri, da, pentru mine,
@@ -9942,7 +9942,7 @@ Mă voi duce unde-mi spune,
 Tânăr sunt dar vreau să merg!
 Vocea Lui să mă îndrume,
 Tânăr sunt dar înțeleg!
---- 4 Refrain
+--- 4 Refrain +same-slide
 M-a iubit Isus, știu bine,
 M-a iubit și-L prețuiesc!
 El muri, da, pentru mine,
@@ -9952,7 +9952,7 @@ El se află-acum la poartă,
 Să mă scape, știu că vrea;
 Să-mi deschidă mă așteaptă
 Și cu drag eu voi intra!
---- 6 Refrain
+--- 6 Refrain +same-slide
 M-a iubit Isus, știu bine,
 M-a iubit și-L prețuiesc!
 El muri, da, pentru mine,
@@ -10130,7 +10130,7 @@ Ca un cerb setos de ape,
 După Tine eu suspin,
 Vreau să-Ți fiu tot mai aproape,
 Ție, Doamne, să mă-nchin!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Scutul meu, tăria mea,
 Doar Ție, Doamne-Ți voi cânta!
 Tu mi-ești singura dorință
@@ -10140,7 +10140,7 @@ Mai de preț decât argintul
 Sau ca aurul curat
 Mi-este să-Ți aud cuvântul
 Care m-a eliberat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Scutul meu, tăria mea,
 Doar Ție, Doamne-Ți voi cânta!
 Tu mi-ești singura dorință
@@ -10150,7 +10150,7 @@ Mi-ești Prieten și mi-ești Frate,
 Împărat și Dumnezeu;
 Te iubesc mai mult ca toate
 Și Te voi iubi mereu!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Scutul meu, tăria mea,
 Doar Ție, Doamne-Ți voi cânta!
 Tu mi-ești singura dorință
@@ -10189,7 +10189,7 @@ Doamne, dă-mi Cuvântul Tău,
 Vreau să-L port în gând mereu!
 Mă învață-n drumul greu,
 Să trăiesc ca Tine!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vreau să fiu ca Tine,
 Vreau să fiu ca Tine,
 Scump Isus, ajută-mi Tu,
@@ -10199,7 +10199,7 @@ Spune-mi că sunt trecător,
 Mă învață să Te-ador,
 Fie că trăiesc sau mor,
 Dar să fiu ca Tine...
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vreau să fiu ca Tine,
 Vreau să fiu ca Tine,
 Scump Isus, ajută-mi Tu,
@@ -10209,7 +10209,7 @@ Spune-mi Tu că timpu-i scurt,
 Spune-mi să lucrez mai mult,
 Mă ajută să Te-ascult,
 Pentru-a fi ca Tine!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vreau să fiu ca Tine,
 Vreau să fiu ca Tine,
 Scump Isus, ajută-mi Tu,
@@ -10546,7 +10546,7 @@ Mai mult să Te iubesc,
 Vreau, Domnul meu!
 De-ai ști ce mult doresc
 Să fiu al Tău!
---- 2 Refrain
+--- 2 Refrain +same-slide
 O, cât de mult doresc
 Mai mult să Te privesc!
 Și-n veșnicii
@@ -10556,7 +10556,7 @@ La Tine când privesc,
 Sunt fericit!
 Ce mult Îți mulțumesc
 Că m-ai găsit!
---- 4 Refrain
+--- 4 Refrain +same-slide
 O, cât de mult doresc
 Mai mult să Te privesc!
 Și-n veșnicii
@@ -10566,7 +10566,7 @@ Necazuri de-ar veni
 În calea mea,
 Primesc încrezător
 Tot ce-mi vei da...
---- 6 Refrain
+--- 6 Refrain +same-slide
 O, cât de mult doresc
 Mai mult să Te privesc!
 Și-n veșnicii
@@ -10576,7 +10576,7 @@ Te voi iubi!
 Un ultim dor
 Din suflet voi șopti
 Biruitor:
---- 8 Refrain
+--- 8 Refrain +same-slide
 O, cât de mult doresc
 Mai mult să Te privesc!
 Și-n veșnicii
@@ -10662,7 +10662,7 @@ Nu doresc alt bine, Doamne,
 Pe acest pământ,
 Căci atras mă simt spre ceruri
 Când la pieptu-Ți sunt.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Numai Tu, numai Tu,
 Tu îmi ești al vieții vis!
 Numai Tu, Tu să-mi fii
@@ -10672,7 +10672,7 @@ Aur mult, amici, mărire,
 Lumea de-aș avea,
 Ce mi-ar folosi aicea
 Fără pacea Ta?
---- 4 Refrain
+--- 4 Refrain +same-slide
 Numai Tu, numai Tu,
 Tu îmi ești al vieții vis!
 Numai Tu, Tu să-mi fii
@@ -10682,7 +10682,7 @@ Cine-ar duce cu răbdare
 Al meu greu păcat?
 Al cui glas mi-ar zice dulce:
 "Crede, ești iertat!"?
---- 6 Refrain
+--- 6 Refrain +same-slide
 Numai Tu, numai Tu,
 Tu îmi ești al vieții vis!
 Numai Tu, Tu să-mi fii
@@ -10692,7 +10692,7 @@ N-aș schimba a mea speranță,
 Orice mi s-ar da;
 Bogăția mea e-n Tine,
 Tu ești viața mea!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Numai Tu, numai Tu,
 Tu îmi ești al vieții vis!
 Numai Tu, Tu să-mi fii
@@ -10880,7 +10880,7 @@ Cine-i gata să-și deschidă
 Sufletul spre cel lipsit?
 Cine-i gata să ajute
 Celui slab și obosit?
---- 2 Refrain
+--- 2 Refrain +same-slide
 Fii lumină, ajutor,
 Bucurie tuturor!
 --- 3 Verse 2
@@ -10888,7 +10888,7 @@ Dumnezeu, cu brațu-I tare,
 Te ajută orișicând,
 Fii deci binecuvântare
 Celui gol, celui flămând!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Fii lumină, ajutor,
 Bucurie tuturor!
 --- 5 Verse 3
@@ -10896,7 +10896,7 @@ Dumnezeu făgăduiește
 Fericire celui drept
 Care-mparte pâinea vieții
 Și se poartă înțelept!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Fii lumină, ajutor,
 Bucurie tuturor!
 ### 382.PPT | #382 | Eu am nevoie-n orice zi să știu | title-from=LegacyIndex
@@ -10905,7 +10905,7 @@ Eu am nevoie-n orice zi
 Să știu că frații mă iubesc;
 Că 'nalță mâinile spre cer
 Și pentru mine mijlocesc.
---- 2 Refrain
+--- 2 Refrain +same-slide
 'Nălțați spre Domnul, ne-ncetat,
 Și pentru mine, rugi fierbinți,
 Să-mi țină sufletul curat
@@ -10915,7 +10915,7 @@ Eu am nevoie-n orice zi
 S-adun în suflet noi puteri,
 Prin rugăciunea celor dragi,
 Când merg pe asprele cărări.
---- 4 Refrain
+--- 4 Refrain +same-slide
 'Nălțați spre Domnul, ne-ncetat,
 Și pentru mine, rugi fierbinți,
 Să-mi țină sufletul curat
@@ -10925,7 +10925,7 @@ Eu am nevoie-n orice zi
 Să fiu purtat, în rugăciuni,
 Spre casa Tatălui ceresc,
 Sub paza îngerilor buni.
---- 6 Refrain
+--- 6 Refrain +same-slide
 'Nălțați spre Domnul, ne-ncetat,
 Și pentru mine, rugi fierbinți,
 Să-mi țină sufletul curat
@@ -11042,7 +11042,7 @@ Ce fericire, am pe Isus!
 Asta mă face vesel, nespus,
 Căci sunt moștean al cerului 'nalt
 Și mântuire că am aflat!
---- 2 Refrain
+--- 2 Refrain +same-slide
 În veci cânta-voi că-s fericit,
 Astăzi prin Domnul sunt mântuit,
 În veci aceasta cânta-voi eu,
@@ -11052,7 +11052,7 @@ Inima-mi simte un dor prea viu:
 Cu Domnu-ntruna eu vreau să fiu!
 Pacea e-n mine și-s mulțumit,
 Legea Lui veșnic m-a-nveselit.
---- 4 Refrain
+--- 4 Refrain +same-slide
 În veci cânta-voi că-s fericit,
 Astăzi prin Domnul sunt mântuit,
 În veci aceasta cânta-voi eu,
@@ -11062,7 +11062,7 @@ Ce fericire eu am simțit
 Când brațul Său chiar m-a ocrotit!
 A ști, e bine, o știu și eu:
 Isus mi-e viața, e Domnul meu!
---- 6 Refrain
+--- 6 Refrain +same-slide
 În veci cânta-voi că-s fericit,
 Astăzi prin Domnul sunt mântuit,
 În veci aceasta cânta-voi eu,
@@ -11082,7 +11082,7 @@ Să fie oare-adevărat?
 Ce-aud e prea frumos!
 Prin Domnul pot să fiu salvat
 Deși sunt păcătos!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ce auzi este-așa, este adevărat,
 Orice urmă de păcat va pieri!
 Prin iubirea Sa vei fi luminat
@@ -11092,7 +11092,7 @@ Da, sigur, pentru vina mea
 Isus a pătimit;
 Ce mare e iubirea Sa
 Și harul nesfârșit!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ce auzi este-așa, este adevărat,
 Orice urmă de păcat va pieri!
 Prin iubirea Sa vei fi luminat
@@ -11102,7 +11102,7 @@ Iertat? - Nu îndrăznesc să cred,
 Iubit Mântuitor,
 Tu-mi dai viața-n Tine sper,
 Îți sunt pe veci dator!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ce auzi este-așa, este adevărat,
 Orice urmă de păcat va pieri!
 Prin iubirea Sa vei fi luminat
@@ -11121,7 +11121,7 @@ O, cât iubit-a Dumnezeu
 Pe omul păcătos,
 Încât a dat pe Fiul Său,
 Pe Fiul Său, Hristos!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Cât ne-a iubit, cât ne-a iubit
 Eternul Dumnezeu,
 Încât pe Golgota-a murit
@@ -11131,7 +11131,7 @@ Tresaltă-acum inima mea,
 Că ai Mântuitor,
 Luatu-s-a povara ta,
 Păcatul pierzător!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Cât ne-a iubit, cât ne-a iubit
 Eternul Dumnezeu,
 Încât pe Golgota-a murit
@@ -11141,7 +11141,7 @@ Iubitul Fiu al Său.
 De credeți în Hristos;
 În imn de slavă tresăltați,
 Cântați-I maiestuos!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Cât ne-a iubit, cât ne-a iubit
 Eternul Dumnezeu,
 Încât pe Golgota-a murit
@@ -11151,7 +11151,7 @@ Cântați, că moartea-ați biruit
 Prin scump sângele Său,
 Moștenitori ați devenit
 Și fiii de Dumnezeu!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Cât ne-a iubit, cât ne-a iubit
 Eternul Dumnezeu,
 Încât pe Golgota-a murit
@@ -11162,7 +11162,7 @@ M-a aflat Păstorul nostru
 Și pe brațele-I m-a pus;
 Din adâncu-ntunecimii
 La lumină m-a adus.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Aleluia, Aleluia,
 Ție-Ți cânt, Isus iubit,
 Căci eram pierdut de turmă,
@@ -11172,7 +11172,7 @@ Ca bun Medic, vindecare
 Mi-ai adus în mari dureri!
 M-ai hrănit cu-ndestulare
 Ca din nou să am puteri!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Aleluia, Aleluia,
 Ție-Ți cânt, Isus iubit,
 Căci eram pierdut de turmă,
@@ -11182,7 +11182,7 @@ Azi, spălat de orice vină,
 Am un viitor frumos:
 Moștenire de lumină,
 Veșnicia cu Hristos!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Aleluia, Aleluia,
 Ție-Ți cânt, Isus iubit,
 Căci eram pierdut de turmă,
@@ -11245,7 +11245,7 @@ Suntem pe calea lui Isus,
 Spre Cel ce-i fără de păcat!
 Setoși privim spre ceruri sus,
 Spre Domnul care ne-a iertat!
---- 2 Refrain
+--- 2 Refrain +same-slide
 (: O, da,
 Noi vom fi cu Domnul sus :)
 O, da, o, da,
@@ -11255,7 +11255,7 @@ Vom fi cu Domnul sus!
 Cât timp urmăm pe calea Sa,
 Căci ne păzește de-orice rău
 Oricând și-oriunde ne-om afla.
---- 4 Refrain
+--- 4 Refrain +same-slide
 (: O, da,
 Noi vom fi cu Domnul sus :)
 O, da, o, da,
@@ -11265,7 +11265,7 @@ Vom fi cu Domnul sus!
 Să judece pe buni și răi,
 În fața Lui afla-vom har
 Numindu-ne "aleșii Săi".
---- 6 Refrain
+--- 6 Refrain +same-slide
 (: O, da,
 Noi vom fi cu Domnul sus :)
 O, da, o, da,
@@ -11361,7 +11361,7 @@ O, ce nespusă fericire
 Simțim de când L-am cunoscut
 Pe Cel ce prin a Sa iubire
 Ne-a curățit și renăscut!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Deci să cântăm cu bucurie
 Iubirea mare-a Lui Isus!
 De ea, oricare din noi, fie
@@ -11371,7 +11371,7 @@ Ne zvârcoleam în suferință,
 În noaptea ce ne-mpresura,
 Dar Domnul prin a Sa voință
 Ne răsări lumina Sa.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Deci să cântăm cu bucurie
 Iubirea mare-a Lui Isus!
 De ea, oricare din noi, fie
@@ -11381,7 +11381,7 @@ De ea, oricare din noi, fie
 Prin harul Celui răstignit;
 Acum Îi așteptăm venirea,
 Să-aducă ce ne-a pregătit!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Deci să cântăm cu bucurie
 Iubirea mare-a Lui Isus!
 De ea, oricare din noi, fie
@@ -11391,7 +11391,7 @@ Urmăm 'nainte fără teamă,
 Pe drumul cel de El prescris,
 Căci, credincios Cel ce ne cheamă,
 El ne va da ce ne-a promis.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Deci să cântăm cu bucurie
 Iubirea mare-a Lui Isus!
 De ea, oricare din noi, fie
@@ -11402,7 +11402,7 @@ Sunt fericit că Tatăl meu din cer
 Mi-a dat atâtea scumpe mângâieri!
 Multe minuni în Biblie-am găsit,
 Dar cea mai mare-i: Domnul m-a iubit!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Sunt fericit, căci Domnul m-a iubit!
 Sunt fericit, căci Domnul m-a iubit!
 --- 3 Verse 2
@@ -11410,7 +11410,7 @@ Chiar dacă-apoi de El m-am depărtat,
 Și pe căi rele am alunecat
 M-a căutat cu dor și m-a găsit,
 O, ce minune, Domnul m-a iubit!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Sunt fericit, căci Domnul m-a iubit!
 Sunt fericit, căci Domnul m-a iubit!
 --- 5 Verse 3
@@ -11418,7 +11418,7 @@ De-acum Isus e cântecul meu nou!
 Să-ajungă-n lume-acest sublim ecou,
 Ca orice om să strige fericit:
 O, ce minune, Domnul m-a iubit!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Sunt fericit, căci Domnul m-a iubit!
 Sunt fericit, căci Domnul m-a iubit!
 ### 400.PPT | #400 | Isus cât m-a iubit de mult | title-from=LegacyIndex
@@ -11427,7 +11427,7 @@ Isus cât m-a iubit de mult,
 Murind în locul meu!
 Cum aș putea să nu-L ascult,
 Să nu-L iubesc și eu?
---- 2 Refrain
+--- 2 Refrain +same-slide
 El m-a spălat să fiu curat,
 El m-a spălat de-al meu păcat;
 Cu sânge sfânt, nevinovat,
@@ -11437,7 +11437,7 @@ Mi-e haina albă ca un crin,
 Crescut pe Golgota,
 Născut din nou, iertat deplin,
 Schimbată inima...
---- 4 Refrain
+--- 4 Refrain +same-slide
 El m-a spălat să fiu curat,
 El m-a spălat de-al meu păcat;
 Cu sânge sfânt, nevinovat,
@@ -11447,7 +11447,7 @@ Ce preț de jertfă-a fost plătit,
 Nicicând n-o să-nțeleg,
 Dar știu că El mi-a pregătit
 Un cer frumos și-ntreg...
---- 6 Refrain
+--- 6 Refrain +same-slide
 El m-a spălat să fiu curat,
 El m-a spălat de-al meu păcat;
 Cu sânge sfânt, nevinovat,
@@ -11486,7 +11486,7 @@ Va fi încoronat.
 În care Domnul îmi vorbi...
 Pe-al morții prag eu mă aflam,
 Pierdut de-a pururi mă credeam.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Din suflet vreau să-I mulțumesc
 Iubirea Lui am s-o vestesc;
 Căci Isus m-a salvat
@@ -11496,7 +11496,7 @@ Din pragul morții, din păcat.
 În pragul morții mă găsi...
 Cu glasul său, așa duios,
 El îmi vorbi despre Hristos.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Din suflet vreau să-I mulțumesc
 Iubirea Lui am s-o vestesc;
 Căci Isus m-a salvat
@@ -11506,7 +11506,7 @@ Când prin credință L-am atins,
 De mână-atunci, Isus m-a prins
 La viață El m-a ridicat,
 Ce minunat am fost salvat!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Din suflet vreau să-I mulțumesc
 Iubirea Lui am s-o vestesc;
 Căci Isus m-a salvat
@@ -11516,7 +11516,7 @@ Azi las în urmă tot ce-i rău
 Și mă îndrept spre Dumnezeu,
 Am fost născut prin Duhul Sfânt
 Și am intrat în legământ.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Din suflet vreau să-I mulțumesc
 Iubirea Lui am s-o vestesc;
 Căci Isus m-a salvat
@@ -11584,7 +11584,7 @@ Este soare azi în viața mea,
 Soare fără de apus,
 Minunată-i strălucirea sa
 De când am pe Isus...
---- 2 Refrain
+--- 2 Refrain +same-slide
 Este soare, numai soare,
 Fericite clipe-acum trăiesc;
 Când Isus Hristos Și-arată fața Sa
@@ -11594,7 +11594,7 @@ Numai cântec azi e-n viața mea,
 Cântec nou, nemaicântat,
 Când Isus mi-ascultă inima
 De om răscumpărat...
---- 4 Refrain
+--- 4 Refrain +same-slide
 Este soare, numai soare,
 Fericite clipe-acum trăiesc;
 Când Isus Hristos Și-arată fața Sa
@@ -11604,7 +11604,7 @@ Primăvară azi e-n viața mea
 Când aproape-i Domnul meu,
 Pacea Lui îmi umple inima:
 Sunt fiu de Dumnezeu.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Este soare, numai soare,
 Fericite clipe-acum trăiesc;
 Când Isus Hristos Și-arată fața Sa
@@ -11614,7 +11614,7 @@ Fericită azi e viața mea
 Ca un cântec de Sabat
 Pentru tot ce vrea Isus să-mi dea
 Și pentru ce mi-a dat.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Este soare, numai soare,
 Fericite clipe-acum trăiesc;
 Când Isus Hristos Și-arată fața Sa
@@ -11653,7 +11653,7 @@ Cu Tine, Domnul meu iubit,
 Mă simt prea fericit,
 Și hotărât sunt, cât trăiesc,
 Să Te-ascult, să Te iubesc...
---- 2 Refrain
+--- 2 Refrain +same-slide
 Bucuria mea cea mare
 E s-ascult al Tău Cuvânt!
 Eu am făcut prin crucea Ta,
@@ -11663,7 +11663,7 @@ Speranțe-n suflet mi se-aprind
 Când lacrimi mă cuprind...
 Ușoară-mi faci povara mea,
 Am în suflet pacea Ta.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Bucuria mea cea mare
 E s-ascult al Tău Cuvânt!
 Eu am făcut prin crucea Ta,
@@ -11673,7 +11673,7 @@ Citesc în ochii Tăi senini
 Chemarea spre 'nălțimi
 Și-s fericit că iar găsesc
 Noi puteri, să biruiesc.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Bucuria mea cea mare
 E s-ascult al Tău Cuvânt!
 Eu am făcut prin crucea Ta,
@@ -11684,7 +11684,7 @@ Lângă porți de veșnicii
 Cerul simt aproape;
 Plânsul sfintei bucurii
 Mi-l ascund sub pleoape...
---- 2 Refrain
+--- 2 Refrain +same-slide
 Sunt salvat, sunt salvat!
 Doamne, ce iubire!
 Prețul sângelui vărsat
@@ -11694,7 +11694,7 @@ Ca o clipă a trecut
 Noaptea de durere;
 Dor de tot ce am crezut
 Umple-a mea tăcere.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Sunt salvat, sunt salvat!
 Doamne, ce iubire!
 Prețul sângelui vărsat
@@ -11704,7 +11704,7 @@ Din adânc de rătăciri
 Mă întorc acasă.
 Ziua marii împliniri,
 O, ce zi frumoasă!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Sunt salvat, sunt salvat!
 Doamne, ce iubire!
 Prețul sângelui vărsat
@@ -11715,7 +11715,7 @@ Voi, creștini, fiți totdeauna
 Veseli, blânzi și mulțumiți
 Căci voi știți, cerescul Tată
 Ne numește "fii iubiți"!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Fiți tot veseli, fiți tot veseli,
 Zilnic veseli cât trăiți!
 Dumnezeu e Tatăl nostru,
@@ -11725,7 +11725,7 @@ Dumnezeu cu brațu-I tare
 Ne ferește de-orice rău
 Și-n ispita cea mai mare
 Biruim prin harul Său!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Fiți tot veseli, fiți tot veseli,
 Zilnic veseli cât trăiți!
 Dumnezeu e Tatăl nostru,
@@ -11735,7 +11735,7 @@ Zilnic inima să cânte,
 Bucurați-vă mereu
 Căci avem slăvit în ceruri
 Pe Isus ca Dumnezeu!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Fiți tot veseli, fiți tot veseli,
 Zilnic veseli cât trăiți!
 Dumnezeu e Tatăl nostru,
@@ -11745,7 +11745,7 @@ El e Cel ce izbăvește
 Din păcat pe muritor,
 Și în cer ne pregătește
 Un locaș strălucitor!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Fiți tot veseli, fiți tot veseli,
 Zilnic veseli cât trăiți!
 Dumnezeu e Tatăl nostru,
@@ -11755,7 +11755,7 @@ Drepții nu se tem de nimeni,
 Domnul e lumina lor!
 Să rămânem în credință
 Căci avem Mântuitor!
---- 10 Refrain
+--- 10 Refrain +same-slide
 Fiți tot veseli, fiți tot veseli,
 Zilnic veseli cât trăiți!
 Dumnezeu e Tatăl nostru,
@@ -11870,7 +11870,7 @@ Vesel saltă, clocotește,
 Murmurând pe lângă stânci,
 Și grăbit se prăvălește
 Pârâiașu-n văi adânci...
---- 2 Refrain
+--- 2 Refrain +same-slide
 Mult îmi placi, pârâu de munte,
 Apă din izvor curat!
 Pentru tine 'nalț întruna
@@ -11880,7 +11880,7 @@ Cine-ar vrea să mai golească
 Vreun pahar amețitor
 Numai ca să mai trăiască
 Trai nedemn și-njositor?
---- 4 Refrain
+--- 4 Refrain +same-slide
 Mult îmi placi, pârâu de munte,
 Apă din izvor curat!
 Pentru tine 'nalț întruna
@@ -11890,7 +11890,7 @@ Vezi cum pasărea se-adapă
 Din izvor răcoritor,
 Și deși bea numai apă
 Cântă-așa-nveselitor?
---- 6 Refrain
+--- 6 Refrain +same-slide
 Mult îmi placi, pârâu de munte,
 Apă din izvor curat!
 Pentru tine 'nalț întruna
@@ -11900,7 +11900,7 @@ Apa mișcă-n lume toate
 Iar celor ce beau din ea
 Le dă viață, sănătate!
 Apa-i băutura mea!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Mult îmi placi, pârâu de munte,
 Apă din izvor curat!
 Pentru tine 'nalț întruna
@@ -11927,7 +11927,7 @@ Vezi cum trei cu Daniel
 Pe pământ străin
 Nu se-ntină-n nici un fel
 Cu cărnuri sau cu vin!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Deci rămâi ca Daniel
 Tare în Hristos,
 Fii și altora model
@@ -11937,7 +11937,7 @@ Pentru Domnul mulți eroi
 S-ar putea găsi
 Dacă azi la fel și noi
 Ca Daniel am fi!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Deci rămâi ca Daniel
 Tare în Hristos,
 Fii și altora model
@@ -11947,7 +11947,7 @@ Foarte mulți înfumurați
 Ce nu cred defel
 Ar rămâne rușinați
 De-un om ca Daniel!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Deci rămâi ca Daniel
 Tare în Hristos,
 Fii și altora model
@@ -11957,7 +11957,7 @@ Fie-ți Daniel mereu
 Pildă de urmat,
 Bine știi cum Dumnezeu
 L-a binecuvântat!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Deci rămâi ca Daniel
 Tare în Hristos,
 Fii și altora model
@@ -11967,7 +11967,7 @@ De om credincios!
 Și lumina Sa,
 Căci Satana e fricos
 Și nu-I va rezista!
---- 10 Refrain
+--- 10 Refrain +same-slide
 Deci rămâi ca Daniel
 Tare în Hristos,
 Fii și altora model
@@ -12051,7 +12051,7 @@ De pe Stânca mântuirii
 Luminează-al vieții far!
 El trimite raze-n lume
 Și-al îndreptățirii har.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Dârză-i marea și-agitată,
 Arca-i plină de drumeți...
 Lăsați lămpile să ardă
@@ -12061,7 +12061,7 @@ Neagră-i noaptea necredinței,
 Groaznic muge-al mării val!
 Mii de ochi timid se-ndreaptă
 Spre lumina de pe mal...
---- 4 Refrain
+--- 4 Refrain +same-slide
 Dârză-i marea și-agitată,
 Arca-i plină de drumeți...
 Lăsați lămpile să ardă
@@ -12071,7 +12071,7 @@ Frați iubiți, lumini aprindeți,
 Căci vreun vas de valuri prins
 Ar putea pieri pe-aproape,
 Dacă-n port e farul stins...
---- 6 Refrain
+--- 6 Refrain +same-slide
 Dârză-i marea și-agitată,
 Arca-i plină de drumeți...
 Lăsați lămpile să ardă
@@ -12081,7 +12081,7 @@ Răspândiți lumina sacră
 Peste mări, prin munți și văi!
 Sfântul Spirit ne-a aprins-o
 Pentru timpul cel de-apoi.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Dârză-i marea și-agitată,
 Arca-i plină de drumeți...
 Lăsați lămpile să ardă
@@ -12091,7 +12091,7 @@ Proclamați solia-n lume,
 Cu glas tare îndemnați,
 Să se-adune toți aleșii
 Cei cu inima curați.
---- 10 Refrain
+--- 10 Refrain +same-slide
 Dârză-i marea și-agitată,
 Arca-i plină de drumeți...
 Lăsați lămpile să ardă
@@ -12101,7 +12101,7 @@ Spre salvarea multor vieți!
 Credincioși pân-la sfârșit,
 Ca să intre toți în ceruri
 Când Isus va fi venit!
---- 12 Refrain
+--- 12 Refrain +same-slide
 Dârză-i marea și-agitată,
 Arca-i plină de drumeți...
 Lăsați lămpile să ardă
@@ -12274,7 +12274,7 @@ Domnul ne-a dat prin apostoli, în dar,
 Focul ce lumea toată-a cuprins:
 Sfântă credință, făclie de har,
 Flacăra ta nicicând nu s-a stins!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Sfântă credință, zi de zi
 Cu scumpătate te-om păzi!
 --- 3 Verse 2
@@ -12282,7 +12282,7 @@ Domnul ne-a dat prin apostoli un steag
 Dus de martiri prin flăcări și spini,
 Sfântă credință, purtată cu drag,
 Flamura ta e-al nostru destin!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Sfântă credință, zi de zi
 Cu scumpătate te-om păzi!
 --- 5 Verse 3
@@ -12290,7 +12290,7 @@ Domnul ne-a dat Duhul Său cel Preasfânt,
 Dragostea Lui s-o împărtășim,
 Să încheiem planul Său pe pământ
 Biruitori, ca să biruim!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Sfântă credință, zi de zi
 Cu scumpătate te-om păzi!
 ### 426.PPT | #426 | Voi, servi, degrabă-acum ieșiți | title-from=LegacyIndex
@@ -12299,7 +12299,7 @@ Voi, servi, degrabă-acum ieșiți,
 La nunta lui Isus, poftiți
 Pe-oricare oaspeți veți găsi
 Cu bucuria de-a veni!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Să-i poftiți, să-i zoriți,
 Să-i zoriți pe toți să vină!
 Să-i poftiți, să-i zoriți,
@@ -12309,7 +12309,7 @@ Spuneți și celui obosit:
 La Domnu-i pacea de găsit;
 Să știe cei făr' ajutor:
 Domnul e bunul lor Păstor!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Să-i poftiți, să-i zoriți,
 Să-i zoriți pe toți să vină!
 Să-i poftiți, să-i zoriți,
@@ -12319,7 +12319,7 @@ Auzi, răsună vocea Lui
 În mijlocul pustiului!
 Ca bun Păstor azi cheamă El
 Să vină orice mielușel!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Să-i poftiți, să-i zoriți,
 Să-i zoriți pe toți să vină!
 Să-i poftiți, să-i zoriți,
@@ -12329,7 +12329,7 @@ Dar cine-aude pe Păstor,
 Să meargă să-I dea ajutor:
 Să-aducă mieii-n loc curat
 Și să-i ferească de păcat?
---- 8 Refrain
+--- 8 Refrain +same-slide
 Să-i poftiți, să-i zoriți,
 Să-i zoriți pe toți să vină!
 Să-i poftiți, să-i zoriți,
@@ -12339,7 +12339,7 @@ Ah, din pustiul arzător,
 Răsună jalnic plânsul lor!
 Ești tu samaritean milos?
 Mergi și îndeamnă-i la Hristos!
---- 10 Refrain
+--- 10 Refrain +same-slide
 Să-i poftiți, să-i zoriți,
 Să-i zoriți pe toți să vină!
 Să-i poftiți, să-i zoriți,
@@ -12350,7 +12350,7 @@ Noi suntem brațele întinse
 Spre largul lumii necuprinse,
 Astăzi cu inimi noi, aprinse,
 Vă chemăm la Isus!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Fă-ne, Doamne, mâini spre lume
 Să înălțăm slava Ta;
 Și, răzbunând al Tău renume,
@@ -12360,7 +12360,7 @@ Nu ne-nspăimântă nici o fiară,
 Noi vom sluji voioși în țară;
 Și chiar plecând pe mări, afară,
 Vom sluji bucuroși.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Fă-ne, Doamne, mâini spre lume
 Să înălțăm slava Ta;
 Și, răzbunând al Tău renume,
@@ -12370,7 +12370,7 @@ S-arătăm tuturor dragostea!
 O sărbătoare-i pregătită
 Și o coroană strălucită
 Pentru cei ce slujesc.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Fă-ne, Doamne, mâini spre lume
 Să înălțăm slava Ta;
 Și, răzbunând al Tău renume,
@@ -12507,7 +12507,7 @@ Am învățat privind la tine,
 Marie, drumul către cruce,
 Dinspre Magdala, iată, vine
 Dar înspre Golgota se duce.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Isuse, azi înflăcărează
 Un dor în mine de-a lucra,
 A dragostei fierbinte rază
@@ -12517,7 +12517,7 @@ Iar de la tine, Lazăr, frate,
 Venit de dincolo de moarte,
 Am înțeles: orice se poate
 Când te iubesc Marii și Marte...
---- 4 Refrain
+--- 4 Refrain +same-slide
 Isuse, azi înflăcărează
 Un dor în mine de-a lucra,
 A dragostei fierbinte rază
@@ -12527,7 +12527,7 @@ Tu, Martă, veșnic truditoare,
 Iubire tânără și bună,
 Rămâi mereu în consacrare
 Și rodul pururi să-ți rămână!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Isuse, azi înflăcărează
 Un dor în mine de-a lucra,
 A dragostei fierbinte rază
@@ -12677,7 +12677,7 @@ Noi azi plecăm în lucrare,
 Veniți cu noi, frați creștini,
 Căci secerișul e mare
 Dar lucrători prea puțini!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Veniți, veniți cu grăbire,
 Să semănăm, să secerăm,
 Vă înarmați cu iubire,
@@ -12687,7 +12687,7 @@ Vom tot lucra până-n seară,
 Fie senin, fie vânt!
 Poate lucrarea-i amară,
 Dar secera-vom cântând!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Veniți, veniți cu grăbire,
 Să semănăm, să secerăm,
 Vă înarmați cu iubire,
@@ -12697,7 +12697,7 @@ Peste puțin totu-i gata,
 Harul va fi încheiat;
 Domnul aduce răsplata
 Pentru acei ce-au lucrat.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Veniți, veniți cu grăbire,
 Să semănăm, să secerăm,
 Vă înarmați cu iubire,
@@ -12875,7 +12875,7 @@ Iată, grânele-și pleacă spicele,
 Gata sunt de secerat!
 Vino repede, cât mai repede,
 Vreme nu-i de așteptat!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Doamne, Te rugăm, trimite
 Brațe tari în lanul bogat,
 Ca să secere azi, cu dragoste,
@@ -12885,7 +12885,7 @@ Strânge roadele-n zorii zilelor,
 La amiază nu-nceta,
 Domnul clipelor, rodul mâinilor
 Îl va binecuvânta!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Doamne, Te rugăm, trimite
 Brațe tari în lanul bogat,
 Ca să secere azi, cu dragoste,
@@ -12895,7 +12895,7 @@ Domnul pune pe toți să secere,
 Mergi și tu în lanul Său!
 Și poverile fi-vor cântece
 Când aduni cu Dumnezeu.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Doamne, Te rugăm, trimite
 Brațe tari în lanul bogat,
 Ca să secere azi, cu dragoste,
@@ -12906,7 +12906,7 @@ Isuse, dă-mi Cuvântul Tău
 Să pot vorbi la fel și eu;
 Cum Tu m-ai scos din rele căi,
 Să-i scot și eu pe frații mei!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Mi-arată, Doamne, drumul bun,
 Ca altora și eu să-l spun;
 Dă-mi astăzi pâinea Ta din cer,
@@ -12916,7 +12916,7 @@ Puternic prin al Tău Cuvânt,
 Să fie-n mine Duhul Sfânt,
 În flăcări sau în gropi cu lei
 Să-i întăresc pe frații mei!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Mi-arată, Doamne, drumul bun,
 Ca altora și eu să-l spun;
 Dă-mi astăzi pâinea Ta din cer,
@@ -12926,7 +12926,7 @@ Vorbește, Doamne, eu ascult,
 Să știu cât m-ai iubit de mult!
 Din tot ce-mi dai, prin harul Tău,
 Cu drag la fel să-mpart și eu.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Mi-arată, Doamne, drumul bun,
 Ca altora și eu să-l spun;
 Dă-mi astăzi pâinea Ta din cer,
@@ -12992,7 +12992,7 @@ Doamne, marea Ta lucrare,
 Ce se face pe pământ,
 Nu-i prin putere, nici prin tărie,
 Doar prin Duhul Tău cel Sfânt!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Duhul Sfânt dă putere,
 Duhul Sfânt dă tărie,
 Nădejdea noastră și biruința
@@ -13002,7 +13002,7 @@ Ne trimiți să spunem lumii
 Izbăvirea de păcat;
 Credința toată, speranța noastră
 E-n puterea ce ne-ai dat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Duhul Sfânt dă putere,
 Duhul Sfânt dă tărie,
 Nădejdea noastră și biruința
@@ -13012,7 +13012,7 @@ Nici putere, nici tărie,
 Doamne, nu avem deloc;
 Mai sus ne cheamă, mai tari ne face
 Al iubirii Tale foc!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Duhul Sfânt dă putere,
 Duhul Sfânt dă tărie,
 Nădejdea noastră și biruința
@@ -13123,7 +13123,7 @@ Prieteni, vă cheamă Hristos!
 Peste-ntinsele câmpii,
 Zăbovesc secerătorii
 La hotar de veșnicii.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Glasul Domnului ne cheamă,
 Secerișul e în toi!
 Cine-i gata să răspundă?
@@ -13133,7 +13133,7 @@ Iată, spicele sunt coapte,
 Holdele abia se țin!
 Secerișul este mare,
 Dar secerători puțini!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Glasul Domnului ne cheamă,
 Secerișul e în toi!
 Cine-i gata să răspundă?
@@ -13143,7 +13143,7 @@ Cei ce merg, azi, în lucrare,
 Răsplătire vor primi:
 Ca și stelele pe boltă
 Vor sclipi, în veșnicii.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Glasul Domnului ne cheamă,
 Secerișul e în toi!
 Cine-i gata să răspundă?
@@ -13417,7 +13417,7 @@ Vino la apa de viață
 Când ești atât de-nsetat,
 Vino-n credință la Domnul
 Căci vei fi mult adăpat!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Grăbește, vin', nu-ntârzia,
 Viața în dar Dumnezeu îți va da!
 Grăbește deci să devii sfânt,
@@ -13427,7 +13427,7 @@ Vino acum și-ți adapă
 Cântul speranței senin,
 Orișice rău încetează,
 Să fii om nou pe deplin!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Grăbește, vin', nu-ntârzia,
 Viața în dar Dumnezeu îți va da!
 Grăbește deci să devii sfânt,
@@ -13437,7 +13437,7 @@ Vino, căci Domnul te-așteaptă!
 Ce bucurii poți avea!
 Ca un izvor plin de viață
 Fie și inima ta!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Grăbește, vin', nu-ntârzia,
 Viața în dar Dumnezeu îți va da!
 Grăbește deci să devii sfânt,
@@ -13448,7 +13448,7 @@ Pentru Domnitorul păcii,
 Inimă, tu n-ai sălaș?
 Ia-auzi cum la ușă-ți bate:
 Vrea să intre! Tu nu-L lași...
---- 2 Refrain
+--- 2 Refrain +same-slide
 Cine vrea să se consacre,
 Pe altarul lui Hristos?
 Cine inima-I deschide?
@@ -13458,7 +13458,7 @@ Loc ai pentru orice lucru,
 De plăceri te-ai alipit,
 Numai pe Isus Îl lepezi,
 Pe Cel care te-a iubit.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Cine vrea să se consacre,
 Pe altarul lui Hristos?
 Cine inima-I deschide?
@@ -13468,7 +13468,7 @@ Ia-auzi, ia-auzi tot mai bate,
 Nu ai vreme să-L primești?
 De nu-L lași să intre astăzi,
 Mâine poate nu mai ești!...
---- 6 Refrain
+--- 6 Refrain +same-slide
 Cine vrea să se consacre,
 Pe altarul lui Hristos?
 Cine inima-I deschide?
@@ -13478,7 +13478,7 @@ Tot ce ai, ce poți, degrabă,
 Lui Isus consacră-n dar!
 Vine ziua cea din urmă
 Când te vei căi amar...
---- 8 Refrain
+--- 8 Refrain +same-slide
 Cine vrea să se consacre,
 Pe altarul lui Hristos?
 Cine inima-I deschide?
@@ -13634,7 +13634,7 @@ O, voi, toți cei împovărați
 Veniți, Isus vă cheamă!
 De El veți fi toți mângâiați
 Mai mult decât de-o mamă.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Dulce Nume, Nume sfânt!
 Fericirea pe pământ
 E-n acest divin Cuvânt:
@@ -13644,7 +13644,7 @@ Voi, ce cădeți la orice pas,
 Veniți, Isus v-ajută,
 El e cu voi în orice ceas,
 Puteri noi vă-mprumută!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Dulce Nume, Nume sfânt!
 Fericirea pe pământ
 E-n acest divin Cuvânt:
@@ -13654,7 +13654,7 @@ Voi, ce-ndoială tot simțiți,
 Veniți, Isus vă-mbie!
 Cu El puteți fi fericiți
 De-acuma pe vecie!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Dulce Nume, Nume sfânt!
 Fericirea pe pământ
 E-n acest divin Cuvânt:
@@ -13664,7 +13664,7 @@ Voi, toți cei triști și izolați,
 Veniți, El vă invită,
 În El găsiți tot ce sperați,
 Și pacea mult dorită.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Dulce Nume, Nume sfânt!
 Fericirea pe pământ
 E-n acest divin Cuvânt:
@@ -13674,7 +13674,7 @@ Să vină tot cel slab sfios,
 Cu inima înfrântă!
 Isus vă scapă bucuros
 De tot ce vă frământă!
---- 10 Refrain
+--- 10 Refrain +same-slide
 Dulce Nume, Nume sfânt!
 Fericirea pe pământ
 E-n acest divin Cuvânt:
@@ -13685,7 +13685,7 @@ Vin' la Domnul cel iubit,
 El e gata-a'ți ajuta!
 Pentru tine S-a jertfit
 Sus pe lemn, pe Golgota!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vin' la Domnul cât mai grabnic,
 Vin la Domnul, mare, mic!
 Vino-acum, grăbește vin',
@@ -13695,7 +13695,7 @@ Vin' la Domnul cel iubit,
 El e blând și iubitor;
 Și pe mulți a mântuit
 De păcat îngrozitor!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vin' la Domnul cât mai grabnic,
 Vin la Domnul, mare, mic!
 Vino-acum, grăbește vin',
@@ -13705,7 +13705,7 @@ Vin' la Domnul cel iubit,
 El te-așteaptă bucuros!
 Cât ai fi de obosit,
 Vino astăzi la Hristos!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vin' la Domnul cât mai grabnic,
 Vin la Domnul, mare, mic!
 Vino-acum, grăbește vin',
@@ -13716,7 +13716,7 @@ O, sărmane om, ce-n lume
 Ai dureri și-amărăciuni,
 Vin' la Domnul de Îi spune,
 Și te pleacă-n rugăciuni!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vino dar, vino dar,
 Vin' la Domnul, chiar acum!
 De pe tronu-I sfânt de har
@@ -13726,7 +13726,7 @@ Ca o mamă te mângâie,
 Și te scoate din nevoi;
 Bun tovarăș vrea să-ți fie
 Și să-ți dea speranțe noi!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vino dar, vino dar,
 Vin' la Domnul, chiar acum!
 De pe tronu-I sfânt de har
@@ -13736,7 +13736,7 @@ Vino, vino dar, degrabă,
 Azi mai este încă har;
 Căci în cerul plin de slavă,
 Vrea să-ți dea viața-n dar!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vino dar, vino dar,
 Vin' la Domnul, chiar acum!
 De pe tronu-I sfânt de har
@@ -13769,7 +13769,7 @@ Spre-acele țărmuri din veșnicii,
 Domnul îi cheamă și pe copii!
 Îngeri cu harpe cântă cu dor,
 Ia-auzi cum sună cântecul lor:
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vino acasă, cerul te vrea,
 Totul e gata, nu-ntârzia!
 Nu asculta de glasul oricui,
@@ -13779,7 +13779,7 @@ Spre-acele țărmuri din veșnicii,
 Părinții-ndeamnă pe-ai lor copii:
 Vino acasă, copil pierdut,
 Nu te iubește nimeni mai mult!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vino acasă, cerul te vrea,
 Totul e gata, nu-ntârzia!
 Nu asculta de glasul oricui,
@@ -13789,7 +13789,7 @@ Patria mea, ce mult te doresc!
 Știu că acolo toți mă iubesc!
 Este deja un loc pregătit,
 Vino și tu să fii fericit!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vino acasă, cerul te vrea,
 Totul e gata, nu-ntârzia!
 Nu asculta de glasul oricui,
@@ -13956,7 +13956,7 @@ Viața cum o duci, copile?
 Inima nu-nchide!
 În aceste grele zile
 Ușa larg deschide!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Facla vieții arde falnic,
 Azi te cheamă Tatăl tău,
 Te întoarce cât mai grabnic,
@@ -13966,7 +13966,7 @@ Ale tale vise piară!
 Inima nu-nchide,
 Domnu-n viață să-ți răsară
 Ușa larg deschide!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Facla vieții arde falnic,
 Azi te cheamă Tatăl tău,
 Te întoarce cât mai grabnic,
@@ -13976,7 +13976,7 @@ Domnul iubitor te cheamă,
 Inima nu-nchide,
 La Cuvântu-I să iei seamă,
 Ușa larg deschide!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Facla vieții arde falnic,
 Azi te cheamă Tatăl tău,
 Te întoarce cât mai grabnic,
@@ -13986,7 +13986,7 @@ Bucuria lumii trece,
 Inima nu-nchide,
 Cea din cer cu mult o-ntrece,
 Ușa larg deschide!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Facla vieții arde falnic,
 Azi te cheamă Tatăl tău,
 Te întoarce cât mai grabnic,
@@ -13996,7 +13996,7 @@ Fericire, pace multă,
 Inima nu-nchide,
 Are tot cel ce ascultă,
 Ușa larg deschide!
---- 10 Refrain
+--- 10 Refrain +same-slide
 Facla vieții arde falnic,
 Azi te cheamă Tatăl tău,
 Te întoarce cât mai grabnic,
@@ -14117,7 +14117,7 @@ Cu Isus ah, față-n față,
 Fericit mă voi simți,
 Să privesc o veșnicie
 Pe Cel ce mă mântui!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Am să-L văd, da, față-n față,
 Să mă satur de privit!
 Sus cu Domnul pe vecie,
@@ -14127,7 +14127,7 @@ Ah, de multe ori greșit-am,
 Tare-am mai păcătuit...
 Vreau să văd pe Cel ce-mi zice:
 ,,Ești iertat și ești primit!"
---- 4 Refrain
+--- 4 Refrain +same-slide
 Am să-L văd, da, față-n față,
 Să mă satur de privit!
 Sus cu Domnul pe vecie,
@@ -14137,7 +14137,7 @@ El murit-a pentru mine,
 El mult bine mi-a făcut,
 Dar nicicând eu pân' acuma
 Fața Lui nu am văzut.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Am să-L văd, da, față-n față,
 Să mă satur de privit!
 Sus cu Domnul pe vecie,
@@ -14147,7 +14147,7 @@ Te-am văzut dar ca-n oglindă,
 Scumpul meu Mântuitor,
 Dar să Te privesc în față
 Tare mult mi-e dor, mi-e dor!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Am să-L văd, da, față-n față,
 Să mă satur de privit!
 Sus cu Domnul pe vecie,
@@ -14157,7 +14157,7 @@ Cu Isus ah, față-n față,
 Ce-am să-I spun când L-oi vedea?
 Am să strig cu voce tare:
 "Mare e iubirea Ta!"
---- 10 Refrain
+--- 10 Refrain +same-slide
 Am să-L văd, da, față-n față,
 Să mă satur de privit!
 Sus cu Domnul pe vecie,
@@ -14168,7 +14168,7 @@ O, vino, Tu, Emanuel,
 Să izbăvești pe Israel
 Din greu exil, din lumea rea;
 Speranță-i în venirea Ta!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Cântați! Strigați! Emanuel
 Se-ntoarce iar la Israel!
 --- 3 Verse 2
@@ -14176,7 +14176,7 @@ Se-ntoarce iar la Israel!
 Te așteptăm la noi, Isus,
 Ca să domnești cu Legea Ta
 Să-nvingă-n lume dragostea!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Cântați! Strigați! Emanuel
 Se-ntoarce iar la Israel!
 --- 5 Verse 3
@@ -14184,7 +14184,7 @@ O, vino, Tu, al lumii dor,
 Să fim cu toții un popor,
 Să cerți invidii și război
 Și cerul să-l aduci la noi!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Cântați! Strigați! Emanuel
 Se-ntoarce iar la Israel!
 ### 481.PPT | #481 | Isus, al vieții Domnitor | title-from=LegacyIndex
@@ -14193,7 +14193,7 @@ Isus, al vieții Domnitor,
 Cel ce pe cruce a murit,
 Ca să-Și adune-al Său popor
 El vine negreșit!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Va veni, va veni,
 Va veni curând pe albul nor,
 Aleluia! Aleluia!
@@ -14203,7 +14203,7 @@ Azi multe semne prevestesc
 Și se-nmulțesc din zi în zi,
 Isus al nostru Domn ceresc
 Pe nor va reveni!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Va veni, va veni,
 Va veni curând pe albul nor,
 Aleluia! Aleluia!
@@ -14213,7 +14213,7 @@ Așteaptă lumea în zadar
 Al păcii neclintit regat,
 Căci peste-al raiului hotar
 Nu trec cei cu păcat.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Va veni, va veni,
 Va veni curând pe albul nor,
 Aleluia! Aleluia!
@@ -14223,7 +14223,7 @@ Pământul nou, cel mult dorit,
 Se dă ca fericit sălaș
 Acelui ce s-a-nvrednicit
 A fi al Lui urmaș!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Va veni, va veni,
 Va veni curând pe albul nor,
 Aleluia! Aleluia!
@@ -14234,7 +14234,7 @@ Hristos, Cuvântul a vorbit,
 Solemn El ne-a făgăduit
 Că în curând va reveni
 Ca Domn pe veșnicii!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ce frumos va fi atunci,
 Ce frumos va fi atunci!
 Ah, vino Doamne, în curând,
@@ -14244,7 +14244,7 @@ Cei drepți întâi vor învia,
 Și ei pe Domnul vor vedea,
 Așa precum L-au așteptat,
 În slavă înălțat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ce frumos va fi atunci,
 Ce frumos va fi atunci!
 Ah, vino Doamne, în curând,
@@ -14254,7 +14254,7 @@ Orașul sfânt se va vedea,
 Acolo sfinții vor intra,
 Ca să-și primească plata lor
 În trai nemuritor!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ce frumos va fi atunci,
 Ce frumos va fi atunci!
 Ah, vino Doamne, în curând,
@@ -14264,7 +14264,7 @@ Cu-al Tău Eden preasfânt.
 Pe cei iubiți vom revedea;
 Dureri și moarte vor pieri,
 Cel rău nu va mai fi!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Ce frumos va fi atunci,
 Ce frumos va fi atunci!
 Ah, vino Doamne, în curând,
@@ -14275,7 +14275,7 @@ Trâmbiți, sunați peste cer și pământ:
 Vine Isus în curând!
 Voi, peregrini, vă uniți într-un cânt:
 Vine Isus în curând!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vine Isus, vine-n curând!
 Vine Isus în curând!
 --- 3 Verse 2
@@ -14284,7 +14284,7 @@ Spuneți, coline și munți
 Vine Isus în curând!
 Vine Acel ce pe cruce muri,
 Vine Isus în curând!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vine Isus, vine-n curând!
 Vine Isus în curând!
 --- 5 Verse 3
@@ -14293,7 +14293,7 @@ strigați:
 Vine Isus în curând!
 Râuri și vânturi, solia purtați:
 Vine Isus în curând!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vine Isus, vine-n curând!
 Vine Isus în curând!
 --- 7 Verse 4
@@ -14302,7 +14302,7 @@ de zor:
 Vine Isus în curând!
 Strigă popoare-n durerile lor:
 Vine Isus în curând!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Vine Isus, vine-n curând!
 Vine Isus în curând!
 --- 9 Verse 5
@@ -14311,7 +14311,7 @@ ceruri priviți:
 Vine Isus în curând!.
 Peste o clipă veți fi fericiți:
 Vine Isus în curând!
---- 10 Refrain
+--- 10 Refrain +same-slide
 Vine Isus, vine-n curând!
 Vine Isus în curând!
 ### 484.PPT | #484 | Vești de sfântă speranță | title-from=LegacyIndex
@@ -14804,7 +14804,7 @@ Acesta-i Salvatorul meu
 În care am crezut,
 Acesta-i Cel ce m-a iubit
 Pe când eu n-am știut!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Va veni da, Mântuitorul!
 A Sa iubire am cunoscut.
 Tresălta-voi cu tot poporul:
@@ -14814,7 +14814,7 @@ Se-arată în curând Isus,
 În toată slava Sa!
 În El am pus nădejdea mea;
 Curând Îl voi vedea!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Va veni da, Mântuitorul!
 A Sa iubire am cunoscut.
 Tresălta-voi cu tot poporul:
@@ -14824,7 +14824,7 @@ Iată-n Cine am crezut!
 O cruce voi purta,
 Curând, curând Îl voi vedea:
 El e răsplata mea!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Va veni da, Mântuitorul!
 A Sa iubire am cunoscut.
 Tresălta-voi cu tot poporul:
@@ -15025,7 +15025,7 @@ Ascultați veste bună, popoare,
 Tresăltați, că zorii răsar
 Și nu-i altă veste mai mare,
 (:Mai plină de-atâta har!:)
---- 2 Refrain
+--- 2 Refrain +same-slide
 Iată, noaptea se destramă,
 Soarele e-n răsărit;
 Se-arată-al păcii Împărat,
@@ -15034,7 +15034,7 @@ Cântați-I de bun venit!
 Să cântăm împreună, popoare,
 În curând Isus va veni,
 Atunci ura-n veci va dispare (:Și dragostea va domni. :)
---- 4 Refrain
+--- 4 Refrain +same-slide
 Iată, noaptea se destramă,
 Soarele e-n răsărit;
 Se-arată-al păcii Împărat,
@@ -15044,7 +15044,7 @@ Ascultați veste bună, popoare,
 Dumnezeu e-al vostru-Mpărat;
 Primiți-L, întreaga suflare,
 (:Căci El ne-a răscumpărat! :)
---- 6 Refrain
+--- 6 Refrain +same-slide
 Iată, noaptea se destramă,
 Soarele e-n răsărit;
 Se-arată-al păcii Împărat,
@@ -15062,7 +15062,7 @@ O veste bună pe înălțimi:
 Vine-n curând mult dorita zi!
 Dar câți vor fi dintre cei chemați
 Când El va veni?
---- 2 Refrain
+--- 2 Refrain +same-slide
 Astăzi, alege pe Domnul:
 E cea mai bună zi!
 Și vei avea loc la nunta Lui
@@ -15072,7 +15072,7 @@ Când El va veni!
 Are pe cap Cel crucificat;
 Pe nor venind, El va fi privit
 Domn și Împărat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Astăzi, alege pe Domnul:
 E cea mai bună zi!
 Și vei avea loc la nunta Lui
@@ -15082,7 +15082,7 @@ Al slavei fulger va lumina
 Din răsărit până la apus;
 În ceruri Legea se va vedea
 Sfântă, ca Isus!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Astăzi, alege pe Domnul:
 E cea mai bună zi!
 Și vei avea loc la nunta Lui
@@ -15092,7 +15092,7 @@ Domnul atunci va privi cu drag
 La cei în albe veșminte stând;
 Doar ei vor trece-al veciei prag
 Spre un nou pământ!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Astăzi, alege pe Domnul:
 E cea mai bună zi!
 Și vei avea loc la nunta Lui
@@ -15493,7 +15493,7 @@ Să priveghem, rugându-ne întruna,
 Că nici nu știm când Domnul va veni,
 Iar semne-au fost, au fost întotdeauna,
 Să fim dar treji orice ar fi!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Să priveghem, să priveghem!
 Vine Domnul, curând!
 --- 3 Verse 2
@@ -15501,7 +15501,7 @@ Să priveghem, fugind de ispitire,
 Ființa noastră să ne-o consacrăm!
 Să devenim fii demni de mântuire
 Și pe Isus să-L așteptăm!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Să priveghem, să priveghem!
 Vine Domnul, curând!
 --- 5 Verse 3
@@ -15509,7 +15509,7 @@ Să priveghem, căci noi în tot momentul
 Cercați suntem de patimi omenești;
 Uitând trecutul să-ndreptăm prezentul,
 Privind mereu spre zări cerești!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Să priveghem, să priveghem!
 Vine Domnul, curând!
 ### 523.PPT | #523 | Sfârșitul veacului trăim! | title-from=LegacyIndex
@@ -15518,7 +15518,7 @@ Sfârșitul veacului trăim:
 Un veac de ură și război,
 Dar, fericiți, la cer privim!
 Nu e mult și vine Domnul iar la noi!
---- 2 Refrain
+--- 2 Refrain +same-slide
 El vine iar, El vine iar!
 Ce fericire negrăită!
 Se va sfârși al nopții chin amar,
@@ -15528,7 +15528,7 @@ E cerul și pământul plin
 De semnele venirii Lui;
 Cuvântul Său e "DA", "AMIN",
 În El nici o umbră de schimbare nu-i!
---- 4 Refrain
+--- 4 Refrain +same-slide
 El vine iar, El vine iar!
 Ce fericire negrăită!
 Se va sfârși al nopții chin amar,
@@ -15538,7 +15538,7 @@ Ce zi măreață, ce splendori,
 Când trâmbița va răsuna
 Și Domnul va veni pe nori!
 Fericiți și plini de slavă-I vom cânta!
---- 6 Refrain
+--- 6 Refrain +same-slide
 El vine iar, El vine iar!
 Ce fericire negrăită!
 Se va sfârși al nopții chin amar,
@@ -15549,7 +15549,7 @@ Lăsați lămpile acum să ardă
 Și în rugă privegheați!
 Voi, cu candela împodobită,
 Pe Isus întâmpinați!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Privegheați, Isus revine!
 Privegheați, că în curând
 Ne va duce-n slăvi senine,
@@ -15559,7 +15559,7 @@ Lepădați plăceri și răutate,
 Stați uniți lângă Hristos
 Și vrăjmașul nu vă va abate
 Cât ar fi de mânios!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Privegheați, Isus revine!
 Privegheați, că în curând
 Ne va duce-n slăvi senine,
@@ -15569,7 +15569,7 @@ Rugăciuni de sfântă consacrare
 Lui Isus Îi adresați,
 Care-n Ghetsemani în prosternare
 Vă-arătă cum să luptați!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Privegheați, Isus revine!
 Privegheați, că în curând
 Ne va duce-n slăvi senine,
@@ -15579,7 +15579,7 @@ Privegheați și țineți sfânta Lege,
 Fie lupta cât de grea,
 În curând se-arată-al nostru Rege
 Îmbrăcat în slava Sa!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Privegheați, Isus revine!
 Privegheați, că în curând
 Ne va duce-n slăvi senine,
@@ -15590,7 +15590,7 @@ Spuneți în lume, printre popoare,
 Spuneți orișicui,
 Noaptea dispare, Domnul apare
 În maiestatea Lui!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Da, vine Domnul slavei,
 Mielul pentru noi jertfit!
 Haideți cu osanale
@@ -15600,7 +15600,7 @@ Vești de războaie nu ne-nspăimântă,
 Nici amenințări!
 Semne în astre, multe dezastre,
 Sunt doar avertizări!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Da, vine Domnul slavei,
 Mielul pentru noi jertfit!
 Haideți cu osanale
@@ -15610,7 +15610,7 @@ Vă bucurați, privind către ceruri,
 Voi ce-L așteptați!
 Ce răsplătire! Ce fericire!
 Glorie Lui cântați!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Da, vine Domnul slavei,
 Mielul pentru noi jertfit!
 Haideți cu osanale
@@ -15762,7 +15762,7 @@ Fraților, vedeți semnalul
 Dinspre veșnicii?
 Ne sosește ajutorul
 Și vom birui!
---- 2 Refrain
+--- 2 Refrain +same-slide
 "Nu cedați, Eu vin curând!"
 Isus ne-ndeamnă iar,
 Fiți cu ochii către cer:
@@ -15772,7 +15772,7 @@ Mari ispite ne atrag
 De partea celui rău,
 Dar vitejii știu să lupte
 Pentru Dumnezeu.
---- 4 Refrain
+--- 4 Refrain +same-slide
 "Nu cedați, Eu vin curând!"
 Isus ne-ndeamnă iar,
 Fiți cu ochii către cer:
@@ -15781,7 +15781,7 @@ Vom sta prin al Său har!
 Iată steagul! Sună goarna! Haideți bravi ostași!
 Cu Hristos străpungem oastea
 Marelui vrăjmaș!
---- 6 Refrain
+--- 6 Refrain +same-slide
 "Nu cedați, Eu vin curând!"
 Isus ne-ndeamnă iar,
 Fiți cu ochii către cer:
@@ -15791,7 +15791,7 @@ Greu și lung mai e războiul,
 Dar se va sfârși;
 Iată, vine-al nostru Domn,
 Cu El vom birui!
---- 8 Refrain
+--- 8 Refrain +same-slide
 "Nu cedați, Eu vin curând!"
 Isus ne-ndeamnă iar,
 Fiți cu ochii către cer:
@@ -15802,7 +15802,7 @@ Ploaia Târzie promisă
 Vars-o în lume de-acum,
 Înviorarea revarsă,
 Udă-nsetatul Tău câmp.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ploaia Târzie,
 Ce Tu ne-ai făgăduit,
 Stropii ei scumpi ne trimite,
@@ -15812,7 +15812,7 @@ Ploaia Târzie promisă
 Vine din mari depărtări,
 Unda ei vine voioasă
 Și-aduce pline puteri.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ploaia Târzie,
 Ce Tu ne-ai făgăduit,
 Stropii ei scumpi ne trimite,
@@ -15822,7 +15822,7 @@ Ploaia Târzie promisă
 Trimite-acum Te rugăm,
 Inima noastră-i deschisă,
 'Naintea ta ne plecăm!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ploaia Târzie,
 Ce Tu ne-ai făgăduit,
 Stropii ei scumpi ne trimite,
@@ -15867,7 +15867,7 @@ Vezi, pe nori El vine iară,
 Cel pe cruce răstignit!
 Îngeri mii Îl înconjoară
 Judecata a sosit!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Aleluia, vine-mpărăția Sa,
 Aleluia, vine-mpărăția Sa!
 --- 3 Verse 2
@@ -15875,7 +15875,7 @@ Orice ochi Îl recunoaște
 Pe Hristos cel înviat,
 Bucuria-n toți renaște,
 Cerul tot va fi curat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Aleluia, vine-mpărăția Sa,
 Aleluia, vine-mpărăția Sa!
 --- 5 Verse 3
@@ -15883,7 +15883,7 @@ Cer, pământ, se înspăimântă,
 Tremurând sub trâmbițări!
 Toți dușmanii-n fața-I sfântă
 Se topesc în remușcări!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Aleluia, vine-mpărăția Sa,
 Aleluia, vine-mpărăția Sa!
 --- 7 Verse 4
@@ -15891,7 +15891,7 @@ Slavă, cinste și-nchinare
 Ție, Miel nebiruit!
 Tresăltați, pământ și mare,
 Izbăvirea a sosit!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Aleluia, vine-mpărăția Sa,
 Aleluia, vine-mpărăția Sa!
 ### 534.PPT | #534 | Ești tu creștin adevărat? | title-from=LegacyIndex
@@ -16009,7 +16009,7 @@ Din cer, din sfântul Sanctuar
 Se pregătește timp solemn,
 În cel din urmă ceas de har
 Să fie pus, pe frunte, semn.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Suntem gata, gata a primi
 Semnul vieții pentru veșnicii,
 Suntem gata a-L întâmpina
@@ -16019,7 +16019,7 @@ Sunt îngeri pe pământ trimiși
 Să-i sigileze pe cei buni,
 Pe cei aflați în carte scriși
 În clipa ultimei furtuni.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Suntem gata, gata a primi
 Semnul vieții pentru veșnicii,
 Suntem gata a-L întâmpina
@@ -16029,7 +16029,7 @@ Pe Cel ce vine-n slava Sa!
 Vei fi și tu, voi fi și eu?
 Acum e timpul, pregătiți
 Să-L întâlnim pe Dumnezeu!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Suntem gata, gata a primi
 Semnul vieții pentru veșnicii,
 Suntem gata a-L întâmpina
@@ -16061,7 +16061,7 @@ Val de pace și iubire
 Eu prin Domnul am aflat,
 Căci văzui 'n-a Sa privire
 Dorul Lui de-a fi salvat!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ce iubire, ce iubire
 Am din partea lui Isus!
 Către slăvi de nemurire
@@ -16071,7 +16071,7 @@ Azi mă las de El condus.
 Sigur stau în mâna Sa,
 Știu că El o să mă cheme,
 Ochii mei Îl vor vedea!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ce iubire, ce iubire
 Am din partea lui Isus!
 Către slăvi de nemurire
@@ -16081,7 +16081,7 @@ Azi mă las de El condus.
 Eu mi-am pus nădejdea mea,
 Azi mai mult ca altădată
 Cred făgăduința Sa.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ce iubire, ce iubire
 Am din partea lui Isus!
 Către slăvi de nemurire
@@ -16091,7 +16091,7 @@ Val de pace și iubire
 Azi prin Domnul am aflat
 Căci aștept a Sa venire
 Ca să fiu la cer 'nălțat.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Ce iubire, ce iubire
 Am din partea lui Isus!
 Către slăvi de nemurire
@@ -16163,7 +16163,7 @@ Glas de slavă, glas de preamărire,
 Slavă Celui care ne-a'nviat
 Și la El, în strălucire,
 Din morminte ne-a chemat!
---- 2 Refrain
+--- 2 Refrain +same-slide
 O, ce zi uimitoare
 Pentru îngeri și pentru toți cei vii!
 Sărbătoare mare:
@@ -16173,7 +16173,7 @@ Pe toți cei dragi vom întâlni!...
 Către ceruri, fericiți, suim,
 Unde nu-i nici o mâhnire,
 Nici vreo urmă de suspin!
---- 4 Refrain
+--- 4 Refrain +same-slide
 O, ce zi uimitoare
 Pentru îngeri și pentru toți cei vii!
 Sărbătoare mare:
@@ -16183,7 +16183,7 @@ Din a noastră viață trecătoare,
 Ținem minte numai bucurii...
 Tot ce-i greu și tot ce doare
 Au pierit în veșnicii!
---- 6 Refrain
+--- 6 Refrain +same-slide
 O, ce zi uimitoare
 Pentru îngeri și pentru toți cei vii!
 Sărbătoare mare:
@@ -16193,7 +16193,7 @@ Poarta slavei, iată, se deschide,
 Răsplătind credința tuturor!
 Și, în brațe, ne cuprinde
 Scumpul nostru Salvator!
---- 8 Refrain
+--- 8 Refrain +same-slide
 O, ce zi uimitoare
 Pentru îngeri și pentru toți cei vii!
 Sărbătoare mare:
@@ -16204,7 +16204,7 @@ Revedea-ne-vom odată
 În lumina cea de sus,
 Unde-i viața minunată,
 Unde e Hristos Isus!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ne-om vedea, ne-om vedea
 Da, ne vom vedea odată
 În lumina cea de sus,
@@ -16214,7 +16214,7 @@ Vom vedea pe frații noștri
 După-a vieții luptă grea;
 Colo sus la masa obștii
 Sub al vieții pom vom sta!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ne-om vedea, ne-om vedea
 Da, ne vom vedea odată
 În lumina cea de sus,
@@ -16224,7 +16224,7 @@ Vom vedea cetatea sfântă
 Lângă marea de cristal,
 Vom cânta cu cei ce cântă
 La ospățul cel regal.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ne-om vedea, ne-om vedea
 Da, ne vom vedea odată
 În lumina cea de sus,
@@ -16234,7 +16234,7 @@ Unde e Hristos Isus.
 La cei dragi, când ne gândim:
 Fi-vor toți acolo oare,
 Cu Isus să ne-ntâlnim?
---- 8 Refrain
+--- 8 Refrain +same-slide
 Ne-om vedea, ne-om vedea
 Da, ne vom vedea odată
 În lumina cea de sus,
@@ -16276,7 +16276,7 @@ Suntem străini și călători
 Căci țara noastră este sus;
 Privim spre ea nerăbdători
 Pân' la venirea lui Isus.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Nu va mai fi decât puțin
 De pribegit ca peregrin...
 Când Domnul vine cum a zis,
@@ -16286,7 +16286,7 @@ Spre-a ne putea păstra curați
 De tot ce-i rău ne-am despărțit;
 Prin sânge sfânt am fost spălați,
 Și către ceruri am pornit!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Nu va mai fi decât puțin
 De pribegit ca peregrin...
 Când Domnul vine cum a zis,
@@ -16296,7 +16296,7 @@ Isus în slavă va veni
 Pe tronul Său împărătesc!
 Atunci străini nu vom mai fi
 Ci fii ai Tatălui ceresc!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Nu va mai fi decât puțin
 De pribegit ca peregrin...
 Când Domnul vine cum a zis,
@@ -16347,7 +16347,7 @@ Ne așteaptă-un cămin strălucit,
 În credință și-acum Îl vedeți;
 Un cămin de Isus pregătit,
 Luminos, fericit și măreț!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Mult timp nu va mai fi
 Pân' ce Tatăl ne-adună pe toți!
 Atunci va răsări
@@ -16357,7 +16357,7 @@ Sus cântarea răsună frumos
 Pe Hristos preamărind ne-ncetat!
 Fericiții tresaltă voios,
 Căci păcatul s-a dus, e uitat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Mult timp nu va mai fi
 Pân' ce Tatăl ne-adună pe toți!
 Atunci va răsări
@@ -16367,7 +16367,7 @@ Pe pământul cel nou, proslăvit,
 Într-un spirit și-un gând toți servim,
 Lui Isus care-atât ne-a iubit,
 Pătimind ca să ne mântuim!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Mult timp nu va mai fi
 Pân' ce Tatăl ne-adună pe toți!
 Atunci va răsări
@@ -16377,7 +16377,7 @@ Soarele mult doritei dreptăți!
 Odihnesc fericiții tihniți...
 A venit iată și rândul lor,
 Căci destul cât au fost prigoniți!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Mult timp nu va mai fi
 Pân' ce Tatăl ne-adună pe toți!
 Atunci va răsări
@@ -16701,7 +16701,7 @@ Coroană de-mpărat!
 Dinspre tronul Celui sfânt,
 Nu departe, într-o țară
 Cum niciunde pe pământ...
---- 2 Refrain
+--- 2 Refrain +same-slide
 Lângă râul veșniciei
 Frumos e locul de-ntâlnit,
 În curând vom fi acolo
@@ -16711,7 +16711,7 @@ Cântând osana nesfârșit...
 Dinspre-al cerului palat,
 Peste unda lui cerească
 Pomul vieții stă plecat.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Lângă râul veșniciei
 Frumos e locul de-ntâlnit,
 În curând vom fi acolo
@@ -16721,7 +16721,7 @@ Cântând osana nesfârșit...
 Dinspre marile 'nălțimi,
 Unde vin să se închine
 Heruvimi și serafimi.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Lângă râul veșniciei
 Frumos e locul de-ntâlnit,
 În curând vom fi acolo
@@ -16731,7 +16731,7 @@ Cântând osana nesfârșit...
 Într-o fericită zi,
 Haine albe și coroane
 Fără merit vom primi.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Lângă râul veșniciei
 Frumos e locul de-ntâlnit,
 În curând vom fi acolo
@@ -16742,7 +16742,7 @@ Privesc cu dor spre Canaan,
 Spre țara cea de vis,
 Acolo-n zări, peste Iordan
 E locul cel promis!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Gândul meu zboară ne-ncetat
 Spre-acel cămin binecuvântat,
 Când voi ajunge la liman,
@@ -16752,7 +16752,7 @@ Isus, măritul Împărat,
 Așteaptă cu mult dor
 Poporul Său răscumpărat
 Prin sânge salvator.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Gândul meu zboară ne-ncetat
 Spre-acel cămin binecuvântat,
 Când voi ajunge la liman,
@@ -16762,7 +16762,7 @@ Lumina slavei curge blând
 Din cele patru zări,
 Cetatea, muntele cel sfânt
 Zâmbesc în depărtări...
---- 6 Refrain
+--- 6 Refrain +same-slide
 Gândul meu zboară ne-ncetat
 Spre-acel cămin binecuvântat,
 Când voi ajunge la liman,
@@ -16772,7 +16772,7 @@ Când voi ajunge la liman,
 Nici moarte, nici suspin,
 Isus ni-e viață și puteri
 În veșnicul cămin.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Gândul meu zboară ne-ncetat
 Spre-acel cămin binecuvântat,
 Când voi ajunge la liman,
@@ -17270,7 +17270,7 @@ Vedeți cum azi surâde
 Albastrul cer senin!
 E ziua de odihnă
 A Domnului divin!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Să ținem ziua de Sabat
 Din inimă, c-un cuget curat,
 Sfânt Sabat, sfânt Sabat
@@ -17280,7 +17280,7 @@ Ce liniște solemnă
 Acolo poți s-observi,
 Oriunde voia-I sfântă
 Se face de-ai Săi servi!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Să ținem ziua de Sabat
 Din inimă, c-un cuget curat,
 Sfânt Sabat, sfânt Sabat
@@ -17290,7 +17290,7 @@ Ne-atrage cu tărie
 Al lui Isus Duh Sfânt;
 Nespusă bucurie
 Ne face-al Său Cuvânt!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Să ținem ziua de Sabat
 Din inimă, c-un cuget curat,
 Sfânt Sabat, sfânt Sabat
@@ -17300,7 +17300,7 @@ Ce dulce chiar aicea
 Ne e Sabatul sfânt,
 Dar cum va fi atuncea
 Pe-un înnoit pământ?...
---- 8 Refrain
+--- 8 Refrain +same-slide
 Să ținem ziua de Sabat
 Din inimă, c-un cuget curat,
 Sfânt Sabat, sfânt Sabat
@@ -17311,7 +17311,7 @@ De Dumnezeu creat!
 Să cercetăm Cuvântul
 Și-al nostru gând să-l înălțăm
 Spre Cel ce-a-ntins pământul!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Căci astfel vrea și Domnul:
 Să ne purtăm ca sfinții
 Și noi și chiar tot omul
@@ -17321,7 +17321,7 @@ Dând fructele credinței.
 Prin grai și prin cântare,
 De toate cele ce primim
 Ca binecuvântare!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Căci astfel vrea și Domnul:
 Să ne purtăm ca sfinții
 Și noi și chiar tot omul
@@ -17331,7 +17331,7 @@ Iar dacă-un rău am fi adus
 Aproapelui vreodată,
 Cât soarele nici n-a apus
 Ne și-mpăcăm pe dată!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Căci astfel vrea și Domnul:
 Să ne purtăm ca sfinții
 Și noi și chiar tot omul
@@ -17518,7 +17518,7 @@ Fie binecuvântat!
 Despre Sion vesel cânt,
 Dar nicicând nu cânt mai vesel
 Decât în Sabatul sfânt!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Griji, dureri în Sabat zboară,
 Mulțumesc lui Dumnezeu!
 Bucuria mă-mpresoară
@@ -17528,7 +17528,7 @@ Doamne, fața Ta o caut
 Prin credință orișicând,
 Dar îmi ești atât de-aproape
 În Sabatul Tău cel sfânt!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Griji, dureri în Sabat zboară,
 Mulțumesc lui Dumnezeu!
 Bucuria mă-mpresoară
@@ -17538,7 +17538,7 @@ Bucuria mă-mpresoară
 Prin cântări pe Dumnezeu,
 Dar ca despre har să cânte
 Ei nu pot, ci numai eu.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Griji, dureri în Sabat zboară,
 Mulțumesc lui Dumnezeu!
 Bucuria mă-mpresoară
@@ -17548,7 +17548,7 @@ O, ce mult aș vrea să laud
 Harul Celui preamărit,
 Și să spun oricărui suflet
 De odihna ce-am găsit...
---- 8 Refrain
+--- 8 Refrain +same-slide
 Griji, dureri în Sabat zboară,
 Mulțumesc lui Dumnezeu!
 Bucuria mă-mpresoară
@@ -17682,7 +17682,7 @@ Astăzi în ziua de Sabat
 Cu toți ne-am adunat
 Pentru-a aduce mărire
 Celui ce ne-a salvat.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Doamne, ne-ajută-n credință
 Ascultători să-Ți fim,
 Cântece de biruință
@@ -17692,7 +17692,7 @@ Glorie, slavă, mărire,
 Celui ce S-a jertfit,
 Și prin a Sa suferință
 Pace ne-a dăruit!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Doamne, ne-ajută-n credință
 Ascultători să-Ți fim,
 Cântece de biruință
@@ -17702,7 +17702,7 @@ El a dat făgăduința
 Că ne vom închina
 Zilnic și Sabat de Sabat
 Sus în mărirea Sa!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Doamne, ne-ajută-n credință
 Ascultători să-Ți fim,
 Cântece de biruință
@@ -17782,7 +17782,7 @@ Un Sabat ceresc, plin de har, a sosit,
 În liniștea lui, sunt așa fericit!
 Frumos se revarsă din cerul senin
 Odihna cea dulce, sigiliu divin!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Slavă, slavă lui Dumnezeu!
 El, azi, îmi deschide întreg cerul Său!
 --- 3 Verse 2
@@ -17790,7 +17790,7 @@ Tânjesc după ceasul când pot să-ntâlnesc
 Pe-Acela în care iubire găsesc,
 Să 'nalț glasul meu în cântări de Sabat,
 Să spun tuturor cum Isus m-a salvat.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Slavă, slavă lui Dumnezeu!
 El, azi, îmi deschide întreg cerul Său!
 --- 5 Verse 3
@@ -17798,7 +17798,7 @@ Odihna de Sabat m-ajută să spun
 Ce mare e Domnul și cât e de bun!
 Privesc înainte spre-un nou început,
 Eu știu că m-așteaptă Edenul pierdut!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Slavă, slavă lui Dumnezeu!
 El, azi, îmi deschide întreg cerul Său!
 ### 602.PPT | #602 | Bine-ai venit, Sabat divin! | title-from=LegacyIndex
@@ -18200,7 +18200,7 @@ Sfânt, sublim e locul, Doamne,
 Unde toți ne adunăm;
 Lasă-ne, în prosternare,
 Fața Ta s-o căutăm!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Depărtați de pofta lumii,
 Ție astăzi ne predăm,
 Ca în mreaja-Ți de iubire
@@ -18210,7 +18210,7 @@ Când aud cântarea dulce
 Și Cuvântul Tău ceresc,
 Îmi dispare-orice tristețe,
 În credință mă-ntăresc.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Depărtați de pofta lumii,
 Ție astăzi ne predăm,
 Ca în mreaja-Ți de iubire
@@ -18220,7 +18220,7 @@ Când în ziua Ta cea mare
 Noi la cer ne vom 'nălța,
 Liberați de griji amare
 Veșnic Te vom lăuda!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Depărtați de pofta lumii,
 Ție astăzi ne predăm,
 Ca în mreaja-Ți de iubire
@@ -18314,7 +18314,7 @@ Tatăl nostru cel din ceruri,
 Azi, aici ne-am adunat
 Spre-a-Ți aduce ruga noastră
 Prin Isus cel adorat.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Doamne, binecuvântează
 Și păzește-ne pe noi!
 --- 3 Verse 2
@@ -18322,7 +18322,7 @@ Fă să cadă-n abundență
 Ploaia Spiritului Tău,
 Curățește viața noastră
 De păcat, de orice rău!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Doamne, binecuvântează
 Și păzește-ne pe noi!
 --- 5 Verse 3
@@ -18330,7 +18330,7 @@ Fi-ne Doamne scut, povață,
 Și prin Sfântul Tău Cuvânt
 Luminează calea noastră
 Cât vom sta pe-acest pământ!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Doamne, binecuvântează
 Și păzește-ne pe noi!
 ### 624.PPT | #624 | Iar, Isuse, ne-adunași | title-from=LegacyIndex
@@ -18361,7 +18361,7 @@ Varsă-Ți marea bunătate
 Peste toți cei adunați,
 Spală-ne de răutate,
 Fă-ne Doamne buni, curați!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Doamne-ajută, predicarea
 Să rodească însutit,
 Dă-ne binecuvântarea
@@ -18371,7 +18371,7 @@ Fii cu noi, o, scump Isuse,
 Prin al Tău Mângâietor,
 Peste inimi abătute
 Toarnă leac alinător!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Doamne-ajută, predicarea
 Să rodească însutit,
 Dă-ne binecuvântarea
@@ -18381,7 +18381,7 @@ Păstorește-ne Tu, Doamne,
 Fă din noi un templu sfânt,
 Și ne du pe căi curate,
 După veșnicu-Ți Cuvânt!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Doamne-ajută, predicarea
 Să rodească însutit,
 Dă-ne binecuvântarea
@@ -18508,7 +18508,7 @@ Stăm lângă apa de viață
 Ce curge liniștit...
 Hristos din inimă ne cheamă,
 Ne zice: "Bun venit"!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Stăm lângă apa de viață,
 Lângă apa de viață,
 Lângă apa de viață,
@@ -18518,7 +18518,7 @@ Zdrobiți de greaua noastră cale,
 Aici e de-odihnit,
 Căci limpede ca și cristalul
 E apa ce-am găsit!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Stăm lângă apa de viață,
 Lângă apa de viață,
 Lângă apa de viață,
@@ -18528,7 +18528,7 @@ O, gustă din această apă
 Ce-i dată de Isus!
 Ea e puterea mânuirii
 Și-a nașterii de sus!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Stăm lângă apa de viață,
 Lângă apa de viață,
 Lângă apa de viață,
@@ -18538,7 +18538,7 @@ Poți bea și tu cu-ndestulare
 Din ăst curat izvor,
 Ce pe pământul nou va curge
 În veac și tuturor.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Stăm lângă apa de viață,
 Lângă apa de viață,
 Lângă apa de viață,
@@ -18548,7 +18548,7 @@ La apa vieții ne conduce
 Mântuitorul chiar,
 Să fim umpluți de fericire
 Și mântuiți prin har!
---- 10 Refrain
+--- 10 Refrain +same-slide
 Stăm lângă apa de viață,
 Lângă apa de viață,
 Lângă apa de viață,
@@ -18824,7 +18824,7 @@ Să ne-ajute la trudit mâna Ta!
 --- 1 Refrain
 Șalom, șalom, Isus, pacea Sa,
 Șalom, șalom, fie pavăza ta!
---- 2 Verse 1
+--- 2 Verse 1 +same-slide
 Să meargă înaintea ta,
 Pe calea-ngustă să poți sta,
 Și când vrăjmașul va lovi
@@ -18832,7 +18832,7 @@ Isus te va păzi!
 --- 3 Refrain
 Șalom, șalom, Isus, pacea Sa,
 Șalom, șalom, fie pavăza ta!
---- 4 Verse 2
+--- 4 Verse 2 +same-slide
 La dreapta ta să-L ai mereu
 Ca braț ocrotitor la greu
 Și-n stânga cu nuiaua Sa
@@ -18840,7 +18840,7 @@ Mereu te va-ndruma!
 --- 5 Refrain
 Șalom, șalom, Isus, pacea Sa,
 Șalom, șalom, fie pavăza ta!
---- 6 Verse 3
+--- 6 Verse 3 +same-slide
 Cu binecuvântarea Sa
 Să fie și deasupra ta
 Și Stâncă sub piciorul tău
@@ -18848,12 +18848,12 @@ Să fie El mereu!
 --- 7 Refrain
 Șalom, șalom, Isus, pacea Sa,
 Șalom, șalom, fie pavăza ta!
---- 8 Verse 4
+--- 8 Verse 4 +same-slide
 Să fie în lăuntrul tău
 Cu dragostea și harul Său,
 Să te-nconjoare peste tot
 El, Domnul Savaot!
---- 9 Refrain
+--- 9 Refrain +same-slide
 Șalom, șalom, Isus, pacea Sa,
 Șalom, șalom, fie pavăza ta!
 ### 645.PPT | #645 | Binecuvântarea Ta | title-from=LegacyIndex
@@ -18929,7 +18929,7 @@ Doamne, fii cu noi în veci de veci,
 Sfatul Tău să ne susțină,
 Turma Ta să se mențină,
 Doamne fii cu noi în veci de veci!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Fii cu noi, fii cu noi,
 Ca 'naintea Ta să viețuim,
 Fii cu noi, fii cu noi,
@@ -18939,7 +18939,7 @@ Doamne, fii cu noi în veci de veci,
 Sub aripa Ta ne ține,
 Și ne dă a vieții pâine,
 Doamne, fii cu noi în veci de veci!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Fii cu noi, fii cu noi,
 Ca 'naintea Ta să viețuim,
 Fii cu noi, fii cu noi,
@@ -18949,7 +18949,7 @@ Doamne, fii cu noi în veci de veci!
 Norii grei de se ridică,
 Stând cu Tine nu ni-e frică,
 Doamne, fii cu noi în veci de veci!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Fii cu noi, fii cu noi,
 Ca 'naintea Ta să viețuim,
 Fii cu noi, fii cu noi,
@@ -18959,7 +18959,7 @@ Doamne, fii cu noi în veci de veci,
 Dragostea să nu se stingă,
 Încercări să nu ne-nvingă,
 Doamne, fii cu noi în veci de veci!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Fii cu noi, fii cu noi,
 Ca 'naintea Ta să viețuim,
 Fii cu noi, fii cu noi,
@@ -18970,7 +18970,7 @@ Dumnezeu cu voi pân' ne vedem,
 Cu-al Său har să vă conducă,
 După sfânta Lui poruncă,
 Dumnezeu cu voi pân' ne vedem!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ne vedem, ne vedem,
 Doamne-ajută să ne revedem!
 Ne vedem, ne vedem,
@@ -18980,7 +18980,7 @@ Dumnezeu cu voi pân' ne vedem,
 Îngerii să vă păzească
 Până-n patria cerească,
 Dumnezeu cu voi pân' ne vedem!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ne vedem, ne vedem,
 Doamne-ajută să ne revedem!
 Ne vedem, ne vedem,
@@ -18990,7 +18990,7 @@ Dumnezeu cu voi pân' ne vedem!
 Când primejdii stau să vină,
 Brațul Lui să vă susțină,
 Dumnezeu cu voi pân' ne vedem!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ne vedem, ne vedem,
 Doamne-ajută să ne revedem!
 Ne vedem, ne vedem,
@@ -19000,7 +19000,7 @@ Dumnezeu cu voi pân' ne vedem!
 Orișiunde-am fi pe lume,
 El va pune să ne-adune,
 Dumnezeu cu voi pân' ne vedem!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Ne vedem, ne vedem,
 Doamne-ajută să ne revedem!
 Ne vedem, ne vedem,
@@ -19075,7 +19075,7 @@ Câtă iubire, câtă jertfire
 Cerul revarsă pe pământ!
 Haruri divine, daruri depline,
 Vin de la Domnul cel preasfânt!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Jertfa iubirii, jertfa Fiului,
 N-avem cuvinte-a cânta slava Ta!
 Slava jertfirii, slava Tatălui,
@@ -19085,7 +19085,7 @@ Jertfă deplină, drum de lumină,
 Spală-mă azi să fiu curat;
 Haina dreptății, darul vieții,
 Doamne, doresc să fiu salvat!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Jertfa iubirii, jertfa Fiului,
 N-avem cuvinte-a cânta slava Ta!
 Slava jertfirii, slava Tatălui,
@@ -19172,7 +19172,7 @@ Frate drag, întinde mâna,
 Iartă-mă, căci ți-am greșit!
 Recunosc a mea purtare,
 Știu că te-am nedreptățit!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vreau să știu că m-ai iertat,
 Vreau să fiu din nou curat!
 --- 3 Verse 2
@@ -19180,7 +19180,7 @@ Am fost plin de nerăbdare
 Și de gânduri rele, plin...
 Ca să-mi cer acum iertare,
 Înaintea ta eu vin!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vreau să știu că m-ai iertat,
 Vreau să fiu din nou curat!
 --- 5 Verse 3
@@ -19188,7 +19188,7 @@ Rog pe Domnul să mă ierte
 Pentru tot ce am greșit,
 Să mă scape din ispite
 Și să nu mai fiu orbit!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vreau să știu că m-ai iertat,
 Vreau să fiu din nou curat!
 ### 659.PPT | #659 | Isus ne-a adunat | title-from=LegacyIndex
@@ -19519,7 +19519,7 @@ Ești pe calea mântuirii,
 Dar copiii unde-ți sunt?
 Vrei să-i lași pradă pieirii
 Rătăcind pe-acest pământ?
---- 2 Refrain
+--- 2 Refrain +same-slide
 Voi, părinți, vă luați copiii,
 Ei de Domnul v-au fost dați,
 Spre izvorul mântuirii
@@ -19529,7 +19529,7 @@ Pentru ce nu șed copiii
 Lângă tine, mamă-acum?
 Pentru ce în vadul lumii
 Văd un loc așa de bun?
---- 4 Refrain
+--- 4 Refrain +same-slide
 Voi, părinți, vă luați copiii,
 Ei de Domnul v-au fost dați,
 Spre izvorul mântuirii
@@ -19539,7 +19539,7 @@ Tu te afli-n casa păcii
 Și ești foarte fericit,
 Dar copilul tău, creștine,
 Azi în lume-i rătăcit.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Voi, părinți, vă luați copiii,
 Ei de Domnul v-au fost dați,
 Spre izvorul mântuirii
@@ -19549,7 +19549,7 @@ Ah, vorbiți-le degrabă,
 Plângeți azi și vă rugați,
 Calea bună ei s-aleagă
 Și în cer cu ei să stați!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Voi, părinți, vă luați copiii,
 Ei de Domnul v-au fost dați,
 Spre izvorul mântuirii
@@ -19658,7 +19658,7 @@ Din amurg de zare,
 Către cerul plin de dor,
 Zilnic ne-a condus mama,
 Înger păzitor.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Stropi de cer, ploi de har
 Numai Tu poți revărsa,
 După voia Ta, Doamne,
@@ -19668,7 +19668,7 @@ Spre mai sus de stele,
 Ca un zbor de păsări lin,
 Zilnic și-a 'nălțat mama
 Glas de rugă plin.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Stropi de cer, ploi de har
 Numai Tu poți revărsa,
 După voia Ta, Doamne,
@@ -19678,7 +19678,7 @@ Din adânc de vreme,
 Ca o umbră-a Celui sfânt,
 Zilnic ne-a vegheat mama
 Pe acest pământ.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Stropi de cer, ploi de har
 Numai Tu poți revărsa,
 După voia Ta, Doamne,
@@ -20268,7 +20268,7 @@ Toți copilașii ce vin la Isus
 Vor fi conduși la Tatăl sus
 Și ei de-a pururi vor fi fericiți
 Căci vor trăi lângă cei mântuiți.
---- 2 Refrain
+--- 2 Refrain +same-slide
 La Tatăl sus, în Paradis,
 Ei vor trăi ca în vis
 Și vor cânta: Aleluia,
@@ -20278,7 +20278,7 @@ Sus în mărire cu Domnul vor sta
 Câți de părinți vor asculta;
 Cei ce pe Domnul Isus vor iubi
 Iar pe bolnavi și săraci vor sluji.
---- 4 Refrain
+--- 4 Refrain +same-slide
 La Tatăl sus, în Paradis,
 Ei vor trăi ca în vis
 Și vor cânta: Aleluia,
@@ -20288,7 +20288,7 @@ Ca să ajungă la Tatăl de sus,
 Vor face tot ce-a zis Isus;
 Sfânta Scriptură o vor cerceta
 Și tot mereu drumul bun vor urma.
---- 6 Refrain
+--- 6 Refrain +same-slide
 La Tatăl sus, în Paradis,
 Ei vor trăi ca în vis
 Și vor cânta: Aleluia,
@@ -20323,7 +20323,7 @@ Mă-ntreb uimit: Din ce izvor?
 Strălucesc pe cer senin,
 Și câți, tot privind la ele,
 Se întreabă: "De-unde vin?"
---- 2 Refrain
+--- 2 Refrain +same-slide
 Domnul toate-n astă lume
 Le-a făcut și sunt prea bune!
 Fie pururea slăvit
@@ -20333,7 +20333,7 @@ Că pe oameni i-a iubit.
 Răspândesc parfumul lor,
 Câte harnice albine
 Strâng din mierea florilor?
---- 4 Refrain
+--- 4 Refrain +same-slide
 Domnul toate-n astă lume
 Le-a făcut și sunt prea bune!
 Fie pururea slăvit
@@ -20343,7 +20343,7 @@ Că pe oameni i-a iubit.
 Și pe-ai lor pui îi hrănesc,
 Și câți copilași ascultă
 Pe măicuța și-o iubesc?
---- 6 Refrain
+--- 6 Refrain +same-slide
 Domnul toate-n astă lume
 Le-a făcut și sunt prea bune!
 Fie pururea slăvit
@@ -20354,7 +20354,7 @@ Tot ce e-n jurul nostru,
 E dat de Dumnezeu;
 Frumosul cer albastru
 E tot un dar al Său.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Tot ce este bun
 Vine de la Dumnezeu,
 De la iubitul nostru Tată,
@@ -20364,7 +20364,7 @@ El soare ne dă ziua
 Și noaptea stele mii,
 Pe cer trimite luna
 Și roua-n zori de zi.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Tot ce este bun
 Vine de la Dumnezeu,
 De la iubitul nostru Tată,
@@ -20374,7 +20374,7 @@ Sămânța o hrănește
 Dând ploaie pe pământ,
 O face de-ncolțește,
 Și-i dă apoi rod mult.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Tot ce este bun
 Vine de la Dumnezeu,
 De la iubitul nostru Tată,
@@ -20384,7 +20384,7 @@ El face să răsară
 Mulțimi de flori pe câmp;
 Plăcuta primăvară
 E de la Tatăl sfânt.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Tot ce este bun
 Vine de la Dumnezeu,
 De la iubitul nostru Tată,
@@ -20394,7 +20394,7 @@ El dă și sănătate,
 Și pace, bucurii,
 Noi să-L urmăm în toate,
 Să fim ai Lui copii!
---- 10 Refrain
+--- 10 Refrain +same-slide
 Tot ce este bun
 Vine de la Dumnezeu,
 De la iubitul nostru Tată,
@@ -20421,7 +20421,7 @@ Cine oare ne-a creat?
 Cine pomii a-mbrăcat?
 Cine-a presărat cu flori
 Câmpul cu mii de culori?
---- 2 Refrain
+--- 2 Refrain +same-slide
 Domnul sfânt, Domnul sfânt,
 A creat întreg pământ,
 Lăudat, lăudat,
@@ -20431,7 +20431,7 @@ Păsări ce se-ntrec în zbor
 Ciripesc în graiul lor,
 Iar pârâu-și face loc
 Murmurând în al său joc.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Domnul sfânt, Domnul sfânt,
 A creat întreg pământ,
 Lăudat, lăudat,
@@ -20441,7 +20441,7 @@ Stelele din depărtări
 Se-oglindesc sclipind în mări...
 Zorile când s-au ivit
 Soarele e-n răsărit.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Domnul sfânt, Domnul sfânt,
 A creat întreg pământ,
 Lăudat, lăudat,
@@ -20451,7 +20451,7 @@ Dumnezeu Cel bun și sfânt
 A făcut cer și pământ
 Și frumos le-a-mpodobit,
 Minunat, ne-nchipuit!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Domnul sfânt, Domnul sfânt,
 A creat întreg pământ,
 Lăudat, lăudat,
@@ -20462,7 +20462,7 @@ Oricâte vrăbii sunt pe gard
 Le știe Dumnezeu!
 Când ele-s scumpe-n ochii Săi,
 Cu cât mai scump sunt eu!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ce scump Îi sunt, ce scump Îi sunt
 Știu bine că-I sunt scump!
 Când păsări, flori sunt scumpe Lui,
@@ -20472,7 +20472,7 @@ El crinii-n câmp i-a zugrăvit
 Și-n ei parfum a pus,
 Dar tot mai mult El m-a iubit
 Pe mine prin Isus!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ce scump Îi sunt, ce scump Îi sunt
 Știu bine că-I sunt scump!
 Când păsări, flori sunt scumpe Lui,
@@ -20482,7 +20482,7 @@ Da, Domnul a-ngrijit de flori
 Și-apoi de păsări mii,
 Dar grija toată-i e de noi,
 De scumpii Lui copii!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ce scump Îi sunt, ce scump Îi sunt
 Știu bine că-I sunt scump!
 Când păsări, flori sunt scumpe Lui,
@@ -20493,7 +20493,7 @@ Stau și privesc cerul minunat
 Și mă întreb cine l-a creat?
 Cine conduce strălucitor
 Mersul stelelor?
---- 2 Refrain
+--- 2 Refrain +same-slide
 Domnul toate le-a creat,
 O, cât e de minunat!
 Fără de margini, iubirea Sa
@@ -20503,7 +20503,7 @@ Cine-a făcut mierea florilor,
 Mii de albine s-o ducă-n zbor,
 Iar prin păduri, ciripind zglobii,
 Păsărele mii?
---- 4 Refrain
+--- 4 Refrain +same-slide
 Domnul toate le-a creat,
 O, cât e de minunat!
 Fără de margini, iubirea Sa
@@ -20513,7 +20513,7 @@ Cine aprinde lumina-n zori
 Și strânge apă s-o pună-n nori?
 Cine veghează s-avem oricând
 Pâine pe pământ?
---- 6 Refrain
+--- 6 Refrain +same-slide
 Domnul toate le-a creat,
 O, cât e de minunat!
 Fără de margini, iubirea Sa
@@ -20523,7 +20523,7 @@ Cine-a făcut după chipul Său
 Oameni, copii ai lui Dumnezeu?
 Cine-a țesut, bun și iubitor,
 Fericirea lor?
---- 8 Refrain
+--- 8 Refrain +same-slide
 Domnul toate le-a creat,
 O, cât e de minunat!
 Fără de margini, iubirea Sa
@@ -20551,7 +20551,7 @@ Eu cunosc un mielușel:
 Nu-i ascultător defel!
 Tot umblând de capul său
 Apucase drumul rău...
---- 2 Refrain
+--- 2 Refrain +same-slide
 Ce să vezi? Acel miel rătăcit
 Am fost eu, dar Domnul m-a iubit;
 Și degrabă, și degrabă,
@@ -20561,7 +20561,7 @@ Eu cunosc un mielușel
 Rătăcit ca vai de el,
 Tot umblând în rele căi
 Numai răni și vânătăi.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Ce să vezi? Acel miel rătăcit
 Am fost eu, dar Domnul m-a iubit;
 Și degrabă, și degrabă,
@@ -20571,7 +20571,7 @@ Eu cunosc un miel zglobiu:
 Rătăcise prin pustiu
 Lupii răi l-au alergat...
 Ce minune c-a scăpat!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Ce să vezi? Acel miel rătăcit
 Am fost eu, dar Domnul m-a iubit;
 Și degrabă, și degrabă,
@@ -20581,7 +20581,7 @@ Da, un miel cunosc și eu:
 L-a găsit Păstorul său...
 Din desișul cel spinos
 Blând l-a scos cu braț vânjos.
---- 8 Refrain
+--- 8 Refrain +same-slide
 Ce să vezi? Acel miel rătăcit
 Am fost eu, dar Domnul m-a iubit;
 Și degrabă, și degrabă,
@@ -20630,7 +20630,7 @@ Casa Tatălui ceresc
 Aducem lui Isus
 Cântarea noastră-aleasă,
 Căci Îl iubim nespus.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Slăvim, slăvim
 Pe-al nostru Împărat!
 Slăvim, slăvim
@@ -20640,7 +20640,7 @@ El a iubit copiii
 Când fost-a pe pământ,
 Și-acum deși e-n ceruri
 El ne iubește mult.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Slăvim, slăvim
 Pe-al nostru Împărat!
 Slăvim, slăvim
@@ -20650,7 +20650,7 @@ Ne place-așa cântare
 Și-am vrea s-o auzim:
 Prin jertfa vieții Sale
 Ne face să trăim.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Slăvim, slăvim
 Pe-al nostru Împărat!
 Slăvim, slăvim
@@ -20660,7 +20660,7 @@ La tronul milei Tale
 Acum îngenunchem
 Și-n sfântă consacrare
 Viața Îți predăm!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Slăvim, slăvim
 Pe-al nostru Împărat!
 Slăvim, slăvim
@@ -20671,7 +20671,7 @@ Pe mâini, de dimineață,
 Cu grijă m-am spălat
 Și Domnului îndată
 La lucru I le-am dat.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Picioruș, ai grijă
 Unde-ai să mă duci,
 Să slujesc pe Domnul
@@ -20681,7 +20681,7 @@ Urechea mi-e-ndreptată
 Spre bunul Dumnezeu
 Și El cu drag mă-nvață
 Cum să-L servesc mereu.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Picioruș, ai grijă
 Unde-ai să mă duci,
 Să slujesc pe Domnul
@@ -20691,7 +20691,7 @@ Iar ochiu-mi priveghează
 Cumva să nu greșesc;
 La lucru și la joacă
 Eu Domnului servesc.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Picioruș, ai grijă
 Unde-ai să mă duci,
 Să slujesc pe Domnul
@@ -20778,7 +20778,7 @@ Vede bine ce fac eu.
 El va-mbrățișa,
 Cei ce-n sfântă devotare
 Lui se vor preda.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Străluci-vor ca aștrii,
 Ca iaspis curat,
 În coroana-I de aur
@@ -20788,7 +20788,7 @@ Domnul vine, Domnul vine
 Ca Rege glorios,
 Să-Și adune toți aleșii
 În ceruri, frumos.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Străluci-vor ca aștrii,
 Ca iaspis curat,
 În coroana-I de aur
@@ -20798,7 +20798,7 @@ Deci veniți cu mic, cu mare,
 Și inima-I dați!
 El dă viață fericire
 Celor însetați!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Străluci-vor ca aștrii,
 Ca iaspis curat,
 În coroana-I de aur
@@ -20914,7 +20914,7 @@ Ah, dulce e în flori bogat
 Al primăverii timp,
 Când orice om e-ncununat
 Cu-al fericirii nimb!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Timp al florilor,
 Chip al zorilor,
 Din care va gusta tot omul
@@ -20924,7 +20924,7 @@ Când prin grădini, câmpii, cărări,
 Se-arată flori, grămezi,
 Natura cântă-n desfătări,
 Cât poți în jur să vezi!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Timp al florilor,
 Chip al zorilor,
 Din care va gusta tot omul
@@ -20934,7 +20934,7 @@ Azi e un timp înfloritor
 Lăsat pentru-orice om,
 Să ia pe-al său Mântuitor
 Ca scut etern și Domn.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Timp al florilor,
 Chip al zorilor,
 Din care va gusta tot omul
@@ -20944,7 +20944,7 @@ E-al tinereții timp dorit,
 Când poți să pui temei
 Spre-a fi de-a pururi mântuit
 Și viață-n dar să iei!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Timp al florilor,
 Chip al zorilor,
 Din care va gusta tot omul
@@ -20957,7 +20957,7 @@ Iar prin lunci un glas voios
 Cântă slavă lui Hristos.
 Ascultați cum cântă-acum
 Slavă Domnului cel bun!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Deci și noi să ne unim
 Și pe Domnul să-L mărim!
 --- 3 Verse 2
@@ -20967,7 +20967,7 @@ Glasuri multe de copii;
 Slavă bunului Păstor:
 Cum e-n cer și pe pământ
 Slavă Tatălui cel sfânt!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Deci și noi să ne unim
 Și pe Domnul să-L mărim!
 --- 5 Verse 3
@@ -20977,7 +20977,7 @@ Cum împarte florilor
 Vii miresme și culori.
 Strig de-aceea fericit:
 Domnul fie preamărit!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Deci și noi să ne unim
 Și pe Domnul să-L mărim!
 ### 728.PPT | #728 | Spre zările-albastre | title-from=LegacyIndex
