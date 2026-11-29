@@ -105,11 +105,21 @@ public sealed partial class HymnStructureParser
             return false;
         }
 
+        // Diacritics are folded too: many exploratori decks are typed without them
+        // ("Iti multumesc") while index.xml has "Îți mulțumesc".
         static string Key(string text) =>
-            Digits().Replace(HymnTextNormalizer.NormalizeForComparison(text), "").Replace(" ", "");
+            FoldDiacritics(Digits().Replace(HymnTextNormalizer.NormalizeForComparison(text), "")).Replace(" ", "");
 
         var slideKey = Key(slide);
         return slideKey.Length > 0 && slideKey == Key(title);
+    }
+
+    private static string FoldDiacritics(string text)
+    {
+        var decomposed = text.Normalize(System.Text.NormalizationForm.FormD);
+        var kept = decomposed.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c)
+                                         != System.Globalization.UnicodeCategory.NonSpacingMark);
+        return new string(kept.ToArray()).Normalize(System.Text.NormalizationForm.FormC);
     }
 
     private static bool LooksLikeTitleSlide(string slide)

@@ -370,6 +370,18 @@ public class HymnStructureParserTests
         hymn.Notes.Should().NotContain(n => n.Contains("no title slide"));
     }
 
+    /// <summary>exploratori 11: "Iti multumesc, Isus" over "11", against index.xml's "Îți mulțumesc, Isus".</summary>
+    [Fact]
+    public void A_title_slide_typed_without_diacritics_still_matches_the_index()
+    {
+        var index = LegacyHymnIndex.Load(WriteIndex(11, "Îți mulțumesc, Isus"));
+        var hymn = new HymnStructureParser(index).Parse(Deck("011.ppt",
+            "Iti multumesc, Isus\n11",
+            "Îți mulțumesc Isus că m-ai creat"));
+
+        hymn.Sections.Should().ContainSingle();
+    }
+
     [Fact]
     public void Titles_from_the_index_are_normalised_too()
     {
