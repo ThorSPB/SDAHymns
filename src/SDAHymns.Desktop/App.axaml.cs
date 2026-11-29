@@ -62,6 +62,10 @@ public partial class App : Application
         // Velopack startup hook - MUST be called first
         VelopackApp.Build().Run();
 
+        // Romanian unless the user chose otherwise (docs/DECISIONS.md D4). The choice will be
+        // read from settings once the settings screen offers it.
+        SDAHymns.Desktop.Localization.Strings.Use(Environment.GetEnvironmentVariable("SDAHYMNS_LANGUAGE"));
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             // Avoid duplicate validations from both Avalonia and the CommunityToolkit.

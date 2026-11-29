@@ -234,6 +234,31 @@ public class HymnStructureParserTests
         hymn.Sections.Single().Content.Should().Be("Tu, Doamne, știi totul despre mine");
     }
 
+    // ---------- deck slides ----------
+
+    /// <summary>
+    /// 152 decks show a stanza and its refrain on one slide. The sections stay separate in
+    /// the data, but remember they shared a slide so the display can keep them together.
+    /// </summary>
+    [Fact]
+    public void Sections_from_one_slide_are_marked_as_sharing_it()
+    {
+        var hymn = Parse(Deck("024.PPT",
+            "24. Măriți pe Isus prin cântare",
+            "1. Măriți pe Isus prin cântare,\nRefren:\nCântați, 'nălțați,",
+            "2. Suntem toți zidiți de-a Sa mână,\nRefren:\nCântați, 'nălțați,"));
+
+        hymn.Sections.Select(s => s.SharesSlideWithPrevious).Should().Equal(false, true, false, true);
+    }
+
+    [Fact]
+    public void Sections_on_their_own_slides_share_nothing()
+    {
+        var hymn = Parse(Deck("471.PPT", "471. Eu sunt", "1. Eu sunt un sol trimis", "Refren:\nV-aduc Cuvântul"));
+
+        hymn.Sections.Should().OnlyContain(s => !s.SharesSlideWithPrevious);
+    }
+
     // ---------- numbering ----------
 
     [Fact]

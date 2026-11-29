@@ -136,7 +136,7 @@ Dar Isus e-n gândul meu
 și tristețea-a risipit...
 Focul Tău, Doamne sfânt, a străpuns noaptea grea,
 Liniștind, încălzind, luminând viața mea !
---- 5 Verse 2
+--- 5 Verse 2 +same-slide
 Întunericu-i greu, noaptea rece-a venit,
 --- 6 Verse 3
 Liniștit, poți vedea câtă pace-i sub zări,
@@ -429,7 +429,7 @@ Să strălucesc ca o rază
 A soarelui frumos,
 Astfel Isus mă dorește
 Să-I fiu, Lui, de folos.
---- 2 Refrain
+--- 2 Refrain +same-slide
 O rază de soare,
 Pentru Isus, arzătoare,
 Ca rază de soare
@@ -439,7 +439,7 @@ Chiar când fac cel mai mic lucru,
 Mereu mă vede El,
 Deci ca o rază de soare,
 Voi lumina la fel !
---- 4 Refrain
+--- 4 Refrain +same-slide
 O rază de soare,
 Pentru Isus, arzătoare,
 Ca rază de soare
@@ -449,7 +449,7 @@ Pe cei căzuți în păcate
 Să-i luminez aș vrea,
 Să vadă drumul spre Domnul
 Și spre iubirea Sa !
---- 6 Refrain
+--- 6 Refrain +same-slide
 O rază de soare,
 Pentru Isus, arzătoare,
 Ca rază de soare
@@ -590,7 +590,7 @@ Aș vrea să fiu și eu o stea,
 În raze-nveșmântat,
 Dar singur nu pot lumina
 În lumea de păcat !
---- 2 Refrain
+--- 2 Refrain +same-slide
 Doamne, mult aș vrea
 Să ajung o stea,
 Lângă Tine să trăiesc
@@ -600,7 +600,7 @@ Isuse, Soare sfânt și bun,
 În raza Ta m-așez,
 Să-mi dai lumina Ta acum
 Să pot să luminez !
---- 4 Refrain
+--- 4 Refrain +same-slide
 Doamne, mult aș vrea
 Să ajung o stea,
 Lângă Tine să trăiesc
@@ -610,7 +610,7 @@ Lumină poți și tu să fii
 În bezna lumii, grea,
 Și când Hristos va reveni
 În veci vei fi o stea !
---- 6 Refrain
+--- 6 Refrain +same-slide
 Doamne, mult aș vrea
 Să ajung o stea,
 Lângă Tine să trăiesc
@@ -781,7 +781,7 @@ Plouă mărunt cu noapte
 În suflete reci și uitate!
 Vino să-mprăștii în grabă
 Boabe de soare în stradă!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Spune că-i gata tot cerul!
 Fii vesel că ești credincios,
 Toți să găsească în tine
@@ -791,7 +791,7 @@ Cad, de pe crengi, petale,
 Sunt triști ghioceii pe cale...
 Vino să-mprăștii speranță!
 Vino cu-o rază de viață!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Spune că-i gata tot cerul!
 Fii vesel că ești credincios,
 Toți să găsească în tine
@@ -801,7 +801,7 @@ Să nu adormi, creștine
 Că este nevoie de tine!
 Vino să-mprăștii lumină,
 Candela ta fie plină!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Spune că-i gata tot cerul!
 Fii vesel că ești credincios,
 Toți să găsească în tine
@@ -1007,7 +1007,7 @@ Isus, pe tot drumul Tău
 să-ți lumineze inima,
 Și-n sufletul tău mereu
 să fie pacea Sa!
---- 3 Refrain
+--- 3 Refrain +same-slide
 Shalom, shalom, Isus, pacea Ta !
 Shalom, shalom, Isus, pacea Ta!
 --- 4 Verse 2
@@ -1015,21 +1015,21 @@ Shalom, shalom, Isus, pacea Ta!
 să meargă înaintea ta
 Prin valuri să-ți facă loc
 și pacea Lui să-ți dea !
---- 5 Refrain
+--- 5 Refrain +same-slide
 Shalom, shalom, Isus, pacea Ta !
 Shalom, shalom, Isus, pacea Ta!
 --- 6 Verse 3
 Cu mari binecuvântări
 să-ți umple veșnic inima,
 Și-n oricâte frământări să fie pacea Sa !
---- 7 Refrain
+--- 7 Refrain +same-slide
 Shalom, shalom, Isus, pacea Ta !
 Shalom, shalom, Isus, pacea Ta!
 --- 8 Verse 4
 Cu scutu-I ocrotitor să fie-oricând deasupra ta,
 S-ajungi la ceresc izvor
 și pacea Lui să-ți dea !
---- 9 Refrain
+--- 9 Refrain +same-slide
 Shalom, shalom, Isus, pacea Ta !
 Shalom, shalom, Isus, pacea Ta!
 ### 044.PPT | #44 | De la stânci | title-from=LegacyIndex
@@ -1038,7 +1038,7 @@ De la stânci am învățat
 Să urcăm spre soare,
 De la cerul înstelat,
 Pacea-n încercare !
---- 2 Refrain
+--- 2 Refrain +same-slide
 Doamne-ajută să-nțelegem
 Tot ce astăzi vom vedea,
 Să vedem iubirea Ta
@@ -1048,7 +1048,7 @@ De la ape-am învățat
 Să privim 'nainte,
 De la mărul încărcat
 Dragostea fierbinte !
---- 4 Refrain
+--- 4 Refrain +same-slide
 Doamne-ajută să-nțelegem
 Tot ce astăzi vom vedea,
 Să vedem iubirea Ta
@@ -1058,7 +1058,7 @@ De la flori am învățat
 Cât e de frumoasă
 Viața care ni s-a dat,
 Inima voioasă...
---- 6 Refrain
+--- 6 Refrain +same-slide
 Doamne-ajută să-nțelegem
 Tot ce astăzi vom vedea,
 Să vedem iubirea Ta
@@ -1133,7 +1133,7 @@ Făclii pe 'nălțimi, mesagerii cerului!
 Noi vrem să slujim
 și dorim să ne jertfim;
 Pe El, pe Isus tuturor Îl dăruim.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Cântăm dragostea ce ne dă un viitor,
 Trăim pentru Cel ce ne e Mâîntuitor!
 --- 3 Verse 2
@@ -1141,7 +1141,7 @@ Mereu înflorim prin iubirea lui Hristos
 Și cerul ne e visul cel mai prețios!
 Vestim neîncetat despre marele-mpărat
 Că El pentru noi S-a jertfit și ne-a salvat.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Cântăm dragostea ce ne dă un viitor,
 Trăim pentru Cel ce ne e Mâîntuitor!
 --- 5 Verse 3
@@ -1149,7 +1149,7 @@ Parfum dăruim, peste tot de-alung de drum,
 Și spunem la toți cât e Dumnezeu de bun!
 Trăim pentru El, suntem glasul Mirelui,
 Noi suntem ai Lui, trandafirii Regelui!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Cântăm dragostea ce ne dă un viitor,
 Trăim pentru Cel ce ne e Mântuitor!
 ### 049.PPT | #49 | O clipă din veșnicii | title-from=LegacyIndex
@@ -1158,7 +1158,7 @@ Plin de speranță în inimi ne crește
 Un gând spre mai sus, zi de zi!
 Dorul de-acasă în suflet sădește
 O clipă din veșnicii.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Domnul te cheamă să vii,
 Inima ta se va-ncălzi...
 Cerul e-aproape, te-așteaptă să vii
@@ -1168,7 +1168,7 @@ Gânduri de viață curată ne-adună
 Și toți către cer vom păși!
 Inimi spre inimi trăim împreună
 O clipă din veșnicii.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Domnul te cheamă să vii,
 Inima ta se va-ncălzi...
 Cerul e-aproape, te-așteaptă să vii
@@ -1178,7 +1178,7 @@ Poartă-ți cărarea pe urma divină
 Și-nvață mai mult a iubi,
 Viața să-ți fie mai mult în lumină,
 O clipă din veșnicii.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Domnul te cheamă să vii,
 Inima ta se va-ncălzi...
 Cerul e-aproape, te-așteaptă să vii
@@ -1189,7 +1189,7 @@ Râu de viață și iubire
 Dumnezeu a rispit!
 Din a Golgotei jertfire
 Vindecared am primit.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Viața nu mai e pustie
 Căci Isus e apă vie,
 Fericire, mântuire,
@@ -1199,7 +1199,7 @@ Râu de pace și dreptate
 Înoiește inima,
 Lasă flori înmiresmate
 Peste tot în urma sa.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Viața nu mai e pustie
 Căci Isus e apă vie,
 Fericire, mântuire,
@@ -1209,7 +1209,7 @@ Pentru râul de iubire
 Ce în inimi azi e viu,
 Ție, Doamne, mulțumire,
 Rodul Tău eu vreau să fiu.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Viața nu mai e pustie
 Căci Isus e apă vie,
 Fericire, mântuire,

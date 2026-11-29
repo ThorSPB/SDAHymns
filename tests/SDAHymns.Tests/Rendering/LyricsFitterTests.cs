@@ -14,7 +14,7 @@ public class LyricsFitterTests
     private static readonly ITextMeasurer Measure = new HalfEm();
 
     private static FitSettings Area(double width = 1720, double height = 960) =>
-        new(width, height, LineHeight: 1.3, CaptionScale: 0.5, CaptionGap: 0.35, MinSize: 40, MaxSize: 150);
+        new(width, height, LineHeight: 1.3, CaptionGap: 0.35, MinSize: 40, MaxSize: 150);
 
     [Fact]
     public void A_short_stanza_grows_well_past_the_old_fixed_size()
@@ -119,5 +119,69 @@ public class LyricsFitterTests
         var tight = LyricsFitter.FitHymn([new SlideText(null, "a\nb")], Area(), Measure);
 
         spaced.Should().Be(tight);
+    }
+
+    /// <summary>The decks print "1. " at the start of the first line: it widens that line, adds no row.</summary>
+    [Fact]
+    public void An_inline_number_widens_the_first_line_instead_of_adding_a_row()
+    {
+        var body = string.Join("\n", Enumerable.Repeat("short", 6));
+        var above = LyricsFitter.FitHymn([new SlideText("1.", body)], Area(), Measure);
+        var inline = LyricsFitter.FitHymn([new SlideText("1.", body, CaptionInline: true)], Area(), Measure);
+
+        inline.FontSize.Should().BeGreaterThan(above.FontSize, "an inline number costs no height");
+    }
+
+    [Fact]
+    public void An_inline_number_on_the_widest_line_can_be_what_limits_the_size()
+    {
+        var line = new string('x', 40);
+        var without = LyricsFitter.FitHymn([new SlideText(null, line)], Area(), Measure);
+        var inline = LyricsFitter.FitHymn([new SlideText("12.", line, CaptionInline: true)], Area(), Measure);
+
+        inline.FontSize.Should().BeLessThan(without.FontSize);
+    }
+
+    /// <summary>"Refren:" in the PowerPoint preset is a full-size line, as in the decks.</summary>
+    [Fact]
+    public void A_full_size_label_line_costs_a_full_line()
+    {
+        var body = string.Join("\n", Enumerable.Repeat("short", 6));
+        var small = LyricsFitter.FitHymn([new SlideText("Refren:", body, CaptionScale: 0.5)], Area(), Measure);
+        var full = LyricsFitter.FitHymn([new SlideText("Refren:", body, CaptionScale: 1.0)], Area(), Measure);
+
+        full.FontSize.Should().BeLessThan(small.FontSize);
+    }
+
+    /// <summary>A stanza and its refrain on one deck slide are fitted together, so they shrink.</summary>
+    [Fact]
+    public void Two_sections_sharing_a_screen_fit_smaller_than_either_alone()
+    {
+        var stanza = new SlideText("1.", "a\nb\nc\nd", CaptionInline: true);
+        var refrain = new SlideText("Refren:", "e\nf\ng\nh", CaptionScale: 1.0);
+
+        var together = LyricsFitter.FitScreens([[stanza, refrain]], Area(), Measure);
+        var apart = LyricsFitter.FitScreens([[stanza], [refrain]], Area(), Measure);
+
+        together.FontSize.Should().BeLessThan(apart.FontSize);
+    }
+
+    [Fact]
+    public void A_single_section_screen_fits_the_same_as_before()
+    {
+        var slide = new SlideText("1.", "a\nb\nc", CaptionInline: true);
+
+        LyricsFitter.FitScreens([[slide]], Area(), Measure).Should().Be(LyricsFitter.FitHymn([slide], Area(), Measure));
+    }
+
+    /// <summary>In the hanging layout every line starts after the gutter, so all of them are that much wider.</summary>
+    [Fact]
+    public void A_gutter_widens_every_line_not_just_the_first()
+    {
+        var lines = "x\n" + new string('x', 40);
+        var inline = LyricsFitter.FitHymn([new SlideText("1.", lines, CaptionInline: true)], Area(), Measure);
+        var hanging = LyricsFitter.FitHymn([new SlideText("1.", lines, CaptionInline: true, Gutter: "12. ")], Area(), Measure);
+
+        hanging.FontSize.Should().BeLessThan(inline.FontSize, "the widest line is not the first one");
     }
 }

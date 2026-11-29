@@ -277,21 +277,30 @@ public class MainWindowViewModelTests
         viewModel.CanGoNext.Should().BeTrue(); // Can move to ending slide
     }
 
+    /// <summary>
+    /// Changed on purpose (docs/DECISIONS.md D3): the end slide is not a dead end; the next
+    /// press closes the display, as PowerPoint ends a show.
+    /// </summary>
     [Fact]
-    public void CanGoNext_OnEndingSlide_ReturnsFalse()
+    public void Next_on_the_ending_slide_closes_the_display_and_rewinds()
     {
-        // Arrange
         var viewModel = CreateViewModelWithHymn(verseCount: 3);
-        var profile = CreateProfileWithEndingSlide(enabled: true);
-        viewModel.ActiveProfile = profile;
+        viewModel.ActiveProfile = CreateProfileWithEndingSlide(enabled: true);
+        var closed = false;
+        viewModel.DisplayWindowCloseRequested += () => closed = true;
+        for (var i = 0; i < 3; i++)
+        {
+            viewModel.NextVerseCommand.Execute(null);
+        }
 
-        // Move to ending slide
-        viewModel.NextVerseCommand.Execute(null);
-        viewModel.NextVerseCommand.Execute(null);
+        viewModel.IsOnEndingSlide.Should().BeTrue();
+        viewModel.CanGoNext.Should().BeTrue("the next press ends the show");
+
         viewModel.NextVerseCommand.Execute(null);
 
-        // Act & Assert
-        viewModel.CanGoNext.Should().BeFalse();
+        closed.Should().BeTrue();
+        viewModel.IsOnEndingSlide.Should().BeFalse();
+        viewModel.CurrentVerseIndex.Should().Be(0);
     }
 
     [Fact]

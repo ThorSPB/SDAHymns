@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using SDAHymns.Core.Data.Models;
+using Avalonia.Controls.Documents;
+using SDAHymns.Desktop.Localization;
 using SDAHymns.Desktop.Rendering;
 using SDAHymns.Desktop.ViewModels;
 
@@ -31,6 +33,7 @@ public partial class SlideView : UserControl
     private const double TitleMinOneLine = 72;
 
     private MainWindowViewModel? _viewModel;
+    private double _safeWidth = 1720;
     private DisplayProfile? _profile;
     private FitResult _fit = new(56, false);
 
@@ -83,10 +86,19 @@ public partial class SlideView : UserControl
                 Refit();
                 break;
 
+            case nameof(MainWindowViewModel.CurrentScreen):
             case nameof(MainWindowViewModel.CurrentVerseLabel):
             case nameof(MainWindowViewModel.CurrentVerseContent):
             case nameof(MainWindowViewModel.ShowVerseContent):
-                ApplySlideStyles();
+            case nameof(MainWindowViewModel.IsOnEndingSlide):
+                if (_profile is { UniformSizePerHymn: false })
+                {
+                    Refit();
+                }
+                else
+                {
+                    ApplySlideStyles();
+                }
                 break;
         }
     }
@@ -98,17 +110,12 @@ public partial class SlideView : UserControl
 
         RootBorder.Background = BackgroundBrush(profile);
 
-        var family = new FontFamily(profile.FontFamily);
+        var family = ProjectionFonts.Resolve(profile.FontFamily);
         var weight = ParseFontWeight(profile.FontWeight);
 
         HymnTitleText.FontFamily = family;
         HymnTitleText.FontWeight = weight;
         HymnTitleText.Foreground = Brush(profile.TitleColor);
-
-        VerseContentText.FontFamily = family;
-        VerseContentText.FontWeight = weight;
-        VerseContentText.LetterSpacing = profile.LetterSpacing;
-        VerseContentText.TextAlignment = ParseTextAlignment(profile.TextAlignment);
 
         ContentPanel.Margin = new Thickness(profile.MarginLeft, profile.MarginTop, profile.MarginRight, profile.MarginBottom);
         ContentPanel.VerticalAlignment = ParseVerticalAlignment(profile.VerticalAlignment);
@@ -124,148 +131,354 @@ public partial class SlideView : UserControl
         var (canvasWidth, canvasHeight) = CanvasSize();
         var safeWidth = Math.Max(100, canvasWidth - profile.MarginLeft - profile.MarginRight);
         var safeHeight = Math.Max(100, canvasHeight - profile.MarginTop - profile.MarginBottom);
+        var family = ProjectionFonts.Resolve(profile.FontFamily);
+        var measurer = new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, ParseFontWeight(profile.FontWeight)), profile.LetterSpacing);
 
-        var typeface = new Typeface(new FontFamily(profile.FontFamily), FontStyle.Normal, ParseFontWeight(profile.FontWeight));
-        var measurer = new AvaloniaTextMeasurer(typeface, profile.LetterSpacing);
+        if (!profile.AutoFitText)
+        {
+            _fit = new FitResult(profile.VerseFontSize, true);
+        }
+        else
+        {
+            // One size for the hymn, or - when the profile asks - for the screen on show.
+            var screens = profile.UniformSizePerHymn || _viewModel is null
+                ? _viewModel?.Screens ?? []
+                : [_viewModel.CurrentScreen];
+            _fit = LyricsFitter.FitScreens(
+                screens.Select(screen => (IReadOnlyList<SlideText>)screen.Select(v => SlideFor(v, profile)).ToList()),
+                Settings(profile, safeWidth, safeHeight), measurer);
+        }
 
-        var slides = _viewModel?.Verses.Select(v => new SlideText(CaptionFor(v), v.Content)) ?? [];
-        _fit = LyricsFitter.FitHymn(slides, Settings(profile, safeWidth, safeHeight), measurer);
+        _safeWidth = safeWidth;
 
         var title = _viewModel?.HymnTitle;
+        BuildTitle(profile, family);
         if (!string.IsNullOrEmpty(title))
         {
             var titleFit = LyricsFitter.FitTitle(title, safeWidth, TitleMaxSize, TitleMinOneLine,
-                new AvaloniaTextMeasurer(new Typeface(new FontFamily(profile.FontFamily), FontStyle.Normal, FontWeight.SemiBold)));
+                new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, ParseFontWeight(profile.FontWeight))));
             HymnTitleText.FontSize = titleFit.FontSize;
             HymnTitleText.MaxWidth = safeWidth;
         }
 
-        VerseContentText.FontSize = _fit.FontSize;
-        VerseContentText.LineHeight = profile.LineHeight * _fit.FontSize;
-        VerseContentText.TextWrapping = _fit.Wrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
-        VerseContentText.MaxWidth = _fit.Wrap ? safeWidth : double.PositiveInfinity;
 
         ApplySlideStyles();
     }
 
     private static FitSettings Settings(DisplayProfile profile, double width, double height) =>
-        new(width, height, LineHeight: profile.LineHeight > 0 ? profile.LineHeight : 1.3);
+        new(width, height,
+            LineHeight: profile.LineHeight > 0 ? profile.LineHeight : 1.2,
+            MinSize: profile.MinFontSize > 0 ? profile.MinFontSize : 40,
+            MaxSize: profile.MaxFontSize > 0 ? profile.MaxFontSize : 150);
 
-    /// <summary>What the fitter has to leave room for above a slide's lyrics.</summary>
-    private string? CaptionFor(Verse verse)
+    /// <summary>What sits above or before a slide's lyrics, and how it is placed.</summary>
+    private enum CaptionKind { None, StanzaNumber, Label, Continuation }
+
+    private (CaptionKind Kind, string? Text) CaptionOf(string? label, int number, bool isContinuation, DisplayProfile profile)
     {
-        if (_profile is { ShowVerseNumbers: false } || _profile?.VerseNumberStyle == "None")
+        if (!profile.ShowVerseNumbers || profile.VerseNumberStyle == "None")
         {
-            return null;
+            return (CaptionKind.None, null);
         }
 
-        if (!string.IsNullOrEmpty(verse.Label))
+        if (!string.IsNullOrEmpty(label))
         {
-            return verse.Label;
+            if (label.StartsWith("(continuare", StringComparison.OrdinalIgnoreCase))
+            {
+                return (CaptionKind.Continuation, label);
+            }
+
+            // The decks print "Refren:" with its colon; captions on their own line drop it.
+            var text = profile.VerseNumberSeparateLine ? label.TrimEnd(':') : label.TrimEnd(':') + ":";
+            return (CaptionKind.Label, text);
         }
 
-        return verse.VerseNumber > 0 && !verse.IsContinuation ? $"{verse.VerseNumber}." : null;
+        return number > 0 && !isContinuation ? (CaptionKind.StanzaNumber, $"{number}.") : (CaptionKind.None, null);
+    }
+
+    /// <summary>The stanza number is inline unless the profile puts captions on their own line.</summary>
+    private bool NumberInline(DisplayProfile profile) => !profile.VerseNumberSeparateLine;
+
+    private double ScaleOf(CaptionKind kind, DisplayProfile profile) => kind switch
+    {
+        CaptionKind.Continuation => Math.Min(profile.CaptionScale > 0 ? profile.CaptionScale : 0.5, 0.5),
+        _ => profile.CaptionScale > 0 ? profile.CaptionScale : 0.5,
+    };
+
+    private SlideText SlideFor(Verse verse, DisplayProfile profile)
+    {
+        var (kind, text) = CaptionOf(verse.Label, verse.VerseNumber, verse.IsContinuation, profile);
+        var inline = kind == CaptionKind.StanzaNumber && NumberInline(profile);
+        return new SlideText(text, verse.Content, inline, ScaleOf(kind, profile), Hanging(profile) ? GutterText() : null);
+    }
+
+    /// <summary>
+    /// The decks' layout: lyrics in a column after the stanza numbers, the number or
+    /// "Refren:" out in the gutter ("Slăviți-L" under "Măriți", not under "1."). Used when
+    /// numbers are inline and lines are left-aligned - centred text has no column to hang from.
+    /// </summary>
+    private static bool Hanging(DisplayProfile profile) =>
+        !profile.VerseNumberSeparateLine && ParseTextAlignment(profile.TextAlignment) == TextAlignment.Left;
+
+    /// <summary>The gutter is as wide as the hymn's widest stanza number, so the column lines up on every screen.</summary>
+    private string GutterText()
+    {
+        var widest = _viewModel?.Verses.Where(v => v.VerseNumber > 0).Select(v => v.VerseNumber).DefaultIfEmpty(1).Max() ?? 1;
+        return $"{widest}. ";
     }
 
     private (double Width, double Height) CanvasSize() =>
         _viewModel is null ? (1920, 1080) : (_viewModel.DisplayWidth, _viewModel.DisplayHeight);
 
-    /// <summary>Caption and refrain styling for the slide on screen now.</summary>
+    /// <summary>The screen on show now: each of its sections with its caption, and the end line.</summary>
     private void ApplySlideStyles()
     {
         var profile = _profile ?? new DisplayProfile();
-        var captionSize = _fit.FontSize * 0.5;
-        var caption = _viewModel?.CurrentVerseLabel;
+        var family = ProjectionFonts.Resolve(profile.FontFamily);
 
-        VerseLabelText.IsVisible = false;
-        VerseLabelBadge.IsVisible = false;
-        VerseLabelText.Opacity = 1;
-        VerseLabelText.Margin = default;
-        VerseLabelContainer.IsVisible = !string.IsNullOrEmpty(caption) && profile.ShowVerseNumbers && profile.VerseNumberStyle != "None";
-        VerseLabelContainer.Margin = new Thickness(0, 0, 0, _fit.FontSize * 0.35);
-        VerseLabelContainer.Orientation = Orientation.Horizontal;
+        EndOfShowText.Text = Strings.EndOfShow;
+        EndOfShowText.FontFamily = family;
 
-        var family = new FontFamily(profile.FontFamily);
-        var numberColor = Brush(string.IsNullOrEmpty(profile.VerseNumberColor) ? profile.LabelColor : profile.VerseNumberColor);
+        ContentPanel.Children.Clear();
+        var screen = _viewModel?.CurrentScreen ?? [];
+        for (var i = 0; i < screen.Count; i++)
+        {
+            var section = BuildSection(screen[i], profile, family);
+            if (i > 0)
+            {
+                section.Margin = new Thickness(0, _fit.FontSize * LyricsFitter.SectionGap, 0, 0);
+            }
+
+            ContentPanel.Children.Add(section);
+        }
+    }
+
+    /// <summary>One section: its caption on its own line when it has one there, then its lyrics.</summary>
+    private Control BuildSection(Verse verse, DisplayProfile profile, FontFamily family)
+    {
+        var (kind, caption) = CaptionOf(verse.Label, verse.VerseNumber, verse.IsContinuation, profile);
+        var inline = kind == CaptionKind.StanzaNumber && NumberInline(profile);
+        var alignment = ParseTextAlignment(profile.TextAlignment);
+        var weight = ParseFontWeight(profile.FontWeight);
+        var numberBrush = Brush(string.IsNullOrEmpty(profile.VerseNumberColor) ? profile.TextColor : profile.VerseNumberColor);
+        var isRefrain = verse.Label?.StartsWith(Strings.RefrainLabel, StringComparison.OrdinalIgnoreCase) == true
+                        || verse.Label?.StartsWith("Refren", StringComparison.OrdinalIgnoreCase) == true;
+
+        var lyrics = new TextBlock
+        {
+            FontFamily = family,
+            FontWeight = weight,
+            FontSize = _fit.FontSize,
+            LineHeight = profile.LineHeight * _fit.FontSize,
+            LetterSpacing = profile.LetterSpacing,
+            TextAlignment = alignment,
+            TextWrapping = _fit.Wrap ? TextWrapping.Wrap : TextWrapping.NoWrap,
+            MaxWidth = _fit.Wrap ? _safeWidth : double.PositiveInfinity,
+            Foreground = Brush(profile.TextColor),
+        };
+
+        // The stanza number as a coloured run at the start of the first line - unless the
+        // layout hangs, where it sits in the gutter instead.
+        if (inline && caption is not null && !Hanging(profile))
+        {
+            lyrics.Inlines = [
+                new Run(caption)
+                {
+                    Foreground = numberBrush,
+                    FontWeight = profile.VerseNumberStyle == "InlineBold" ? FontWeight.Bold : weight,
+                },
+                new Run(" " + verse.Content),
+            ];
+        }
+        else
+        {
+            lyrics.Text = verse.Content;
+        }
+
+        var body = new Border { Child = lyrics, CornerRadius = new CornerRadius(8) };
+        ApplyChorusFormatting(profile, isRefrain, body, lyrics);
+
+        if (Hanging(profile))
+        {
+            return BuildHangingSection(kind, caption, profile, family, numberBrush, lyrics, body);
+        }
+
+        var section = new StackPanel
+        {
+            HorizontalAlignment = alignment switch
+            {
+                TextAlignment.Center => HorizontalAlignment.Center,
+                TextAlignment.Right => HorizontalAlignment.Right,
+                _ => HorizontalAlignment.Left,
+            },
+        };
+
+        if (caption is not null && !inline)
+        {
+            section.Children.Add(BuildCaption(kind, caption, profile, family, numberBrush, alignment));
+        }
+
+        section.Children.Add(body);
+        return section;
+    }
+
+    /// <summary>
+    /// Gutter + lyrics column: a stanza's number in the gutter beside its first line; a
+    /// label ("Refren:", "(continuare – 1)") on its own line starting in the gutter, its
+    /// lyrics below in the column.
+    /// </summary>
+    private Control BuildHangingSection(CaptionKind kind, string? caption, DisplayProfile profile,
+        FontFamily family, IBrush numberBrush, TextBlock lyrics, Border body)
+    {
+        var measurer = new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, ParseFontWeight(profile.FontWeight)), profile.LetterSpacing);
+        var gutter = measurer.Width(GutterText(), _fit.FontSize);
+
+        var grid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions($"{gutter.ToString(System.Globalization.CultureInfo.InvariantCulture)},Auto"),
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+
+        if (kind == CaptionKind.StanzaNumber && caption is not null)
+        {
+            grid.RowDefinitions = new RowDefinitions("Auto");
+            var number = new TextBlock
+            {
+                Text = caption,
+                FontFamily = family,
+                FontSize = _fit.FontSize,
+                LineHeight = profile.LineHeight * _fit.FontSize,
+                Foreground = numberBrush,
+                FontWeight = profile.VerseNumberStyle == "InlineBold" ? FontWeight.Bold : ParseFontWeight(profile.FontWeight),
+            };
+            grid.Children.Add(number);
+            Grid.SetColumn(body, 1);
+            grid.Children.Add(body);
+            return grid;
+        }
+
+        grid.RowDefinitions = new RowDefinitions("Auto,Auto");
+        if (caption is not null)
+        {
+            var label = BuildCaption(kind, caption, profile, family, numberBrush, TextAlignment.Left);
+            Grid.SetColumnSpan(label, 2);
+            grid.Children.Add(label);
+        }
+
+        Grid.SetRow(body, 1);
+        Grid.SetColumn(body, 1);
+        grid.Children.Add(body);
+        return grid;
+    }
+
+    private Control BuildCaption(CaptionKind kind, string caption, DisplayProfile profile, FontFamily family, IBrush numberBrush, TextAlignment alignment)
+    {
+        var size = _fit.FontSize * ScaleOf(kind, profile);
+        var gap = _fit.FontSize * 0.35 * Math.Min(1, ScaleOf(kind, profile) * 2);
+        var text = new TextBlock
+        {
+            Text = caption,
+            FontFamily = family,
+            FontSize = size,
+            TextAlignment = alignment,
+            Foreground = kind == CaptionKind.Continuation ? Brush(profile.LabelColor) : numberBrush,
+            FontWeight = kind == CaptionKind.Label ? ParseFontWeight(profile.FontWeight) : FontWeight.Normal,
+            FontStyle = kind == CaptionKind.Label && profile.RefrainLabelItalic ? FontStyle.Italic : FontStyle.Normal,
+            Margin = new Thickness(0, 0, 0, gap),
+        };
+
+        if (kind != CaptionKind.StanzaNumber)
+        {
+            return text;
+        }
 
         switch (profile.VerseNumberStyle)
         {
-            case "InlineBold":
-                Caption(VerseLabelText, family, captionSize, Brush(profile.AccentColor), FontWeight.Bold);
-                break;
-
             case "Badge":
-                VerseLabelBadge.IsVisible = true;
-                VerseLabelBadge.Background = Brush(profile.AccentColor);
-                VerseLabelBadgeText.FontFamily = family;
-                VerseLabelBadgeText.FontSize = captionSize;
-                VerseLabelBadgeText.FontWeight = FontWeight.Bold;
-                break;
+                text.Foreground = Brushes.White;
+                text.FontWeight = FontWeight.Bold;
+                text.Margin = default;
+                return new Border
+                {
+                    Child = text,
+                    Background = Brush(profile.AccentColor),
+                    CornerRadius = new CornerRadius(8),
+                    Padding = new Thickness(size * 0.6, size * 0.2),
+                    Margin = new Thickness(0, 0, 0, gap),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                };
 
             case "LargeDecorative":
-                Caption(VerseLabelText, family, captionSize * 1.6, numberColor, FontWeight.Light);
-                VerseLabelText.Opacity = 0.6;
-                break;
+                text.FontSize = size * 1.6;
+                text.FontWeight = FontWeight.Light;
+                text.Opacity = 0.6;
+                return text;
 
-            case "Superscript":
-                Caption(VerseLabelText, family, captionSize * 0.7, numberColor, FontWeight.Normal);
-                break;
+            case "InlineBold":
+                text.FontWeight = FontWeight.Bold;
+                return text;
 
-            default:   // InlinePlain, and profiles saved before the style existed
-                Caption(VerseLabelText, family, captionSize, numberColor, FontWeight.Normal);
-                break;
+            default:
+                return text;
+        }
+    }
+
+    /// <summary>
+    /// The title slide: the hymn number bold in the number colour, then the title - "24."
+    /// before it as the decks set it, or on its own line above when the profile says so.
+    /// </summary>
+    private void BuildTitle(DisplayProfile profile, FontFamily family)
+    {
+        HymnTitleText.FontFamily = family;
+        HymnTitleText.Foreground = Brush(profile.TitleColor);
+        HymnTitleText.Inlines?.Clear();
+
+        var hymn = _viewModel?.CurrentHymn;
+        if (hymn is null)
+        {
+            HymnTitleText.Text = _viewModel?.HymnTitle;
+            return;
         }
 
-        ApplyChorusFormatting(profile, caption);
+        var numberBrush = Brush(string.IsNullOrEmpty(profile.VerseNumberColor) ? profile.TitleColor : profile.VerseNumberColor);
+        HymnTitleText.Inlines = [
+            new Run($"{hymn.Number}.") { FontWeight = FontWeight.Bold, Foreground = numberBrush },
+            profile.TitleNumberSeparateLine ? new LineBreak() : new Run(" "),
+            new Run(hymn.Title) { FontWeight = ParseFontWeight(profile.FontWeight) },
+        ];
     }
 
-    private static void Caption(TextBlock block, FontFamily family, double size, IBrush brush, FontWeight weight)
+    /// <summary>Refrain styling, per section: the profile decides how a refrain differs from a stanza.</summary>
+    private void ApplyChorusFormatting(DisplayProfile profile, bool isRefrain, Border body, TextBlock lyrics)
     {
-        block.IsVisible = true;
-        block.FontFamily = family;
-        block.FontSize = size;
-        block.Foreground = brush;
-        block.FontWeight = weight;
-    }
-
-    /// <summary>Refrain styling, per slide: the profile decides how a refrain differs from a stanza.</summary>
-    private void ApplyChorusFormatting(DisplayProfile profile, string? caption)
-    {
-        var isRefrain = caption?.Contains("Refren", StringComparison.OrdinalIgnoreCase) == true;
         var style = isRefrain ? profile.ChorusStyle : "SameAsVerse";
         var pad = _fit.FontSize * 0.4;
-
-        ChorusBackground.Background = Brushes.Transparent;
-        ChorusBackground.Padding = default;
-        VerseContentText.Foreground = Brush(profile.TextColor);
-        VerseContentText.FontStyle = FontStyle.Normal;
-        VerseContentText.Margin = default;
 
         switch (style)
         {
             case "Indented":
-                VerseContentText.Margin = new Thickness(profile.ChorusIndentAmount, 0, 0, 0);
+                lyrics.Margin = new Thickness(profile.ChorusIndentAmount, 0, 0, 0);
                 break;
 
             case "Italic":
-                VerseContentText.FontStyle = FontStyle.Italic;
+                lyrics.FontStyle = FontStyle.Italic;
                 break;
 
             case "ColoredText":
-                VerseContentText.Foreground = Brush(profile.ChorusTextColor);
+                lyrics.Foreground = Brush(profile.ChorusTextColor);
                 break;
 
             case "BackgroundHighlight":
-                ChorusBackground.Background = Brush(profile.ChorusBackgroundColor);
-                ChorusBackground.Padding = new Thickness(pad, pad * 0.6);
+                body.Background = Brush(profile.ChorusBackgroundColor);
+                body.Padding = new Thickness(pad, pad * 0.6);
                 break;
 
             case "Combined":
-                ChorusBackground.Background = Brush(profile.ChorusBackgroundColor);
-                ChorusBackground.Padding = new Thickness(pad, pad * 0.6);
-                VerseContentText.Foreground = Brush(profile.ChorusTextColor);
-                VerseContentText.FontStyle = profile.ChorusItalic ? FontStyle.Italic : FontStyle.Normal;
-                VerseContentText.Margin = new Thickness(profile.ChorusIndentAmount, 0, 0, 0);
+                body.Background = Brush(profile.ChorusBackgroundColor);
+                body.Padding = new Thickness(pad, pad * 0.6);
+                lyrics.Foreground = Brush(profile.ChorusTextColor);
+                lyrics.FontStyle = profile.ChorusItalic ? FontStyle.Italic : FontStyle.Normal;
+                lyrics.Margin = new Thickness(profile.ChorusIndentAmount, 0, 0, 0);
                 break;
         }
     }

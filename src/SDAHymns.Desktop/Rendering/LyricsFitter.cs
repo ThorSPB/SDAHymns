@@ -7,14 +7,23 @@ public interface ITextMeasurer
 }
 
 /// <summary>One lyric slide as the fitter sees it: an optional caption and its lines.</summary>
-/// <param name="Caption">"1.", "Refren", "(continuare – 1)", or null when nothing is shown above.</param>
+/// <param name="Caption">"1.", "Refren:", "(continuare – 1)", or null when there is none.</param>
 /// <param name="Body">The lyrics, one hymn line per text line.</param>
-public sealed record SlideText(string? Caption, string Body);
+/// <param name="CaptionInline">
+/// True when the caption starts the first line, as the decks print a stanza number
+/// ("1. Măriți pe Isus..."); false when it sits on its own line above.
+/// </param>
+/// <param name="CaptionScale">A caption on its own line, as a fraction of the lyrics' size.</param>
+/// <param name="Gutter">
+/// The decks' hanging layout: the lyrics start in a column after the stanza numbers, and the
+/// number (or "Refren:") sits out in the gutter. Its width is that of this text ("12. "), the
+/// widest number of the hymn, so the column lines up on every slide. Null = no gutter.
+/// </param>
+public sealed record SlideText(string? Caption, string Body, bool CaptionInline = false, double CaptionScale = 0.5, string? Gutter = null);
 
 /// <param name="Width">Safe area width, in the slide canvas's pixels.</param>
 /// <param name="Height">Safe area height.</param>
 /// <param name="LineHeight">Line height as a multiple of the font size.</param>
-/// <param name="CaptionScale">Caption font size as a fraction of the lyrics' size.</param>
 /// <param name="CaptionGap">Space between caption and lyrics, in lyric ems.</param>
 /// <param name="MinSize">Below this the lyrics wrap instead of shrinking further.</param>
 /// <param name="MaxSize">Short hymns stop growing here.</param>
@@ -22,7 +31,6 @@ public sealed record FitSettings(
     double Width,
     double Height,
     double LineHeight = 1.3,
-    double CaptionScale = 0.5,
     double CaptionGap = 0.35,
     double MinSize = 40,
     double MaxSize = 150);
@@ -55,32 +63,65 @@ public static class LyricsFitter
     /// <summary>Headroom for glyph overhang and rounding, so the widest line never clips.</summary>
     private const double Safety = 0.97;
 
-    public static FitResult FitHymn(IEnumerable<SlideText> slides, FitSettings settings, ITextMeasurer measurer)
+    /// <summary>Space between two sections sharing a screen (a stanza and its refrain), in lyric ems.</summary>
+    public const double SectionGap = 0.45;
+
+    /// <summary>Fits a hymn whose every screen holds one section.</summary>
+    public static FitResult FitHymn(IEnumerable<SlideText> slides, FitSettings settings, ITextMeasurer measurer) =>
+        FitScreens(slides.Select(slide => (IReadOnlyList<SlideText>)[slide]), settings, measurer);
+
+    /// <summary>
+    /// Fits a hymn screen by screen; a screen holds the sections the deck put on one slide,
+    /// stacked with a gap between them.
+    /// </summary>
+    public static FitResult FitScreens(IEnumerable<IReadOnlyList<SlideText>> screens, FitSettings settings, ITextMeasurer measurer)
     {
         var best = settings.MaxSize;
         var any = false;
 
-        foreach (var slide in slides)
+        foreach (var screen in screens)
         {
-            var lines = Lines(slide.Body);
-            if (lines.Count == 0)
+            var widestEms = 0.0;
+            var heightEms = 0.0;
+            var parts = 0;
+
+            foreach (var slide in screen)
+            {
+                var lines = Lines(slide.Body);
+                if (lines.Count == 0)
+                {
+                    continue;
+                }
+
+                parts++;
+                var gutterEms = slide.Gutter is null ? 0 : measurer.Width(slide.Gutter, ReferenceSize) / ReferenceSize;
+                widestEms = Math.Max(widestEms, gutterEms + lines.Max(line => measurer.Width(line, ReferenceSize)) / ReferenceSize);
+                heightEms += lines.Count * settings.LineHeight;
+
+                if (!string.IsNullOrWhiteSpace(slide.Caption) && slide.CaptionInline && slide.Gutter is not null)
+                {
+                    // The number sits in the gutter, which is already counted.
+                }
+                else if (!string.IsNullOrWhiteSpace(slide.Caption) && slide.CaptionInline)
+                {
+                    // "1. " widens the first line; it adds no height.
+                    widestEms = Math.Max(widestEms, measurer.Width($"{slide.Caption} {lines[0]}", ReferenceSize) / ReferenceSize);
+                }
+                else if (!string.IsNullOrWhiteSpace(slide.Caption))
+                {
+                    widestEms = Math.Max(widestEms, measurer.Width(slide.Caption, ReferenceSize) / ReferenceSize * slide.CaptionScale);
+                    heightEms += slide.CaptionScale * settings.LineHeight + settings.CaptionGap * Math.Min(1, slide.CaptionScale * 2);
+                }
+            }
+
+            if (parts == 0)
             {
                 continue;
             }
 
             any = true;
-            var widestEms = lines.Max(line => measurer.Width(line, ReferenceSize)) / ReferenceSize;
-            var heightEms = lines.Count * settings.LineHeight;
-
-            if (!string.IsNullOrWhiteSpace(slide.Caption))
-            {
-                var captionEms = measurer.Width(slide.Caption, ReferenceSize) / ReferenceSize * settings.CaptionScale;
-                widestEms = Math.Max(widestEms, captionEms);
-                heightEms += settings.CaptionScale * settings.LineHeight + settings.CaptionGap;
-            }
-
-            var fits = Math.Min(settings.Width / widestEms, settings.Height / heightEms) * Safety;
-            best = Math.Min(best, fits);
+            heightEms += (parts - 1) * SectionGap;
+            best = Math.Min(best, Math.Min(settings.Width / widestEms, settings.Height / heightEms) * Safety);
         }
 
         if (!any)

@@ -92,7 +92,7 @@ AVEM UN ZEL MAI APRIG CA ORICÂND
 ȘI SPIRIT SFÂNT NI-I DAT FĂRĂ MĂSURĂ
 SĂ NU RĂMÂNĂ PALMĂ DE PĂMÂNT
 NECERCETATĂ ASTĂZI DE SCRIPTURĂ.
---- 10 Refrain
+--- 10 Refrain +same-slide
 IATĂ-MĂ, TRIMITE-MĂ
 SUNT GATA-N FIECARE CLIPĂ
 DIN ZORI MĂ VOI SCULA SĂ-MI CAUT FRAȚII
@@ -104,7 +104,7 @@ POTOP DE FOC E GATA SA SE-NCINGA
 DAR NOI SUNTEM CU EL CĂUTĂTORI
 ȘI NU-I PE LUME FORȚA SĂ
 NE-NVINGĂ.
---- 12 Refrain
+--- 12 Refrain +same-slide
 Iată-mă trimite-mă
 sunt gata-n fiecare clipă
 din zori mă voi scula să-mi caut frații
@@ -116,7 +116,7 @@ Azi, trâmbiți sună mântuirea
 Și cântă inima deplin!
 Orice an, orice zi e un dar divin,
 Numai Lui, numai Lui le închin!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Îți dăm mărire, Părinte sfânt, acum,
 Ești nemurire, ești dragostea,
 Cu Tine totul e senin pe drum,
@@ -126,7 +126,7 @@ Hristos Își numără poporul,
 Ne cheamă astăzi să slujim,
 El ne-a dat Duh Divin, ca un har sublim!
 Înc-o zi, doar o zi să iubim!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Îți dăm mărire, Părinte sfânt, acum,
 Ești nemurire, ești dragostea,
 Cu Tine totul e senin pe drum,
@@ -136,7 +136,7 @@ Nu-i timp de cântărit iubirea,
 Întinde mâna orișicui!
 Doar Isus, jertfa Lui, e măsura ta,
 Tot ce dai, prețul Său va purta!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Îți dăm mărire, Părinte sfânt, acum,
 Ești nemurire, ești dragostea,
 Cu Tine totul e senin pe drum,
@@ -146,7 +146,7 @@ Potop de zori dinspre vecie,
 Străjerii strigă la hotar!
 Orice rob, orice om va fi izbăvit,
 Marea zi, marea zi a venit!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Îți dăm mărire, Părinte sfânt, acum,
 Ești nemurire, ești dragostea,
 Cu Tine totul e senin pe drum,
@@ -175,7 +175,7 @@ Prin văi și prin munții au plecat, lăsând totul,
 Spre stâncile-nalte, voioși, au pornit...
 În timp de prigoană, ales-au pe Domnul,
 Puterea și viața doar Lui I-au jertfit.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Voi, tineri, la fel ca valdenzii să fiți,
 Urcați pe-nălțimi tot mai sus!
 Credința cea dreaptă, ca ei, s-o păstrați,
@@ -185,7 +185,7 @@ Priviți cum prin neguri ei poartă stindardul
 Lumina pe culmi pentru veci au aprins,
 Se-avântă în luptă, câștigă înaltul,
 Curajul, tăria le sunt de ne-nvins!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Voi, tineri, la fel ca valdenzii să fiți,
 Urcați pe-nălțimi tot mai sus!
 Credința cea dreaptă, ca ei, s-o păstrați,
@@ -237,7 +237,7 @@ Se așterne frumos peste suflet un cânt,
 Se adună din inimi, curat...
 Este dor adunat din vecii și Cuvânt,
 Dor de cer, fremătând ne-ncetat.
---- 2 Refrain
+--- 2 Refrain +same-slide
 E timpul măreț, de profeți așteptat,
 E timpul dorit și chemat!
 Iubirii divine de-acum vom cânta,
@@ -248,7 +248,7 @@ Se întinde pe-ntregul pământ!
 Semne-n cer se-ntețesc,
 se grăbesc glasuri mii,
 Într-un ultim și sfânt legământ.
---- 4 Refrain
+--- 4 Refrain +same-slide
 E timpul măreț, de profeți așteptat,
 E timpul dorit și chemat!
 Iubirii divine de-acum vom cânta,
@@ -258,7 +258,7 @@ Se revarsă-n văpăi ceru-ntreg, luminând
 Slava Lui peste-al lumii hotar!
 A venit Ziua Lui, ziua Mielului blând!
 Tresăltați, Hrist e Domn,vine iar!
---- 6 Refrain
+--- 6 Refrain +same-slide
 E timpul măreț, de profeți așteptat,
 E timpul dorit și chemat!
 Iubirii divine de-acum vom cânta,
@@ -269,7 +269,7 @@ Primește azi chemarea și binecuvântarea
 A celui ce-a purtat al lumii greu păcat!
 El are-acum nevoie de consacrarea ta,
 Să ducă celor mulți, senină, dragostea.
---- 2 Refrain
+--- 2 Refrain +same-slide
 Pentru această vreme chiar tu ai fost chemat,
 Domnul te trimite cu har îmbelșugat!
 Tot ce faci, fă bine, ca vrednic lucrător,
@@ -279,7 +279,7 @@ Viteaz cu mintea trează, te roagă și lucrează,
 Ca slujba ce-ai primit s-o duci la bun sfârșit!
 Căci nu-i a ta lucrarea nici fapta de-mplinit,
 Tu ești în mâna Sa, lucrând desăvârșit.
---- 4 Refrain
+--- 4 Refrain +same-slide
 Pentru această vreme chiar tu ai fost chemat,
 Domnul te trimite cu har îmbelșugat!
 Tot ce faci, fă bine, ca vrednic lucrător,
@@ -289,7 +289,7 @@ Să nu te uiți la valuri, izbindu-se de maluri,
 Rămâi cu Domnul tău oricât ți-ar fi de greu!
 Sunt gata să te-ajute toți îngerii cei buni,
 Te-așteaptă-n drumul tău atâtea mari minuni!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Pentru această vreme chiar tu ai fost chemat,
 Domnul te trimite cu har îmbelșugat!
 Tot ce faci, fă bine, ca vrednic lucrător,
@@ -359,7 +359,7 @@ Vrem să fim un popor al credinței,
 O clădire a Duhului Sfânt,
 Care-nvață cântarea biruinței
 Împlinind voia Ta pe pământ!"
---- 2 Refrain
+--- 2 Refrain +same-slide
 Întărește-Ți poporul, Doamne,
 Ne unește inima !
 Fă-ne una în lucrare,
@@ -369,7 +369,7 @@ Vrem să fim un popor al iubirii,
 O mireasmă de viață și har,
 Răspândind bucuriile slujirii
 De pe-al inimii noastre altar!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Întărește-Ți poporul, Doamne,
 Ne unește inima !
 Fă-ne una în lucrare,
@@ -379,7 +379,7 @@ Vrem să fim un popor al soliei
 Că Isus se intoarce curând,
 Să strigăm în nădejdea veșniciei
 Că mai stăm doar puțin pe pământ.
---- 6 Refrain
+--- 6 Refrain +same-slide
 Întărește-Ți poporul, Doamne,
 Ne unește inima !
 Fă-ne una în lucrare,
@@ -421,7 +421,7 @@ Fă-ne pâine pentru cel flămând,
 Fă-ne izvor de apă vie,
 Mireasma cerului pe-acest pământ
 Și-n bezna lumii făclie!
---- 3 Refrain
+--- 3 Refrain +same-slide
 Chemați la lucru de iubirea Ta
 Stăm în prosternare
 Să ne-ntărești Isuse, inima
@@ -431,7 +431,7 @@ Fă-ne speranță pentru cel căzut,
 Fă-ne un cânt de bucurie,
 Flori de credință în necunoscut
 Pe ramuri de veșnicie.
---- 5 Refrain
+--- 5 Refrain +same-slide
 Chemați la lucru de iubirea Ta
 Stăm în prosternare
 Să ne-ntărești Isuse, inima
@@ -720,7 +720,7 @@ O, ce departe am fost de Isus,
 Ce păcătos și rebel nesupus!
 Fără să știu mă-ndreptam spre abis,
 Dar dragostea Lui m-a învins!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Dragostea Lui m-a învins!
 Dragostea Lui m-a învins!
 Când spre mine-a privit,
@@ -731,7 +731,7 @@ Cum am putut să-L resping ne-ncetat?
 Cât de adânc aș fi mers în păcat?
 Mă-mpotriveam și luptam înadins,
 Dar dragostea Lui m-a învins!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Dragostea Lui m-a învins!
 Dragostea Lui m-a învins!
 Când spre mine-a privit,
@@ -742,7 +742,7 @@ Prin jertfa Lui eu am fost câștigat,
 Vreau trup și suflet să-I fiu consacrat!
 Da, fericit sunt, mai mult ca-ntr-un vis,
 Căci dragostea Lui m-a învins!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Dragostea Lui m-a învins!
 Dragostea Lui m-a învins!
 Când spre mine-a privit,
@@ -892,7 +892,7 @@ Pân-la mine, Isuse, din slăvi ai venit,
 În adânc de păcat și dureri,
 Mi-ai cuprins inima într-un dor nesfârșit
 Despre-o lume mai bună în cer...
---- 2 Refrain
+--- 2 Refrain +same-slide
 Șoapta, Doamne, Ți-ascult,
 Când spre Țara luminii mă chemi,
 Tot ce am de Ți-aș da,
@@ -903,7 +903,7 @@ Când la inimă-mi bați, fericit eu alerg
 Să-Ți deschid ca să intri în ea;
 Despre lumea cea bună Tu iarăși îmi spui!
 Mai rămâi, bun Isus, nu pleca!
---- 4 Refrain
+--- 4 Refrain +same-slide
 Șoapta, Doamne, Ți-ascult,
 Când spre Țara luminii mă chemi,
 Tot ce am de Ți-aș da,
@@ -988,7 +988,7 @@ Domnul Savaot!
 Slăviți pe Domnul,
 pe Cel ce ne-a creat,
 Bun Păstor, Tată sfânt și adorat!
---- 2 Refrain
+--- 2 Refrain +same-slide
 El să fie preamărit în veșnicie
 Pentru iubirea Sa, slavă Osana!
 --- 3 Verse 2
@@ -1242,7 +1242,7 @@ Vino, Doamne-n inima mea !
 ### 046.PPT | #46 | O rază | title-from=LegacyIndex
 --- 1 Continuation
 O RAZĂ
---- 2 Verse 1
+--- 2 Verse 1 +same-slide
 O rază din harul iubirii
 Speranță în noi a lăsat
 Să crească izvor nemuririi
@@ -1484,7 +1484,7 @@ Din zori de zi, viața
 Spre soare-a zâmbit,
 « Bună dimineața »,
 Voioși ne-am trezit !
---- 2 Refrain
+--- 2 Refrain +same-slide
 Spre slava Ta, Doamne,
 Pornim într-un gând,
 Al nsotru e cerul !
@@ -1494,7 +1494,7 @@ Din zori Îți aducem
 Scump Mântuitor,
 Lacrima din suflet,
 Semn de prea mult dor !
---- 4 Refrain
+--- 4 Refrain +same-slide
 Spre slava Ta, Doamne,
 Pornim într-un gând,
 Al nsotru e cerul !
@@ -1504,7 +1504,7 @@ Ce multă iubire
 Din ceruri cobori,
 Pe-a apei lucire,
 Pe iarbă și flori !
---- 6 Refrain
+--- 6 Refrain +same-slide
 Spre slava Ta, Doamne,
 Pornim într-un gând,
 Al nsotru e cerul !
@@ -1551,7 +1551,7 @@ Isus revine-n grabă mare,
 Străbate cerul infinit!
 Deschideți și porți și zăvoare,
 Căci nu mai e mult de trudit!
---- 2 Refrain
+--- 2 Refrain +same-slide
 Vestind taina dragostei divine,
 Purtăm un dor pentru-al nostru-mpărat,
 Trăiască veșnic Cel ce vine,
@@ -1561,7 +1561,7 @@ Isus revine să domnească,
 Deschideți drum împărătesc!
 Dar cine ar vrea să-L primească
 Și cine-s acei ce-L iubesc?
---- 4 Refrain
+--- 4 Refrain +same-slide
 Vestind taina dragostei divine,
 Purtăm un dor pentru-al nostru-mpărat,
 Trăiască veșnic Cel ce vine,
@@ -1571,7 +1571,7 @@ Isus ne scapă de la moarte,
 Deja se văd lumini de vis...
 Dați tot ce e rău la o parte,
 Ne-așteaptă Edenul promis!
---- 6 Refrain
+--- 6 Refrain +same-slide
 Vestind taina dragostei divine,
 Purtăm un dor pentru-al nostru-mpărat,
 Trăiască veșnic Cel ce vine,
@@ -1581,7 +1581,7 @@ Isus, în slavă, Se arată,
 Se cer alți ochi, mai plin de har,
 Se cere o viață curată
 Să treci peste-al lumii hotar!
---- 8 Refrain
+--- 8 Refrain +same-slide
 Vestind taina dragostei divine,
 Purtăm un dor pentru-al nostru-mpărat,
 Trăiască veșnic Cel ce vine,

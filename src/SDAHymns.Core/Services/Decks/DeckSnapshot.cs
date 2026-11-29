@@ -55,6 +55,11 @@ public static class DeckSnapshot
                 builder.Append(" [").Append(section.Caption).Append(']');
             }
 
+            if (section.SharesSlideWithPrevious)
+            {
+                builder.Append(" +same-slide");
+            }
+
             builder.Append('\n').Append(section.Content).Append('\n');
         }
 

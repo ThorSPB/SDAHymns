@@ -125,7 +125,8 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
 
         var index = 0;
         var ok = Capture(display, $"{options.Category}-{options.Number:D3}-{index:D2}");
-        while (presentation.NextVerseCommand.CanExecute(null) && index < 60)
+        // Stop on the end slide: Next there closes the display (docs/DECISIONS.md D3).
+        while (!presentation.IsOnEndingSlide && presentation.NextVerseCommand.CanExecute(null) && index < 60)
         {
             presentation.NextVerseCommand.Execute(null);
             index++;
@@ -160,7 +161,7 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         ok &= Capture(remote, "remote-1-loaded");
         ok &= display is not null && Capture(display, "display-1-loaded");
 
-        for (var press = 1; press <= options.Presses; press++)
+        for (var press = 1; press <= options.Presses && remoteModel.Presentation?.IsOnEndingSlide != true; press++)
         {
             remoteModel.NextVerseCommand.Execute(null);
             Settle();

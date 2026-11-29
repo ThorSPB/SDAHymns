@@ -111,7 +111,7 @@ public class RemoteWidgetNavigationTests
         }
 
         display.IsOnEndingSlide.Should().BeTrue();
-        remote.CanNavigateNext.Should().BeFalse();
+        remote.CanNavigateNext.Should().BeTrue("Next on the end slide closes the display (D3)");
         remote.VerseIndicator.Should().Be("End");
     }
 
@@ -123,5 +123,21 @@ public class RemoteWidgetNavigationTests
         await Load(remote);
 
         display.CurrentVerseContent.Should().Be("Stanza one");
+    }
+
+    [Fact]
+    public async Task Next_from_the_end_slide_closes_the_display_from_the_remote_too()
+    {
+        var (remote, display) = Create(endingSlide: true);
+        await Load(remote);
+        var closed = false;
+        display.DisplayWindowCloseRequested += () => closed = true;
+
+        for (var i = 0; i < 5; i++)
+        {
+            remote.NextVerseCommand.Execute(null);
+        }
+
+        closed.Should().BeTrue();
     }
 }

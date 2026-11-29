@@ -103,7 +103,7 @@ def projected_words(head, body):
         caption, _, content = chunk.partition("\n")
         if caption.split()[1:2] == ["Refrain"]:
             shown["refren"] += 1
-        bracket = re.search(r"\[(.*)\]\s*$", caption)
+        bracket = re.search(r"\[(.*)\]", caption)
         if bracket:
             shown += words(bracket.group(1))   # a caption from the deck, e.g. "(continuare – 1)"
         shown += words(content)

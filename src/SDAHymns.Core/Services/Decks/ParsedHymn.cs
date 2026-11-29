@@ -36,6 +36,11 @@ public enum TitleSource
 /// What the deck shows above this section's text, when that is not simply the stanza
 /// number or "Refren" - today only the "(continuare – N)" marker.
 /// </param>
+/// <param name="SharesSlideWithPrevious">
+/// True when the deck shows this section on the same slide as the one before - typically a
+/// stanza and its refrain together, as 540 slides in 152 decks do. The display keeps them on
+/// one screen by default, so the operator presses Next as often as with the PowerPoint.
+/// </param>
 public sealed record HymnSection(
     SectionKind Kind,
     int Number,
@@ -43,7 +48,8 @@ public sealed record HymnSection(
     int DisplayOrder,
     bool WasNumbered = false,
     bool WasLabelled = false,
-    string? Caption = null);
+    string? Caption = null,
+    bool SharesSlideWithPrevious = false);
 
 /// <param name="Number">Hymn number.</param>
 /// <param name="Title">Hymn title.</param>
