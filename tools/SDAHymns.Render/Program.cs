@@ -14,7 +14,7 @@ using SDAHymns.Desktop.Views;
 // with Skia drawing, the app's own service wiring (App.ConfigureServices) and a scratch
 // copy of the shipped database, so nothing here can change the real one.
 //
-//   slides  --hymn crestine:24 [--profile "Classic Dark"] [--size 1920x1080] --out DIR
+//   slides  --hymn crestine:24 [--profile "Classic Dark"] [--size 1920x1080] [--aspect 4:3] --out DIR
 //           every slide of a hymn as the display window shows it
 //   remote  --hymn 24 [--presses 4] --out DIR
 //           a remote-widget session: type the number, load, press Next; captures the
@@ -62,7 +62,7 @@ finally
     File.Delete(scratchDb);
 }
 
-internal sealed record Options(string Command, string Category, int Number, string Out, string? Profile, int Width, int Height, int Presses)
+internal sealed record Options(string Command, string Category, int Number, string Out, string? Profile, int Width, int Height, int Presses, bool FourByThree)
 {
     public static Options? Parse(string[] args)
     {
@@ -84,7 +84,8 @@ internal sealed record Options(string Command, string Category, int Number, stri
         }
 
         return new Options(args[0], category, n, outDir, Value("--profile"),
-            int.Parse(size[0]), int.Parse(size[1]), int.Parse(Value("--presses") ?? "4"));
+            int.Parse(size[0]), int.Parse(size[1]), int.Parse(Value("--presses") ?? "4"),
+            Value("--aspect") == "4:3");
     }
 }
 
@@ -110,6 +111,7 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
     public int Slides()
     {
         var presentation = Presentation();
+        presentation.IsAspectRatio43 = options.FourByThree;
         var display = new DisplayWindow { DataContext = presentation, Width = options.Width, Height = options.Height };
         display.Show();
         if (presentation.ActiveProfile is not null)
