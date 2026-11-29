@@ -168,7 +168,8 @@ public sealed partial class HymnStructureParser
     /// Set when the deck marks the slide "(continuare - N)": a stanza too long for one
     /// slide, explicitly carried on.
     /// </param>
-    private sealed record Block(string Head, List<string> Lines, int? Number, bool Labelled, int? ContinuesStanza = null);
+    /// <param name="Slide">Which deck slide the text came from, so sections that shared one stay together on screen.</param>
+    private sealed record Block(string Head, List<string> Lines, int? Number, bool Labelled, int? ContinuesStanza = null, int Slide = 0);
 
     /// <summary>
     /// Splits slides into sections. A slide can hold several, and one section can run
@@ -178,9 +179,11 @@ public sealed partial class HymnStructureParser
     private static List<Block> SplitIntoBlocks(IEnumerable<string> slides)
     {
         var segments = new List<Block>();
+        var slideIndex = -1;
 
         foreach (var slide in slides)
         {
+            slideIndex++;
             var lines = slide.Split('\n', StringSplitOptions.RemoveEmptyEntries)
                              .Select(l => l.Trim())
                              .Where(l => l.Length > 0 && !NavigationLabel().IsMatch(l))
@@ -211,11 +214,12 @@ public sealed partial class HymnStructureParser
                         line,
                         remainder.Length > 0 ? [remainder] : [],
                         verse.Success ? int.Parse(verse.Groups[1].Value) : null,
-                        refrain.Success);
+                        refrain.Success,
+                        Slide: slideIndex);
                 }
                 else if (current is null)
                 {
-                    current = new Block(line, [line], null, false);
+                    current = new Block(line, [line], null, false, Slide: slideIndex);
                 }
                 else
                 {
@@ -462,6 +466,7 @@ public sealed partial class HymnStructureParser
         var order = 1;
         var renumbered = 0;
         var lastStanza = 0;
+        int? previousSlide = null;
 
         for (var i = 0; i < segments.Count; i++)
         {
@@ -508,7 +513,9 @@ public sealed partial class HymnStructureParser
                 kinds[i], number, content, order++,
                 WasNumbered: segment.Number is not null,
                 WasLabelled: segment.Labelled,
-                Caption: segment.ContinuesStanza is { } continued ? ContinuationCaption(continued) : null));
+                Caption: segment.ContinuesStanza is { } continued ? ContinuationCaption(continued) : null,
+                SharesSlideWithPrevious: previousSlide == segment.Slide));
+            previousSlide = segment.Slide;
         }
 
         if (renumbered > 0)

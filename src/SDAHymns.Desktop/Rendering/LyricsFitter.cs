@@ -58,38 +58,60 @@ public static class LyricsFitter
     /// <summary>Headroom for glyph overhang and rounding, so the widest line never clips.</summary>
     private const double Safety = 0.97;
 
-    public static FitResult FitHymn(IEnumerable<SlideText> slides, FitSettings settings, ITextMeasurer measurer)
+    /// <summary>Space between two sections sharing a screen (a stanza and its refrain), in lyric ems.</summary>
+    public const double SectionGap = 0.45;
+
+    /// <summary>Fits a hymn whose every screen holds one section.</summary>
+    public static FitResult FitHymn(IEnumerable<SlideText> slides, FitSettings settings, ITextMeasurer measurer) =>
+        FitScreens(slides.Select(slide => (IReadOnlyList<SlideText>)[slide]), settings, measurer);
+
+    /// <summary>
+    /// Fits a hymn screen by screen; a screen holds the sections the deck put on one slide,
+    /// stacked with a gap between them.
+    /// </summary>
+    public static FitResult FitScreens(IEnumerable<IReadOnlyList<SlideText>> screens, FitSettings settings, ITextMeasurer measurer)
     {
         var best = settings.MaxSize;
         var any = false;
 
-        foreach (var slide in slides)
+        foreach (var screen in screens)
         {
-            var lines = Lines(slide.Body);
-            if (lines.Count == 0)
+            var widestEms = 0.0;
+            var heightEms = 0.0;
+            var parts = 0;
+
+            foreach (var slide in screen)
+            {
+                var lines = Lines(slide.Body);
+                if (lines.Count == 0)
+                {
+                    continue;
+                }
+
+                parts++;
+                widestEms = Math.Max(widestEms, lines.Max(line => measurer.Width(line, ReferenceSize)) / ReferenceSize);
+                heightEms += lines.Count * settings.LineHeight;
+
+                if (!string.IsNullOrWhiteSpace(slide.Caption) && slide.CaptionInline)
+                {
+                    // "1. " widens the first line; it adds no height.
+                    widestEms = Math.Max(widestEms, measurer.Width($"{slide.Caption} {lines[0]}", ReferenceSize) / ReferenceSize);
+                }
+                else if (!string.IsNullOrWhiteSpace(slide.Caption))
+                {
+                    widestEms = Math.Max(widestEms, measurer.Width(slide.Caption, ReferenceSize) / ReferenceSize * slide.CaptionScale);
+                    heightEms += slide.CaptionScale * settings.LineHeight + settings.CaptionGap * Math.Min(1, slide.CaptionScale * 2);
+                }
+            }
+
+            if (parts == 0)
             {
                 continue;
             }
 
             any = true;
-            var widestEms = lines.Max(line => measurer.Width(line, ReferenceSize)) / ReferenceSize;
-            var heightEms = lines.Count * settings.LineHeight;
-
-            if (!string.IsNullOrWhiteSpace(slide.Caption) && slide.CaptionInline)
-            {
-                // "1. " widens the first line; it adds no height.
-                var firstLine = measurer.Width($"{slide.Caption} {lines[0]}", ReferenceSize) / ReferenceSize;
-                widestEms = Math.Max(widestEms, firstLine);
-            }
-            else if (!string.IsNullOrWhiteSpace(slide.Caption))
-            {
-                var captionEms = measurer.Width(slide.Caption, ReferenceSize) / ReferenceSize * slide.CaptionScale;
-                widestEms = Math.Max(widestEms, captionEms);
-                heightEms += slide.CaptionScale * settings.LineHeight + settings.CaptionGap * Math.Min(1, slide.CaptionScale * 2);
-            }
-
-            var fits = Math.Min(settings.Width / widestEms, settings.Height / heightEms) * Safety;
-            best = Math.Min(best, fits);
+            heightEms += (parts - 1) * SectionGap;
+            best = Math.Min(best, Math.Min(settings.Width / widestEms, settings.Height / heightEms) * Safety);
         }
 
         if (!any)

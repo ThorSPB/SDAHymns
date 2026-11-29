@@ -214,7 +214,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         !Verses.Any() ? "No verses loaded"
         : IsTitleSlide ? "Title"
         : IsOnEndingSlide ? "End"
-        : $"Verse {CurrentVerseIndex + 1} of {Verses.Count}";
+        : $"Verse {ScreenNumberOf(CurrentVerseIndex)} of {ScreenCount}";
 
     partial void OnIsAspectRatio43Changed(bool value)
     {
@@ -230,6 +230,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     partial void OnCurrentVerseIndexChanged(int value)
     {
+        OnPropertyChanged(nameof(CurrentScreen));
         // Moving to a stanza leaves the ending slide.
         if (IsOnEndingSlide)
         {
@@ -249,6 +250,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     partial void OnVersesChanged(List<Verse> value)
     {
+        OnPropertyChanged(nameof(CurrentScreen));
+        OnPropertyChanged(nameof(Screens));
         // A new hymn never starts on the ending slide; LoadHymn decides the title slide.
         IsOnEndingSlide = false;
         StopEndingSlideTimer();
@@ -294,6 +297,92 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>
+    /// Whether a screen follows the deck's slides - a stanza and its refrain together when
+    /// the deck put them on one slide - or shows every section on its own.
+    /// </summary>
+    /// <remarks>
+    /// 540 slides in 152 decks hold two sections. Following the deck keeps the number of
+    /// presses the same as with the PowerPoint, which the default must (docs/DECISIONS.md D2).
+    /// </remarks>
+    private bool FollowsDeckSlides => ActiveProfile?.FollowDeckSlides ?? true;
+
+    /// <summary>The sections on screen now: the current one and any that share its deck slide.</summary>
+    public IReadOnlyList<Verse> CurrentScreen
+    {
+        get
+        {
+            if (!ShowVerseContent || CurrentVerse is null)
+            {
+                return [];
+            }
+
+            var screen = new List<Verse> { Verses[CurrentVerseIndex] };
+            for (var i = CurrentVerseIndex + 1; FollowsDeckSlides && i < Verses.Count && Verses[i].IsInline; i++)
+            {
+                screen.Add(Verses[i]);
+            }
+
+            return screen;
+        }
+    }
+
+    /// <summary>Every screen of the hymn, as lists of sections, in order.</summary>
+    public IReadOnlyList<IReadOnlyList<Verse>> Screens
+    {
+        get
+        {
+            var screens = new List<IReadOnlyList<Verse>>();
+            for (var start = 0; start < Verses.Count; start = NextScreenStart(start) ?? Verses.Count)
+            {
+                var end = NextScreenStart(start) ?? Verses.Count;
+                screens.Add(Verses.GetRange(start, end - start));
+            }
+
+            return screens;
+        }
+    }
+
+    private int ScreenStartOf(int index)
+    {
+        if (index <= 0 || index >= Verses.Count)
+        {
+            return Math.Max(0, Math.Min(index, Verses.Count - 1));
+        }
+
+        while (FollowsDeckSlides && index > 0 && Verses[index].IsInline)
+        {
+            index--;
+        }
+
+        return index;
+    }
+
+    private int? NextScreenStart(int index)
+    {
+        var next = index + 1;
+        while (FollowsDeckSlides && next < Verses.Count && Verses[next].IsInline)
+        {
+            next++;
+        }
+
+        return next < Verses.Count ? next : null;
+    }
+
+    private int ScreenCount => Screens.Count;
+
+    private int ScreenNumberOf(int index)
+    {
+        var start = ScreenStartOf(index);
+        var number = 1;
+        for (var i = 0; i < start; i = NextScreenStart(i) ?? Verses.Count)
+        {
+            number++;
+        }
+
+        return number;
+    }
+
     private Verse? CurrentVerse =>
         Verses.Any() && CurrentVerseIndex >= 0 && CurrentVerseIndex < Verses.Count
             ? Verses[CurrentVerseIndex]
@@ -329,6 +418,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private void RaiseSlideChanged()
     {
+        OnPropertyChanged(nameof(CurrentScreen));
         OnPropertyChanged(nameof(CurrentVerseContent));
         OnPropertyChanged(nameof(CurrentVerseLabel));
         OnPropertyChanged(nameof(VerseIndicator));
@@ -352,7 +442,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// </summary>
     public bool CanGoNext =>
         IsOnEndingSlide ||
-        (IsTitleSlide ? Verses.Any() : CurrentVerseIndex < Verses.Count - 1 || (ShowsEndingSlide && Verses.Any()));
+        (IsTitleSlide ? Verses.Any() : NextScreenStart(CurrentVerseIndex) is not null || (ShowsEndingSlide && Verses.Any()));
 
     public bool CanGoPrevious =>
         IsOnEndingSlide || (!IsTitleSlide && (CurrentVerseIndex > 0 || ShowsTitleSlide));
@@ -409,7 +499,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             CurrentHymn = hymn;
             Verses = await _hymnService.GetVersesForHymnAsync(hymn.Id);
-            CurrentVerseIndex = Math.Min(verseIndex, Verses.Count - 1);
+            CurrentVerseIndex = ScreenStartOf(Math.Min(verseIndex, Verses.Count - 1));
 
             // Opening a hymn starts at its title slide; asking for a particular stanza
             // goes straight there.
@@ -450,14 +540,14 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        if (CurrentVerseIndex == Verses.Count - 1)
+        if (NextScreenStart(CurrentVerseIndex) is not { } next)
         {
             IsOnEndingSlide = true;
             StartEndingSlideTimer();
             return;
         }
 
-        CurrentVerseIndex++;
+        CurrentVerseIndex = next;
     }
 
     [RelayCommand(CanExecute = nameof(CanGoPrevious))]
@@ -481,7 +571,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        CurrentVerseIndex--;
+        CurrentVerseIndex = ScreenStartOf(CurrentVerseIndex - 1);
     }
 
     // Search methods
@@ -720,7 +810,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         var index = Verses.FindIndex(v => v.VerseNumber == verseNumber);
         if (index >= 0)
         {
-            CurrentVerseIndex = index;
+            CurrentVerseIndex = ScreenStartOf(index);
             IsTitleSlide = false;
             StatusMessage = $"Auto-advanced to verse {verseNumber}";
         }

@@ -152,4 +152,25 @@ public class LyricsFitterTests
 
         full.FontSize.Should().BeLessThan(small.FontSize);
     }
+
+    /// <summary>A stanza and its refrain on one deck slide are fitted together, so they shrink.</summary>
+    [Fact]
+    public void Two_sections_sharing_a_screen_fit_smaller_than_either_alone()
+    {
+        var stanza = new SlideText("1.", "a\nb\nc\nd", CaptionInline: true);
+        var refrain = new SlideText("Refren:", "e\nf\ng\nh", CaptionScale: 1.0);
+
+        var together = LyricsFitter.FitScreens([[stanza, refrain]], Area(), Measure);
+        var apart = LyricsFitter.FitScreens([[stanza], [refrain]], Area(), Measure);
+
+        together.FontSize.Should().BeLessThan(apart.FontSize);
+    }
+
+    [Fact]
+    public void A_single_section_screen_fits_the_same_as_before()
+    {
+        var slide = new SlideText("1.", "a\nb\nc", CaptionInline: true);
+
+        LyricsFitter.FitScreens([[slide]], Area(), Measure).Should().Be(LyricsFitter.FitHymn([slide], Area(), Measure));
+    }
 }

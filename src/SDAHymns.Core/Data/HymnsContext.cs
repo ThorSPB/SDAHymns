@@ -734,7 +734,10 @@ public class HymnsContext : DbContext
                 MinFontSize = 40,
                 MaxFontSize = 130,
                 UniformSizePerHymn = true,
-                CaptionScale = 1.0
+                CaptionScale = 1.0,
+                FollowDeckSlides = true,
+                RefrainLabelItalic = true,
+                TitleNumberSeparateLine = false
             },
             // 8. Modern - the redesign's look: centred, the stanza number on its own line.
             new DisplayProfile
@@ -774,7 +777,10 @@ public class HymnsContext : DbContext
                 MinFontSize = 48,
                 MaxFontSize = 112,
                 UniformSizePerHymn = true,
-                CaptionScale = 0.42
+                CaptionScale = 0.42,
+                FollowDeckSlides = true,
+                RefrainLabelItalic = false,
+                TitleNumberSeparateLine = true
             }
         );
 

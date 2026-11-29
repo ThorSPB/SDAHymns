@@ -18,8 +18,8 @@
         <Grid>
             <!-- Title slide: number and title alone, as in the decks -->
             <Panel x:Name="TitleLayer" IsVisible="{Binding ShowTitleSlide}">
+                <!-- Filled in code: "24." in bold, as the decks set it, then the title -->
                 <TextBlock x:Name="HymnTitleText"
-                           Text="{Binding HymnTitle}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                            TextAlignment="Center"
@@ -28,36 +28,13 @@
                            Foreground="White"/>
             </Panel>
 
-            <!-- Lyrics: a caption ("1.", "Refren", "(continuare – 1)") over the text,
-                 sized by LyricsFitter to fill the safe area -->
+            <!-- Lyrics: the sections on screen (a stanza and its refrain together when the
+                 deck put them on one slide), each with its caption; built in code and sized
+                 by LyricsFitter to fill the safe area -->
             <StackPanel x:Name="ContentPanel"
                         IsVisible="{Binding ShowVerseContent}"
                         HorizontalAlignment="Center"
-                        VerticalAlignment="Center">
-                <StackPanel x:Name="VerseLabelContainer" Orientation="Horizontal">
-                    <Border x:Name="VerseLabelBadge"
-                            Background="#6366F1"
-                            CornerRadius="8"
-                            Padding="20,6"
-                            IsVisible="False">
-                        <TextBlock x:Name="VerseLabelBadgeText"
-                                   Text="{Binding CurrentVerseLabel}"
-                                   FontWeight="Bold"
-                                   Foreground="White"/>
-                    </Border>
-                    <TextBlock x:Name="VerseLabelText"
-                               Text="{Binding CurrentVerseLabel}"
-                               Foreground="#CCCCCC"/>
-                </StackPanel>
-
-                <Border x:Name="ChorusBackground" Background="Transparent" CornerRadius="8">
-                    <!-- Filled in code: the stanza number can be a coloured run at the
-                         start of the first line, as the decks print it -->
-                    <TextBlock x:Name="VerseContentText"
-                               TextWrapping="NoWrap"
-                               Foreground="White"/>
-                </Border>
-            </StackPanel>
+                        VerticalAlignment="Center"/>
 
             <!-- End of the show, as PowerPoint ends one: black, a quiet line at the top,
                  and the next press closes the display (docs/DECISIONS.md D3) -->

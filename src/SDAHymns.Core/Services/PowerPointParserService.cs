@@ -80,7 +80,7 @@ public class PowerPointParserService
                 Content = section.Content,
                 Label = section.Caption ?? (section.Kind == SectionKind.Refrain ? RefrainLabel : null),
                 DisplayOrder = section.DisplayOrder,
-                IsInline = false,
+                IsInline = section.SharesSlideWithPrevious,   // same deck slide as the section before
                 IsContinuation = section.Kind == SectionKind.Continuation,
             }).ToList();
 

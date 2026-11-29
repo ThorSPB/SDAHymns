@@ -65,6 +65,15 @@ public class DisplayProfile
     /// <summary>A caption on its own line ("Refren:", "1." above the text) relative to the lyrics' size.</summary>
     public double CaptionScale { get; set; } = 0.5;
 
+    /// <summary>One screen per deck slide (a stanza and its refrain together where the deck did that), or one per section.</summary>
+    public bool FollowDeckSlides { get; set; } = true;
+
+    /// <summary>The decks set "Refren:" in italics (888 of 911).</summary>
+    public bool RefrainLabelItalic { get; set; } = false;
+
+    /// <summary>The hymn number on its own line above the title, or before it as the decks print it.</summary>
+    public bool TitleNumberSeparateLine { get; set; } = false;
+
     // Advanced
     public bool TransparentBackground { get; set; } = false;
     public bool ShowVerseNumbers { get; set; } = true;
