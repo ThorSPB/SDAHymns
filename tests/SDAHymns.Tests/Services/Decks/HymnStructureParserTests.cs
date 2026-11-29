@@ -133,6 +133,94 @@ public class HymnStructureParserTests
         hymn.Sections.Select(s => s.Kind).Should().Equal(SectionKind.Verse, SectionKind.Continuation);
     }
 
+    // ---------- "continuare" ----------
+
+    /// <summary>
+    /// Six decks mark a stanza too long for one slide with "(continuare - N)". The marker
+    /// tells the operator what follows; it is not something to sing.
+    /// </summary>
+    [Theory]
+    [InlineData("(continuare - 1)")]
+    [InlineData("(continuare – 1)")]
+    [InlineData("continuare 1 .")]
+    [InlineData("CONTINUARE1.")]
+    public void A_continuare_marker_joins_the_slide_to_its_stanza_and_is_not_shown(string marker)
+    {
+        var hymn = Parse(Deck("463.PPT",
+            "463. Zi de zi",
+            "1. Zi de zi Eu te chem",
+            $"{marker}\nȘtiu, ai fost chinuit",
+            "2. Suferința purtând"));
+
+        var continuation = hymn.Sections[1];
+        continuation.Kind.Should().Be(SectionKind.Continuation);
+        continuation.Number.Should().Be(1, "it carries on stanza 1");
+        continuation.Content.Should().Be("Știu, ai fost chinuit");
+        hymn.Sections.Should().NotContain(s => s.Content.Contains("continuare", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>In the OOXML decks the marker shares a paragraph with the first lyric line.</summary>
+    [Fact]
+    public void A_marker_glued_to_the_first_lyric_line_is_cut_off_it()
+    {
+        var hymn = Parse(Deck("773.PPT",
+            "Imnul 773\nTatăl nostru",
+            "1. Tatăl nostru, Cel care ești",
+            "continuare1. Precum noi iertăm tuturor\ncelor care ne-au greșit"));
+
+        hymn.Sections[1].Content.Should().StartWith("Precum noi iertăm tuturor");
+        hymn.Sections[1].Number.Should().Be(1);
+    }
+
+    /// <summary>
+    /// The marker is its own text box, so in reading order it can come after the lyrics
+    /// (hymn 463, slide 5).
+    /// </summary>
+    [Fact]
+    public void A_marker_below_the_lyrics_still_counts()
+    {
+        var hymn = Parse(Deck("463.PPT",
+            "463. Zi de zi",
+            "2. Suferința purtând",
+            "De-aceea suspin\n(continuare – 2)"));
+
+        hymn.Sections[1].Kind.Should().Be(SectionKind.Continuation);
+        hymn.Sections[1].Number.Should().Be(2);
+        hymn.Sections[1].Content.Should().Be("De-aceea suspin");
+    }
+
+    /// <summary>
+    /// A marked continuation is never re-guessed into the stanza that seems to be missing.
+    /// </summary>
+    [Fact]
+    public void A_marked_continuation_is_not_promoted_into_a_gap()
+    {
+        var hymn = Parse(Deck("464.PPT",
+            "464. Titlu",
+            "1. Prima strofă",
+            "(continuare - 1)\nTot prima strofă",
+            "3. A treia strofă"));
+
+        hymn.Sections[1].Kind.Should().Be(SectionKind.Continuation);
+    }
+
+    [Fact]
+    public void Lyrics_that_merely_start_with_continu_are_left_alone()
+    {
+        var hymn = Parse(Deck("787.PPT", "787. Titlu", "1. Continuu-am de luptat\nmai departe"));
+
+        hymn.Sections.Single().Content.Should().StartWith("Continuu-am de luptat");
+    }
+
+    [Fact]
+    public void An_unmarked_continuation_carries_the_number_of_the_stanza_before_it()
+    {
+        var hymn = Parse(Deck("301.PPT", "301. Titlu", "2. A doua strofă", "carry on"));
+
+        hymn.Sections[1].Kind.Should().Be(SectionKind.Continuation);
+        hymn.Sections[1].Number.Should().Be(2);
+    }
+
     // ---------- numbering ----------
 
     [Fact]

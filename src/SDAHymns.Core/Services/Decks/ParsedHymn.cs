@@ -27,7 +27,7 @@ public enum TitleSource
 }
 
 /// <param name="Kind">What this block is.</param>
-/// <param name="Number">Stanza number; 0 for refrains and continuations.</param>
+/// <param name="Number">Stanza number; for a continuation, the stanza it carries on; 0 for refrains.</param>
 /// <param name="Content">The text, with any leading number or "Refren:" label removed.</param>
 /// <param name="DisplayOrder">Position in the hymn as it is sung, starting at 1.</param>
 /// <param name="WasNumbered">True if the deck stated the number rather than it being inferred.</param>

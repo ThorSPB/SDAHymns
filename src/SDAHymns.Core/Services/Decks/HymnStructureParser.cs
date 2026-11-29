@@ -121,7 +121,11 @@ public sealed partial class HymnStructureParser
 
     // ---------- segmentation ----------
 
-    private sealed record Block(string Head, List<string> Lines, int? Number, bool Labelled);
+    /// <param name="ContinuesStanza">
+    /// Set when the deck marks the slide "(continuare - N)": a stanza too long for one
+    /// slide, explicitly carried on.
+    /// </param>
+    private sealed record Block(string Head, List<string> Lines, int? Number, bool Labelled, int? ContinuesStanza = null);
 
     /// <summary>
     /// Splits slides into sections. A slide can hold several, and one section can run
@@ -142,6 +146,9 @@ public sealed partial class HymnStructureParser
             {
                 continue;
             }
+
+            var continues = TakeContinuationMarker(lines);
+            var firstOfSlide = segments.Count;
 
             Block? current = null;
             foreach (var line in lines)
@@ -177,9 +184,58 @@ public sealed partial class HymnStructureParser
             {
                 segments.Add(current);
             }
+
+            if (continues is { } stanza)
+            {
+                // The marked text is the slide's unlabelled block; a "Refren:" or numbered
+                // block on the same slide keeps its own meaning.
+                for (var k = firstOfSlide; k < segments.Count; k++)
+                {
+                    if (segments[k].Number is null && !segments[k].Labelled)
+                    {
+                        segments[k] = segments[k] with { ContinuesStanza = stanza };
+                        break;
+                    }
+                }
+            }
         }
 
         return segments;
+    }
+
+    /// <summary>
+    /// Finds and removes a "(continuare - N)" marker from a slide's lines, returning N.
+    /// </summary>
+    /// <remarks>
+    /// The marker is a separate text box, so in reading order it can land before the
+    /// lyrics or after them (hymn 463 has both), and in the OOXML decks it shares a
+    /// paragraph with the first lyric line ("continuare1. Precum noi..."). It is never
+    /// projected: it is an instruction to the operator, not something to sing.
+    /// </remarks>
+    private static int? TakeContinuationMarker(List<string> lines)
+    {
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var match = ContinuationMarker().Match(lines[i]);
+            if (!match.Success)
+            {
+                continue;
+            }
+
+            var remainder = lines[i][match.Length..].Trim();
+            if (remainder.Length > 0)
+            {
+                lines[i] = remainder;
+            }
+            else
+            {
+                lines.RemoveAt(i);
+            }
+
+            return int.Parse(match.Groups[1].Value);
+        }
+
+        return null;
     }
 
     // ---------- classification ----------
@@ -192,7 +248,8 @@ public sealed partial class HymnStructureParser
         // Repetition is what identifies an unlabelled refrain. Only unnumbered, unlabelled
         // text is eligible: a numbered stanza that happens to repeat is still a stanza.
         var repeated = keys
-            .Where((k, i) => k.Length > 0 && segments[i].Number is null && !segments[i].Labelled)
+            .Where((k, i) => k.Length > 0 && segments[i].Number is null && !segments[i].Labelled
+                             && segments[i].ContinuesStanza is null)
             .GroupBy(k => k)
             .Where(g => g.Count() > 1)
             .Select(g => g.Key)
@@ -204,7 +261,11 @@ public sealed partial class HymnStructureParser
         for (var i = 0; i < segments.Count; i++)
         {
             var segment = segments[i];
-            if (segment.Labelled)
+            if (segment.ContinuesStanza is not null)
+            {
+                kinds[i] = SectionKind.Continuation;   // stated by the deck; never re-guessed
+            }
+            else if (segment.Labelled)
             {
                 kinds[i] = SectionKind.Refrain;
             }
@@ -228,6 +289,12 @@ public sealed partial class HymnStructureParser
             notes.Add($"{unlabelledRefrains} refrain slide(s) identified by repetition, not by a label");
         }
 
+        var marked = segments.Count(s => s.ContinuesStanza is not null);
+        if (marked > 0)
+        {
+            notes.Add($"{marked} slide(s) marked \"continuare\", joined to the stanza they carry on");
+        }
+
         PromoteGapFillingVerses(segments, kinds, notes);
 
         // A hymn that never states a number still has stanzas; without this every slide
@@ -236,7 +303,7 @@ public sealed partial class HymnStructureParser
         {
             for (var i = 0; i < kinds.Length; i++)
             {
-                if (kinds[i] == SectionKind.Continuation)
+                if (kinds[i] == SectionKind.Continuation && segments[i].ContinuesStanza is null)
                 {
                     kinds[i] = SectionKind.Verse;
                 }
@@ -258,7 +325,7 @@ public sealed partial class HymnStructureParser
     {
         for (var i = 0; i < segments.Count; i++)
         {
-            if (kinds[i] != SectionKind.Continuation)
+            if (kinds[i] != SectionKind.Continuation || segments[i].ContinuesStanza is not null)
             {
                 continue;
             }
@@ -341,6 +408,7 @@ public sealed partial class HymnStructureParser
         var next = 1;
         var order = 1;
         var renumbered = 0;
+        var lastStanza = 0;
 
         for (var i = 0; i < segments.Count; i++)
         {
@@ -374,6 +442,13 @@ public sealed partial class HymnStructureParser
                 }
 
                 next = Math.Max(next, number + 1);
+                lastStanza = number;
+            }
+            else if (kinds[i] == SectionKind.Continuation)
+            {
+                // The stanza it carries on: stated by a "continuare" marker, otherwise the
+                // stanza just before it.
+                number = segment.ContinuesStanza ?? lastStanza;
             }
 
             sections.Add(new HymnSection(
@@ -391,6 +466,14 @@ public sealed partial class HymnStructureParser
     }
 
     // ---------- patterns ----------
+
+    /// <summary>
+    /// "(continuare - 1)", "(continuare – 2)", "continuare 1 .", "CONTINUARE1." at the
+    /// start of a line. Needs the full word, so lyrics like "Continuu-am de luptat"
+    /// (hymn 787) are left alone.
+    /// </summary>
+    [GeneratedRegex(@"^\(?\s*continuare\s*[-–—]?\s*(\d{1,3})\s*\)?\s*\.?\s*", RegexOptions.IgnoreCase)]
+    private static partial Regex ContinuationMarker();
 
     /// <summary>"1." or "12)" at the start of a line, with or without a following space.</summary>
     [GeneratedRegex(@"^(\d{1,3})[.)]\s*")]
