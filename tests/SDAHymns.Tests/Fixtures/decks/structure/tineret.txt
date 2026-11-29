@@ -1152,7 +1152,6 @@ Plansul meu
 Pentru veci
 L-am ascuns!
 ### 042.PPT | #42 | Eu nu cunos cărarea | title-from=LegacyIndex
-note: 2 refrain slide(s) identified by repetition, not by a label
 --- 1 Verse 1
 Eu nu cunosc cărarea vieții mele,
 Și nici cum voi învinge negrii nori,
@@ -1168,18 +1167,17 @@ Eu știu că Tu poți totul pe pământ!
 ȘI SIMT CĂ N-AM PUTERE DE AJUNS,
 DAR NU MĂ VOI OPRI DIN ALERGARE,
 CĂCI AM UN DOR ÎN INIMĂ ASCUNS.
---- 4 Refrain (by repetition)
+--- 4 Refrain
+Tu, Doamne, știi totul despre mine,
+Și cred că mă iubești așa cum sunt...
+Credința și puterea mea e-n Tine,
+Eu știu că Tu poți totul pe pământ!
 1-30
 31-60
 61-90
 91-120
 121-150
---- 5 Refrain
-Tu, Doamne, știi totul despre mine,
-Și cred că mă iubești așa cum sunt...
-Credința și puterea mea e-n Tine,
-Eu știu că Tu poți totul pe pământ!
---- 6 Verse 3
+--- 5 Verse 3
 CÂND VĂD LUMINA VIEȚII CUM SE STINGE
 CHEMĂRII MELE NU POT SĂ SPUN:"NU"
 CĂCI ȘTIU CĂ NUMAI DRAGOSTEA ÎNVINGE
@@ -1189,17 +1187,16 @@ CĂCI ȘTIU CĂ NUMAI DRAGOSTEA ÎNVINGE
 61-90
 91-120
 121-150
---- 7 Refrain (by repetition)
+--- 6 Refrain
+Tu, Doamne, știi totul despre mine,
+Și cred că mă iubești așa cum sunt...
+Credința și puterea mea e-n Tine,
+Eu știu că Tu poți totul pe pământ!
 1-30
 31-60
 61-90
 91-120
 121-150
---- 8 Refrain
-Tu, Doamne, știi totul despre mine,
-Și cred că mă iubești așa cum sunt...
-Credința și puterea mea e-n Tine,
-Eu știu că Tu poți totul pe pământ!
 ### 043.PPT | #43 | Dimineața și seara | title-from=LegacyIndex
 --- 1 Verse 1
 Dimineața și seara eu mă rog lui Isus
@@ -1308,8 +1305,8 @@ Azi pentru noi Hristos S-a odihnit,
 --- 10 Continuation
 Cruce de har să ducem spre Paradis,
 --- 11 Continuation
-"viață"
 Domnul pentru noi
+"viață"
 a scris.
 --- 12 Verse 4
 Sabatul sfânt, în veci îl vom păstra
@@ -1446,28 +1443,27 @@ Tu mi-l întinzi din nou,
 --- 4 Continuation
 Glasul Tău părintesc
 'L-ascult ca un ecou...
---- 5 Continuation
-Doar farul Tău etern e-aprins
-Doar vocea Ta răsună!
---- 6 Verse 2
+--- 5 Verse 2
 Când noaptea e de necuprins,
 Când marea e-n furtună,
---- 7 Continuation
+Doar farul Tău etern e-aprins
+Doar vocea Ta răsună!
+--- 6 Continuation
 Aripi îmi dăruiești,
 Pustiu-l faci izvor,
---- 8 Continuation
+--- 7 Continuation
 Stâncă înaltă mi-ești
 Și far luminător!
---- 9 Verse 3
+--- 8 Verse 3
 Când Tu cu mine, Doamne, ești,
 Când taina Ta-mi vorbește,
---- 10 Continuation
+--- 9 Continuation
 Prin valea umbrei pământești
 Al vieții râu vuiește.
---- 11 Continuation
+--- 10 Continuation
 Drumul cel bun găsesc
 Pe care mă petreci,
---- 12 Continuation
+--- 11 Continuation
 Sub a Ta mână cresc
 Și sunt al Tău pe veci !
 ### 052.PPT | #52 | Cerul e-așa de aproape | title-from=LegacyIndex
@@ -1602,14 +1598,13 @@ Purtăm un dor pentru-al nostru-mpărat,
 Trăiască veșnic Cel ce vine,
 Trăiască Domnul nostru minunat!
 ### 057.PPT | #57 | Să vii, Isuse | title-from=LegacyIndex
-note: 3 refrain slide(s) identified by repetition, not by a label
 --- 1 Verse 1
 Să vii, Isuse, ca-n Emaus,
 iarăși Te-așteptăm!
 --- 2 Continuation
 Să vii la noi cu-a Ta iubire,
 veșnic să cinăm!
---- 3 Refrain (by repetition)
+--- 3 Refrain
 Un rug aprins mi-e inima de lacrimă și dor
 De-a Te simți aproape, iar,
 o, scump Mântuitor!
@@ -1619,7 +1614,7 @@ Suntem străini pe-acest pământ
 --- 5 Continuation
 Dar dinspre stele glasul Tău
 se-aude ne-ncetat!
---- 6 Refrain (by repetition)
+--- 6 Refrain
 Un rug aprins mi-e inima de lacrimă și dor
 De-a Te simți aproape, iar,
 o, scump Mântuitor!
@@ -1629,7 +1624,7 @@ Din nou Te așteptăm să vii
 --- 8 Continuation
 La masa Ta să ne primești
 și-n veci să ne mângâi!
---- 9 Refrain (by repetition)
+--- 9 Refrain
 Un rug aprins mi-e inima de lacrimă și dor
 De-a Te simți aproape, iar,
 o, scump Mântuitor!

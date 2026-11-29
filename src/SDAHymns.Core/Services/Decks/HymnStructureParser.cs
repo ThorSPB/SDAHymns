@@ -140,7 +140,7 @@ public sealed partial class HymnStructureParser
         {
             var lines = slide.Split('\n', StringSplitOptions.RemoveEmptyEntries)
                              .Select(l => l.Trim())
-                             .Where(l => l.Length > 0)
+                             .Where(l => l.Length > 0 && !NavigationLabel().IsMatch(l))
                              .ToList();
             if (lines.Count == 0)
             {
@@ -466,6 +466,14 @@ public sealed partial class HymnStructureParser
     }
 
     // ---------- patterns ----------
+
+    /// <summary>
+    /// "1-30", "121-150": hyperlink buttons along the bottom of a few decks (tineret 42,
+    /// companioni 17) that jump to other hymns. They are on the slide, but they are
+    /// navigation, not lyrics, and would otherwise be projected under the refrain.
+    /// </summary>
+    [GeneratedRegex(@"^\d{1,3}\s*-\s*\d{1,3}$")]
+    private static partial Regex NavigationLabel();
 
     /// <summary>
     /// "(continuare - 1)", "(continuare – 2)", "continuare 1 .", "CONTINUARE1." at the

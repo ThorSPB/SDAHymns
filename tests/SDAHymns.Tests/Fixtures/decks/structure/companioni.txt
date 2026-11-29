@@ -125,7 +125,6 @@ Liber pentru Domnul,
 Să fii tânăr, să fii liber,
 Bun prieten cu Isus !
 ### 006.PPT | #6 | Ziua trece ușor | title-from=LegacyIndex
-note: stanza 2 is missing and 3 unlabelled slides could be it; left unnumbered
 --- 1 Verse 1
 Ziua trece ușor, stele-n cer se aprind,
 --- 2 Continuation
@@ -140,7 +139,9 @@ Dar Isus e-n gândul meu
 și tristețea-a risipit...
 Focul Tău, Doamne sfânt, a străpuns noaptea grea,
 Liniștind, încălzind, luminând viața mea !
---- 5 Verse 3
+--- 5 Verse 2
+Întunericu-i greu, noaptea rece-a venit,
+--- 6 Verse 3
 Liniștit, poți vedea câtă pace-i sub zări,
 Când se-aprinde doar o stea
 pe-ale rugilor cărări...
@@ -362,7 +363,6 @@ O rugăciune viața mea va fi,
 Până-ntr-o zi când voi ajunge-n ceruri
 În ziua când mă va primi.
 ### 017.ppt | #17 | Dumnezeul meu | title-from=LegacyIndex
-note: 2 refrain slide(s) identified by repetition, not by a label
 --- 1 Verse 1
 Fără de Tine rătăceam departe în păcat Pe căi străine, cu poveri în suflet de purtat
 Până-ntr-o zi când am văzut
@@ -377,13 +377,29 @@ S-o iei în palma Ta
 Și s-o aperi de rău!
 Tu ești speranța mea,
 Ești în veci Dumnezeu!
---- 3 Refrain (by repetition)
+--- 3 Verse 2
+Chiar dacă anii trec
+De Tine eu nu mă despart
+Chiar dacă sunt poveri,
+Cu Tine le împart!
+Chiar dacă-n suflet plouă
+Cred făgăduința Ta
+Că sigur după ploaie
+Soare va urma !
 1-30
 31-60
 61-90
 91-120
 121-150
---- 4 Refrain (by repetition)
+--- 4 Refrain
+Ești Dumnezeul meu
+Ce-mi oferi mântuirea!
+Ție-Ți dau inima
+S-o păzești e dorința mea!
+S-o iei în palma Ta
+Și s-o aperi de rău!
+Tu ești speranța mea,
+Ești în veci Dumnezeu!
 1-30
 31-60
 61-90

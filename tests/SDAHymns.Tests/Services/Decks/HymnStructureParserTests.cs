@@ -221,6 +221,16 @@ public class HymnStructureParserTests
         hymn.Sections[1].Number.Should().Be(2);
     }
 
+    [Fact]
+    public void Navigation_buttons_on_a_slide_are_not_projected()
+    {
+        var hymn = Parse(Deck("042.PPT",
+            "42. Eu nu cunosc cărarea",
+            "Refren\nTu, Doamne, știi totul despre mine\n1-30\n31-60\n121-150"));
+
+        hymn.Sections.Single().Content.Should().Be("Tu, Doamne, știi totul despre mine");
+    }
+
     // ---------- numbering ----------
 
     [Fact]
