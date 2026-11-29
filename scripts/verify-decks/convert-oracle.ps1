@@ -36,8 +36,19 @@ foreach ($category in Get-ChildItem -LiteralPath $Resurse -Directory | Sort-Obje
         }
     "{0,-22} {1,4} to convert" -f $category.Name, @($decks).Count
     for ($i = 0; $i -lt @($decks).Count; $i += $BatchSize) {
-        $batch = @($decks)[$i..([Math]::Min($i + $BatchSize, @($decks).Count) - 1)] | ForEach-Object { $_.FullName }
+        # @(...) keeps a one-deck batch an array; a bare string splats differently and the
+        # last deck of crestine (921 = 23 x 40 + 1) was silently never converted.
+        $batch = @(@($decks)[$i..([Math]::Min($i + $BatchSize, @($decks).Count) - 1)] | ForEach-Object { $_.FullName })
         & $Soffice "-env:UserInstallation=$profileUri" --headless --norestore --convert-to pptx --outdir $target @batch | Out-Null
+    }
+
+    # Anything a batch did not produce gets one more try on its own, then is reported.
+    foreach ($deck in @($decks)) {
+        $done = Join-Path $target ($deck.BaseName + '.pptx')
+        if (-not (Test-Path -LiteralPath $done)) {
+            & $Soffice "-env:UserInstallation=$profileUri" --headless --norestore --convert-to pptx --outdir $target $deck.FullName | Out-Null
+            if (-not (Test-Path -LiteralPath $done)) { "NOT CONVERTED: " + $deck.FullName }
+        }
     }
 }
 "converted: " + (Get-ChildItem -LiteralPath $Out -Recurse -Filter *.pptx).Count
