@@ -50,7 +50,34 @@ public partial class RemoteWidgetViewModel : ViewModelBase
     public RemoteWidgetSettings Settings { get; set; }
 
     private Hymn? _currentHymn;
-    private int _currentVerseIndex = 0;
+
+    /// <summary>
+    /// The presentation the remote controls - the same view model the display window
+    /// renders. The remote sends Next/Previous to it and mirrors its position, rather than
+    /// keeping a second verse counter: with its own counter it reloaded the hymn at an
+    /// index on every press, which skipped stanza 1 once a hymn began on a title slide.
+    /// </summary>
+    public MainWindowViewModel? Presentation
+    {
+        get => _presentation;
+        set
+        {
+            if (_presentation is not null)
+            {
+                _presentation.PropertyChanged -= OnPresentationChanged;
+            }
+
+            _presentation = value;
+            if (_presentation is not null)
+            {
+                _presentation.PropertyChanged += OnPresentationChanged;
+            }
+
+            UpdateNavigationButtons();
+        }
+    }
+
+    private MainWindowViewModel? _presentation;
 
     // Window callbacks
     public Action<Hymn, int>? OnShowHymnRequested { get; set; }
@@ -113,11 +140,9 @@ public partial class RemoteWidgetViewModel : ViewModelBase
             }
 
             _currentHymn = hymn;
-            _currentVerseIndex = 0;
 
             // Update display
             CurrentHymnDisplay = $"Hymn {hymn.Number}";
-            VerseIndicator = $"Verse 1/{hymn.Verses?.Count ?? 0}";
             HymnNumberInput = ""; // Clear for next input
 
             // Check audio availability
@@ -130,7 +155,12 @@ public partial class RemoteWidgetViewModel : ViewModelBase
             Settings.LastHymnNumber = hymnNumber;
             SaveSettings();
 
-            // Show hymn on display
+            // The presentation opens on the hymn's first slide; the window shows it.
+            if (Presentation != null)
+            {
+                await Presentation.LoadHymnDirectlyAsync(hymn);
+            }
+
             OnShowHymnRequested?.Invoke(hymn, 0);
         }
         catch (Exception ex)
@@ -157,34 +187,18 @@ public partial class RemoteWidgetViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanNavigateNext))]
     private void NextVerse()
     {
-        if (_currentHymn != null && _currentVerseIndex < (_currentHymn.Verses?.Count ?? 0) - 1)
+        if (Presentation?.NextVerseCommand.CanExecute(null) == true)
         {
-            _currentVerseIndex++;
-            VerseIndicator = $"Verse {_currentVerseIndex + 1}/{_currentHymn.Verses?.Count ?? 0}";
-            UpdateNavigationButtons();
-
-            // Update DisplayWindow with new verse
-            if (_currentHymn != null)
-            {
-                OnShowHymnRequested?.Invoke(_currentHymn, _currentVerseIndex);
-            }
+            Presentation.NextVerseCommand.Execute(null);
         }
     }
 
     [RelayCommand(CanExecute = nameof(CanNavigatePrevious))]
     private void PreviousVerse()
     {
-        if (_currentHymn != null && _currentVerseIndex > 0)
+        if (Presentation?.PreviousVerseCommand.CanExecute(null) == true)
         {
-            _currentVerseIndex--;
-            VerseIndicator = $"Verse {_currentVerseIndex + 1}/{_currentHymn.Verses?.Count ?? 0}";
-            UpdateNavigationButtons();
-
-            // Update DisplayWindow with new verse
-            if (_currentHymn != null)
-            {
-                OnShowHymnRequested?.Invoke(_currentHymn, _currentVerseIndex);
-            }
+            Presentation.PreviousVerseCommand.Execute(null);
         }
     }
 
@@ -257,19 +271,23 @@ public partial class RemoteWidgetViewModel : ViewModelBase
 
     private void UpdateNavigationButtons()
     {
-        if (_currentHymn?.Verses == null)
-        {
-            CanNavigateNext = false;
-            CanNavigatePrevious = false;
-            return;
-        }
+        CanNavigatePrevious = Presentation?.CanGoPrevious ?? false;
+        CanNavigateNext = Presentation?.CanGoNext ?? false;
+        VerseIndicator = Presentation?.CurrentHymn is null ? "" : Presentation.VerseIndicator;
 
-        CanNavigatePrevious = _currentVerseIndex > 0;
-        CanNavigateNext = _currentVerseIndex < _currentHymn.Verses.Count - 1;
-
-        // Notify command can-execute changed
         NextVerseCommand.NotifyCanExecuteChanged();
         PreviousVerseCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OnPresentationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainWindowViewModel.CanGoNext)
+            or nameof(MainWindowViewModel.CanGoPrevious)
+            or nameof(MainWindowViewModel.VerseIndicator)
+            or nameof(MainWindowViewModel.CurrentHymn))
+        {
+            UpdateNavigationButtons();
+        }
     }
 
     private void OnPlaybackStateChanged(object? sender, PlaybackState state)

@@ -46,6 +46,12 @@ public partial class RemoteWidget : Window
         ViewModel.OnShowHymnRequested = ShowHymnOnDisplay;
         ViewModel.OnBlankDisplayRequested = BlankDisplay;
 
+        // One presentation for the remote and the display window it opens.
+        if (_serviceProvider != null && ViewModel.Presentation == null)
+        {
+            ViewModel.Presentation = _serviceProvider.GetRequiredService<MainWindowViewModel>();
+        }
+
         // Load saved position or use default
         if (!double.IsNaN(ViewModel.Settings.PositionX) && !double.IsNaN(ViewModel.Settings.PositionY))
         {
@@ -116,10 +122,10 @@ public partial class RemoteWidget : Window
     {
         if (_serviceProvider == null || ViewModel == null || hymn == null) return;
 
-        // Create DisplayWindow with a MainWindowViewModel if it doesn't exist
+        // Create DisplayWindow on the remote's presentation if it doesn't exist
         if (_displayWindow == null)
         {
-            var displayViewModel = _serviceProvider.GetRequiredService<MainWindowViewModel>();
+            var displayViewModel = ViewModel.Presentation ??= _serviceProvider.GetRequiredService<MainWindowViewModel>();
 
             _displayWindow = new DisplayWindow
             {
@@ -137,10 +143,11 @@ public partial class RemoteWidget : Window
             _displayWindow.Closed += (s, e) => _displayWindow = null;
         }
 
-        // Load the hymn into the display ViewModel
-        if (_displayWindow.DataContext is MainWindowViewModel displayViewModel2)
+        // The view model has already loaded the hymn into the presentation; a presentation
+        // created just now (no remote view model yet) still needs it.
+        if (_displayWindow.DataContext is MainWindowViewModel displayViewModel2
+            && displayViewModel2.CurrentHymn?.Id != hymn.Id)
         {
-            // Set the hymn on the display ViewModel
             await displayViewModel2.LoadHymnDirectlyAsync(hymn, verseIndex);
         }
 
