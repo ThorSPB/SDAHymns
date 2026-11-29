@@ -32,13 +32,18 @@ public enum TitleSource
 /// <param name="DisplayOrder">Position in the hymn as it is sung, starting at 1.</param>
 /// <param name="WasNumbered">True if the deck stated the number rather than it being inferred.</param>
 /// <param name="WasLabelled">True if the deck carried an explicit "Refren" label.</param>
+/// <param name="Caption">
+/// What the deck shows above this section's text, when that is not simply the stanza
+/// number or "Refren" - today only the "(continuare – N)" marker.
+/// </param>
 public sealed record HymnSection(
     SectionKind Kind,
     int Number,
     string Content,
     int DisplayOrder,
     bool WasNumbered = false,
-    bool WasLabelled = false);
+    bool WasLabelled = false,
+    string? Caption = null);
 
 /// <param name="Number">Hymn number.</param>
 /// <param name="Title">Hymn title.</param>

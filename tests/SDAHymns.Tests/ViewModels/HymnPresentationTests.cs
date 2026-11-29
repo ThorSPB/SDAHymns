@@ -173,6 +173,31 @@ public class HymnPresentationTests
     }
 
     [Fact]
+    public async Task A_marked_continuation_shows_its_continuare_caption()
+    {
+        _hymns.Setup(s => s.GetHymnByNumberAsync(471, It.IsAny<string>())).ReturnsAsync(TheHymn);
+        _hymns.Setup(s => s.GetVersesForHymnAsync(1)).ReturnsAsync(
+        [
+            new() { HymnId = 1, VerseNumber = 1, DisplayOrder = 1, Content = "Zi de zi Eu te chem" },
+            new() { HymnId = 1, VerseNumber = 1, DisplayOrder = 2, Content = "Știu, ai fost chinuit",
+                    IsContinuation = true, Label = "(continuare – 1)" },
+        ]);
+        _profiles.Setup(s => s.GetAllProfilesAsync()).ReturnsAsync([]);
+        var viewModel = new MainWindowViewModel(
+            _hymns.Object, Mock.Of<IUpdateService>(), Mock.Of<ISearchService>(),
+            _profiles.Object, Mock.Of<IAudioPlayerService>(), Mock.Of<ISettingsService>())
+        {
+            ActiveProfile = new DisplayProfile { Name = "Test", ShowHymnTitle = false },
+            HymnNumber = 471,
+        };
+        await viewModel.LoadHymnAsync();
+
+        viewModel.NextVerse();
+
+        viewModel.CurrentVerseLabel.Should().Be("(continuare – 1)");
+    }
+
+    [Fact]
     public async Task The_title_slide_shows_no_caption()
     {
         var viewModel = await LoadedAsync();
