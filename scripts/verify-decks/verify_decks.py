@@ -28,9 +28,8 @@ CATEGORIES = {"companioni": "Imnuri companioni", "crestine": "Imnuri crestine",
               "exploratori": "Imnuri exploratori", "licurici": "Imnuri licurici",
               "tineret": "Imnuri tineret"}
 
-# Words the app removes on purpose: the operator's "(continuare - 1)" marker and the
-# literal "Refren" label (it becomes the section's caption, which we add back).
-INTENTIONAL = {"continuare"}
+# Nothing on a slide is dropped on purpose except navigation buttons; labels like "Refren"
+# and "(continuare – 1)" move into a section's caption, which is counted as shown.
 NAVIGATION = re.compile(r"^\d{1,3}\s*-\s*\d{1,3}$")       # "1-30" hyperlink buttons
 
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
@@ -49,8 +48,9 @@ def words(text):
     for line in re.split(r"[\r\n\v]+", text):
         if NAVIGATION.match(line.strip()):
             continue
-        for w in re.findall(r"[^\W_]+", line.lower()):
-            if not w.isdigit() and w not in INTENTIONAL and not re.fullmatch(r"continuare\d+", w):
+        # Split letters from digits too: the OOXML decks run "continuare" and "1" together.
+        for w in re.findall(r"[^\W\d_]+|\d+", line.lower()):
+            if not w.isdigit():
                 out[w] += 1
     return out
 
@@ -103,6 +103,9 @@ def projected_words(head, body):
         caption, _, content = chunk.partition("\n")
         if caption.split()[1:2] == ["Refrain"]:
             shown["refren"] += 1
+        bracket = re.search(r"\[(.*)\]\s*$", caption)
+        if bracket:
+            shown += words(bracket.group(1))   # a caption from the deck, e.g. "(continuare – 1)"
         shown += words(content)
     return shown
 

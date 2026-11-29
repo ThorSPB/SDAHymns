@@ -137,14 +137,15 @@ public class HymnStructureParserTests
 
     /// <summary>
     /// Six decks mark a stanza too long for one slide with "(continuare - N)". The marker
-    /// tells the operator what follows; it is not something to sing.
+    /// stays on screen - as the section's caption, in one spelling - while the lyrics
+    /// underneath are just the lyrics.
     /// </summary>
     [Theory]
     [InlineData("(continuare - 1)")]
     [InlineData("(continuare – 1)")]
     [InlineData("continuare 1 .")]
     [InlineData("CONTINUARE1.")]
-    public void A_continuare_marker_joins_the_slide_to_its_stanza_and_is_not_shown(string marker)
+    public void A_continuare_marker_joins_the_slide_to_its_stanza_and_becomes_its_caption(string marker)
     {
         var hymn = Parse(Deck("463.PPT",
             "463. Zi de zi",
@@ -156,7 +157,7 @@ public class HymnStructureParserTests
         continuation.Kind.Should().Be(SectionKind.Continuation);
         continuation.Number.Should().Be(1, "it carries on stanza 1");
         continuation.Content.Should().Be("Știu, ai fost chinuit");
-        hymn.Sections.Should().NotContain(s => s.Content.Contains("continuare", StringComparison.OrdinalIgnoreCase));
+        continuation.Caption.Should().Be("(continuare – 1)");
     }
 
     /// <summary>In the OOXML decks the marker shares a paragraph with the first lyric line.</summary>
@@ -187,6 +188,7 @@ public class HymnStructureParserTests
         hymn.Sections[1].Kind.Should().Be(SectionKind.Continuation);
         hymn.Sections[1].Number.Should().Be(2);
         hymn.Sections[1].Content.Should().Be("De-aceea suspin");
+        hymn.Sections[1].Caption.Should().Be("(continuare – 2)");
     }
 
     /// <summary>
@@ -219,6 +221,7 @@ public class HymnStructureParserTests
 
         hymn.Sections[1].Kind.Should().Be(SectionKind.Continuation);
         hymn.Sections[1].Number.Should().Be(2);
+        hymn.Sections[1].Caption.Should().BeNull("the deck shows nothing above it");
     }
 
     [Fact]

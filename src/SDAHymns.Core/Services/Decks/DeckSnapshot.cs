@@ -50,6 +50,11 @@ public static class DeckSnapshot
                 builder.Append(" (by repetition)");
             }
 
+            if (section.Caption is not null)
+            {
+                builder.Append(" [").Append(section.Caption).Append(']');
+            }
+
             builder.Append('\n').Append(section.Content).Append('\n');
         }
 

@@ -78,7 +78,7 @@ public class PowerPointParserService
             {
                 VerseNumber = section.Number,
                 Content = section.Content,
-                Label = section.Kind == SectionKind.Refrain ? RefrainLabel : null,
+                Label = section.Caption ?? (section.Kind == SectionKind.Refrain ? RefrainLabel : null),
                 DisplayOrder = section.DisplayOrder,
                 IsInline = false,
                 IsContinuation = section.Kind == SectionKind.Continuation,

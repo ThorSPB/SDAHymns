@@ -247,13 +247,23 @@ public sealed partial class HymnStructureParser
     }
 
     /// <summary>
-    /// Finds and removes a "(continuare - N)" marker from a slide's lines, returning N.
+    /// The marker as the app shows it. The decks spell it four ways ("(continuare - 1)",
+    /// "(continuare – 1)", "continuare 1 .", "CONTINUARE1."); it is shown, in one spelling,
+    /// where a stanza shows its number.
+    /// </summary>
+    public static string ContinuationCaption(int stanza) =>
+        $"(continuare – {stanza.ToString(System.Globalization.CultureInfo.InvariantCulture)})";
+
+    /// <summary>
+    /// Finds a "(continuare - N)" marker in a slide's lines and takes it out of the lyrics,
+    /// returning N; the section shows it as its caption instead.
     /// </summary>
     /// <remarks>
     /// The marker is a separate text box, so in reading order it can land before the
     /// lyrics or after them (hymn 463 has both), and in the OOXML decks it shares a
-    /// paragraph with the first lyric line ("continuare1. Precum noi..."). It is never
-    /// projected: it is an instruction to the operator, not something to sing.
+    /// paragraph with the first lyric line ("continuare1. Precum noi..."). Left in the text it
+    /// would sit wherever reading order put it, mid-lyrics or mangled, so it moves to the
+    /// caption, where every deck's marker reads the same.
     /// </remarks>
     private static int? TakeContinuationMarker(List<string> lines)
     {
@@ -497,7 +507,8 @@ public sealed partial class HymnStructureParser
             sections.Add(new HymnSection(
                 kinds[i], number, content, order++,
                 WasNumbered: segment.Number is not null,
-                WasLabelled: segment.Labelled));
+                WasLabelled: segment.Labelled,
+                Caption: segment.ContinuesStanza is { } continued ? ContinuationCaption(continued) : null));
         }
 
         if (renumbered > 0)
