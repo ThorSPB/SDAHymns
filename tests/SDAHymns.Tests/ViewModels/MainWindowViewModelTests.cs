@@ -443,9 +443,13 @@ public class MainWindowViewModelTests
     /// <summary>
     /// Creates a ViewModel with a hymn loaded (for testing verse navigation)
     /// </summary>
+    /// <summary>
+    /// A hymn loaded past its title slide, for tests about stanza and ending-slide
+    /// navigation. Title-slide behaviour has its own tests in HymnPresentationTests.
+    /// </summary>
     private MainWindowViewModel CreateViewModelWithHymn(int verseCount)
     {
-        return CreateViewModelWithHymnAndProfile(verseCount, null);
+        return CreateViewModelWithHymnAndProfile(verseCount, new DisplayProfile { ShowHymnTitle = false });
     }
 
     /// <summary>
