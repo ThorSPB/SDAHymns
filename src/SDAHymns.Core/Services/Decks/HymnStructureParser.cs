@@ -70,7 +70,8 @@ public sealed partial class HymnStructureParser
         // A title slide usually carries the number. Some carry only the title (companioni
         // 1, exploratori 63, licurici 1); index.xml recognises those, which keeps the title
         // from being projected a second time as stanza 1.
-        var isTitleSlide = LooksLikeTitleSlide(first) || (indexed is not null && SameTitle(first, indexed));
+        var isTitleSlide = LooksLikeTitleSlide(first) || CarriesOwnNumber(first, number)
+                           || (indexed is not null && SameTitle(first, indexed));
         var bodyStart = isTitleSlide ? 1 : 0;
 
         if (!isTitleSlide && slides.Count > 0)
@@ -95,6 +96,18 @@ public sealed partial class HymnStructureParser
 
         notes.Add("no usable title; falling back to the hymn number");
         return (number > 0 ? $"Imnul {number}" : "(fără titlu)", TitleSource.FileName, bodyStart);
+    }
+
+    /// <summary>
+    /// A short slide with the hymn's own number on a line by itself is its title slide,
+    /// wherever the number sits: exploratori 11 puts it under the title, and exploratori 63
+    /// under two overlaid WordArt copies of it.
+    /// </summary>
+    private static bool CarriesOwnNumber(string slide, int number)
+    {
+        var lines = slide.Split('\n');
+        return number > 0 && lines.Length <= MaxTitleSlideLines
+            && lines.Any(line => line.Trim() == number.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
     /// <summary>The slide shows the title and nothing else, ignoring numbers, case and punctuation.</summary>

@@ -383,6 +383,29 @@ public class HymnStructureParserTests
     }
 
     [Fact]
+    public void A_short_slide_carrying_the_hymn_number_on_its_own_line_is_the_title()
+    {
+        var hymn = Parse(Deck("063.ppt",
+            "BUCURĂ-TE TINERE\nBUCURĂ-TE TINERE\n63",
+            "1. Bucură-te, tinere în tinerețea ta"));
+
+        hymn.Sections.Should().ContainSingle().Which.Kind.Should().Be(SectionKind.Verse);
+    }
+
+    /// <summary>licurici 1 sings one line per slide and has no title slide at all.</summary>
+    [Fact]
+    public void A_first_lyric_line_that_resembles_the_title_stays_a_lyric()
+    {
+        var index = LegacyHymnIndex.Load(WriteIndex(1, "Vreau să am în privire"));
+        var hymn = new HymnStructureParser(index).Parse(Deck("001.ppt",
+            "Vreau să am în privire doar soare",
+            "Vreau\ns-ascult glasul Tău părintesc"));
+
+        hymn.Sections.Should().HaveCount(2);
+        hymn.Sections[0].Content.Should().Be("Vreau să am în privire doar soare");
+    }
+
+    [Fact]
     public void Titles_from_the_index_are_normalised_too()
     {
         var index = LegacyHymnIndex.Load(WriteIndex(1, "Spre slava Ta uniţi"));   // cedilla

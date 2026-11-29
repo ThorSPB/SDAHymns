@@ -146,15 +146,22 @@ def main():
                 shown = projected_words(shead, sbody); shown.pop("refren", None)
                 # The title slide comes from index.xml where it exists, so its words are
                 # compared separately and only reported when the lyrics already agree.
-                title_words = words(theirs[0]) if theirs else collections.Counter()
+                # Follow the parser's own call on whether slide 1 is a title: a song can open
+                # straight on its first line (licurici 1). Those hymns are listed for review.
+                lyrics_first = "first slide treated as lyrics" in sbody
+                if lyrics_first:
+                    r["review"] = "no title slide: slide 1 is projected as lyrics"
+                title_words = words(theirs[0]) if theirs and not lyrics_first else collections.Counter()
                 missing, extra = diff(deck_words - title_words, shown - words(shead.split(" | ")[2]))
                 if missing or extra:
                     r["problems"].append({"kind": "projection", "missing": missing, "extra": extra})
             results.append(r)
 
     bad = [r for r in results if r["problems"]]
+    review = [f"{r['category']}/{r['deck']}: {r['review']}" for r in results if r.get("review")]
     kinds = collections.Counter(p["kind"] for r in bad for p in r["problems"])
-    summary = {"decks": len(results), "clean": len(results) - len(bad), "with_problems": len(bad), "by_kind": dict(kinds)}
+    summary = {"decks": len(results), "clean": len(results) - len(bad), "with_problems": len(bad),
+               "by_kind": dict(kinds), "review": review}
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.with_suffix(".json").write_text(json.dumps({"summary": summary, "decks": bad}, ensure_ascii=False, indent=1), encoding="utf-8")
     args.report.with_suffix(".html").write_text(render_html(summary, bad), encoding="utf-8")
@@ -162,6 +169,8 @@ def main():
     print(f"{summary['decks']} decks: {summary['clean']} clean, {summary['with_problems']} with differences")
     for k, v in kinds.most_common():
         print(f"   {v:>5}  {k}")
+    for line in review:
+        print(f"   review  {line}")
     print(f"report: {args.report.with_suffix('.html')}")
     return 0 if not bad else 1
 
@@ -188,7 +197,9 @@ h1{{font-weight:600}}section{{border-top:1px solid #333;padding:.4rem 0}}h3{{mar
 <h1>Deck verification</h1><p>{summary['decks']} decks · <b>{summary['clean']}</b> clean ·
 <b>{summary['with_problems']}</b> with differences · {html.escape(json.dumps(summary['by_kind']))}</p>
 <p><span class=m>missing</span> = in the PowerPoint (as LibreOffice reads it) but not in the app ·
-<span class=x>extra</span> = in the app but not in the PowerPoint</p>{''.join(rows)}"""
+<span class=x>extra</span> = in the app but not in the PowerPoint</p>
+<h2>For review</h2><ul>{''.join(f"<li>{html.escape(x)}</li>" for x in summary['review']) or "<li>none</li>"}</ul>
+{''.join(rows)}"""
 
 
 if __name__ == "__main__":
