@@ -64,6 +64,25 @@ public partial class App : Application
         services.AddTransient<RemoteWidgetViewModel>();
     }
 
+    /// <summary>
+    /// The user's copy in their data folder, brought up to date with the shipped hymns (D11). If
+    /// that fails the app still starts, on the shipped file - showing hymns matters more than
+    /// keeping settings.
+    /// </summary>
+    private static string DatabasePath()
+    {
+        var shipped = Path.Combine(AppContext.BaseDirectory, "Resources", "hymns.db");
+        try
+        {
+            return UserDatabase.Prepare(shipped, UserDatabase.DefaultDirectory());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.WriteLine($"SDAHymns: the user database could not be prepared, running on the shipped one: {ex}");
+            return shipped;
+        }
+    }
+
     public override void OnFrameworkInitializationCompleted()
     {
         // Velopack startup hook - MUST be called first
@@ -81,7 +100,7 @@ public partial class App : Application
 
             // Setup Dependency Injection
             var services = new ServiceCollection();
-            ConfigureServices(services, Path.Combine(AppContext.BaseDirectory, "Resources", "hymns.db"));
+            ConfigureServices(services, DatabasePath());
             _serviceProvider = services.BuildServiceProvider();
 
             // Check launch mode - default to RemoteWidget

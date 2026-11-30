@@ -116,3 +116,20 @@ Blank (B) keeps the display window and paints it black; a slide press on a blank
 back without moving (a press must never skip a slide the congregation has not seen). Esc closes the display.
 Data services and `HymnsContext` are transient, so two windows never share a busy EF Core context; the remote
 also runs its own lookups one at a time (typing "24" fast starts two).
+
+## D11 — The user's database lives in their data folder; updates merge the shipped hymns in (2026-11-30)
+
+`Resources/hymns.db` sits in the app folder, which every update replaces: settings, favourites, profiles and
+kept queues were lost on each release. Now the app runs on `%AppData%\SDAHymns\hymns.db` (the local data
+folder elsewhere; `SDAHYMNS_DATA` overrides). The first start copies the shipped file there. Later starts back
+it up (`hymns.db.bak`), apply new migrations (schema, built-in profiles), and, when the shipped file's SHA-256
+differs from the one last merged, replace books, titles and verses, matched by book and number. The user's
+hymn rows keep their ids, so queues, recordings and statistics keep pointing at them; favourites and history
+columns are never copied. Columns are read from the schema, so a new column travels without a code change.
+If preparing the user's copy fails, the app starts on the shipped file. Showing hymns matters more than
+keeping settings.
+
+Verification: `UserDatabaseTests`. An update with a corrected title, a corrected verse, a new hymn and
+reshuffled ids keeps the favourite, the access count, the queue's hymn id and the remote's settings. An
+unchanged shipped file merges nothing.
+
