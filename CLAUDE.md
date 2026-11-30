@@ -279,6 +279,8 @@ number or a search, the optional "Acum pe ecran" card, icon transport, number pa
 - Colours, type, icons and strings come from `tools/design-sync/sync.py` (generated `Styles/*.axaml`,
   `Localization/Strings*.resx`); never edit those by hand (D9). New components are styled under `Classes="ds"`.
 - One presentation and one display window for the whole app (`IDisplayHost`, D10).
+- The queue and the show's trail are `ShowQueue` (one per app); the presentation asks it through
+  `IShowContinuation` whether the end slide goes on and whether Back crosses into the hymn before (D7).
 - Check a UI change with `tools/SDAHymns.Render remote --out DIR` against the design's `exports/remote-*.png`.
 
 **MainWindow (Advanced Mode):**

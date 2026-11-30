@@ -44,4 +44,7 @@ public class RemoteWidgetSettings
 
     /// <summary>Whether the remote is collapsed to its one-line bar.</summary>
     public bool IsCollapsed { get; set; } = false;
+
+    /// <summary>Continuă cu următorul imn: the end slide names the queue's next hymn and a press shows it (D7).</summary>
+    public bool QueueAutoContinue { get; set; } = true;
 }

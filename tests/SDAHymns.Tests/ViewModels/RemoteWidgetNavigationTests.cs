@@ -57,12 +57,25 @@ public class RemoteWidgetNavigationTests
         }
     }
 
+    private static Hymn Other(int id, int number, string title) => new()
+    {
+        Id = id,
+        Number = number,
+        Title = title,
+        Category = new HymnCategory { Name = "Imnuri creștine", Slug = "crestine" },
+        Verses = [new() { HymnId = id, VerseNumber = 1, DisplayOrder = 1, Content = title + " stanza" }],
+    };
+
     private static async Task<(RemoteWidgetViewModel Remote, MainWindowViewModel Display, FakeDisplay Screen, Mock<ISearchService> Search)> Create(
         bool titleSlide = true, bool endingSlide = true, bool followDeck = true, List<Verse>? verses = null)
     {
         var hymns = new Mock<IHymnDisplayService>();
         hymns.Setup(s => s.GetHymnByNumberAsync(24, It.IsAny<string>())).ReturnsAsync(TheHymn);
         hymns.Setup(s => s.GetVersesForHymnAsync(1)).ReturnsAsync(verses ?? TheVerses);
+        hymns.Setup(s => s.GetHymnByNumberAsync(471, It.IsAny<string>())).ReturnsAsync(Other(2, 471, "Eu sunt un sol trimis"));
+        hymns.Setup(s => s.GetVersesForHymnAsync(2)).ReturnsAsync(Other(2, 471, "Eu sunt un sol trimis").Verses.ToList());
+        hymns.Setup(s => s.GetHymnByNumberAsync(583, It.IsAny<string>())).ReturnsAsync(Other(3, 583, "Iată, vine Mirele"));
+        hymns.Setup(s => s.GetVersesForHymnAsync(3)).ReturnsAsync(Other(3, 583, "Iată, vine Mirele").Verses.ToList());
         hymns.Setup(s => s.GetBooksAsync()).ReturnsAsync([new HymnBook("crestine", "Imnuri creștine", 920, 920), new HymnBook("tineret", "Imnuri tineret", 69, 69)]);
         var profiles = new Mock<IDisplayProfileService>();
         profiles.Setup(s => s.GetAllProfilesAsync()).ReturnsAsync([]);
@@ -78,7 +91,8 @@ public class RemoteWidgetNavigationTests
         };
 
         var screen = new FakeDisplay(display);
-        var remote = new RemoteWidgetViewModel(hymns.Object, search.Object, settings.Object, display, screen) { SearchDelay = TimeSpan.Zero };
+        var queue = new ShowQueue(display);
+        var remote = new RemoteWidgetViewModel(hymns.Object, search.Object, settings.Object, display, queue, screen) { SearchDelay = TimeSpan.Zero };
         await remote.InitializeAsync();
         return (remote, display, screen, search);
     }
@@ -324,5 +338,164 @@ public class RemoteWidgetNavigationTests
         remote.HelperText.Should().Be("Nu există imnul 99 în Tineret (1–69)");
         remote.Books[1].IsCurrent.Should().BeTrue();
         remote.Settings.Book.Should().Be("tineret");
+    }
+
+    // ------------------------------------------------------------------ the queue (D7)
+
+    private static async Task Queue(RemoteWidgetViewModel remote, string number)
+    {
+        remote.Input = number;
+        await remote.AddToQueueCommand.ExecuteAsync(null);
+    }
+
+    private static void PressUntilEnd(RemoteWidgetViewModel remote)
+    {
+        for (var i = 0; i < 20 && !remote.IsAtEnd; i++)
+        {
+            remote.NextCommand.Execute(null);
+        }
+    }
+
+    [Fact]
+    public async Task Adding_to_the_queue_never_touches_the_screen()
+    {
+        var (remote, display, _, _) = await Create();
+        await Show(remote);
+
+        await Queue(remote, "471");
+
+        display.CurrentHymn!.Number.Should().Be(24);
+        remote.Queue.Items.Select(i => i.Number).Should().Equal(471);
+        remote.Queue.Items[0].State.Should().Be(QueueState.Next);
+        remote.HelperText.Should().Be("471 adăugat în coadă · 24 pe ecran în continuare");
+        remote.Input.Should().BeEmpty();
+        remote.QueueNextText.Should().Be("471 · Eu sunt un sol trimis");
+    }
+
+    [Fact]
+    public async Task Enter_shows_now_and_queues_nothing()
+    {
+        var (remote, display, _, _) = await Create();
+        await Show(remote);
+
+        await Show(remote, "471");
+
+        display.CurrentHymn!.Number.Should().Be(471);
+        remote.Queue.HasItems.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_end_slide_names_the_next_hymn_and_the_press_shows_its_title()
+    {
+        var (remote, display, screen, _) = await Create();
+        await Show(remote);
+        await Queue(remote, "471");
+
+        PressUntilEnd(remote);
+
+        display.EndSlideText.Should().Be("Urmează: 471 · Eu sunt un sol trimis — apăsați pentru a continua.");
+        remote.WillContinue.Should().BeTrue();
+        remote.NextCloses.Should().BeFalse();
+        remote.NextText.Should().Be("471 · următoarea apăsare îl afișează");
+
+        remote.NextCommand.Execute(null);
+        await Task.Yield();
+
+        screen.IsOpen.Should().BeTrue();
+        display.CurrentHymn!.Number.Should().Be(471);
+        display.IsTitleSlide.Should().BeTrue();
+        remote.Queue.Items[0].State.Should().Be(QueueState.Now);
+    }
+
+    [Fact]
+    public async Task Back_on_a_title_slide_returns_to_the_last_screen_of_the_hymn_before()
+    {
+        var (remote, display, _, _) = await Create();
+        await Show(remote);
+        await Queue(remote, "471");
+        PressUntilEnd(remote);
+        remote.NextCommand.Execute(null);
+        await Task.Yield();
+
+        remote.PreviousTooltip.Should().Be("Înapoi la 24");
+        remote.PreviousCommand.Execute(null);
+        await Task.Yield();
+
+        display.CurrentHymn!.Number.Should().Be(24);
+        display.CurrentVerseContent.Should().Be("Stanza two goes on", "the last screen of lyrics, not the end slide");
+
+        PressUntilEnd(remote);
+        remote.NextCommand.Execute(null);
+        await Task.Yield();
+
+        display.CurrentHymn!.Number.Should().Be(471, "Next walks forward again");
+    }
+
+    [Fact]
+    public async Task With_auto_continue_off_the_end_slide_closes_and_N_starts_the_next()
+    {
+        var (remote, display, screen, _) = await Create();
+        await Show(remote);
+        await Queue(remote, "471");
+        remote.ToggleAutoContinueCommand.Execute(null);
+
+        PressUntilEnd(remote);
+
+        display.EndSlideText.Should().Be(Strings.EndOfShow);
+        remote.OffersNext.Should().BeTrue();
+        remote.NextCloses.Should().BeTrue();
+        remote.NextText.Should().Be("Urmează din coadă: 471 · apasă N");
+
+        await remote.ShowNextQueuedCommand.ExecuteAsync(null);
+
+        display.CurrentHymn!.Number.Should().Be(471);
+        screen.IsOpen.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Closing_the_display_drops_the_trail_but_keeps_the_queue()
+    {
+        var (remote, _, _, _) = await Create();
+        await Show(remote);
+        await Queue(remote, "471");
+        await Queue(remote, "583");
+        PressUntilEnd(remote);
+        remote.NextCommand.Execute(null);
+        await Task.Yield();
+
+        remote.CloseDisplayCommand.Execute(null);
+
+        remote.Queue.CanGoBack.Should().BeFalse();
+        remote.Queue.Items.Select(i => i.State).Should().Equal(QueueState.Now, QueueState.Next);
+    }
+
+    [Fact]
+    public async Task A_queued_hymn_can_be_shown_out_of_order()
+    {
+        var (remote, display, _, _) = await Create();
+        await Queue(remote, "471");
+        await Queue(remote, "583");
+
+        await remote.ShowQueuedCommand.ExecuteAsync(remote.Queue.Items[1]);
+
+        display.CurrentHymn!.Number.Should().Be(583);
+        remote.Queue.Items.Select(i => i.State).Should().Equal(QueueState.Next, QueueState.Now);
+    }
+
+    [Fact]
+    public async Task Queued_hymns_move_and_go()
+    {
+        var (remote, _, _, _) = await Create();
+        await Queue(remote, "471");
+        await Queue(remote, "583");
+
+        remote.MoveQueuedUpCommand.Execute(remote.Queue.Items[1]);
+
+        remote.Queue.Items.Select(i => i.Number).Should().Equal(583, 471);
+        remote.Queue.Items[0].State.Should().Be(QueueState.Next);
+
+        remote.RemoveQueuedCommand.Execute(remote.Queue.Items[0]);
+
+        remote.Queue.Items.Select(i => i.Number).Should().Equal(471);
     }
 }

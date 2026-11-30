@@ -240,6 +240,7 @@
   <data name="remote.continueTo" xml:space="preserve"><value>Continuă cu {n}</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Număr sau titlu</value></data>
   <data name="remote.helper.added" xml:space="preserve"><value>{n} adăugat în coadă · {m} pe ecran în continuare</value></data>
+  <data name="remote.helper.addedOnly" xml:space="preserve"><value>{n} adăugat în coadă</value></data>
   <data name="remote.helper.idle" xml:space="preserve"><value>Număr de imn sau cuvinte din titlu ori versuri</value></data>
   <data name="remote.helper.notFound" xml:space="preserve"><value>Nu există imnul {n} în {book} (1–{max})</value></data>
   <data name="remote.hint.back" xml:space="preserve"><value>înapoi</value></data>

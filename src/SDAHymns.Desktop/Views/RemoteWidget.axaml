@@ -122,6 +122,62 @@
       <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
     </Style>
 
+    <!-- the queue strip -->
+    <Style Selector="Button.strip">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="12,0,12,0"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    </Style>
+    <Style Selector="Button.strip TextBlock.label">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+    </Style>
+    <Style Selector="Button.strip.lit">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="Button.strip.lit TextBlock.label">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="Button.strip.lit:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#242850"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+    </Style>
+    <Style Selector="Border.tag.count">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    </Style>
+    <Style Selector="Border.tag.count TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    </Style>
+    <Style Selector="Border.kbd.on-accent">
+      <Setter Property="Background" Value="#29FFFFFF"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Border.kbd.on-accent TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+    </Style>
+
+    <!-- queue rows: the state, or on hover the actions -->
+    <Style Selector="Grid.queue-row StackPanel.actions">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Grid.queue-row:pointerover StackPanel.actions">
+      <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="Grid.queue-row:pointerover StackPanel.state">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Grid.queue-row:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    </Style>
+    <Style Selector="Grid.queue-row TextBlock.sung">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+    </Style>
+
     <!-- result rows -->
     <Style Selector="Button.result">
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -332,6 +388,15 @@
                 <Button Classes="icon" Command="{Binding ClearInputCommand}" IsVisible="{Binding IsSearching}">
                   <c:Icon Data="{StaticResource Icon.X}"/>
                 </Button>
+                <Button Classes="icon" Command="{Binding AddToQueueCommand}" IsVisible="{Binding HasMatch}">
+                  <ToolTip.Tip>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{l:Str remote.addToQueue}" VerticalAlignment="Center"/>
+                      <Border Classes="kbd"><TextBlock Text="Ctrl+Enter"/></Border>
+                    </StackPanel>
+                  </ToolTip.Tip>
+                  <c:Icon Data="{StaticResource Icon.Plus}"/>
+                </Button>
                 <Border Classes="kbd" Margin="0,0,6,0">
                   <Border.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -368,6 +433,11 @@
                          MaxWidth="170" TextTrimming="CharacterEllipsis"/>
               <TextBlock Classes="small" Text="{Binding HelperMeta}" VerticalAlignment="Center"
                          Foreground="{DynamicResource Brush.Text3}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsAdded}">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Check}" Margin="2,0,0,0" Foreground="{DynamicResource Brush.OkText}"/>
+              <TextBlock Classes="small" Text="{Binding HelperText}" VerticalAlignment="Center" MaxWidth="270"
+                         TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.OkText}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsNotFound}">
               <c:Icon Classes="sm" Data="{StaticResource Icon.CircleAlert}" Margin="2,0,0,0" Foreground="{DynamicResource Brush.DangerText}"/>
@@ -466,19 +536,58 @@
                 <Grid ColumnDefinitions="Auto,*" Margin="0,8,0,0">
                   <TextBlock Classes="label" Text="{l:Str remote.card.next}" Foreground="{DynamicResource Brush.Text3}"/>
                   <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
-                             Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !NextIsWarning}"/>
+                             Foreground="{DynamicResource Brush.Text3}">
+                    <TextBlock.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="!NextIsWarning"/>
+                        <Binding Path="!NextLineIsAccent"/>
+                      </MultiBinding>
+                    </TextBlock.IsVisible>
+                  </TextBlock>
+                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
+                             Foreground="{DynamicResource Brush.AccentText}" IsVisible="{Binding NextLineIsAccent}"/>
                   <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
                              Foreground="{DynamicResource Brush.WarnText}" IsVisible="{Binding NextIsWarning}"/>
                 </Grid>
               </StackPanel>
             </Border>
 
+            <!-- the queue strip: only when the queue holds something -->
+            <Button Name="QueueStrip" Classes="strip" Classes.lit="{Binding QueueStripIsAccent}" Height="44"
+                    Command="{Binding ToggleQueueCommand}" IsVisible="{Binding Queue.HasItems}">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <c:Icon Data="{StaticResource Icon.ListMusic}" Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="1" Classes="label" Text="{l:Str remote.card.next}" Margin="0,0,8,0" VerticalAlignment="Center"
+                           IsVisible="{Binding !OffersNext}"/>
+                <TextBlock Grid.Column="2" Classes="small-strong" Text="{Binding QueueNextText}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text}"/>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Border Classes="kbd" IsVisible="{Binding WillContinue}"><TextBlock Text="→"/></Border>
+                  <Button Classes="primary" Height="32" Padding="10,0" CornerRadius="6" IsVisible="{Binding OffersNext}"
+                          Command="{Binding ShowNextQueuedCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+                      <TextBlock Classes="small-strong" Text="{Binding QueueStartText}" VerticalAlignment="Center"/>
+                      <Border Classes="kbd on-accent"><TextBlock Text="N"/></Border>
+                    </StackPanel>
+                  </Button>
+                  <Border Classes="tag count" IsVisible="{Binding !QueueStripIsAccent}">
+                    <TextBlock Text="{Binding QueueCount}"/>
+                  </Border>
+                  <Panel IsVisible="{Binding !QueueStripIsAccent}">
+                    <c:Icon Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding !IsQueueOpen}"/>
+                    <c:Icon Data="{StaticResource Icon.ChevronUp}" IsVisible="{Binding IsQueueOpen}"/>
+                  </Panel>
+                </StackPanel>
+              </Grid>
+            </Button>
+
             <!-- transport: on the pad's three columns, icons only -->
             <Grid ColumnDefinitions="*,7,*,7,*">
               <Button Classes="secondary transport" Command="{Binding PreviousCommand}">
                 <ToolTip.Tip>
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{l:Str remote.prev}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding PreviousTooltip}" VerticalAlignment="Center"/>
                     <Border Classes="kbd"><TextBlock Text="←"/></Border>
                   </StackPanel>
                 </ToolTip.Tip>
@@ -498,25 +607,30 @@
                   <c:Icon Classes="lg" Data="{StaticResource Icon.Monitor}" IsVisible="{Binding IsBlanked}"/>
                 </Panel>
               </Button>
-              <Button Grid.Column="4" Classes="transport" Classes.secondary="{Binding !IsAtEnd}"
-                      Classes.forward="{Binding CanGoNext}" Classes.primary="{Binding IsAtEnd}"
+              <Button Grid.Column="4" Classes="transport" Classes.secondary="{Binding !NextIsAccent}"
+                      Classes.forward="{Binding CanGoNext}" Classes.primary="{Binding NextIsAccent}"
                       Command="{Binding NextCommand}">
                 <ToolTip.Tip>
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{l:Str remote.next}" VerticalAlignment="Center" IsVisible="{Binding !IsAtEnd}"/>
-                    <TextBlock Text="{l:Str remote.closeDisplay}" VerticalAlignment="Center" IsVisible="{Binding IsAtEnd}"/>
+                    <TextBlock Text="{Binding NextTooltip}" VerticalAlignment="Center"/>
                     <Border Classes="kbd"><TextBlock Text="→"/></Border>
                   </StackPanel>
                 </ToolTip.Tip>
                 <Panel>
-                  <c:Icon Classes="lg" Data="{StaticResource Icon.ChevronRight}" IsVisible="{Binding !IsAtEnd}"/>
-                  <c:Icon Classes="lg" Data="{StaticResource Icon.MonitorX}" IsVisible="{Binding IsAtEnd}"/>
+                  <c:Icon Classes="lg" Data="{StaticResource Icon.ChevronRight}" IsVisible="{Binding !NextCloses}"/>
+                  <c:Icon Classes="lg" Data="{StaticResource Icon.MonitorX}" IsVisible="{Binding NextCloses}"/>
                 </Panel>
               </Button>
             </Grid>
 
             <!-- number pad 3 × 4 -->
-            <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44" IsVisible="{Binding ShowNumberPad}">
+            <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44">
+              <Grid.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="ShowNumberPad"/>
+                  <Binding Path="!IsQueueOpen"/>
+                </MultiBinding>
+              </Grid.IsVisible>
               <Button Grid.Row="0" Grid.Column="0" Classes="key" Content="7" Command="{Binding PadDigitCommand}" CommandParameter="7"/>
               <Button Grid.Row="0" Grid.Column="2" Classes="key" Content="8" Command="{Binding PadDigitCommand}" CommandParameter="8"/>
               <Button Grid.Row="0" Grid.Column="4" Classes="key" Content="9" Command="{Binding PadDigitCommand}" CommandParameter="9"/>
@@ -538,6 +652,88 @@
               </Button>
             </Grid>
           </StackPanel>
+
+          <!-- ======================================================== the queue's list, in the pad's place -->
+          <Border Classes="card" Margin="-4,12,-4,0" IsVisible="{Binding IsQueueOpen}">
+            <Border.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="IsQueueOpen"/>
+                <Binding Path="!IsSearching"/>
+              </MultiBinding>
+            </Border.IsVisible>
+            <StackPanel>
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" Height="44" Margin="14,0,8,0">
+                <TextBlock Classes="label" Text="{l:Str queue.title}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                <TextBlock Grid.Column="1" Classes="small" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}">
+                  <Run Text="·"/>
+                  <Run Text="{Binding QueueCount}"/>
+                </TextBlock>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Margin="0,0,8,0" VerticalAlignment="Center">
+                  <c:Icon Width="12" Height="12" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.Text3}"/>
+                  <TextBlock Classes="small" Text="{l:Str queue.autoSaved}" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <Button Grid.Column="4" Height="28" Padding="10,0" FontSize="12" Content="{l:Str queue.clear}"
+                        Command="{Binding ClearQueueCommand}"/>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Queue.Items}" Margin="4,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:QueueItem">
+                    <Grid Classes="queue-row" Height="44" ColumnDefinitions="26,40,*,Auto" Background="Transparent">
+                      <Border Width="3" Margin="0,8" HorizontalAlignment="Left" CornerRadius="2"
+                              Background="{DynamicResource Brush.Live}" IsVisible="{Binding IsNow}"/>
+                      <c:Icon Classes="sm" Data="{StaticResource Icon.GripVertical}" Foreground="{DynamicResource Brush.Text3}"/>
+                      <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource Brush.Text2}"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                 Classes.body-strong="{Binding IsNow}" Classes.sung="{Binding IsSung}"/>
+                      <Panel Grid.Column="3" Margin="8,0">
+                        <StackPanel Classes="state" Orientation="Horizontal" VerticalAlignment="Center">
+                          <Border Classes="chip live" IsVisible="{Binding IsNow}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Live}"/>
+                              <TextBlock Text="{l:Str queue.now}"/>
+                            </StackPanel>
+                          </Border>
+                          <Border Classes="tag" IsVisible="{Binding IsNext}"><TextBlock Text="{l:Str queue.nextTag}"/></Border>
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsSung}"/>
+                        </StackPanel>
+                        <StackPanel Classes="actions" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                          <Button Classes="primary" Width="28" Height="28" CornerRadius="6" ToolTip.Tip="{l:Str queue.playNow}"
+                                  Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).ShowQueuedCommand}" CommandParameter="{Binding}">
+                            <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+                          </Button>
+                          <Button Classes="icon" ToolTip.Tip="{l:Str queue.moveUp}"
+                                  Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).MoveQueuedUpCommand}" CommandParameter="{Binding}">
+                            <c:Icon Data="{StaticResource Icon.ArrowUp}"/>
+                          </Button>
+                          <Button Classes="icon" ToolTip.Tip="{l:Str queue.moveDown}"
+                                  Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).MoveQueuedDownCommand}" CommandParameter="{Binding}">
+                            <c:Icon Data="{StaticResource Icon.ArrowDown}"/>
+                          </Button>
+                          <Button Classes="icon" ToolTip.Tip="{l:Str queue.remove}"
+                                  Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).RemoveQueuedCommand}" CommandParameter="{Binding}">
+                            <c:Icon Data="{StaticResource Icon.X}"/>
+                          </Button>
+                        </StackPanel>
+                      </Panel>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Border Margin="0,6,0,0" Padding="14,10" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.BorderSubtle}">
+                <Button Classes="menu-item" Height="NaN" Padding="0" Command="{Binding ToggleAutoContinueCommand}" Background="Transparent">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="2">
+                      <TextBlock Classes="small" Text="{l:Str queue.auto}"/>
+                      <TextBlock Classes="small" Text="{l:Str queue.autoHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"/>
+                    </StackPanel>
+                    <ToggleButton Grid.Column="1" Margin="12,0,0,0" Theme="{StaticResource Switch}" IsHitTestVisible="False"
+                                  IsChecked="{Binding Queue.AutoContinue, Mode=OneWay}"/>
+                  </Grid>
+                </Button>
+              </Border>
+            </StackPanel>
+          </Border>
 
           <!-- ======================================================== search: titles, then lyrics -->
           <DockPanel Name="SearchPanel" Margin="0,8,0,0" IsVisible="{Binding IsSearching}">
@@ -564,8 +760,8 @@
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <Border Classes="kbd"><TextBlock Text="Enter"/></Border>
                 <TextBlock Classes="small" Text="{l:Str remote.hint.show}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}" Margin="0,0,6,0"/>
-                <Border Classes="kbd"><TextBlock Text="↑↓"/></Border>
-                <TextBlock Classes="small" Text="{l:Str remote.hint.select}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}" Margin="0,0,6,0"/>
+                <Border Classes="kbd"><TextBlock Text="Ctrl+Enter"/></Border>
+                <TextBlock Classes="small" Text="{l:Str remote.hint.queue}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}" Margin="0,0,6,0"/>
                 <Border Classes="kbd"><TextBlock Text="Esc"/></Border>
                 <TextBlock Classes="small" Text="{l:Str remote.hint.back}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
               </StackPanel>
@@ -584,7 +780,17 @@
                             Height="{Binding IsLyrics, Converter={x:Static c:RowHeight.Instance}}"
                             Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).SelectResultCommand}"
                             CommandParameter="{Binding}" DoubleTapped="Result_DoubleTapped">
-                      <Grid ColumnDefinitions="44,*" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
+                      <Grid ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
+                        <Button Grid.Column="2" Grid.RowSpan="2" Classes="icon" Margin="6,0,-4,0" IsVisible="{Binding IsSelected}"
+                                Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).AddToQueueCommand}">
+                          <ToolTip.Tip>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <TextBlock Text="{l:Str remote.addToQueue}" VerticalAlignment="Center"/>
+                              <Border Classes="kbd"><TextBlock Text="Ctrl+Enter"/></Border>
+                            </StackPanel>
+                          </ToolTip.Tip>
+                          <c:Icon Data="{StaticResource Icon.Plus}"/>
+                        </Button>
                         <TextBlock Classes="num number" Text="{Binding Number}" VerticalAlignment="Center"/>
                         <c:HighlightedText Grid.Column="1" Classes="title" Parts="{Binding TitleParts}" FontSize="14" LineHeight="20"
                                            TextTrimming="CharacterEllipsis" MatchBrush="{DynamicResource Brush.AccentText}"/>
@@ -642,11 +848,11 @@
             <Button Classes="secondary" Width="36" Height="36" CornerRadius="8" Command="{Binding PreviousCommand}">
               <c:Icon Data="{StaticResource Icon.ChevronLeft}"/>
             </Button>
-            <Button Width="40" Height="36" CornerRadius="8" Command="{Binding NextCommand}"
-                    Classes.secondary="{Binding !IsAtEnd}" Classes.forward="{Binding CanGoNext}" Classes.primary="{Binding IsAtEnd}">
+            <Button Width="40" Height="36" CornerRadius="8" Command="{Binding NextCommand}" ToolTip.Tip="{Binding NextTooltip}"
+                    Classes.secondary="{Binding !NextIsAccent}" Classes.forward="{Binding CanGoNext}" Classes.primary="{Binding NextIsAccent}">
               <Panel>
-                <c:Icon Data="{StaticResource Icon.ChevronRight}" IsVisible="{Binding !IsAtEnd}"/>
-                <c:Icon Data="{StaticResource Icon.MonitorX}" IsVisible="{Binding IsAtEnd}"/>
+                <c:Icon Data="{StaticResource Icon.ChevronRight}" IsVisible="{Binding !NextCloses}"/>
+                <c:Icon Data="{StaticResource Icon.MonitorX}" IsVisible="{Binding NextCloses}"/>
               </Panel>
             </Button>
           </StackPanel>

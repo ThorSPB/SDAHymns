@@ -12,7 +12,13 @@ public class ServicePlan
     public ICollection<ServicePlanItem> Items { get; set; } = new List<ServicePlanItem>();
 
     // Status
-    public bool IsActive { get; set; } = false;  // Currently active plan
+    public bool IsActive { get; set; } = false;  // The queue in use now (one at a time)
+
+    /// <summary>
+    /// Kept by itself and named by its date (the queue history); renaming one makes it a saved
+    /// queue, apart from the automatic ones (docs/DECISIONS.md D7).
+    /// </summary>
+    public bool IsAutomatic { get; set; } = true;
 
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

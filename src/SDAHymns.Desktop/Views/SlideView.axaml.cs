@@ -86,6 +86,7 @@ public partial class SlideView : UserControl
                 Refit();
                 break;
 
+            case nameof(MainWindowViewModel.EndSlideText):
             case nameof(MainWindowViewModel.CurrentScreen):
             case nameof(MainWindowViewModel.CurrentVerseLabel):
             case nameof(MainWindowViewModel.CurrentVerseContent):
@@ -243,7 +244,7 @@ public partial class SlideView : UserControl
         var profile = _profile ?? new DisplayProfile();
         var family = ProjectionFonts.Resolve(profile.FontFamily);
 
-        EndOfShowText.Text = Strings.EndOfShow;
+        EndOfShowText.Text = _viewModel?.EndSlideText ?? Strings.EndOfShow;
         EndOfShowText.FontFamily = family;
 
         ContentPanel.Children.Clear();

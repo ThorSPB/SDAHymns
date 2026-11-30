@@ -39,5 +39,9 @@
   "remote.strip.refrain": [
     "R",
     "R"
+  ],
+  "remote.helper.addedOnly": [
+    "{n} adăugat în coadă",
+    "{n} added to the queue"
   ]
 }
