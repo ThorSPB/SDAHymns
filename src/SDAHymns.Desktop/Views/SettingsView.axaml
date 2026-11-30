@@ -1,0 +1,343 @@
+<!--
+  Settings in two levels (D8, design SPEC §7a, boards exports/main-07, 16, 17): Esențiale for everyone;
+  the Setări avansate switch reveals the rest.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SDAHymns.Desktop.ViewModels"
+             xmlns:v="using:SDAHymns.Desktop.Views"
+             xmlns:c="using:SDAHymns.Desktop.Controls"
+             xmlns:l="using:SDAHymns.Desktop.Localization"
+             x:Class="SDAHymns.Desktop.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel"
+             Classes="ds">
+
+  <UserControl.Styles>
+    <Style Selector="Border.group">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Margin" Value="0,0,0,24"/>
+    </Style>
+    <Style Selector="Grid.setting">
+      <Setter Property="MinHeight" Value="52"/>
+      <Setter Property="Margin" Value="16,8"/>
+    </Style>
+    <Style Selector="TextBlock.heading2">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LetterSpacing" Value="0.66"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style Selector="Border.segmented">
+      <Setter Property="Background" Value="{DynamicResource Brush.Panel}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="3"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.segmented Button">
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Border.segmented Button.on">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Button.nav.on">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.style">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+    </Style>
+    <Style Selector="Button.style.on">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="MinWidth" Value="280"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="232,*">
+
+    <!-- the list of pages -->
+    <Border Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="18,14" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,0,0">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="body-strong" Text="{l:Str settings.advanced}"/>
+              <TextBlock Classes="small" Text="{l:Str settings.advancedHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"/>
+            </StackPanel>
+            <ToggleButton Theme="{StaticResource Switch}" Grid.Column="1" IsChecked="{Binding Advanced}" VerticalAlignment="Top"/>
+          </Grid>
+        </Border>
+        <StackPanel Margin="8,16,8,0" Spacing="2">
+          <TextBlock Classes="title" Text="{l:Str settings.title}" Margin="10,0,0,12"/>
+          <Button Classes="nav" Classes.on="{Binding IsEssentials}" Command="{Binding ShowPageCommand}" CommandParameter="essentials">
+            <Grid ColumnDefinitions="26,*">
+              <c:Icon Data="{StaticResource Icon.Settings}" HorizontalAlignment="Left"/>
+              <TextBlock Grid.Column="1" Text="{l:Str settings.nav.essentials}" VerticalAlignment="Center"/>
+            </Grid>
+          </Button>
+          <StackPanel IsVisible="{Binding Advanced}" Spacing="2">
+            <TextBlock Classes="label" Text="{l:Str settings.nav.advancedGroup}" Margin="10,16,0,6" Foreground="{DynamicResource Brush.Text3}"/>
+            <Button Classes="nav" Click="Profiles_Click">
+              <Grid ColumnDefinitions="26,*,Auto">
+                <c:Icon Data="{StaticResource Icon.SlidersHorizontal}" HorizontalAlignment="Left"/>
+                <TextBlock Grid.Column="1" Text="{l:Str settings.nav.profiles}" VerticalAlignment="Center"/>
+                <c:Icon Grid.Column="2" Classes="sm" Data="{StaticResource Icon.ExternalLink}" Foreground="{DynamicResource Brush.Text3}"/>
+              </Grid>
+            </Button>
+            <Button Classes="nav" Classes.on="{Binding IsQueuePage}" Command="{Binding ShowPageCommand}" CommandParameter="queue">
+              <Grid ColumnDefinitions="26,*">
+                <c:Icon Data="{StaticResource Icon.ListMusic}" HorizontalAlignment="Left"/>
+                <TextBlock Grid.Column="1" Text="{l:Str settings.nav.queue}" VerticalAlignment="Center"/>
+              </Grid>
+            </Button>
+            <Button Classes="nav" Click="Shortcuts_Click">
+              <Grid ColumnDefinitions="26,*,Auto">
+                <c:Icon Data="{StaticResource Icon.Keyboard}" HorizontalAlignment="Left"/>
+                <TextBlock Grid.Column="1" Text="{l:Str settings.nav.shortcuts}" VerticalAlignment="Center"/>
+                <c:Icon Grid.Column="2" Classes="sm" Data="{StaticResource Icon.ExternalLink}" Foreground="{DynamicResource Brush.Text3}"/>
+              </Grid>
+            </Button>
+            <Button Classes="nav" Click="Audio_Click">
+              <Grid ColumnDefinitions="26,*,Auto">
+                <c:Icon Data="{StaticResource Icon.Piano}" HorizontalAlignment="Left"/>
+                <TextBlock Grid.Column="1" Text="{l:Str settings.nav.audio}" VerticalAlignment="Center"/>
+                <c:Icon Grid.Column="2" Classes="sm" Data="{StaticResource Icon.ExternalLink}" Foreground="{DynamicResource Brush.Text3}"/>
+              </Grid>
+            </Button>
+          </StackPanel>
+          <Button Classes="nav" Margin="0,16,0,0" Classes.on="{Binding IsAboutPage}" Command="{Binding ShowPageCommand}" CommandParameter="about">
+            <Grid ColumnDefinitions="26,*">
+              <c:Icon Data="{StaticResource Icon.Info}" HorizontalAlignment="Left"/>
+              <TextBlock Grid.Column="1" Text="{l:Str settings.nav.about}" VerticalAlignment="Center"/>
+            </Grid>
+          </Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+      <Panel Margin="40,32,40,32" MaxWidth="760" HorizontalAlignment="Left">
+
+        <!-- ============================================================ Esențiale -->
+        <StackPanel IsVisible="{Binding IsEssentials}">
+          <TextBlock Classes="title" Text="{l:Str settings.nav.essentials}"/>
+          <TextBlock Classes="body" Text="{l:Str settings.essentials.sub}" Margin="0,4,0,24" Foreground="{DynamicResource Brush.Text2}"/>
+
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+            <TextBlock Classes="heading2" Text="{l:Str settings.style}" Margin="0"/>
+            <TextBlock Grid.Column="1" Classes="small" Text="{l:Str settings.styleHelp}" Margin="12,0,0,0" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text3}"/>
+            <Button Grid.Column="2" Height="28" Padding="8,0" FontSize="12" Command="{Binding CustomiseCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Classes="sm" Data="{StaticResource Icon.Copy}"/>
+                <TextBlock Text="{l:Str settings.customise}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Styles}" Margin="0,0,0,8">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel ItemWidth="150" ItemHeight="118"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:StyleChoice">
+                <StackPanel Spacing="6" Margin="0,0,10,0">
+                  <Button Classes="style" Classes.on="{Binding IsSelected}" Width="140" Height="80"
+                          Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).SelectStyleCommand}" CommandParameter="{Binding}">
+                    <Viewbox Stretch="UniformToFill">
+                      <v:SlideView DataContext="{Binding Sample}"/>
+                    </Viewbox>
+                  </Button>
+                  <TextBlock Classes="small" Text="{Binding Label}" Classes.small-strong="{Binding IsSelected}"/>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding HasCustom}" Margin="0,0,0,8">
+            <TextBlock Classes="heading2" Text="{l:Str settings.mine}"/>
+            <ItemsControl ItemsSource="{Binding Custom}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemWidth="150" ItemHeight="118"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StyleChoice">
+                  <StackPanel Spacing="6" Margin="0,0,10,0">
+                    <Button Classes="style" Classes.on="{Binding IsSelected}" Width="140" Height="80"
+                            Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).SelectStyleCommand}" CommandParameter="{Binding}">
+                      <Viewbox Stretch="UniformToFill">
+                        <v:SlideView DataContext="{Binding Sample}"/>
+                      </Viewbox>
+                    </Button>
+                    <TextBlock Classes="small" Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <TextBlock Classes="heading2" Text="{l:Str settings.textSize}"/>
+          <Border Classes="group">
+            <StackPanel>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.textSize.mode}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.textSize.help}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !PerSlide}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.textSize.slideHelp}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding PerSlide}"/>
+                </StackPanel>
+                <Border Grid.Column="1" Classes="segmented">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Content="{l:Str settings.textSize.hymn}" Classes.on="{Binding !PerSlide}" Command="{Binding SetPerSlideCommand}" CommandParameter="hymn"/>
+                    <Button Content="{l:Str settings.textSize.slide}" Classes.on="{Binding PerSlide}" Command="{Binding SetPerSlideCommand}" CommandParameter="slide"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.textSize.ceiling}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.ceilingOff}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !CeilingOn}"/>
+                </StackPanel>
+                <NumericUpDown Grid.Column="1" Value="{Binding Ceiling}" Minimum="24" Maximum="400" Increment="4" FormatString="0"
+                               Width="120" Margin="0,0,12,0" VerticalAlignment="Center" IsEnabled="{Binding CeilingOn}"/>
+                <ToggleButton Theme="{StaticResource Switch}" Grid.Column="2" IsChecked="{Binding CeilingOn}" VerticalAlignment="Center"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Classes="heading2" Text="{l:Str settings.display}"/>
+          <Border Classes="group">
+            <StackPanel>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.projector}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.projectorHelp}" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Projectors}" SelectedItem="{Binding Projector}" VerticalAlignment="Center">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProjectorChoice">
+                      <TextBlock Text="{Binding Label}"/>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.aspect}"/>
+                </StackPanel>
+                <Border Grid.Column="1" Classes="segmented">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Content="{l:Str settings.auto}" Classes.on="{Binding IsAutoAspect}" Command="{Binding SetAspectCommand}" CommandParameter="auto"/>
+                    <Button Content="16:9" Classes.on="{Binding Is169}" Command="{Binding SetAspectCommand}" CommandParameter="16:9"/>
+                    <Button Content="4:3" Classes.on="{Binding Is43}" Command="{Binding SetAspectCommand}" CommandParameter="4:3"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Classes="heading2" Text="{l:Str settings.remoteSection}"/>
+          <Border Classes="group">
+            <StackPanel>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:Str settings.remoteSize}" VerticalAlignment="Center"/>
+                <Border Grid.Column="1" Classes="segmented">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Content="{l:Str settings.size.normal}" Classes.on="{Binding IsNormalRemote}" Command="{Binding SetRemoteSizeCommand}" CommandParameter="normal"/>
+                    <Button Content="{l:Str settings.size.compact}" Classes.on="{Binding IsCompactRemote}" Command="{Binding SetRemoteSizeCommand}" CommandParameter="compact"/>
+                    <Button Content="{l:Str settings.size.bar}" Classes.on="{Binding IsBarRemote}" Command="{Binding SetRemoteSizeCommand}" CommandParameter="bar"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.remoteCard}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remoteCardHelp}" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <ToggleButton Theme="{StaticResource Switch}" Grid.Column="1" IsChecked="{Binding ShowCard}" VerticalAlignment="Center"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Classes="heading2" Text="{l:Str settings.langUpdates}"/>
+          <Border Classes="group">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{l:Str settings.language}"/>
+                <TextBlock Classes="small" Text="{l:Str settings.languageRestart}" Foreground="{DynamicResource Brush.WarnText}" IsVisible="{Binding LanguageChanged}"/>
+              </StackPanel>
+              <Border Grid.Column="1" Classes="segmented">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <Button Content="{l:Str settings.lang.ro}" Classes.on="{Binding IsRomanian}" Command="{Binding SetLanguageCommand}" CommandParameter="ro"/>
+                  <Button Content="{l:Str settings.lang.en}" Classes.on="{Binding IsEnglish}" Command="{Binding SetLanguageCommand}" CommandParameter="en"/>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Border>
+        </StackPanel>
+
+        <!-- ============================================================ Coadă -->
+        <StackPanel IsVisible="{Binding IsQueuePage}">
+          <TextBlock Classes="title" Text="{l:Str settings.nav.queue}"/>
+          <TextBlock Classes="body" Text="{l:Str settings.queue.sub}" Margin="0,4,0,24" Foreground="{DynamicResource Brush.Text2}"/>
+          <Border Classes="group">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{l:Str queue.auto}"/>
+                <TextBlock Classes="small" Text="{l:Str queue.autoHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+              <ToggleButton Theme="{StaticResource Switch}" Grid.Column="1" IsChecked="{Binding AutoContinue}" VerticalAlignment="Center"/>
+            </Grid>
+          </Border>
+        </StackPanel>
+
+        <!-- ============================================================ Despre -->
+        <StackPanel IsVisible="{Binding IsAboutPage}">
+          <TextBlock Classes="title" Text="{l:Str settings.nav.about}"/>
+          <TextBlock Classes="body" Text="{l:Str settings.about.sub}" Margin="0,4,0,24" Foreground="{DynamicResource Brush.Text2}"/>
+          <Border Classes="group">
+            <Grid Classes="setting" ColumnDefinitions="Auto,*">
+              <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource Brush.Accent}" Margin="0,0,14,0">
+                <c:Icon Data="{StaticResource Icon.Music}" Width="20" Height="20" Foreground="{DynamicResource Brush.OnAccent}"/>
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Classes="body-strong" Text="SDAHymns"/>
+                <TextBlock Classes="small" Text="{Binding VersionText}" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Panel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

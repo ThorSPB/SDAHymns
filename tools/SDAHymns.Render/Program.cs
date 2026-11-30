@@ -274,24 +274,45 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         Settle();
     }
 
+    /// <summary>The main window (design repo exports/main-*.png): the library, search, a preview, live, settings.</summary>
     public int Windows()
     {
-        var presentation = Presentation();
-        var main = new MainWindow(provider.GetRequiredService<IHotKeyManager>()) { DataContext = presentation };
-        main.SetServiceProvider(provider);
-        main.Show();
-        presentation.SelectedCategory = options.Category;
-        presentation.HymnNumber = options.Number;
-        Wait(presentation.LoadHymnAsync());
-        var ok = Capture(main, "main-window");
+        Presentation();
+        var shell = provider.GetRequiredService<AppShellViewModel>();
+        shell.SearchDelay = TimeSpan.Zero;
+        var window = new AppWindow { DataContext = shell, Width = 1280, Height = 800 };
+        window.SetServiceProvider(provider);
+        window.Show();
+        WaitFor(() => shell.Hymns.Count > 0);
+        var ok = Capture(window, "main-01-library");
 
-        presentation.NextVerseCommand.Execute(null);
-        ok &= Capture(main, "main-window-stanza1");
+        var row = shell.Hymns.First(h => h.Number == options.Number);
+        Wait(shell.SelectCommand.ExecuteAsync(row));
+        ok &= Capture(window, "main-02-preview");
 
-        var remote = new RemoteWidget { DataContext = provider.GetRequiredService<RemoteWidgetViewModel>() };
-        remote.SetServiceProvider(provider);
-        remote.Show();
-        ok &= Capture(remote, "remote-widget");
+        Wait(shell.ShowOnScreenCommand.ExecuteAsync(null));
+        shell.Live.NextVerse();
+        Settle();
+        ok &= Capture(window, "main-03-live");
+
+        shell.Query = "brațul";
+        WaitFor(() => shell.Results.Count > 0);
+        var hit = shell.Results.OfType<ResultRow>().First(r => r.IsLyrics);
+        Wait(shell.SelectResultCommand.ExecuteAsync(hit));
+        ok &= Capture(window, "main-04-search-preview");
+        Console.WriteLine($"search: {shell.ResultCountText}; staged {shell.StageHymn?.Number} at {shell.StageSlideName}");
+
+        shell.Query = "";
+        shell.Queue.Add(shell.StageHymn!);
+        shell.ShowQueueViewCommand.Execute(null);
+        ok &= Capture(window, "main-05-queue");
+
+        shell.ShowSettingsCommand.Execute(null);
+        var settings = provider.GetRequiredService<SettingsViewModel>();
+        WaitFor(() => settings.Styles.Count > 0);
+        ok &= Capture(window, "main-06-settings");
+        settings.Advanced = true;
+        ok &= Capture(window, "main-07-settings-advanced");
         return ok ? 0 : 2;
     }
 

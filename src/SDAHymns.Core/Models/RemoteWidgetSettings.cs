@@ -47,4 +47,27 @@ public class RemoteWidgetSettings
 
     /// <summary>Continuă cu următorul imn: the end slide names the queue's next hymn and a press shows it (D7).</summary>
     public bool QueueAutoContinue { get; set; } = true;
+
+    // ------------------------------------------------------------------ app-wide preferences
+    // (the settings page's Esențiale; kept here so one JSON holds the user's UI choices)
+
+    /// <summary>The biggest size per slide instead of one size for the whole hymn (D6; default off).</summary>
+    public bool TextSizePerSlide { get; set; }
+
+    /// <summary>Never bigger than <see cref="TextCeiling"/> px (D6; off by default).</summary>
+    public bool TextCeilingOn { get; set; }
+
+    public int TextCeiling { get; set; } = 96;
+
+    /// <summary>The screen the display opens on (its bounds, "x,y,w,h"); null = the first screen that is not the primary one.</summary>
+    public string? ProjectorScreen { get; set; }
+
+    /// <summary>"auto" (from the projector's shape), "16:9" or "4:3".</summary>
+    public string AspectMode { get; set; } = "auto";
+
+    /// <summary>The UI language: "ro" (the default, D4) or "en".</summary>
+    public string Language { get; set; } = "ro";
+
+    /// <summary>Setări avansate: profiles, queue, shortcuts, audio (D8; off by default).</summary>
+    public bool AdvancedSettings { get; set; }
 }

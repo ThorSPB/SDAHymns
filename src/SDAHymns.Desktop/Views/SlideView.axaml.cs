@@ -32,7 +32,7 @@ public partial class SlideView : UserControl
     private const double TitleMaxSize = 120;
     private const double TitleMinOneLine = 72;
 
-    private MainWindowViewModel? _viewModel;
+    private ISlideSource? _viewModel;
     private double _safeWidth = 1720;
     private DisplayProfile? _profile;
     private FitResult _fit = new(56, false);
@@ -40,13 +40,15 @@ public partial class SlideView : UserControl
     public SlideView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) => Attach(DataContext as MainWindowViewModel);
+        DataContextChanged += (_, _) => Attach(DataContext as ISlideSource);
+        AttachedToVisualTree += (_, _) => TextSize.Changed += Refit;
+        DetachedFromVisualTree += (_, _) => TextSize.Changed -= Refit;
     }
 
     /// <summary>The font size the current hymn's lyrics are drawn at (for tests and the renderer).</summary>
     public double LyricsFontSize => _fit.FontSize;
 
-    private void Attach(MainWindowViewModel? viewModel)
+    private void Attach(ISlideSource? viewModel)
     {
         if (_viewModel is not null)
         {
@@ -74,25 +76,25 @@ public partial class SlideView : UserControl
     {
         switch (e.PropertyName)
         {
-            case nameof(MainWindowViewModel.ActiveProfile) when _viewModel?.ActiveProfile is { } profile:
+            case nameof(ISlideSource.ActiveProfile) when _viewModel?.ActiveProfile is { } profile:
                 ApplyProfile(profile);
                 break;
 
-            case nameof(MainWindowViewModel.Verses):
-            case nameof(MainWindowViewModel.CurrentHymn):
-            case nameof(MainWindowViewModel.HymnTitle):
-            case nameof(MainWindowViewModel.DisplayWidth):
-            case nameof(MainWindowViewModel.DisplayHeight):
+            case nameof(ISlideSource.Verses):
+            case nameof(ISlideSource.CurrentHymn):
+            case nameof(ISlideSource.HymnTitle):
+            case nameof(ISlideSource.DisplayWidth):
+            case nameof(ISlideSource.DisplayHeight):
                 Refit();
                 break;
 
-            case nameof(MainWindowViewModel.EndSlideText):
-            case nameof(MainWindowViewModel.CurrentScreen):
-            case nameof(MainWindowViewModel.CurrentVerseLabel):
-            case nameof(MainWindowViewModel.CurrentVerseContent):
-            case nameof(MainWindowViewModel.ShowVerseContent):
-            case nameof(MainWindowViewModel.IsOnEndingSlide):
-                if (_profile is { UniformSizePerHymn: false })
+            case nameof(ISlideSource.EndSlideText):
+            case nameof(ISlideSource.CurrentScreen):
+            case nameof(ISlideSource.CurrentVerseLabel):
+            case nameof(ISlideSource.CurrentVerseContent):
+            case nameof(ISlideSource.ShowVerseContent):
+            case nameof(ISlideSource.IsOnEndingSlide):
+                if (_profile is { } p && !TextSize.UniformFor(p))
                 {
                     Refit();
                 }
@@ -142,7 +144,7 @@ public partial class SlideView : UserControl
         else
         {
             // One size for the hymn, or - when the profile asks - for the screen on show.
-            var screens = profile.UniformSizePerHymn || _viewModel is null
+            var screens = TextSize.UniformFor(profile) || _viewModel is null
                 ? _viewModel?.Screens ?? []
                 : [_viewModel.CurrentScreen];
             _fit = LyricsFitter.FitScreens(
@@ -176,7 +178,7 @@ public partial class SlideView : UserControl
         return new(width, height,
             LineHeight: lineHeight,
             MinSize: profile.MinFontSize > 0 ? profile.MinFontSize : 40,
-            MaxSize: profile.MaxFontSize > 0 ? profile.MaxFontSize : Math.Floor(height / lineHeight));
+            MaxSize: TextSize.CeilingFor(profile) is > 0 and var ceiling ? ceiling : Math.Floor(height / lineHeight));
     }
 
     /// <summary>What sits above or before a slide's lyrics, and how it is placed.</summary>

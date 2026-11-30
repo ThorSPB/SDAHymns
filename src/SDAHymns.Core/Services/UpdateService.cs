@@ -10,6 +10,9 @@ public interface IUpdateService
     Task<UpdateInfo?> CheckForUpdatesAsync();
     Task<bool> DownloadUpdatesAsync(UpdateInfo updateInfo, IProgress<int>? progress = null);
     void ApplyUpdatesAndRestart(UpdateInfo updateInfo);
+
+    /// <summary>Installs a downloaded update when the app exits (after the service), without restarting it.</summary>
+    void ApplyOnExit(UpdateInfo updateInfo);
     bool IsUpdateAvailable { get; }
     string? LatestVersion { get; }
 }
@@ -81,6 +84,9 @@ public class UpdateService : IUpdateService
             return false;
         }
     }
+
+    public void ApplyOnExit(UpdateInfo updateInfo) =>
+        _updateManager.WaitExitThenApplyUpdates(updateInfo, silent: true, restart: false);
 
     public void ApplyUpdatesAndRestart(UpdateInfo updateInfo)
     {

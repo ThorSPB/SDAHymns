@@ -12,7 +12,14 @@ public interface IHymnDisplayService
 
     /// <summary>The hymn books in display order, with how many hymns each holds.</summary>
     Task<List<HymnBook>> GetBooksAsync();
+
+    /// <summary>A book's hymns in number order, with what a list row shows.</summary>
+    Task<List<HymnListItem>> GetHymnListAsync(string categorySlug);
 }
+
+/// <param name="Stanzas">Distinct numbered stanzas.</param>
+/// <param name="HasRefrain">At least one section is a refrain.</param>
+public sealed record HymnListItem(int Id, int Number, string Title, string CategorySlug, int Stanzas, bool HasRefrain, bool IsFavorite);
 
 /// <param name="Slug">"crestine", "tineret", …</param>
 /// <param name="HighestNumber">The largest hymn number in the book, for "1–920".</param>
@@ -49,6 +56,30 @@ public class HymnDisplayService : IHymnDisplayService
     {
         _context.AudioRecordings.Update(audioRecording);
         await _context.SaveChangesAsync();
+    }
+
+    public async Task<List<HymnListItem>> GetHymnListAsync(string categorySlug)
+    {
+        var hymns = await _context.Hymns
+            .Where(h => h.Category.Slug == categorySlug)
+            .OrderBy(h => h.Number)
+            .Select(h => new
+            {
+                h.Id,
+                h.Number,
+                h.Title,
+                h.IsFavorite,
+                Sections = h.Verses.Select(v => new { v.VerseNumber, v.Label, v.IsContinuation }).ToList(),
+            })
+            .ToListAsync();
+
+        static bool Refrain(string? label) => label is not null && label.StartsWith("Refren", StringComparison.OrdinalIgnoreCase);
+
+        return hymns.Select(h => new HymnListItem(
+            h.Id, h.Number, h.Title, categorySlug,
+            h.Sections.Where(s => s.VerseNumber > 0 && !Refrain(s.Label)).Select(s => s.VerseNumber).Distinct().Count(),
+            h.Sections.Any(s => Refrain(s.Label)),
+            h.IsFavorite)).ToList();
     }
 
     public async Task<List<HymnBook>> GetBooksAsync()

@@ -6,7 +6,7 @@ using Velopack;
 
 namespace SDAHymns.Desktop.ViewModels;
 
-public partial class MainWindowViewModel : ViewModelBase, IDisposable
+public partial class MainWindowViewModel : ViewModelBase, IDisposable, ISlideSource
 {
     private bool _disposed;
     private readonly IHymnDisplayService _hymnService;
@@ -1076,35 +1076,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// screen of lyrics, the end slide (when it has one). What a remote's strip draws and
     /// what <see cref="GoToSlide"/> jumps to.
     /// </summary>
-    public IReadOnlyList<SlideStop> Slides
-    {
-        get
-        {
-            var stops = new List<SlideStop>();
-            if (Verses.Count == 0)
-            {
-                return stops;
-            }
-
-            if (ShowsTitleSlide)
-            {
-                stops.Add(new SlideStop(SlideKind.Title, 0, []));
-            }
-
-            for (var start = 0; start < Verses.Count; start = NextScreenStart(start) ?? Verses.Count)
-            {
-                var end = NextScreenStart(start) ?? Verses.Count;
-                stops.Add(new SlideStop(SlideKind.Lyrics, start, Verses.GetRange(start, end - start)));
-            }
-
-            if (ShowsEndingSlide)
-            {
-                stops.Add(new SlideStop(SlideKind.End, Verses.Count, []));
-            }
-
-            return stops;
-        }
-    }
+    public IReadOnlyList<SlideStop> Slides => SlidePlan.Build(Verses, ActiveProfile);
 
     /// <summary>Where the show is, as an index into <see cref="Slides"/>.</summary>
     public int SlidePosition

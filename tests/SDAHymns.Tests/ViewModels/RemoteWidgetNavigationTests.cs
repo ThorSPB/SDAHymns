@@ -367,7 +367,7 @@ public class RemoteWidgetNavigationTests
         display.CurrentHymn!.Number.Should().Be(24);
         remote.Queue.Items.Select(i => i.Number).Should().Equal(471);
         remote.Queue.Items[0].State.Should().Be(QueueState.Next);
-        remote.HelperText.Should().Be("471 adăugat în coadă · 24 pe ecran în continuare");
+        remote.HelperText.Should().Be("471 e în coadă · 24 rămâne pe ecran");
         remote.Input.Should().BeEmpty();
         remote.QueueNextText.Should().Be("471 · Eu sunt un sol trimis");
     }

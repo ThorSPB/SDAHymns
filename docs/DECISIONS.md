@@ -133,3 +133,21 @@ Verification: `UserDatabaseTests`. An update with a corrected title, a corrected
 reshuffled ids keeps the favourite, the access count, the queue's hymn id and the remote's settings. An
 unchanged shipped file merges nothing.
 
+
+## D12 — The main window previews; only Afișează pe ecran projects; updates install when the app closes (2026-11-30)
+
+The main window is rebuilt on the design (SPEC §7): books, collections and RECENTE on the left, the book's
+hymns or sectioned search results in the middle, a stage on the right. Selecting a hymn (or Ctrl 1–5)
+previews it, on the slide a lyrics hit matched; the projector changes only on *Afișează pe ecran* / Enter,
+which puts the hymn up on the previewed slide. When the staged hymn is the live one the stage shows the
+live show, red-framed, and its controls drive it. `SlideView` renders an `ISlideSource`: the live show or a
+`SlidePreview`, so previews and thumbnails never touch the show; both walk `SlidePlan`'s stops.
+
+Settings come in two levels (D8): Esențiale (screen style, text size per hymn / per slide with an optional
+ceiling, projector screen and format, remote size and card, language) and, behind *Setări avansate*, the
+queue page and the existing profile editor, shortcuts and audio windows (not redrawn yet).
+
+Updates: before, the update banner lived only in the old main window, so remote-only users never updated.
+Now a new version downloads in the background, installs when the app exits (Velopack
+`WaitExitThenApplyUpdates`, silent, no restart) and the remote and the main window offer *Repornește* now.
+Nothing restarts the app during a service.
