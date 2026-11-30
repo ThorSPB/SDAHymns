@@ -52,8 +52,17 @@ public class SearchService : ISearchService
     /// </summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Task<HymnSearchEngine>>> Engines = new();
 
+    private Task<HymnSearchEngine>? _ownEngine;
+
     private Task<HymnSearchEngine> EngineAsync()
     {
+        // Shared per database file. A provider without one (the in-memory database tests
+        // use) gets an index of its own, built from what this context holds.
+        if (!_context.Database.IsRelational())
+        {
+            return _ownEngine ??= BuildEngineAsync();
+        }
+
         var key = _context.Database.GetConnectionString() ?? "default";
         return Engines.GetOrAdd(key, _ => new Lazy<Task<HymnSearchEngine>>(BuildEngineAsync)).Value;
     }
