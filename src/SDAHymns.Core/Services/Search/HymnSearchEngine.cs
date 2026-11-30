@@ -119,7 +119,8 @@ public sealed class HymnSearchEngine
             lyrics.OrderBy(l => l.Tier).ThenBy(l => !l.ExactForm).ThenBy(l => l.Number).Take(limitPerSection).ToList());
     }
 
-    private static (MatchTier, bool) Rank(LyricHit hit) => (hit.Tier, !hit.ExactForm);
+    /// <summary>Tier first, then exact form: lower is better.</summary>
+    private static int Rank(LyricHit hit) => (int)hit.Tier * 2 + (hit.ExactForm ? 0 : 1);
 
     private static TitleHit Hit(Indexed doc, MatchTier tier, bool exactForm) =>
         new(doc.Document.HymnId, doc.Document.Number, doc.Document.Title, doc.Document.CategorySlug, tier, exactForm);
