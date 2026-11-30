@@ -314,12 +314,7 @@ public partial class RemoteWidget : Window
             return;
         }
 
-        var mainWindow = new MainWindow(_services.GetRequiredService<IHotKeyManager>())
-        {
-            DataContext = _services.GetRequiredService<MainWindowViewModel>(),
-        };
-        mainWindow.SetServiceProvider(_services);
-        mainWindow.Show();
+        App.OpenAppWindow(_services);
     }
 
     private void OpenShortcuts()

@@ -332,6 +332,23 @@
         </Grid>
         <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
 
+        <!-- a downloaded update: installs on close, or now -->
+        <Border Margin="12,10,12,0" Padding="10,8" CornerRadius="8" Background="{DynamicResource Brush.AccentSoft}"
+                BorderBrush="{DynamicResource Brush.AccentBorder}" BorderThickness="1" IsVisible="{Binding Update.IsReady, FallbackValue=False}">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <c:Icon Data="{StaticResource Icon.Download}" Margin="0,0,8,0" VerticalAlignment="Top" Foreground="{DynamicResource Brush.AccentText}"/>
+            <StackPanel Grid.Column="1">
+              <TextBlock Classes="small-strong" Text="{Binding Update.Text, FallbackValue=''}"/>
+              <TextBlock Classes="small" Text="{l:Str update.help}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text2}"/>
+            </StackPanel>
+            <Button Grid.Column="2" Classes="primary" Height="28" Padding="10,0" FontSize="12" Margin="8,0,4,0" VerticalAlignment="Center"
+                    Content="{l:Str update.restart}" Command="{Binding Update.RestartNowCommand, FallbackValue={x:Null}}"/>
+            <Button Grid.Column="3" Classes="icon" VerticalAlignment="Center" Command="{Binding Update.LaterCommand, FallbackValue={x:Null}}">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.X}"/>
+            </Button>
+          </Grid>
+        </Border>
+
         <StackPanel Margin="12,11,12,12">
 
           <!-- the field: book chip, then a number or a search -->

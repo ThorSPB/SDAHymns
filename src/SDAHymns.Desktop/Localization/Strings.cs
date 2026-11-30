@@ -43,6 +43,16 @@ public static class Strings
 
     public static string RefrainLabel => Get(nameof(RefrainLabel));
 
+    /// <summary>
+    /// A count with its noun, Romanian style: "1 imn", "12 imnuri", "920 de imnuri" (from 20 on,
+    /// and on round hundreds, Romanian puts "de" before the noun). Keys: <c>{key}.one|few|many</c>.
+    /// </summary>
+    public static string Count(string key, int n)
+    {
+        var form = n == 1 ? "one" : n > 0 && (n % 100 == 0 || n % 100 >= 20) ? "many" : "few";
+        return Format($"{key}.{form}", ("n", n));
+    }
+
     /// <summary>"5 strofe", "1 strofă".</summary>
     public static string Stanzas(int count) =>
         count == 1 ? Get("hymn.stanza1") : Format("hymn.stanzas", ("n", count));

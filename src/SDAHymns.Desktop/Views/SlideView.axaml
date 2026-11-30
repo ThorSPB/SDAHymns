@@ -5,7 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1920" d:DesignHeight="1080"
              x:Class="SDAHymns.Desktop.Views.SlideView"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:ISlideSource">
 
     <!-- One slide, drawn on a fixed canvas (1920x1080, or 1440x1080 for 4:3) that the
          host scales to fit. The projector and the main window's preview both use this,

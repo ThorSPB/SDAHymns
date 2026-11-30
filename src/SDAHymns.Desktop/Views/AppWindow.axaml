@@ -1,0 +1,566 @@
+<!--
+  The main window (design repo SPEC §7, boards exports/main-*.png): the library, a preview stage that never
+  touches the projector, the live controls in the title bar, and the settings.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SDAHymns.Desktop.ViewModels"
+        xmlns:v="using:SDAHymns.Desktop.Views"
+        xmlns:c="using:SDAHymns.Desktop.Controls"
+        xmlns:l="using:SDAHymns.Desktop.Localization"
+        x:Class="SDAHymns.Desktop.Views.AppWindow"
+        x:DataType="vm:AppShellViewModel"
+        Title="SDAHymns"
+        Width="1280" Height="800" MinWidth="1024" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="44"
+        Background="{DynamicResource Brush.Canvas}"
+        Classes="ds">
+
+  <Window.Styles>
+    <!-- title bar tabs -->
+    <Style Selector="Button.tab">
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.tab.on">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    </Style>
+
+    <!-- segmented control -->
+    <Style Selector="Border.segmented">
+      <Setter Property="Background" Value="{DynamicResource Brush.Panel}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="3"/>
+    </Style>
+    <Style Selector="Border.segmented Button">
+      <Setter Property="Height" Value="26"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Border.segmented Button.on">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    </Style>
+
+    <!-- sidebar items -->
+    <Style Selector="Button.nav">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Button.nav.on">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LetterSpacing" Value="0.66"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+      <Setter Property="Margin" Value="10,18,10,6"/>
+    </Style>
+
+    <!-- list rows: the ListBox selects, the row draws its own state -->
+    <Style Selector="ListBox.rows">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="8,4"/>
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Margin" Value="0,0,0,2"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="MinHeight" Value="0"/>
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected TextBlock.num">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected TextBlock.rowtitle">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <!-- thumbnails -->
+    <Style Selector="Button.thumb">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.thumb.current">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="Button.thumb.live">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Live}"/>
+    </Style>
+    <Style Selector="Button.thumb:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+    </Style>
+
+    <Style Selector="Border#StageFrame.live">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Live}"/>
+    </Style>
+    <Style Selector="Border.live TextBlock.heading">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.LiveText}"/>
+    </Style>
+
+    <Style Selector="TextBox.search">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="MinHeight" Value="36"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="34,0,8,0"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="TextBox.search:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="TextBox.search:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+    </Style>
+    <Style Selector="TextBox.search /template/ TextBlock#PART_Watermark">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="44,*">
+
+    <!-- ================================================================ title bar -->
+    <Border Name="TitleBar" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,140" Margin="14,0,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" IsHitTestVisible="False">
+          <Border Width="20" Height="20" CornerRadius="6" Background="{DynamicResource Brush.Accent}">
+            <c:Icon Data="{StaticResource Icon.Music}" Width="12" Height="12" StrokeWidth="1.75" Foreground="{DynamicResource Brush.OnAccent}"/>
+          </Border>
+          <TextBlock Classes="body-strong" Text="SDAHymns" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="24,0,0,0" VerticalAlignment="Center">
+          <Button Classes="tab" Classes.on="{Binding IsLibrary}" Command="{Binding ShowLibraryCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Data="{StaticResource Icon.Library}"/>
+              <TextBlock Text="{l:Str app.tab.library}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="tab" Classes.on="{Binding IsSettings}" Command="{Binding ShowSettingsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Data="{StaticResource Icon.Settings}"/>
+              <TextBlock Text="{l:Str app.tab.settings}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- the live cluster -->
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsLive}">
+            <Border Width="58" Height="34" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Brush.Live}" ClipToBounds="True">
+              <Viewbox Stretch="Uniform">
+                <v:SlideView DataContext="{Binding Live}"/>
+              </Viewbox>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Classes="micro" Text="{Binding LiveStatus}" Foreground="{DynamicResource Brush.LiveText}"/>
+              <TextBlock Classes="small-strong" Text="{Binding LiveLine}" MaxWidth="200" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Border Width="1" Height="24" Margin="4,0" Background="{DynamicResource Brush.Border}"/>
+            <Button Classes="secondary" Height="32" Padding="10,0" Classes.warn="{Binding IsBlanked}" Command="{Binding ToggleBlankCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Panel>
+                  <c:Icon Data="{StaticResource Icon.MonitorOff}" IsVisible="{Binding !IsBlanked}"/>
+                  <c:Icon Data="{StaticResource Icon.Monitor}" IsVisible="{Binding IsBlanked}"/>
+                </Panel>
+                <TextBlock Classes="small-strong" Text="{l:Str app.blank}" VerticalAlignment="Center" IsVisible="{Binding !IsBlanked}"/>
+                <TextBlock Classes="small-strong" Text="{l:Str app.unblank}" VerticalAlignment="Center" IsVisible="{Binding IsBlanked}"/>
+                <Border Classes="kbd"><TextBlock Text="B"/></Border>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <Border Classes="segmented">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <Button Content="16:9" Classes.on="{Binding !IsFourByThree}" Command="{Binding SetAspectCommand}" CommandParameter="16:9"/>
+              <Button Content="4:3" Classes.on="{Binding IsFourByThree}" Command="{Binding SetAspectCommand}" CommandParameter="4:3"/>
+            </StackPanel>
+          </Border>
+          <Button Classes="secondary" Height="32" Padding="10,0" Command="{Binding ToggleDisplayCommand}" IsVisible="{Binding IsLive}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Data="{StaticResource Icon.MonitorX}"/>
+              <TextBlock Classes="small-strong" Text="{l:Str remote.closeDisplay}" VerticalAlignment="Center"/>
+              <Border Classes="kbd"><TextBlock Text="Esc"/></Border>
+            </StackPanel>
+          </Button>
+          <Button Classes="primary" Height="32" Padding="10,0" Command="{Binding ToggleDisplayCommand}" IsVisible="{Binding !IsLive}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Data="{StaticResource Icon.MonitorUp}"/>
+              <TextBlock Classes="small-strong" Text="{l:Str app.openDisplay}" VerticalAlignment="Center"/>
+              <Border Classes="kbd on-accent"><TextBlock Text="F5"/></Border>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ================================================================ library -->
+    <Grid Grid.Row="1" ColumnDefinitions="232,368,*" IsVisible="{Binding IsLibrary}">
+
+      <!-- sidebar -->
+      <Border Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="8,0,8,12">
+            <TextBlock Classes="section" Text="{l:Str app.side.books}"/>
+            <ItemsControl ItemsSource="{Binding Books}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BookItem">
+                  <Button Classes="nav" Classes.on="{Binding IsCurrent}"
+                          Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).SelectBookCommand}" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                      <Ellipse Grid.Column="1" Width="7" Height="7" Margin="0,0,10,0" Fill="{Binding Slug, Converter={x:Static c:BookTone.Dot}}"/>
+                      <TextBlock Grid.Column="2" Classes="small" Text="{Binding Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Classes="section" Text="{l:Str app.side.collections}"/>
+            <Button Classes="nav" Classes.on="{Binding IsFavoritesView}" Command="{Binding ShowFavoritesCommand}">
+              <Grid ColumnDefinitions="26,*,Auto">
+                <c:Icon Data="{StaticResource Icon.Star}" HorizontalAlignment="Left"/>
+                <TextBlock Grid.Column="1" Text="{l:Str app.side.favourites}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Classes="small" Text="{Binding FavoriteCount}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+              </Grid>
+            </Button>
+            <Button Classes="nav" Classes.on="{Binding IsHistoryView}" Command="{Binding ShowHistoryCommand}">
+              <Grid ColumnDefinitions="26,*">
+                <c:Icon Data="{StaticResource Icon.History}" HorizontalAlignment="Left"/>
+                <TextBlock Grid.Column="1" Text="{l:Str app.side.history}" VerticalAlignment="Center"/>
+              </Grid>
+            </Button>
+            <Button Classes="nav" Classes.on="{Binding IsQueueView}" Command="{Binding ShowQueueViewCommand}" IsVisible="{Binding Queue.HasItems}">
+              <Grid ColumnDefinitions="26,*,Auto">
+                <c:Icon Data="{StaticResource Icon.ListMusic}" HorizontalAlignment="Left"/>
+                <TextBlock Grid.Column="1" Text="{l:Str app.side.queue}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Classes="small" Text="{Binding Queue.Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+              </Grid>
+            </Button>
+
+            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasRecent}">
+              <TextBlock Classes="section" Text="{l:Str app.side.recent}"/>
+              <TextBlock Grid.Column="1" Classes="small" Text="Ctrl 1–5" Margin="0,18,10,6" Foreground="{DynamicResource Brush.Text3}"/>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Recent}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HymnRow">
+                  <Button Classes="nav" Height="30" Classes.on="{Binding IsSelected}"
+                          Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="10,36,*,Auto">
+                      <Ellipse Width="6" Height="6" HorizontalAlignment="Left" Fill="{DynamicResource Brush.Live}" IsVisible="{Binding IsLive}"/>
+                      <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding Number}" VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="2" Classes="small" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Grid.Column="3" Classes="small" Text="{Binding Meta}" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- the list -->
+      <Border Grid.Column="1" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0">
+        <DockPanel>
+          <Panel DockPanel.Dock="Top" Margin="16,16,16,0">
+            <TextBox Name="Search" Classes="search" Text="{Binding Query}" Watermark="{l:Str app.search.placeholder}"/>
+            <c:Icon Data="{StaticResource Icon.Search}" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
+            <Border Classes="kbd" HorizontalAlignment="Right" Margin="0,0,8,0" IsVisible="{Binding !IsSearching}"><TextBlock Text="Ctrl F"/></Border>
+            <Button Classes="icon" HorizontalAlignment="Right" Margin="0,0,4,0" IsVisible="{Binding IsSearching}" Click="ClearSearch_Click">
+              <c:Icon Data="{StaticResource Icon.X}"/>
+            </Button>
+          </Panel>
+          <Border DockPanel.Dock="Top" Height="44" Margin="0,8,0,0" Padding="18,0,16,0" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,0,1">
+            <Panel>
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding !IsSearching}">
+                <TextBlock Classes="body-strong" Text="{Binding ListTitle}"/>
+                <TextBlock Classes="small" Text="{Binding ListCount}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+              <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsSearching}">
+                <TextBlock Classes="body-strong" Text="{Binding ResultCountText}" VerticalAlignment="Center"/>
+                <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Content="{l:Str app.filter.all}" Classes.on="{Binding IsAllFilter}" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:ResultFilter.All}"/>
+                    <Button Content="{l:Str app.filter.titles}" Classes.on="{Binding IsTitlesFilter}" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:ResultFilter.Titles}"/>
+                    <Button Content="{l:Str app.filter.lyrics}" Classes.on="{Binding IsLyricsFilter}" Command="{Binding SetFilterCommand}" CommandParameter="{x:Static vm:ResultFilter.Lyrics}"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </Panel>
+          </Border>
+
+          <Panel>
+            <!-- a book, the favourites, the history -->
+            <ListBox Name="HymnList" Classes="rows" ItemsSource="{Binding Hymns}" SelectionChanged="HymnList_SelectionChanged">
+              <ListBox.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="!IsSearching"/>
+                  <Binding Path="!IsQueueView"/>
+                </MultiBinding>
+              </ListBox.IsVisible>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:HymnRow">
+                  <Grid Height="44" ColumnDefinitions="46,*,Auto,Auto,Auto" Margin="10,0">
+                    <Border Width="3" Margin="-10,8,0,8" HorizontalAlignment="Left" CornerRadius="2" Background="{DynamicResource Brush.Live}" IsVisible="{Binding IsLive}"/>
+                    <TextBlock Classes="num" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+                    <TextBlock Grid.Column="1" Classes="rowtitle" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Border Grid.Column="2" Classes="chip live" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsLive}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Live}"/>
+                        <TextBlock Text="{l:Str status.live}"/>
+                      </StackPanel>
+                    </Border>
+                    <c:Icon Grid.Column="3" Classes="sm" Margin="8,0,0,0" Data="{StaticResource Icon.Star}" Foreground="{DynamicResource Brush.Warn}" IsVisible="{Binding IsFavorite}"/>
+                    <TextBlock Grid.Column="4" Classes="small" Text="{Binding Meta}" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- search: titles, then lyrics -->
+            <ListBox Name="ResultList" Classes="rows" ItemsSource="{Binding Results}" SelectionChanged="ResultList_SelectionChanged" IsVisible="{Binding IsSearching}">
+              <ListBox.DataTemplates>
+                <DataTemplate DataType="vm:ResultHeader">
+                  <StackPanel Orientation="Horizontal" Spacing="6" Height="26" Margin="10,6,0,0" IsHitTestVisible="False">
+                    <TextBlock Classes="label" Text="{Binding Label}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Classes="small" Text="{Binding Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                  </StackPanel>
+                </DataTemplate>
+                <DataTemplate DataType="vm:ResultRow">
+                  <Grid Height="{Binding IsLyrics, Converter={x:Static c:RowHeight.Instance}}" Margin="10,0" ColumnDefinitions="46,*" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
+                    <TextBlock Classes="num" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+                    <c:HighlightedText Grid.Column="1" Classes="rowtitle" Parts="{Binding TitleParts}" FontSize="14" LineHeight="20" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" MatchBrush="{DynamicResource Brush.AccentText}"/>
+                    <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="Auto,*" Margin="0,2,0,0" IsVisible="{Binding IsLyrics}">
+                      <TextBlock Classes="small" Text="{Binding Caption}" Margin="0,0,6,0" Foreground="{DynamicResource Brush.Text3}"/>
+                      <c:HighlightedText Grid.Column="1" Classes="small" Parts="{Binding LineParts}" TextTrimming="CharacterEllipsis"
+                                         Foreground="{DynamicResource Brush.Text2}" MatchBrush="{DynamicResource Brush.AccentText}" BoldMatches="True"/>
+                    </Grid>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.DataTemplates>
+            </ListBox>
+
+            <!-- the queue -->
+            <ScrollViewer IsVisible="{Binding IsQueueView}" Padding="8,4">
+              <ItemsControl ItemsSource="{Binding Queue.Items}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:QueueItem">
+                    <Grid Height="44" ColumnDefinitions="26,46,*,Auto" Background="Transparent" Margin="6,0">
+                      <c:Icon Classes="sm" Data="{StaticResource Icon.GripVertical}" Foreground="{DynamicResource Brush.Text3}"/>
+                      <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Border Classes="chip live" IsVisible="{Binding IsNow}">
+                          <TextBlock Text="{l:Str queue.now}"/>
+                        </Border>
+                        <Border Classes="tag" IsVisible="{Binding IsNext}"><TextBlock Text="{l:Str queue.nextTag}"/></Border>
+                        <c:Icon Classes="sm" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsSung}"/>
+                        <Button Classes="primary" Width="28" Height="28" ToolTip.Tip="{l:Str queue.playNow}"
+                                Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).ShowQueuedCommand}" CommandParameter="{Binding}">
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Panel>
+        </DockPanel>
+      </Border>
+
+      <!-- ============================================================== the stage -->
+      <DockPanel Grid.Column="2" Margin="16">
+
+        <!-- a downloaded update -->
+        <Panel DockPanel.Dock="Top">
+        <!-- a downloaded update: installs on close, or now -->
+        <Border Margin="0,0,0,12" Padding="10,8" CornerRadius="8" Background="{DynamicResource Brush.AccentSoft}"
+                BorderBrush="{DynamicResource Brush.AccentBorder}" BorderThickness="1" IsVisible="{Binding Update.IsReady, FallbackValue=False}">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <c:Icon Data="{StaticResource Icon.Download}" Margin="0,0,8,0" VerticalAlignment="Top" Foreground="{DynamicResource Brush.AccentText}"/>
+            <StackPanel Grid.Column="1">
+              <TextBlock Classes="small-strong" Text="{Binding Update.Text, FallbackValue=''}"/>
+              <TextBlock Classes="small" Text="{l:Str update.help}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text2}"/>
+            </StackPanel>
+            <Button Grid.Column="2" Classes="primary" Height="28" Padding="10,0" FontSize="12" Margin="8,0,4,0" VerticalAlignment="Center"
+                    Content="{l:Str update.restart}" Command="{Binding Update.RestartNowCommand, FallbackValue={x:Null}}"/>
+            <Button Grid.Column="3" Classes="icon" VerticalAlignment="Center" Command="{Binding Update.LaterCommand, FallbackValue={x:Null}}">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.X}"/>
+            </Button>
+          </Grid>
+        </Border>
+        </Panel>
+
+        <!-- nothing staged -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,120,0,0" HorizontalAlignment="Center" Spacing="8" IsVisible="{Binding !HasPreview}">
+          <c:Icon Width="24" Height="24" Data="{StaticResource Icon.Eye}" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+          <TextBlock Classes="body-strong" Text="{l:Str app.stage.empty}" HorizontalAlignment="Center"/>
+          <TextBlock Classes="small" Text="{l:Str app.stage.emptyHint}" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+        </StackPanel>
+
+        <!-- the queue bar -->
+        <Border DockPanel.Dock="Bottom" Classes="card" Height="52" Padding="14,0,8,0" Margin="0,12,0,0" IsVisible="{Binding Queue.HasItems}">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+            <c:Icon Data="{StaticResource Icon.ListMusic}" Margin="0,0,10,0" Foreground="{DynamicResource Brush.Text2}"/>
+            <TextBlock Grid.Column="1" Classes="label" Text="{l:Str remote.card.next}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Brush.Text3}"/>
+            <TextBlock Grid.Column="2" Classes="body-strong" Text="{Binding QueueNextText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            <Border Grid.Column="3" Classes="tag count" Margin="8,0">
+              <TextBlock Text="{Binding Queue.Count}"/>
+            </Border>
+            <Button Grid.Column="4" Classes="secondary" Height="36" Padding="12,0" Command="{Binding StartNextQueuedCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Data="{StaticResource Icon.Play}"/>
+                <TextBlock Text="{l:Str app.queue.startNext}" VerticalAlignment="Center"/>
+                <Border Classes="kbd"><TextBlock Text="N"/></Border>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+
+        <!-- header -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Height="52" IsVisible="{Binding HasPreview}">
+          <Border Width="48" Height="48" CornerRadius="8" Background="{DynamicResource Brush.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                  Classes.live="{Binding StageIsLive}">
+            <TextBlock Classes="heading" Text="{Binding StageHymn.Number, FallbackValue=''}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0,8,0" VerticalAlignment="Center">
+            <TextBlock Classes="heading" Text="{Binding StageHymn.Title, FallbackValue=''}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Classes="small" Text="{Binding StageMeta}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text3}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="icon" Width="36" Height="36" Command="{Binding ToggleFavoriteCommand}" ToolTip.Tip="{l:Str keys.fav}">
+              <Panel>
+                <c:Icon Data="{StaticResource Icon.Star}" IsVisible="{Binding !StageIsFavorite}"/>
+                <c:Icon Data="{StaticResource Icon.Star}" Foreground="{DynamicResource Brush.Warn}" IsVisible="{Binding StageIsFavorite}"/>
+              </Panel>
+            </Button>
+            <Button Classes="secondary" Height="36" Padding="12,0" Command="{Binding AddToQueueCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Data="{StaticResource Icon.Plus}"/>
+                <TextBlock Text="{l:Str app.stage.queue}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Border Classes="chip live" VerticalAlignment="Center" IsVisible="{Binding StageIsLive}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Live}"/>
+                <TextBlock Text="{l:Str status.onDisplay}"/>
+              </StackPanel>
+            </Border>
+            <Button Classes="primary" Height="36" Padding="12,0" Command="{Binding ShowOnScreenCommand}" IsVisible="{Binding !StageIsLive}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Data="{StaticResource Icon.MonitorUp}"/>
+                <TextBlock Text="{l:Str app.stage.show}" VerticalAlignment="Center"/>
+                <Border Classes="kbd on-accent"><TextBlock Text="Enter"/></Border>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- slide strip -->
+        <ScrollViewer DockPanel.Dock="Bottom" Height="132" Margin="0,12,0,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                      IsVisible="{Binding HasPreview}">
+          <ItemsControl ItemsSource="{Binding Thumbnails}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="10"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:Thumbnail">
+                <StackPanel Spacing="4">
+                  <Button Classes="thumb" Width="164" Height="96" Classes.current="{Binding IsCurrent}" Classes.live="{Binding IsLive}"
+                          Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).GoToThumbnailCommand}" CommandParameter="{Binding}">
+                    <Viewbox Stretch="Uniform">
+                      <v:SlideView DataContext="{Binding Slide}"/>
+                    </Viewbox>
+                  </Button>
+                  <TextBlock Classes="small" Text="{Binding Label}" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- controls -->
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0" IsVisible="{Binding HasPreview}">
+          <Button Classes="secondary" Height="36" Padding="12,0" Command="{Binding StagePreviousCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Data="{StaticResource Icon.ChevronLeft}"/>
+              <TextBlock Text="{l:Str app.stage.prev}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Classes="body-strong" Text="{Binding StageSlideName}"/>
+            <TextBlock Classes="small" Text="{Binding StageCounter}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+          </StackPanel>
+          <Button Grid.Column="2" Classes="secondary" Height="36" Padding="12,0" Command="{Binding StageNextCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{l:Str app.stage.next}" VerticalAlignment="Center"/>
+              <c:Icon Data="{StaticResource Icon.ChevronRight}"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- the preview: the real slide, red-framed when it is the one on screen -->
+        <Border Margin="0,12,0,0" CornerRadius="10" BorderThickness="2" ClipToBounds="True" Background="Black"
+                BorderBrush="{DynamicResource Brush.Border}" Classes.live="{Binding StageIsLive}" IsVisible="{Binding HasPreview}"
+                Name="StageFrame">
+          <Panel>
+            <Viewbox Stretch="Uniform">
+              <v:SlideView DataContext="{Binding StageSource}"/>
+            </Viewbox>
+            <Border Classes="chip" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Top" Classes.live="{Binding StageIsLive}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Live}" IsVisible="{Binding StageIsLive}"/>
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.AccentText}" IsVisible="{Binding !StageIsLive}"/>
+                <TextBlock Text="{l:Str status.live}" IsVisible="{Binding StageIsLive}"/>
+                <TextBlock Text="{l:Str status.preview}" IsVisible="{Binding !StageIsLive}"/>
+              </StackPanel>
+            </Border>
+          </Panel>
+        </Border>
+      </DockPanel>
+    </Grid>
+
+    <!-- ================================================================ settings -->
+    <ContentControl Grid.Row="1" Name="SettingsHost" IsVisible="{Binding IsSettings}"/>
+  </Grid>
+</Window>

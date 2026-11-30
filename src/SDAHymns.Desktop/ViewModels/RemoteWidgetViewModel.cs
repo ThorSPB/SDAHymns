@@ -60,8 +60,10 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         ISettingsService settings,
         MainWindowViewModel presentation,
         ShowQueue queue,
-        IDisplayHost? display = null)
+        IDisplayHost? display = null,
+        UpdateNotice? update = null)
     {
+        Update = update;
         _hymns = hymns;
         _search = search;
         _settings = settings;
@@ -84,15 +86,28 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     public RemoteWidgetSettings Settings { get; private set; }
 
+    /// <summary>A downloaded update, when there is one.</summary>
+    public UpdateNotice? Update { get; }
+
     /// <summary>The show's queue (D7), shared with the main window.</summary>
     public ShowQueue Queue { get; }
 
     /// <summary>The display is up: shown, or opened by <see cref="Show"/>. Tests without a host count a loaded hymn as shown.</summary>
     private bool DisplayIsOpen => _display?.IsOpen ?? Presentation.CurrentHymn is not null;
 
-    public async Task InitializeAsync()
+    /// <summary>The settings are loaded: other windows may share <see cref="Settings"/>.</summary>
+    public bool IsInitialized { get; private set; }
+
+    private Task? _initializing;
+
+    /// <summary>Loads once, whoever asks first (the remote's window, or the settings page).</summary>
+    public Task InitializeAsync() => _initializing ??= LoadAsync();
+
+    private async Task LoadAsync()
     {
         Settings = await _settings.LoadRemoteWidgetSettingsAsync();
+        DisplayHost.PreferredScreen = Settings.ProjectorScreen;
+        Rendering.TextSize.Set(Settings.TextSizePerSlide, Settings.TextCeilingOn ? Settings.TextCeiling : 0);
         IsAlwaysOnTop = Settings.AlwaysOnTop;
         IsPositionLocked = Settings.IsLocked;
         ShowNumberPad = Settings.ShowNumberPad;
@@ -112,6 +127,8 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         {
             await Queue.RestoreAsync();
         }
+
+        IsInitialized = true;
     }
 
     // ------------------------------------------------------------------ the field
@@ -549,7 +566,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         }
 
         SelectedResult = rows.FirstOrDefault();
-        SetHelper(HelperKind.Results, Strings.Format("remote.searchResults", ("n", rows.Count), ("book", book?.ShortName ?? "")));
+        SetHelper(HelperKind.Results, Strings.Format("remote.searchResultsIn", ("results", Strings.Count("count.results", rows.Count)), ("book", book?.ShortName ?? "")));
     }
 
     /// <summary>The text cut where the query matched it.</summary>
@@ -763,6 +780,11 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
 
     /// <summary>"Strofa 2 + refren", "Refren", "Cont. 1", "Titlu", "Sfârșit".</summary>
+    public static string SlideName(SlideStop stop) => Describe(stop, "slide.name.");
+
+    /// <summary>"2.", "Refren", "(Cont. 1)".</summary>
+    public static string SlideLead(SlideStop stop) => Lead(stop);
+
     private static string Name(SlideStop stop) => Describe(stop, "slide.name.");
 
     /// <summary>"STROFA 2 + REFREN", …</summary>
@@ -1031,7 +1053,7 @@ public sealed partial class BookItem : ObservableObject
     public BookItem(HymnBook book)
     {
         Slug = book.Slug;
-        Name = book.Name;
+        Name = Strings.Get("app.book." + book.Slug) is var full && full != "app.book." + book.Slug ? full : book.Name;
         Count = book.Count;
         HighestNumber = book.HighestNumber;
         ShortName = Strings.Get("remote.book." + book.Slug) is var s && s != "remote.book." + book.Slug ? s : book.Name;
@@ -1082,6 +1104,9 @@ public sealed partial class ResultRow(int hymnId, int number, string categorySlu
     public string? Caption { get; } = caption;
 
     public bool IsLyrics => LineParts is not null;
+
+    /// <summary>For a lyrics hit, the line as written: the main window previews the slide that holds it.</summary>
+    public string? MatchedLine { get; init; }
 
     [ObservableProperty]
     private bool _isSelected;

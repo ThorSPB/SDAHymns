@@ -61,7 +61,29 @@ public partial class App : Application
         services.AddTransient<IQueueStore, QueueStore>();
         services.AddSingleton<ShowQueue>();
         services.AddTransient<SettingsWindowViewModel>();
-        services.AddTransient<RemoteWidgetViewModel>();
+        services.AddSingleton<RemoteWidgetViewModel>();
+        services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton<AppShellViewModel>();
+        services.AddSingleton<UpdateNotice>();
+    }
+
+    private static AppWindow? _appWindow;
+
+    /// <summary>The main window: one per app; asking again brings it forward.</summary>
+    public static AppWindow OpenAppWindow(IServiceProvider services)
+    {
+        if (_appWindow is { } open)
+        {
+            open.Activate();
+            return open;
+        }
+
+        var window = new AppWindow { DataContext = services.GetRequiredService<AppShellViewModel>() };
+        window.SetServiceProvider(services);
+        window.Closed += (_, _) => _appWindow = null;
+        _appWindow = window;
+        window.Show();
+        return window;
     }
 
     /// <summary>
@@ -103,77 +125,38 @@ public partial class App : Application
             ConfigureServices(services, DatabasePath());
             _serviceProvider = services.BuildServiceProvider();
 
-            // Check launch mode - default to RemoteWidget
+            // The language and the projector come from the user's preferences (D4, D11).
+            var services0 = _serviceProvider;
+            var prefs = Task.Run(() => services0.GetRequiredService<ISettingsService>().LoadRemoteWidgetSettingsAsync()).GetAwaiter().GetResult();
+            SDAHymns.Desktop.Localization.Strings.Use(Environment.GetEnvironmentVariable("SDAHYMNS_LANGUAGE") ?? prefs.Language);
+
+            // The remote by default; the main window with --advanced.
             var args = Environment.GetCommandLineArgs();
-            bool advancedMode = args.Contains("--advanced");
-
-            if (advancedMode)
+            if (args.Contains("--advanced"))
             {
-                // Launch full MainWindow in advanced mode
-                var hotKeyManager = _serviceProvider.GetRequiredService<IHotKeyManager>();
-                var mainWindow = new MainWindow(hotKeyManager)
-                {
-                    DataContext = _serviceProvider.GetRequiredService<MainWindowViewModel>()
-                };
-
-                // Provide service provider to main window for creating child windows
-                mainWindow.SetServiceProvider(_serviceProvider);
-
-                desktop.MainWindow = mainWindow;
+                desktop.MainWindow = OpenAppWindow(_serviceProvider);
             }
             else
             {
-                // Launch compact RemoteWidget (default)
                 var remoteWidget = new RemoteWidget
                 {
                     DataContext = _serviceProvider.GetRequiredService<RemoteWidgetViewModel>()
                 };
-
-                // Provide service provider for creating child windows
                 remoteWidget.SetServiceProvider(_serviceProvider);
-
                 desktop.MainWindow = remoteWidget;
             }
 
-            var mainWin = desktop.MainWindow;
-
-            // Check for updates in background (non-blocking)
-            Task.Run(async () =>
+            // A new version downloads in the background and installs when the app closes.
+            var notice = _serviceProvider.GetRequiredService<UpdateNotice>();
+            _ = Task.Run(async () =>
             {
-                // Create a proper DI scope for the background task
-                await using var scope = _serviceProvider.CreateAsyncScope();
-                var logger = scope.ServiceProvider.GetService<ILogger<App>>();
-
                 try
                 {
-                    var updateService = scope.ServiceProvider.GetRequiredService<IUpdateService>();
-                    var updateInfo = await updateService.CheckForUpdatesAsync();
-
-                    if (updateInfo != null)
-                    {
-                        // Dispatch to UI thread to show notification
-                        await Dispatcher.UIThread.InvokeAsync(() =>
-                        {
-                            // Handle both RemoteWidget (default) and MainWindow (advanced mode)
-                            if (mainWin.DataContext is MainWindowViewModel mainViewModel)
-                            {
-                                mainViewModel.ShowUpdateNotification(updateInfo);
-                            }
-                            else if (mainWin is RemoteWidget && mainWin.DataContext is RemoteWidgetViewModel)
-                            {
-                                // For RemoteWidget, show a simple status message
-                                // (full update UI would be in MainWindow)
-                                // TODO: Add update notification to RemoteWidget status bar
-                                // For now, we'll just log it - user can see updates in advanced mode
-                                logger?.LogInformation("Update available: {Version}", updateInfo.TargetFullRelease.Version);
-                            }
-                        });
-                    }
+                    await notice.CheckAsync();
                 }
                 catch (Exception ex)
                 {
-                    // Log the error but don't crash the app
-                    logger?.LogWarning(ex, "Background update check failed during app startup");
+                    System.Diagnostics.Trace.WriteLine($"SDAHymns: update check failed: {ex.Message}");
                 }
             });
         }

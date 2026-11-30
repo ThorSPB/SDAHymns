@@ -41,7 +41,103 @@
     "R"
   ],
   "remote.helper.addedOnly": [
-    "{n} adăugat în coadă",
-    "{n} added to the queue"
+    "{n} e în coadă",
+    "{n} is in the queue"
+  ],
+  "count.hymns.one": [
+    "1 imn",
+    "1 hymn"
+  ],
+  "count.hymns.few": [
+    "{n} imnuri",
+    "{n} hymns"
+  ],
+  "count.hymns.many": [
+    "{n} de imnuri",
+    "{n} hymns"
+  ],
+  "count.slides.one": [
+    "1 diapozitiv",
+    "1 slide"
+  ],
+  "count.slides.few": [
+    "{n} diapozitive",
+    "{n} slides"
+  ],
+  "count.slides.many": [
+    "{n} de diapozitive",
+    "{n} slides"
+  ],
+  "count.results.one": [
+    "1 rezultat",
+    "1 result"
+  ],
+  "count.results.few": [
+    "{n} rezultate",
+    "{n} results"
+  ],
+  "count.results.many": [
+    "{n} de rezultate",
+    "{n} results"
+  ],
+  "remote.searchResultsIn": [
+    "{results} în {book}",
+    "{results} in {book}"
+  ],
+  "app.stage.empty": [
+    "Alege un imn din listă ca să-l previzualizezi.",
+    "Pick a hymn from the list to preview it."
+  ],
+  "app.stage.emptyHint": [
+    "Previzualizarea nu schimbă ce e pe ecran; Enter îl afișează.",
+    "Previewing never changes the screen; Enter shows it."
+  ],
+  "app.queue.count": [
+    "{n} în coadă",
+    "{n} queued"
+  ],
+  "settings.languageRestart": [
+    "Limba se schimbă la următoarea pornire.",
+    "The language changes on the next start."
+  ],
+  "settings.copyName": [
+    "{name} (copie)",
+    "{name} (copy)"
+  ],
+  "settings.mine": [
+    "PROFILURILE MELE",
+    "MY PROFILES"
+  ],
+  "settings.queue.sub": [
+    "Cum merge o coadă de imnuri.",
+    "How a queue of hymns runs."
+  ],
+  "settings.about.sub": [
+    "SDAHymns, pentru Biserica Adventistă de Ziua a Șaptea din România.",
+    "SDAHymns, for the Romanian Seventh-day Adventist Church."
+  ],
+  "settings.versionNow": [
+    "Versiunea {v}",
+    "Version {v}"
+  ],
+  "settings.ceilingOff": [
+    "Oprit: textul crește cât încape.",
+    "Off: the text grows as far as it fits."
+  ],
+  "settings.textSize.slideHelp": [
+    "Fiecare diapozitiv cu cel mai mare text care încape pe el.",
+    "Each slide with the biggest text that fits it."
+  ],
+  "update.ready": [
+    "SDAHymns {v} e gata",
+    "SDAHymns {v} is ready"
+  ],
+  "update.help": [
+    "Se instalează când închizi aplicația.",
+    "It installs when you close the app."
+  ],
+  "update.restart": [
+    "Repornește",
+    "Restart"
   ]
 }

@@ -19,6 +19,7 @@
   <data name="app.filter.lyrics" xml:space="preserve"><value>Versuri</value></data>
   <data name="app.filter.titles" xml:space="preserve"><value>Titluri</value></data>
   <data name="app.openDisplay" xml:space="preserve"><value>Deschide ecranul</value></data>
+  <data name="app.queue.count" xml:space="preserve"><value>{n} în coadă</value></data>
   <data name="app.queue.startNext" xml:space="preserve"><value>Pornește următorul</value></data>
   <data name="app.search.in" xml:space="preserve"><value>în {book}</value></data>
   <data name="app.search.placeholder" xml:space="preserve"><value>Număr, titlu sau versuri</value></data>
@@ -29,6 +30,8 @@
   <data name="app.side.history" xml:space="preserve"><value>Istoric</value></data>
   <data name="app.side.queue" xml:space="preserve"><value>Coadă</value></data>
   <data name="app.side.recent" xml:space="preserve"><value>RECENTE</value></data>
+  <data name="app.stage.empty" xml:space="preserve"><value>Alege un imn din listă ca să-l previzualizezi.</value></data>
+  <data name="app.stage.emptyHint" xml:space="preserve"><value>Previzualizarea nu schimbă ce e pe ecran; Enter îl afișează.</value></data>
   <data name="app.stage.next" xml:space="preserve"><value>Următorul</value></data>
   <data name="app.stage.prev" xml:space="preserve"><value>Anterior</value></data>
   <data name="app.stage.queue" xml:space="preserve"><value>În coadă</value></data>
@@ -49,6 +52,15 @@
   <data name="audio.startNow" xml:space="preserve"><value>Pornește acum</value></data>
   <data name="common.cancel" xml:space="preserve"><value>Anulează</value></data>
   <data name="common.close" xml:space="preserve"><value>Închide</value></data>
+  <data name="count.hymns.few" xml:space="preserve"><value>{n} imnuri</value></data>
+  <data name="count.hymns.many" xml:space="preserve"><value>{n} de imnuri</value></data>
+  <data name="count.hymns.one" xml:space="preserve"><value>1 imn</value></data>
+  <data name="count.results.few" xml:space="preserve"><value>{n} rezultate</value></data>
+  <data name="count.results.many" xml:space="preserve"><value>{n} de rezultate</value></data>
+  <data name="count.results.one" xml:space="preserve"><value>1 rezultat</value></data>
+  <data name="count.slides.few" xml:space="preserve"><value>{n} diapozitive</value></data>
+  <data name="count.slides.many" xml:space="preserve"><value>{n} de diapozitive</value></data>
+  <data name="count.slides.one" xml:space="preserve"><value>1 diapozitiv</value></data>
   <data name="empty.fav" xml:space="preserve"><value>Niciun favorit încă</value></data>
   <data name="empty.favHint" xml:space="preserve"><value>Marchează un imn cu steaua din antet sau cu Ctrl+D.</value></data>
   <data name="field.nameExists" xml:space="preserve"><value>Există deja un profil cu acest nume</value></data>
@@ -173,6 +185,7 @@
   <data name="profiles.weight.semibold" xml:space="preserve"><value>Semialdin</value></data>
   <data name="queue.auto" xml:space="preserve"><value>Continuă cu următorul imn</value></data>
   <data name="queue.autoHelp" xml:space="preserve"><value>Sfârșitul anunță imnul următor; apăsarea îl afișează.</value></data>
+  <data name="queue.autoHelpShort" xml:space="preserve"><value>Sfârșitul anunță imnul următor</value></data>
   <data name="queue.autoSaved" xml:space="preserve"><value>Salvată automat</value></data>
   <data name="queue.clear" xml:space="preserve"><value>Golește</value></data>
   <data name="queue.count" xml:space="preserve"><value>{n} în coadă</value></data>
@@ -184,6 +197,7 @@
   <data name="queue.endNext" xml:space="preserve"><value>Urmează din coadă: {n} · apasă N</value></data>
   <data name="queue.history" xml:space="preserve"><value>ISTORIC</value></data>
   <data name="queue.historyHelp" xml:space="preserve"><value>Fiecare coadă se păstrează singură, cu ziua și ora.</value></data>
+  <data name="queue.historyShort" xml:space="preserve"><value>automat, după zi și oră</value></data>
   <data name="queue.hymns" xml:space="preserve"><value>{n} imnuri</value></data>
   <data name="queue.load" xml:space="preserve"><value>Încarcă</value></data>
   <data name="queue.loadAppend" xml:space="preserve"><value>Adaugă la coada de acum</value></data>
@@ -202,6 +216,7 @@
   <data name="queue.renamed" xml:space="preserve"><value>„{name}” e acum în Salvate</value></data>
   <data name="queue.saved" xml:space="preserve"><value>SALVATE</value></data>
   <data name="queue.savedHelp" xml:space="preserve"><value>Cozile cărora le-ai dat un nume.</value></data>
+  <data name="queue.savedShort" xml:space="preserve"><value>cu nume</value></data>
   <data name="queue.start" xml:space="preserve"><value>Pornește</value></data>
   <data name="queue.startNext" xml:space="preserve"><value>Pornește {n}</value></data>
   <data name="queue.title" xml:space="preserve"><value>COADĂ</value></data>
@@ -229,7 +244,7 @@
   <data name="remote.card.continueNext" xml:space="preserve"><value>{n} · următoarea apăsare îl afișează</value></data>
   <data name="remote.card.endNext" xml:space="preserve"><value>Următoarea apăsare închide ecranul</value></data>
   <data name="remote.card.endNow" xml:space="preserve"><value>Negru, cu mesajul de sfârșit</value></data>
-  <data name="remote.card.endNowNext" xml:space="preserve"><value>Negru, anunță imnul care urmează</value></data>
+  <data name="remote.card.endNowNext" xml:space="preserve"><value>Negru, cu imnul următor</value></data>
   <data name="remote.card.endThen" xml:space="preserve"><value>Sfârșit, apoi {n}</value></data>
   <data name="remote.card.lastSlide" xml:space="preserve"><value>Ultimul diapozitiv</value></data>
   <data name="remote.card.next" xml:space="preserve"><value>URMEAZĂ</value></data>
@@ -239,8 +254,8 @@
   <data name="remote.closeDisplay" xml:space="preserve"><value>Închide ecranul</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continuă cu {n}</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Număr sau titlu</value></data>
-  <data name="remote.helper.added" xml:space="preserve"><value>{n} adăugat în coadă · {m} pe ecran în continuare</value></data>
-  <data name="remote.helper.addedOnly" xml:space="preserve"><value>{n} adăugat în coadă</value></data>
+  <data name="remote.helper.added" xml:space="preserve"><value>{n} e în coadă · {m} rămâne pe ecran</value></data>
+  <data name="remote.helper.addedOnly" xml:space="preserve"><value>{n} e în coadă</value></data>
   <data name="remote.helper.idle" xml:space="preserve"><value>Număr de imn sau cuvinte din titlu ori versuri</value></data>
   <data name="remote.helper.notFound" xml:space="preserve"><value>Nu există imnul {n} în {book} (1–{max})</value></data>
   <data name="remote.hint.back" xml:space="preserve"><value>înapoi</value></data>
@@ -263,6 +278,7 @@
   <data name="remote.onProjector" xml:space="preserve"><value>PE PROIECTOR</value></data>
   <data name="remote.prev" xml:space="preserve"><value>Anterior</value></data>
   <data name="remote.searchResults" xml:space="preserve"><value>{n} rezultate în {book}</value></data>
+  <data name="remote.searchResultsIn" xml:space="preserve"><value>{results} în {book}</value></data>
   <data name="remote.section.lyrics" xml:space="preserve"><value>VERSURI</value></data>
   <data name="remote.section.titles" xml:space="preserve"><value>TITLURI</value></data>
   <data name="remote.show" xml:space="preserve"><value>Afișează</value></data>
@@ -270,6 +286,7 @@
   <data name="remote.strip.title" xml:space="preserve"><value>T</value></data>
   <data name="remote.title" xml:space="preserve"><value>SDAHymns</value></data>
   <data name="remote.unblank" xml:space="preserve"><value>Reafișează</value></data>
+  <data name="settings.about.sub" xml:space="preserve"><value>SDAHymns, pentru Biserica Adventistă de Ziua a Șaptea din România.</value></data>
   <data name="settings.advanced" xml:space="preserve"><value>Setări avansate</value></data>
   <data name="settings.advancedHelp" xml:space="preserve"><value>Profiluri, coadă, scurtături, audio, căutare</value></data>
   <data name="settings.app" xml:space="preserve"><value>Aplicația</value></data>
@@ -303,9 +320,11 @@
   <data name="settings.auto" xml:space="preserve"><value>Automat</value></data>
   <data name="settings.blankCloses" xml:space="preserve"><value>„Ecran negru” închide fereastra</value></data>
   <data name="settings.blankClosesHelp" xml:space="preserve"><value>Oprit (recomandat): negru, iar fereastra și locul rămân.</value></data>
+  <data name="settings.ceilingOff" xml:space="preserve"><value>Oprit: textul crește cât încape.</value></data>
   <data name="settings.checkNow" xml:space="preserve"><value>Verifică acum</value></data>
   <data name="settings.closeAfterEnd" xml:space="preserve"><value>După diapozitivul de sfârșit</value></data>
   <data name="settings.closeAfterEndValue" xml:space="preserve"><value>Închide la următoarea apăsare</value></data>
+  <data name="settings.copyName" xml:space="preserve"><value>{name} (copie)</value></data>
   <data name="settings.customise" xml:space="preserve"><value>Personalizează…</value></data>
   <data name="settings.display" xml:space="preserve"><value>ECRAN</value></data>
   <data name="settings.essentials.sub" xml:space="preserve"><value>Ce folosești în fiecare săptămână. Restul e în Setări avansate.</value></data>
@@ -321,6 +340,8 @@
   <data name="settings.lang.ro" xml:space="preserve"><value>Română</value></data>
   <data name="settings.langUpdates" xml:space="preserve"><value>LIMBĂ ȘI ACTUALIZĂRI</value></data>
   <data name="settings.language" xml:space="preserve"><value>Limba interfeței</value></data>
+  <data name="settings.languageRestart" xml:space="preserve"><value>Limba se schimbă la următoarea pornire.</value></data>
+  <data name="settings.mine" xml:space="preserve"><value>PROFILURILE MELE</value></data>
   <data name="settings.nav.about" xml:space="preserve"><value>Despre</value></data>
   <data name="settings.nav.advancedGroup" xml:space="preserve"><value>AVANSAT</value></data>
   <data name="settings.nav.audio" xml:space="preserve"><value>Audio</value></data>
@@ -337,6 +358,7 @@
   <data name="settings.openOnStartHelp" xml:space="preserve"><value>Telecomanda e controlul de zi cu zi; aplicația e la un clic.</value></data>
   <data name="settings.projector" xml:space="preserve"><value>Proiector</value></data>
   <data name="settings.projectorHelp" xml:space="preserve"><value>Fereastra de afișare se deschide pe tot ecranul acesta.</value></data>
+  <data name="settings.queue.clearHelp" xml:space="preserve"><value>Cozile salvate (cu nume) rămân.</value></data>
   <data name="settings.queue.clearHistory" xml:space="preserve"><value>Golește istoricul</value></data>
   <data name="settings.queue.endNames" xml:space="preserve"><value>Ecranul de sfârșit anunță imnul următor</value></data>
   <data name="settings.queue.endNamesHelp" xml:space="preserve"><value>„Urmează: 471 · … — apăsați pentru a continua.”</value></data>
@@ -347,7 +369,7 @@
   <data name="settings.queue.run" xml:space="preserve"><value>ÎN TIMPUL SLUJBEI</value></data>
   <data name="settings.queue.showStrip" xml:space="preserve"><value>Arată coada în telecomandă</value></data>
   <data name="settings.queue.showStripValue" xml:space="preserve"><value>Doar când are imnuri</value></data>
-  <data name="settings.queue.sub" xml:space="preserve"><value>Cum merge o coadă de imnuri și ce se păstrează.</value></data>
+  <data name="settings.queue.sub" xml:space="preserve"><value>Cum merge o coadă de imnuri.</value></data>
   <data name="settings.remote" xml:space="preserve"><value>Telecomanda</value></data>
   <data name="settings.remoteCard" xml:space="preserve"><value>Cardul „Acum pe ecran”</value></data>
   <data name="settings.remoteCardHelp" xml:space="preserve"><value>Arată ce e pe ecran și ce urmează. Pornit implicit.</value></data>
@@ -367,9 +389,11 @@
   <data name="settings.textSize.hymn" xml:space="preserve"><value>Per imn</value></data>
   <data name="settings.textSize.mode" xml:space="preserve"><value>Mărimea</value></data>
   <data name="settings.textSize.slide" xml:space="preserve"><value>Per diapozitiv</value></data>
+  <data name="settings.textSize.slideHelp" xml:space="preserve"><value>Fiecare diapozitiv cu cel mai mare text care încape pe el.</value></data>
   <data name="settings.title" xml:space="preserve"><value>Setări</value></data>
   <data name="settings.version" xml:space="preserve"><value>Versiunea 0.3.0 · la zi</value></data>
   <data name="settings.versionHelp" xml:space="preserve"><value>Verificat azi la 09:12. Actualizările se descarcă în fundal.</value></data>
+  <data name="settings.versionNow" xml:space="preserve"><value>Versiunea {v}</value></data>
   <data name="slide.continuation" xml:space="preserve"><value>(continuare – {n})</value></data>
   <data name="slide.end" xml:space="preserve"><value>Sfârșitul expunerii de diapozitive. Apăsați orice tastă pentru a ieși.</value></data>
   <data name="slide.endNext" xml:space="preserve"><value>Urmează: {n} · {t} — apăsați pentru a continua.</value></data>
@@ -403,4 +427,7 @@
   <data name="toast.verified" xml:space="preserve"><value>Imnuri creștine verificat</value></data>
   <data name="toast.verifiedBody" xml:space="preserve"><value>920 de înregistrări, nicio problemă.</value></data>
   <data name="tooltip.builtin" xml:space="preserve"><value>Stil inclus: duplică-l ca să-l schimbi</value></data>
+  <data name="update.help" xml:space="preserve"><value>Se instalează când închizi aplicația.</value></data>
+  <data name="update.ready" xml:space="preserve"><value>SDAHymns {v} e gata</value></data>
+  <data name="update.restart" xml:space="preserve"><value>Repornește</value></data>
 </root>
