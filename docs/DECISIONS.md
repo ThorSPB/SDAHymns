@@ -53,3 +53,41 @@ shown next. Blank (B) is a deliberate, separate action: black, window and place 
 ## D4 — Romanian is the default UI language (2026-11-29)
 
 The operators are Romanian church members; English stays available.
+
+## D5 — Search forgives everything a person would forgive, and ranks exact forms first (2026-11-30)
+
+The operator: case and Romanian diacritics must never matter ("the old app cares about both and it's very
+stupid"), the search should be "as smart as possible", but an exactly typed form (capitals, ș/ț) may rank
+first. The previous search already folded case and diacritics but matched titles only, needed the exact
+word order and spelling, and ranked nothing but an exact number.
+
+Search matches titles and lyrics, folding case, diacritics (both ş/ș spellings), punctuation and word order,
+and tolerates a typo in longer words. Results come in two sections, titles first, then lyrics with the
+matching line. Within a section: exact form > starts with > all words in order > all words > typo-tolerant.
+
+## D6 — Text size always fits; per hymn or per slide; an optional ceiling (2026-11-30)
+
+The operator: the size is "dynamic, never higher than what would make it not fit"; two modes, the biggest
+size that fits every slide of the hymn (default — sizes jumping between slides look worse) or the biggest
+per slide; plus an optional user ceiling ("dynamic but never bigger than X"). Default: per hymn, no ceiling
+beyond fitting (`MaxFontSize` 0 = none). Supersedes the fixed caps in D2's preset.
+
+## D7 — The queue is explicit and runs as one show (2026-11-30)
+
+Enter always shows the typed hymn now; adding to the queue is a separate action (+ / Ctrl+Enter, or from a
+search result). An open hymn never sends a new one to the queue by default.
+
+With hymns queued, the last slide is followed by the end slide as usual, but it names what comes next; the
+next press shows that hymn's title slide (when auto-advance is on — otherwise the press closes, as D3). Back
+walks back across hymns, as far as the show goes; the remote can jump to any queued hymn in any order. The
+history is dropped when the display closes.
+
+Queues are kept automatically, named by date, in a history; renaming one moves it into the user's saved
+queues, apart from the automatic ones.
+
+## D8 — Customise everything, but layer it (2026-11-30)
+
+The operator wants as much customisation as possible ("that's one of the things that makes an app good")
+while the default stays "simple, modern and straightforward" for people who just want it to work. Settings
+are layered: a small set of everyday choices up front, everything else in an advanced area. Per-book chip
+colours stay as designed; making them customisable is a later option.

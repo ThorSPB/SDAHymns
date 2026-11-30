@@ -14,6 +14,11 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
 - The show ends like PowerPoint: end slide, then the next press closes the display; Blank is separate (D3).
 - Romanian is the default UI language; every user-facing string goes through the string table (D4).
 - Deck parsing changes are judged by `scripts/verify-decks/` against LibreOffice, never by a second reader of our own (D1).
+- Search folds case, diacritics, punctuation and word order and tolerates typos; exact forms rank first;
+  titles before lyrics (D5).
+- Lyrics always fit; per hymn by default, per slide optional, with an optional user ceiling (D6).
+- Enter shows a hymn now; queueing is explicit; a queue runs as one show, history cleared when the display closes (D7).
+- Settings are layered: everyday choices up front, everything else advanced (D8).
 
 ## Spec-Driven Development
 
