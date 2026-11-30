@@ -165,11 +165,18 @@ public partial class SlideView : UserControl
         ApplySlideStyles();
     }
 
-    private static FitSettings Settings(DisplayProfile profile, double width, double height) =>
-        new(width, height,
-            LineHeight: profile.LineHeight > 0 ? profile.LineHeight : 1.2,
+    /// <summary>
+    /// The fit's bounds. Without a ceiling (MaxFontSize 0, the default) the size is whatever fits
+    /// (D6); a single line as tall as the safe area is the only limit.
+    /// </summary>
+    private static FitSettings Settings(DisplayProfile profile, double width, double height)
+    {
+        var lineHeight = profile.LineHeight > 0 ? profile.LineHeight : 1.2;
+        return new(width, height,
+            LineHeight: lineHeight,
             MinSize: profile.MinFontSize > 0 ? profile.MinFontSize : 40,
-            MaxSize: profile.MaxFontSize > 0 ? profile.MaxFontSize : 150);
+            MaxSize: profile.MaxFontSize > 0 ? profile.MaxFontSize : Math.Floor(height / lineHeight));
+    }
 
     /// <summary>What sits above or before a slide's lyrics, and how it is placed.</summary>
     private enum CaptionKind { None, StanzaNumber, Label, Continuation }

@@ -732,7 +732,7 @@ public class HymnsContext : DbContext
                 EndingSlideAutoCloseDuration = 0,
                 AutoFitText = true,
                 MinFontSize = 40,
-                MaxFontSize = 130,
+                MaxFontSize = 0,   // no ceiling: the biggest size that fits (D6)
                 UniformSizePerHymn = true,
                 CaptionScale = 1.0,
                 FollowDeckSlides = true,
@@ -775,7 +775,7 @@ public class HymnsContext : DbContext
                 EndingSlideAutoCloseDuration = 0,
                 AutoFitText = true,
                 MinFontSize = 48,
-                MaxFontSize = 112,
+                MaxFontSize = 0,
                 UniformSizePerHymn = true,
                 CaptionScale = 0.42,
                 FollowDeckSlides = true,

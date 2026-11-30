@@ -59,7 +59,7 @@ public class DisplayProfile
     // (the canvas minus the margins), between these bounds; below MinFontSize they wrap.
     public bool AutoFitText { get; set; } = true;
     public int MinFontSize { get; set; } = 40;
-    public int MaxFontSize { get; set; } = 150;
+    public int MaxFontSize { get; set; } = 0;   // an optional ceiling; 0 = none, the text just fits (D6)
     public bool UniformSizePerHymn { get; set; } = true;   // one size for every slide of a hymn
 
     /// <summary>A caption on its own line ("Refren:", "1." above the text) relative to the lyrics' size.</summary>
