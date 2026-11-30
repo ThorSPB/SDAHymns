@@ -274,14 +274,12 @@ SDAHymns.Tests/
 
 ### Dual-Window System
 
-**RemoteWidget (Default GUI):**
-- Compact, widget-style window (launches by default)
-- Custom title bar with menu, minimize, close
-- Hymn number input with optional number pad
-- SHOW/BLANK buttons, verse navigation
-- Lockable position, always-on-top toggle
-- PowerPoint-style keyboard controls (Space/arrows for navigation, Esc/B to blank)
-- Color scheme: #1E1E2E background, #6366F1 accent, #2A2A3C surface
+**RemoteWidget (Default GUI):** the design repo's SPEC §6/§9 (`~/projects/sdahymns-penpot`). One field for a
+number or a search, the optional "Acum pe ecran" card, icon transport, number pad; compact and bar sizes.
+- Colours, type, icons and strings come from `tools/design-sync/sync.py` (generated `Styles/*.axaml`,
+  `Localization/Strings*.resx`); never edit those by hand (D9). New components are styled under `Classes="ds"`.
+- One presentation and one display window for the whole app (`IDisplayHost`, D10).
+- Check a UI change with `tools/SDAHymns.Render remote --out DIR` against the design's `exports/remote-*.png`.
 
 **MainWindow (Advanced Mode):**
 - Full control interface (launch with `--advanced` flag)

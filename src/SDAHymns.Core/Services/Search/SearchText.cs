@@ -48,6 +48,48 @@ public static class SearchText
         return builder.ToString().TrimEnd();
     }
 
+    /// <summary>
+    /// The words of <paramref name="text"/> that a query matched, as (start, length) in the text as
+    /// written: a word matches by the same rule search uses (a start of the word, or a typo in a
+    /// longer one). Lists use it to show why a result is there.
+    /// </summary>
+    public static IReadOnlyList<(int Start, int Length)> MatchedWords(string text, string query)
+    {
+        var wanted = Words(Fold(query));
+        var found = new List<(int, int)>();
+        if (wanted.Length == 0 || string.IsNullOrEmpty(text))
+        {
+            return found;
+        }
+
+        for (var i = 0; i < text.Length;)
+        {
+            if (!char.IsLetterOrDigit(text[i]))
+            {
+                i++;
+                continue;
+            }
+
+            var start = i;
+            while (i < text.Length && (char.IsLetterOrDigit(text[i]) || CharUnicodeInfo.GetUnicodeCategory(text[i]) == UnicodeCategory.NonSpacingMark))
+            {
+                i++;
+            }
+
+            var word = Fold(text[start..i]);
+            foreach (var w in wanted)
+            {
+                if (HymnSearchEngine.CloseEnough(word, w))
+                {
+                    found.Add((start, i - start));
+                    break;
+                }
+            }
+        }
+
+        return found;
+    }
+
     public static string[] Words(string folded) =>
         folded.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
@@ -73,8 +115,15 @@ public static class SearchText
         }
 
         var d = new int[a.Length + 1, b.Length + 1];
-        for (var i = 0; i <= a.Length; i++) d[i, 0] = i;
-        for (var j = 0; j <= b.Length; j++) d[0, j] = j;
+        for (var i = 0; i <= a.Length; i++)
+        {
+            d[i, 0] = i;
+        }
+
+        for (var j = 0; j <= b.Length; j++)
+        {
+            d[0, j] = j;
+        }
 
         for (var i = 1; i <= a.Length; i++)
         {

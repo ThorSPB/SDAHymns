@@ -1,0 +1,43 @@
+{
+  "_about": "Strings the app needs that the design repo's strings.json doesn't carry: key -> [Română, English].",
+  "EndOfShow": [
+    "Sfârșitul expunerii de diapozitive. Apăsați orice tastă pentru a ieși.",
+    "End of slide show, press any key to exit."
+  ],
+  "RefrainLabel": [
+    "Refren",
+    "Refren"
+  ],
+  "hymn.stanza1": [
+    "1 strofă",
+    "1 stanza"
+  ],
+  "remote.book.crestine": [
+    "Creștine",
+    "Creștine"
+  ],
+  "remote.book.companioni": [
+    "Companioni",
+    "Companioni"
+  ],
+  "remote.book.exploratori": [
+    "Exploratori",
+    "Exploratori"
+  ],
+  "remote.book.licurici": [
+    "Licurici",
+    "Licurici"
+  ],
+  "remote.book.tineret": [
+    "Tineret",
+    "Tineret"
+  ],
+  "remote.strip.title": [
+    "T",
+    "T"
+  ],
+  "remote.strip.refrain": [
+    "R",
+    "R"
+  ]
+}

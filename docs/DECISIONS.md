@@ -91,3 +91,28 @@ The operator wants as much customisation as possible ("that's one of the things 
 while the default stays "simple, modern and straightforward" for people who just want it to work. Settings
 are layered: a small set of everyday choices up front, everything else in an advanced area. Per-book chip
 colours stay as designed; making them customisable is a later option.
+
+## D9 — The design system is generated from the design repo, never copied by hand (2026-11-30)
+
+The redesign lives in `~/projects/sdahymns-penpot` (Penpot file, `SPEC.md`, `tokens.json`, `strings.json`,
+`penpot/icons.json`). `tools/design-sync/sync.py` turns those into `Styles/Tokens.axaml`,
+`Styles/TextStyles.axaml`, `Styles/Icons.axaml` and `Localization/Strings*.resx`; strings the design does not
+carry live in `tools/design-sync/app-strings.json`. Hand-copied hex values and labels drift within a week;
+a generator keeps one source. Icons are Lucide strokes drawn by `Controls/Icon` (Avalonia's PathIcon fills).
+
+Verification: the headless renderer (`tools/SDAHymns.Render remote`) draws the remote in the design's states;
+compared side by side with `exports/remote-*.png` (sizes 320×578 / 410 / 372 / 52 match).
+Found while doing it: joining several `<path>` elements into one geometry made a later element's leading
+relative `m` start where the previous one ended (×, ↵, ⌫ drew broken); the generator now treats each
+element's first `m` as absolute.
+
+## D10 — One show: one presentation, one display window, shared by every window (2026-11-30)
+
+`MainWindowViewModel` (the presentation) and `IDisplayHost` are singletons: the remote, the main window and
+the display window drive and render the same show. Before, the remote and the main window each made their own
+presentation and display window, so the main window opened from the remote showed something else.
+
+Blank (B) keeps the display window and paints it black; a slide press on a blanked screen brings the slide
+back without moving (a press must never skip a slide the congregation has not seen). Esc closes the display.
+Data services and `HymnsContext` are transient, so two windows never share a busy EF Core context; the remote
+also runs its own lookups one at a time (typing "24" fast starts two).

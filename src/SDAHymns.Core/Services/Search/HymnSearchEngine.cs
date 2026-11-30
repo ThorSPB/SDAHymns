@@ -189,7 +189,7 @@ public sealed class HymnSearchEngine
     /// edit away from the target word or from the target's start of the same length
     /// ("isu" types on, "cantare"/"cnatare" swaps, "marti" misses a letter).
     /// </summary>
-    private static bool CloseEnough(string target, string word)
+    internal static bool CloseEnough(string target, string word)
     {
         if (target.StartsWith(word, StringComparison.Ordinal))
         {

@@ -231,6 +231,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     partial void OnCurrentVerseIndexChanged(int value)
     {
         OnPropertyChanged(nameof(CurrentScreen));
+        OnPropertyChanged(nameof(SlidePosition));
         // Moving to a stanza leaves the ending slide.
         if (IsOnEndingSlide)
         {
@@ -252,6 +253,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         OnPropertyChanged(nameof(CurrentScreen));
         OnPropertyChanged(nameof(Screens));
+        OnPropertyChanged(nameof(Slides));
+        OnPropertyChanged(nameof(SlidePosition));
         // A new hymn never starts on the ending slide; LoadHymn decides the title slide.
         IsOnEndingSlide = false;
         StopEndingSlideTimer();
@@ -419,6 +422,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void RaiseSlideChanged()
     {
         OnPropertyChanged(nameof(CurrentScreen));
+        OnPropertyChanged(nameof(SlidePosition));
         OnPropertyChanged(nameof(CurrentVerseContent));
         OnPropertyChanged(nameof(CurrentVerseLabel));
         OnPropertyChanged(nameof(VerseIndicator));
@@ -528,6 +532,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        if (IsBlanked)
+        {
+            IsBlanked = false;   // a press on a blanked screen brings the slide back, it never skips one
+            return;
+        }
+
         if (IsOnEndingSlide)
         {
             EndShow();
@@ -555,6 +565,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         if (!CanGoPrevious)
         {
+            return;
+        }
+
+        if (IsBlanked)
+        {
+            IsBlanked = false;
             return;
         }
 
@@ -985,8 +1001,113 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// Closes the display after the end slide and rewinds, so showing the hymn again starts
     /// from its first slide - what PowerPoint does when a show is run again.
     /// </summary>
+    /// <summary>
+    /// The screen goes black and stays black, in the same window, until Blank again or a
+    /// slide press (docs/DECISIONS.md D3: blank is deliberate, closing is the end of a show).
+    /// </summary>
+    [ObservableProperty]
+    private bool _isBlanked;
+
+    public void ToggleBlank() => IsBlanked = !IsBlanked;
+
+    /// <summary>Closes the display, as Esc or a press on the end slide do.</summary>
+    public void CloseDisplay() => EndShow();
+
+    /// <summary>
+    /// Every stop of the show in order: the title slide (when the profile has one), each
+    /// screen of lyrics, the end slide (when it has one). What a remote's strip draws and
+    /// what <see cref="GoToSlide"/> jumps to.
+    /// </summary>
+    public IReadOnlyList<SlideStop> Slides
+    {
+        get
+        {
+            var stops = new List<SlideStop>();
+            if (Verses.Count == 0)
+            {
+                return stops;
+            }
+
+            if (ShowsTitleSlide)
+            {
+                stops.Add(new SlideStop(SlideKind.Title, 0, []));
+            }
+
+            for (var start = 0; start < Verses.Count; start = NextScreenStart(start) ?? Verses.Count)
+            {
+                var end = NextScreenStart(start) ?? Verses.Count;
+                stops.Add(new SlideStop(SlideKind.Lyrics, start, Verses.GetRange(start, end - start)));
+            }
+
+            if (ShowsEndingSlide)
+            {
+                stops.Add(new SlideStop(SlideKind.End, Verses.Count, []));
+            }
+
+            return stops;
+        }
+    }
+
+    /// <summary>Where the show is, as an index into <see cref="Slides"/>.</summary>
+    public int SlidePosition
+    {
+        get
+        {
+            if (Verses.Count == 0)
+            {
+                return 0;
+            }
+
+            var title = ShowsTitleSlide ? 1 : 0;
+            if (IsTitleSlide)
+            {
+                return 0;
+            }
+
+            return IsOnEndingSlide
+                ? title + ScreenCount
+                : title + ScreenNumberOf(CurrentVerseIndex) - 1;
+        }
+    }
+
+    /// <summary>Jumps to a stop of <see cref="Slides"/> (a remote's strip, Home and End).</summary>
+    public void GoToSlide(int position)
+    {
+        var slides = Slides;
+        if (position < 0 || position >= slides.Count)
+        {
+            return;
+        }
+
+        IsBlanked = false;
+        var stop = slides[position];
+        switch (stop.Kind)
+        {
+            case SlideKind.Title:
+                IsOnEndingSlide = false;
+                StopEndingSlideTimer();
+                CurrentVerseIndex = 0;
+                IsTitleSlide = true;
+                break;
+            case SlideKind.End:
+                IsTitleSlide = false;
+                IsOnEndingSlide = true;
+                StartEndingSlideTimer();
+                break;
+            default:
+                IsTitleSlide = false;
+                IsOnEndingSlide = false;
+                StopEndingSlideTimer();
+                CurrentVerseIndex = stop.Start;
+                break;
+        }
+
+        RaiseSlideChanged();
+    }
+
     private void EndShow()
     {
+        IsBlanked = false;
         StopEndingSlideTimer();
         IsOnEndingSlide = false;
         CurrentVerseIndex = 0;
@@ -1061,3 +1182,14 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         _disposed = true;
     }
 }
+
+public enum SlideKind
+{
+    Title,
+    Lyrics,
+    End,
+}
+
+/// <summary>One stop of a show: the title slide, a screen of lyrics (its sections), or the end slide.</summary>
+/// <param name="Start">The index in the hymn's verses where a lyrics screen begins.</param>
+public sealed record SlideStop(SlideKind Kind, int Start, IReadOnlyList<Verse> Sections);

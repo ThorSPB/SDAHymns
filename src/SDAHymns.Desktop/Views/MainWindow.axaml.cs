@@ -229,6 +229,21 @@ public partial class MainWindow : Window
         if (DataContext is not MainWindowViewModel viewModel)
             return;
 
+        // The app's one display window, shared with the remote.
+        if (_serviceProvider?.GetService<SDAHymns.Desktop.Services.IDisplayHost>() is { } host)
+        {
+            if (host.IsOpen)
+            {
+                host.Close();
+            }
+            else
+            {
+                host.Open();
+            }
+
+            return;
+        }
+
         if (_displayWindow == null || !_displayWindow.IsVisible)
         {
             // Create and show display window with correct aspect ratio

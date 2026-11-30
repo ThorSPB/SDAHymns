@@ -1,0 +1,45 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data.Converters;
+using Avalonia.Media;
+
+namespace SDAHymns.Desktop.Controls;
+
+/// <summary>
+/// A hymn book's colour (design SPEC §2): <c>{Binding Book.Slug, Converter={x:Static c:BookTone.Fill}}</c>.
+/// Creștine stays neutral; the others are their colour, a soft fill, and the colour at 55 % for borders.
+/// </summary>
+public sealed class BookTone : IValueConverter
+{
+    public static readonly BookTone Fill = new("fill");
+    public static readonly BookTone Text = new("text");
+    public static readonly BookTone Border = new("border");
+    public static readonly BookTone Dot = new("dot");
+
+    private readonly string _part;
+
+    private BookTone(string part) => _part = part;
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var slug = value as string;
+        var tone = slug is null or "crestine" ? null : "Brush.Book" + char.ToUpperInvariant(slug[0]) + slug[1..];
+        return _part switch
+        {
+            "fill" => Find(tone is null ? "Brush.Hover" : tone + "Soft"),
+            "text" => Find(tone ?? "Brush.Text"),
+            "border" => tone is null ? Brushes.Transparent : Faded(Find(tone), 0.55),
+            _ => tone is null ? Brushes.Transparent : Find(tone),
+        };
+    }
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+
+    private static IBrush Find(string key) =>
+        Application.Current?.TryFindResource(key, out var found) == true && found is IBrush brush ? brush : Brushes.Transparent;
+
+    private static IBrush Faded(IBrush brush, double opacity) =>
+        brush is ISolidColorBrush solid ? new SolidColorBrush(solid.Color, opacity) : brush;
+}

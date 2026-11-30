@@ -35,4 +35,13 @@ public class RemoteWidgetSettings
     /// The last hymn number loaded in the widget.
     /// </summary>
     public int LastHymnNumber { get; set; } = 0;
+
+    /// <summary>The hymn book the remote's field looks numbers up in (a category slug).</summary>
+    public string Book { get; set; } = "crestine";
+
+    /// <summary>Whether the "Acum pe ecran" card shows; off, the header carries the live line.</summary>
+    public bool ShowCard { get; set; } = true;
+
+    /// <summary>Whether the remote is collapsed to its one-line bar.</summary>
+    public bool IsCollapsed { get; set; } = false;
 }

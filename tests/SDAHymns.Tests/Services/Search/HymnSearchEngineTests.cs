@@ -119,4 +119,24 @@ public class HymnSearchEngineTests
 
         engine.Search("isus", "tineret").Titles.Should().ContainSingle().Which.CategorySlug.Should().Be("tineret");
     }
+
+    [Fact]
+    public void Matched_words_are_found_in_the_text_as_written()
+    {
+        var text = "Cântați toți iubirea-I cea mare";
+
+        var words = SearchText.MatchedWords(text, "cantati iubire").Select(m => text.Substring(m.Start, m.Length));
+
+        words.Should().Equal("Cântați", "iubirea");
+    }
+
+    [Fact]
+    public void A_typo_still_marks_the_word()
+    {
+        var text = "Măriți pe Isus prin cântare";
+
+        var words = SearchText.MatchedWords(text, "cnatare").Select(m => text.Substring(m.Start, m.Length));
+
+        words.Should().Equal("cântare");
+    }
 }

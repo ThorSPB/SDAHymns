@@ -32,7 +32,13 @@ public partial class DisplayWindow : Window
     private void OnDisplayWindowCloseRequested()
     {
         // Close the window from UI thread
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => Close());
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (IsVisible)
+            {
+                Close();
+            }
+        });
     }
 
     protected override void OnClosed(EventArgs e)
@@ -78,10 +84,13 @@ public partial class DisplayWindow : Window
                 }
                 break;
 
-            // Close/Blank: Escape, B (for blank)
-            case Key.Escape:
+            // Blank keeps the window, black; Esc ends the show (D3).
             case Key.B:
-                Close();
+                viewModel.ToggleBlank();
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                viewModel.CloseDisplay();
                 e.Handled = true;
                 break;
         }
