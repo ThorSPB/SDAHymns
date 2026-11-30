@@ -18,6 +18,7 @@
 
     <!-- The slide is a SlideView, scaled to the window; the main window's preview uses
          the same control, so the operator sees exactly this. -->
+    <Panel>
     <Viewbox Stretch="Uniform">
         <Grid>
             <views:SlideView x:Name="Slide"/>
@@ -50,4 +51,8 @@
             </Border>
         </Grid>
     </Viewbox>
+
+    <!-- Blank (B): black over everything, the window stays where it is (D3). -->
+    <Border Background="Black" IsVisible="{Binding IsBlanked}"/>
+    </Panel>
 </Window>

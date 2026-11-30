@@ -1,4 +1,3 @@
-using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -7,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SDAHymns.Core.Data.Models;
 using SDAHymns.Core.Services;
 using SDAHymns.Desktop;
+using SDAHymns.Desktop.Services;
 using SDAHymns.Desktop.ViewModels;
 using SDAHymns.Desktop.Views;
 
@@ -16,9 +16,9 @@ using SDAHymns.Desktop.Views;
 //
 //   slides  --hymn crestine:24 [--profile "Classic Dark"] [--size 1920x1080] [--aspect 4:3] --out DIR
 //           every slide of a hymn as the display window shows it
-//   remote  --hymn 24 [--presses 4] --out DIR
-//           a remote-widget session: type the number, load, press Next; captures the
-//           widget and the display after each step
+//   remote  --hymn 24 --out DIR
+//           the remote widget in the design's states (typing, live, blank, end, search,
+//           bar, compact, another book) and the display at the key steps
 //   windows [--hymn crestine:24] --out DIR
 //           the main window and the remote widget at their designed sizes
 //
@@ -33,6 +33,7 @@ if (options is null)
 
 AppBuilder.Configure<App>()
     .UseSkia()
+    .WithInterFont()
     .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
     .SetupWithoutStarting();
 
@@ -138,39 +139,101 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         return ok ? 0 : 2;
     }
 
+    /// <summary>
+    /// The remote in the states the design draws (design repo exports/remote-*.png), driven
+    /// through its view model the way the keys and buttons drive it.
+    /// </summary>
     public int Remote()
     {
-        var remoteModel = provider.GetRequiredService<RemoteWidgetViewModel>();
-        var remote = new RemoteWidget { DataContext = remoteModel };
+        Presentation();
+        var vm = provider.GetRequiredService<RemoteWidgetViewModel>();
+        vm.SearchDelay = TimeSpan.Zero;
+        var remote = new RemoteWidget { DataContext = vm };
         remote.SetServiceProvider(provider);
         remote.Show();
-        Settle();
+        WaitFor(() => vm.Books.Count > 0);
+        var host = (DisplayHost)provider.GetRequiredService<IDisplayHost>();
 
-        if (options.Profile is not null && remoteModel.Presentation is { } p)
+        var ok = Capture(remote, "remote-01-idle");
+
+        Type(vm, "999");
+        WaitFor(() => vm.IsNotFound);
+        ok &= Capture(remote, "remote-03-not-found");
+
+        Type(vm, options.Number.ToString());
+        WaitFor(() => vm.HasMatch);
+        ok &= Capture(remote, "remote-02-typed");
+        Console.WriteLine($"typed {options.Number}: '{vm.HelperText}' {vm.HelperMeta}");
+
+        Wait(vm.ShowCommand.ExecuteAsync(null));
+        ok &= Capture(remote, "remote-04-live-title");
+        ok &= host.Window is { } d1 && Capture(d1, "display-04-title");
+
+        vm.NextCommand.Execute(null);
+        ok &= Capture(remote, "remote-05-stanza1");
+        Console.WriteLine($"next: {vm.LiveLine} | {vm.SlideTag} | {vm.NowText} | next: {vm.NextText}");
+
+        vm.ToggleCardCommand.Execute(null);
+        ok &= Capture(remote, "remote-06-card-off");
+        vm.ToggleCardCommand.Execute(null);
+
+        vm.ToggleBlankCommand.Execute(null);
+        ok &= Capture(remote, "remote-07-blank");
+        ok &= host.Window is { } d2 && Capture(d2, "display-07-blank");
+        vm.ToggleBlankCommand.Execute(null);
+
+        for (var i = 0; i < 60 && !vm.IsAtEnd && vm.NextCommand.CanExecute(null); i++)
         {
-            WaitFor(() => p.AvailableProfiles.Count > 0);
-            p.ActiveProfile = p.AvailableProfiles.First(x => x.Name == options.Profile);
+            vm.NextCommand.Execute(null);
         }
 
-        remoteModel.HymnNumberInput = options.Number.ToString();
-        var ok = Capture(remote, "remote-0-typed");
-        Wait(remoteModel.LoadHymnCommand.ExecuteAsync(null));
-        Settle();
+        ok &= Capture(remote, "remote-08-end");
+        ok &= host.Window is { } d3 && Capture(d3, "display-08-end");
 
-        var display = DisplayOf(remote);
-        ok &= Capture(remote, "remote-1-loaded");
-        ok &= display is not null && Capture(display, "display-1-loaded");
+        Type(vm, "cântați");
+        WaitFor(() => vm.Results.Count > 0);
+        ok &= Capture(remote, "remote-09-search");
+        Console.WriteLine($"search: {vm.HelperText}");
+        Type(vm, "");
 
-        for (var press = 1; press <= options.Presses && remoteModel.Presentation?.IsOnEndingSlide != true; press++)
+        vm.SetCollapsed(true);
+        ok &= Capture(remote, "remote-10-bar");
+        Type(vm, "471");
+        WaitFor(() => vm.HasMatch);
+        ok &= Capture(remote, "remote-11-bar-typing");
+        Type(vm, "");
+        vm.SetCollapsed(false);
+
+        vm.ToggleNumberPadCommand.Execute(null);
+        Type(vm, "463");
+        WaitFor(() => vm.HasMatch);
+        ok &= Capture(remote, "remote-12-compact");
+        Wait(vm.ShowCommand.ExecuteAsync(null));
+        vm.ToggleNumberPadCommand.Execute(null);
+        for (var i = 0; i < 3; i++)
         {
-            remoteModel.NextVerseCommand.Execute(null);
-            Settle();
-            ok &= Capture(remote, $"remote-{press + 1}-next{press}");
-            ok &= display is not null && Capture(display, $"display-{press + 1}-next{press}");
-            Console.WriteLine($"next {press}: remote says '{remoteModel.VerseIndicator}', display shows '{First(remoteModel.Presentation?.CurrentVerseContent)}'");
+            vm.NextCommand.Execute(null);
         }
 
+        ok &= Capture(remote, "remote-14-463-third-press");
+        Console.WriteLine($"463 after 3 presses: {vm.LiveLine} | {vm.SlideTag} | {vm.NowText} | next: {vm.NextText}");
+
+        vm.Book = vm.Books.First(b => b.Slug == "tineret");
+        Type(vm, "5");
+        WaitFor(() => vm.HasMatch || vm.IsNotFound);
+        ok &= Capture(remote, "remote-13-tineret");
+        Type(vm, "");
+
+        vm.CloseDisplayCommand.Execute(null);
+        Settle();
+        ok &= Capture(remote, "remote-15-closed");
         return ok ? 0 : 2;
+    }
+
+    private static void Type(RemoteWidgetViewModel vm, string text)
+    {
+        vm.Input = text;
+        Settle();
     }
 
     public int Windows()
@@ -206,11 +269,6 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         return presentation;
     }
 
-    /// <summary>The display window a remote opened; it keeps it in a private field.</summary>
-    private static DisplayWindow? DisplayOf(RemoteWidget remote) =>
-        typeof(RemoteWidget).GetField("_displayWindow", BindingFlags.Instance | BindingFlags.NonPublic)?
-            .GetValue(remote) as DisplayWindow;
-
     private bool Capture(TopLevel window, string name)
     {
         Settle();
@@ -224,8 +282,6 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         frame.Save(Path.Combine(options.Out, name + ".png"));
         return true;
     }
-
-    private static string First(string? text) => text?.Split('\n')[0] ?? "(none)";
 
     private static void Settle()
     {

@@ -1,21 +1,29 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
-using Avalonia.Platform;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
-using SDAHymns.Core.Data.Models;
 using SDAHymns.Core.Services;
+using SDAHymns.Desktop.Services;
 using SDAHymns.Desktop.ViewModels;
-using System;
-using System.Linq;
 
 namespace SDAHymns.Desktop.Views;
 
+/// <summary>
+/// The remote's window: who has the keyboard (design SPEC §9), dragging, and keeping the
+/// bottom edge put when the height changes in the lower half of the screen.
+/// </summary>
+/// <remarks>
+/// The field has the keyboard only while you are typing in it. Digits typed anywhere go to
+/// it; with the field let go, the keys drive the projector (arrows, Space, Enter, B, Esc).
+/// Show, Esc and the transport hand the keyboard back.
+/// </remarks>
 public partial class RemoteWidget : Window
 {
-    private RemoteWidgetViewModel? ViewModel => DataContext as RemoteWidgetViewModel;
-    private DisplayWindow? _displayWindow;
-    private IServiceProvider? _serviceProvider;
+    private IServiceProvider? _services;
 
     public RemoteWidget()
     {
@@ -25,156 +33,304 @@ public partial class RemoteWidget : Window
         this.AttachDevTools();
 #endif
 
-        // Set initial position
         Opened += OnOpened;
         PositionChanged += OnPositionChanged;
+        AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
+        AddHandler(Button.ClickEvent, OnAnyClick, RoutingStrategies.Bubble, handledEventsToo: true);
+        Header.PointerPressed += Drag;
+        Bar.PointerPressed += Drag;
+        Root.SizeChanged += OnRootSizeChanged;
     }
 
-    public void SetServiceProvider(IServiceProvider serviceProvider)
+    private RemoteWidgetViewModel? ViewModel => DataContext as RemoteWidgetViewModel;
+
+    public void SetServiceProvider(IServiceProvider services) => _services = services;
+
+    protected override void OnDataContextChanged(EventArgs e)
     {
-        _serviceProvider = serviceProvider;
+        base.OnDataContextChanged(e);
+        if (ViewModel is { } vm)
+        {
+            vm.FieldReleased += ReleaseField;
+            vm.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(RemoteWidgetViewModel.IsSearching) && vm.IsSearching)
+                {
+                    // Search takes the place of the card, transport and pad: same window height.
+                    SearchPanel.Height = Math.Max(Normal.Bounds.Height, 300);
+                }
+            };
+        }
     }
 
     private async void OnOpened(object? sender, EventArgs e)
     {
-        if (ViewModel == null) return;
-
-        // Initialize ViewModel asynchronously
-        await ViewModel.InitializeAsync();
-
-        // Wire up callbacks
-        ViewModel.OnShowHymnRequested = ShowHymnOnDisplay;
-        ViewModel.OnBlankDisplayRequested = BlankDisplay;
-
-        // One presentation for the remote and the display window it opens.
-        if (_serviceProvider != null && ViewModel.Presentation == null)
+        if (ViewModel is not { } vm)
         {
-            ViewModel.Presentation = _serviceProvider.GetRequiredService<MainWindowViewModel>();
+            return;
         }
 
-        // Load saved position or use default
-        if (!double.IsNaN(ViewModel.Settings.PositionX) && !double.IsNaN(ViewModel.Settings.PositionY))
-        {
-            // Restore saved position
-            Position = new PixelPoint((int)ViewModel.Settings.PositionX, (int)ViewModel.Settings.PositionY);
-        }
-        else
-        {
-            // Use default position (bottom-right corner)
-            Position = GetDefaultPosition();
-        }
+        await vm.InitializeAsync();
 
-        // Focus the input box on startup
-        var hymnInput = this.FindControl<TextBox>("HymnInput");
-        hymnInput?.Focus();
+        Position = !double.IsNaN(vm.Settings.PositionX) && !double.IsNaN(vm.Settings.PositionY)
+            ? new PixelPoint((int)vm.Settings.PositionX, (int)vm.Settings.PositionY)
+            : DefaultPosition();
+
+        // Idle: the field has the keyboard (SPEC board 01).
+        FocusField();
     }
 
-    private void OnPositionChanged(object? sender, PixelPointEventArgs e)
+    // ------------------------------------------------------------------ keyboard
+
+    private TextBox ActiveField => ViewModel?.IsCollapsed == true ? BarInput : Input;
+
+    private bool Typing => Input.IsFocused || BarInput.IsFocused;
+
+    public void FocusField()
     {
-        // Save position if not locked
-        if (ViewModel != null && !ViewModel.Settings.IsLocked)
+        Dispatcher.UIThread.Post(() =>
         {
-            ViewModel.UpdatePosition(e.Point.X, e.Point.Y);
+            var field = ActiveField;
+            field.Focus();
+            field.CaretIndex = field.Text?.Length ?? 0;
+        }, DispatcherPriority.Loaded);
+    }
+
+    private void ReleaseField() => Root.Focus();
+
+    private void OnTextInput(object? sender, TextInputEventArgs e)
+    {
+        if (Typing || ViewModel is not { } vm || string.IsNullOrEmpty(e.Text))
+        {
+            return;
+        }
+
+        // Digits typed anywhere start a number; other text is shortcuts (handled as keys).
+        if (e.Text.All(char.IsAsciiDigit))
+        {
+            vm.Input = vm.IsSearching ? e.Text : vm.Input + e.Text;
+            FocusField();
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+
+        if (ctrl)
+        {
+            e.Handled = e.Key switch
+            {
+                Key.F => Do(FocusField),
+                Key.B => Do(() => BookChip.Flyout?.ShowAt(BookChip)),
+                Key.Down => Do(() => vm.SetCollapsed(true)),
+                Key.Up => Do(() => vm.SetCollapsed(false)),
+                Key.M => Do(OpenApp),
+                Key.Q => Do(Quit),
+                _ => false,
+            };
+            return;
+        }
+
+        if (e.Key == Key.F1)
+        {
+            e.Handled = Do(OpenShortcuts);
+            return;
+        }
+
+        if (Typing)
+        {
+            switch (e.Key)
+            {
+                case Key.Enter:
+                    if (vm.ShowCommand.CanExecute(null))
+                    {
+                        vm.ShowCommand.Execute(null);
+                    }
+
+                    e.Handled = true;
+                    break;
+                case Key.Escape:
+                    vm.Input = "";
+                    ReleaseField();
+                    e.Handled = true;
+                    break;
+                case Key.Down when vm.IsSearching:
+                    vm.MoveSelection(1);
+                    e.Handled = true;
+                    break;
+                case Key.Up when vm.IsSearching:
+                    vm.MoveSelection(-1);
+                    e.Handled = true;
+                    break;
+            }
+
+            return;
+        }
+
+        // The field is let go: the keys drive the projector.
+        e.Handled = e.Key switch
+        {
+            Key.Space when shift => Run(vm.PreviousCommand),
+            Key.Enter or Key.Space or Key.Right or Key.Down or Key.PageDown => Run(vm.NextCommand),
+            Key.Back or Key.Left or Key.Up or Key.PageUp => Run(vm.PreviousCommand),
+            Key.Home => Run(vm.FirstSlideCommand),
+            Key.End => Run(vm.LastSlideCommand),
+            Key.B => Run(vm.ToggleBlankCommand),
+            Key.Escape => Run(vm.CloseDisplayCommand),
+            _ => false,
+        };
+    }
+
+    private static bool Do(Action action)
+    {
+        action();
+        return true;
+    }
+
+    private static bool Run(System.Windows.Input.ICommand command)
+    {
+        if (command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
+
+        return true;
+    }
+
+    /// <summary>The card, the transport and the menus hand the keyboard back; the pad keeps it in the field.</summary>
+    private void OnAnyClick(object? sender, RoutedEventArgs e)
+    {
+        if (e.Source is not Button button)
+        {
+            return;
+        }
+
+        if (button.Classes.Contains("key"))
+        {
+            FocusField();
+        }
+        else if (button.Classes.Contains("transport") || button.Classes.Contains("seg"))
+        {
+            ReleaseField();
         }
     }
 
-    private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
+    private void Result_DoubleTapped(object? sender, TappedEventArgs e)
     {
-        // Only allow dragging if position is not locked
-        if (ViewModel?.Settings.IsLocked == false)
+        if (ViewModel?.ShowCommand.CanExecute(null) == true)
+        {
+            ViewModel.ShowCommand.Execute(null);
+        }
+    }
+
+    private void Book_Click(object? sender, RoutedEventArgs e)
+    {
+        BookChip.Flyout?.Hide();
+        FocusField();
+    }
+
+    // ------------------------------------------------------------------ window
+
+    private void Drag(object? sender, PointerPressedEventArgs e)
+    {
+        if (ViewModel?.IsPositionLocked == false && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
+            && e.Source is not Button && (e.Source as Visual)?.FindAncestorOfType<Button>() is null)
         {
             BeginMoveDrag(e);
         }
-        else
+    }
+
+    private void OnPositionChanged(object? sender, PixelPointEventArgs e) =>
+        ViewModel?.UpdatePosition(e.Point.X, e.Point.Y);
+
+    /// <summary>In the lower half of the screen the window grows upwards, so it never runs off the bottom.</summary>
+    private void OnRootSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (!e.HeightChanged || e.PreviousSize.Height <= 0 || Screens.ScreenFromWindow(this) is not { } screen)
         {
-            // TODO: Show tooltip "Position locked"
+            return;
+        }
+
+        var area = screen.WorkingArea;
+        if (Position.Y + e.PreviousSize.Height * RenderScaling / 2 > area.Y + area.Height / 2)
+        {
+            var delta = (int)Math.Round((e.NewSize.Height - e.PreviousSize.Height) * RenderScaling);
+            Position = new PixelPoint(Position.X, Math.Max(area.Y, Position.Y - delta));
         }
     }
 
-    private void Minimize_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private PixelPoint DefaultPosition()
     {
-        WindowState = WindowState.Minimized;
-    }
-
-    private void Close_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        // Close DisplayWindow if open
-        _displayWindow?.Close();
-        Close();
-    }
-
-    private void AdvancedMode_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (_serviceProvider == null) return;
-
-        // Open MainWindow
-        var hotKeyManager = _serviceProvider.GetRequiredService<IHotKeyManager>();
-        var mainWindow = new MainWindow(hotKeyManager)
+        if (Screens.Primary is not { } screen)
         {
-            DataContext = _serviceProvider.GetRequiredService<MainWindowViewModel>()
-        };
+            return new PixelPoint(100, 100);
+        }
 
-        mainWindow.SetServiceProvider(_serviceProvider);
+        var area = screen.WorkingArea;
+        var width = (int)(Width * RenderScaling);
+        var height = (int)(Bounds.Height * RenderScaling);
+        return new PixelPoint(area.X + area.Width - width - 20, area.Y + area.Height - height - 20);
+    }
+
+    private void Minimize_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void Close_Click(object? sender, RoutedEventArgs e) => Quit();
+
+    private void OpenApp_Click(object? sender, RoutedEventArgs e) => OpenApp();
+
+    private void Shortcuts_Click(object? sender, RoutedEventArgs e) => OpenShortcuts();
+
+    private void Quit_Click(object? sender, RoutedEventArgs e) => Quit();
+
+    private void Quit()
+    {
+        _services?.GetService<IDisplayHost>()?.Close();
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
+        else
+        {
+            Close();
+        }
+    }
+
+    private void OpenApp()
+    {
+        if (_services is null)
+        {
+            return;
+        }
+
+        var mainWindow = new MainWindow(_services.GetRequiredService<IHotKeyManager>())
+        {
+            DataContext = _services.GetRequiredService<MainWindowViewModel>(),
+        };
+        mainWindow.SetServiceProvider(_services);
         mainWindow.Show();
     }
 
-    public async void ShowHymnOnDisplay(Hymn hymn, int verseIndex = 0)
+    private void OpenShortcuts()
     {
-        if (_serviceProvider == null || ViewModel == null || hymn == null) return;
-
-        // Create DisplayWindow on the remote's presentation if it doesn't exist
-        if (_displayWindow == null)
+        if (_services is null)
         {
-            var displayViewModel = ViewModel.Presentation ??= _serviceProvider.GetRequiredService<MainWindowViewModel>();
-
-            _displayWindow = new DisplayWindow
-            {
-                DataContext = displayViewModel,
-                Width = 1920, // Default 16:9
-                Height = 1080
-            };
-
-            // Apply active profile
-            if (displayViewModel.ActiveProfile != null)
-            {
-                _displayWindow.ApplyProfile(displayViewModel.ActiveProfile);
-            }
-
-            _displayWindow.Closed += (s, e) => _displayWindow = null;
+            return;
         }
 
-        // The view model has already loaded the hymn into the presentation; a presentation
-        // created just now (no remote view model yet) still needs it.
-        if (_displayWindow.DataContext is MainWindowViewModel displayViewModel2
-            && displayViewModel2.CurrentHymn?.Id != hymn.Id)
+        var window = new ShortcutsWindow
         {
-            await displayViewModel2.LoadHymnDirectlyAsync(hymn, verseIndex);
-        }
-
-        // Show fullscreen
-        _displayWindow.Show();
-        _displayWindow.WindowState = WindowState.FullScreen;
+            DataContext = ActivatorUtilities.CreateInstance<ShortcutsWindowViewModel>(_services),
+        };
+        window.Show(this);
     }
-
-    public void BlankDisplay()
-    {
-        _displayWindow?.Close();
-        _displayWindow = null;
-    }
-
-    private PixelPoint GetDefaultPosition()
-    {
-        // Get primary screen
-        var screen = Screens.Primary;
-        if (screen == null) return new PixelPoint(100, 100);
-
-        var workingArea = screen.WorkingArea;
-
-        // Calculate bottom-right position with 20px margin
-        int x = workingArea.X + workingArea.Width - (int)Width - 20;
-        int y = workingArea.Y + workingArea.Height - (int)Height - 20;
-
-        return new PixelPoint(x, y);
-    }
-
 }

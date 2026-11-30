@@ -31,28 +31,33 @@ public partial class App : Application
     /// </summary>
     public static void ConfigureServices(IServiceCollection services, string dbPath)
     {
+        // Transient contexts and data services: the remote and the presentation each hold their
+        // own, so one window's query never runs on a context another window is using (EF Core
+        // refuses a second operation on a busy context).
         services.AddDbContext<HymnsContext>(options =>
         {
             options.UseSqlite($"Data Source={dbPath}");
-        });
+        }, ServiceLifetime.Transient);
 
         services.Configure<SDAHymns.Core.Services.UpdateOptions>(options =>
         {
             options.GitHubRepoUrl = "https://github.com/ThorSPB/SDAHymns";
         });
 
-        services.AddScoped<IHymnDisplayService, HymnDisplayService>();
-        services.AddScoped<ISearchService, SearchService>();
-        services.AddScoped<IDisplayProfileService, DisplayProfileService>();
+        services.AddTransient<IHymnDisplayService, HymnDisplayService>();
+        services.AddTransient<ISearchService, SearchService>();
+        services.AddTransient<IDisplayProfileService, DisplayProfileService>();
         services.AddSingleton<IUpdateService, UpdateService>();
         services.AddSingleton<IHotKeyManager, HotKeyManager>();
         services.AddSingleton<IAudioPlayerService, AudioPlayerService>();
-        services.AddScoped<ISettingsService, SettingsService>();
+        services.AddTransient<ISettingsService, SettingsService>();
         services.AddScoped<IAudioLibraryService, AudioLibraryService>();
         services.AddScoped<IAudioDownloadService, AudioDownloadService>();
         services.AddSingleton<HttpClient>();  // For AudioDownloadService
 
-        services.AddTransient<MainWindowViewModel>();
+        // One show: the remote, the main window and the display window share this presentation.
+        services.AddSingleton<MainWindowViewModel>();
+        services.AddSingleton<SDAHymns.Desktop.Services.IDisplayHost, SDAHymns.Desktop.Services.DisplayHost>();
         services.AddTransient<SettingsWindowViewModel>();
         services.AddTransient<RemoteWidgetViewModel>();
     }

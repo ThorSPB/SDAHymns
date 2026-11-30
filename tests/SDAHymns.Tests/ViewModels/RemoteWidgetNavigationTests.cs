@@ -1,143 +1,328 @@
 using FluentAssertions;
 using Moq;
 using SDAHymns.Core.Data.Models;
+using SDAHymns.Core.Models;
 using SDAHymns.Core.Services;
+using SDAHymns.Core.Services.Search;
+using SDAHymns.Desktop.Localization;
+using SDAHymns.Desktop.Services;
 using SDAHymns.Desktop.ViewModels;
 
 namespace SDAHymns.Tests.ViewModels;
 
 /// <summary>
-/// The remote widget is how hymns are shown almost every time, so its Next/Previous must
-/// walk exactly the slides the display walks.
+/// The remote widget is how hymns are shown almost every time: its Next/Previous must walk
+/// exactly the slides the display walks, and typing must never touch the screen.
 /// </summary>
 public class RemoteWidgetNavigationTests
 {
-    private static Hymn TheHymn => new() { Id = 1, Number = 24, Title = "Măriți pe Isus prin cântare" };
+    public RemoteWidgetNavigationTests() => Strings.Use("ro");
 
     private static List<Verse> TheVerses =>
     [
-        new() { HymnId = 1, VerseNumber = 1, DisplayOrder = 1, Content = "Stanza one" },
+        new() { HymnId = 1, VerseNumber = 1, DisplayOrder = 1, Content = "Stanza one\nsecond line" },
         new() { HymnId = 1, VerseNumber = 0, DisplayOrder = 2, Content = "Refrain", Label = "Refren" },
         new() { HymnId = 1, VerseNumber = 2, DisplayOrder = 3, Content = "Stanza two" },
+        new() { HymnId = 1, VerseNumber = 0, DisplayOrder = 4, Content = "Stanza two goes on", Label = "(continuare – 1)", IsContinuation = true },
     ];
 
-    private static (RemoteWidgetViewModel Remote, MainWindowViewModel Display) Create(bool titleSlide = true, bool endingSlide = false)
+    private static Hymn TheHymn => new()
+    {
+        Id = 1,
+        Number = 24,
+        Title = "Măriți pe Isus prin cântare",
+        Category = new HymnCategory { Name = "Imnuri creștine", Slug = "crestine" },
+        Verses = TheVerses,
+    };
+
+    /// <summary>Opens and closes like <see cref="DisplayHost"/>, including when the show ends itself.</summary>
+    private sealed class FakeDisplay : IDisplayHost
+    {
+        public FakeDisplay(MainWindowViewModel presentation) => presentation.DisplayWindowCloseRequested += Close;
+
+        public bool IsOpen { get; private set; }
+
+        public event Action? IsOpenChanged;
+
+        public void Open()
+        {
+            IsOpen = true;
+            IsOpenChanged?.Invoke();
+        }
+
+        public void Close()
+        {
+            IsOpen = false;
+            IsOpenChanged?.Invoke();
+        }
+    }
+
+    private static async Task<(RemoteWidgetViewModel Remote, MainWindowViewModel Display, FakeDisplay Screen, Mock<ISearchService> Search)> Create(
+        bool titleSlide = true, bool endingSlide = true, bool followDeck = true, List<Verse>? verses = null)
     {
         var hymns = new Mock<IHymnDisplayService>();
         hymns.Setup(s => s.GetHymnByNumberAsync(24, It.IsAny<string>())).ReturnsAsync(TheHymn);
-        hymns.Setup(s => s.GetVersesForHymnAsync(1)).ReturnsAsync(TheVerses);
+        hymns.Setup(s => s.GetVersesForHymnAsync(1)).ReturnsAsync(verses ?? TheVerses);
+        hymns.Setup(s => s.GetBooksAsync()).ReturnsAsync([new HymnBook("crestine", "Imnuri creștine", 920, 920), new HymnBook("tineret", "Imnuri tineret", 69, 69)]);
         var profiles = new Mock<IDisplayProfileService>();
         profiles.Setup(s => s.GetAllProfilesAsync()).ReturnsAsync([]);
+        var settings = new Mock<ISettingsService>();
+        settings.Setup(s => s.LoadRemoteWidgetSettingsAsync()).ReturnsAsync(new RemoteWidgetSettings());
+        var search = new Mock<ISearchService>();
 
         var display = new MainWindowViewModel(
             hymns.Object, Mock.Of<IUpdateService>(), Mock.Of<ISearchService>(),
             profiles.Object, Mock.Of<IAudioPlayerService>(), Mock.Of<ISettingsService>())
         {
-            ActiveProfile = new DisplayProfile { Name = "Test", ShowHymnTitle = titleSlide, EnableBlackEndingSlide = endingSlide },
+            ActiveProfile = new DisplayProfile { Name = "Test", ShowHymnTitle = titleSlide, EnableBlackEndingSlide = endingSlide, EndingSlideAutoCloseDuration = 0, FollowDeckSlides = followDeck },
         };
 
-        var remote = new RemoteWidgetViewModel(hymns.Object, Mock.Of<ISettingsService>()) { Presentation = display };
-        return (remote, display);
+        var screen = new FakeDisplay(display);
+        var remote = new RemoteWidgetViewModel(hymns.Object, search.Object, settings.Object, display, screen) { SearchDelay = TimeSpan.Zero };
+        await remote.InitializeAsync();
+        return (remote, display, screen, search);
     }
 
-    private static async Task Load(RemoteWidgetViewModel remote)
+    private static async Task Show(RemoteWidgetViewModel remote, string number = "24")
     {
-        remote.HymnNumberInput = "24";
-        await remote.LoadHymnCommand.ExecuteAsync(null);
+        remote.Input = number;
+        await remote.ShowCommand.ExecuteAsync(null);
     }
 
     [Fact]
-    public async Task Loading_from_the_remote_opens_the_hymn_on_its_title_slide()
+    public async Task Typing_a_number_names_the_hymn_and_never_touches_the_screen()
     {
-        var (remote, display) = Create();
+        var (remote, display, screen, _) = await Create();
 
-        await Load(remote);
+        remote.Input = "24";
 
+        remote.HasMatch.Should().BeTrue();
+        remote.HelperText.Should().Be("Măriți pe Isus prin cântare");
+        remote.HelperMeta.Should().Be("· 2 strofe + refren");
+        display.CurrentHymn.Should().BeNull("typing is not showing (SPEC §1)");
+        screen.IsOpen.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_number_the_book_does_not_have_says_so()
+    {
+        var (remote, _, _, _) = await Create();
+
+        remote.Input = "999";
+
+        remote.IsNotFound.Should().BeTrue();
+        remote.HelperText.Should().Be("Nu există imnul 999 în Creștine (1–920)");
+        remote.ShowCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Show_opens_the_display_on_the_title_slide_and_lets_go_of_the_field()
+    {
+        var (remote, display, screen, _) = await Create();
+        var released = false;
+        remote.FieldReleased += () => released = true;
+
+        await Show(remote);
+
+        screen.IsOpen.Should().BeTrue();
         display.IsTitleSlide.Should().BeTrue();
-        remote.VerseIndicator.Should().Be("Title");
+        remote.Input.Should().BeEmpty();
+        released.Should().BeTrue();
+        remote.Status.Should().Be(RemoteStatus.Live);
+        remote.SlideTag.Should().Be("TITLU");
+        remote.PositionText.Should().Be("1 / 6", "title, four screens of lyrics, the end slide");
     }
 
     /// <summary>The regression: the remote's own counter skipped straight past stanza 1.</summary>
     [Fact]
     public async Task Next_from_the_title_slide_shows_stanza_one()
     {
-        var (remote, display) = Create();
-        await Load(remote);
+        var (remote, display, _, _) = await Create();
+        await Show(remote);
 
-        remote.NextVerseCommand.Execute(null);
+        remote.NextCommand.Execute(null);
 
-        display.CurrentVerseContent.Should().Be("Stanza one");
-        display.CurrentVerseLabel.Should().Be("1.");
+        display.CurrentVerseContent.Should().Be("Stanza one\nsecond line");
+        remote.SlideTag.Should().Be("STROFA 1");
+        remote.NowText.Should().Be("Stanza one");
+        remote.NextText.Should().Be("Refren  Refrain");
     }
 
     [Fact]
-    public async Task The_remote_walks_every_slide_in_order()
+    public async Task The_remote_walks_every_slide_in_order_then_the_end_slide_then_closes()
     {
-        var (remote, display) = Create();
-        await Load(remote);
+        var (remote, display, screen, _) = await Create();
+        await Show(remote);
 
-        var seen = new List<string?>();
-        while (remote.NextVerseCommand.CanExecute(null))
+        var seen = new List<string>();
+        while (remote.NextCommand.CanExecute(null) && !remote.IsAtEnd)
         {
-            remote.NextVerseCommand.Execute(null);
-            seen.Add(display.CurrentVerseContent);
+            remote.NextCommand.Execute(null);
+            seen.Add(remote.LiveLine);
         }
 
-        seen.Should().Equal("Stanza one", "Refrain", "Stanza two");
+        seen.Should().Equal("24 · Strofa 1", "24 · Refren", "24 · Strofa 2", "24 · Cont. 1", "24 · Sfârșit");
+        remote.NextIsWarning.Should().BeTrue();
+        remote.NextText.Should().Be("Următoarea apăsare închide ecranul");
+
+        remote.NextCommand.Execute(null);
+
+        display.IsDisplayWindowOpen.Should().BeFalse();
+        remote.Status.Should().Be(RemoteStatus.Off);
     }
 
     [Fact]
     public async Task Previous_from_stanza_one_returns_to_the_title()
     {
-        var (remote, display) = Create();
-        await Load(remote);
-        remote.NextVerseCommand.Execute(null);
+        var (remote, display, _, _) = await Create();
+        await Show(remote);
+        remote.NextCommand.Execute(null);
 
-        remote.PreviousVerseCommand.Execute(null);
+        remote.PreviousCommand.Execute(null);
 
         display.IsTitleSlide.Should().BeTrue();
-        remote.CanNavigatePrevious.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task The_remote_reaches_the_ending_slide_when_the_profile_has_one()
-    {
-        var (remote, display) = Create(endingSlide: true);
-        await Load(remote);
-
-        for (var i = 0; i < 4; i++)
-        {
-            remote.NextVerseCommand.Execute(null);
-        }
-
-        display.IsOnEndingSlide.Should().BeTrue();
-        remote.CanNavigateNext.Should().BeTrue("Next on the end slide closes the display (D3)");
-        remote.VerseIndicator.Should().Be("End");
+        remote.CanGoPrevious.Should().BeFalse();
     }
 
     [Fact]
     public async Task Without_a_title_slide_the_remote_opens_on_stanza_one()
     {
-        var (remote, display) = Create(titleSlide: false);
+        var (remote, display, _, _) = await Create(titleSlide: false);
 
-        await Load(remote);
+        await Show(remote);
 
-        display.CurrentVerseContent.Should().Be("Stanza one");
+        display.CurrentVerseContent.Should().StartWith("Stanza one");
+        remote.Segments.Select(s => s.Label).Should().Equal("1", "R", "2", "", "");
     }
 
     [Fact]
-    public async Task Next_from_the_end_slide_closes_the_display_from_the_remote_too()
+    public async Task The_strip_has_a_segment_per_stop_and_a_continuation_joins_its_stanza()
     {
-        var (remote, display) = Create(endingSlide: true);
-        await Load(remote);
-        var closed = false;
-        display.DisplayWindowCloseRequested += () => closed = true;
+        var (remote, _, _, _) = await Create();
+        await Show(remote);
 
-        for (var i = 0; i < 5; i++)
-        {
-            remote.NextVerseCommand.Execute(null);
-        }
+        var strip = remote.Segments;
 
-        closed.Should().BeTrue();
+        strip.Select(s => s.Kind).Should().Equal(SegmentKind.Title, SegmentKind.Stanza, SegmentKind.Refrain, SegmentKind.Stanza, SegmentKind.Continuation, SegmentKind.End);
+        strip.Select(s => s.Label).Should().Equal("T", "1", "R", "2", "", "");
+        strip[3].JoinsNext.Should().BeTrue();
+        strip[4].JoinsPrevious.Should().BeTrue();
+        strip[4].Width.Should().BeLessThan(strip[3].Width);
+        strip.Sum(s => s.Width + s.Gap).Should().BeApproximately(RemoteWidgetViewModel.StripWidth, 0.01);
+        strip[0].IsCurrent.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_stanza_and_its_refrain_on_one_deck_slide_are_one_stop()
+    {
+        var verses = TheVerses;
+        verses[1].IsInline = true;   // the deck put the refrain on stanza 1's slide
+        var (remote, _, _, _) = await Create(verses: verses);
+        await Show(remote);
+
+        remote.NextCommand.Execute(null);
+
+        remote.SlideTag.Should().Be("STROFA 1 + REFREN");
+        remote.LiveLine.Should().Be("24 · Strofa 1 + refren");
+    }
+
+    [Fact]
+    public async Task A_segment_jumps_to_its_slide()
+    {
+        var (remote, display, _, _) = await Create();
+        await Show(remote);
+
+        remote.GoToSlideCommand.Execute(remote.Segments[3]);
+
+        display.CurrentVerseContent.Should().Be("Stanza two");
+        remote.Segments[3].IsCurrent.Should().BeTrue();
+        remote.Segments[1].IsPast.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Blank_keeps_the_display_open_and_the_next_press_only_brings_the_slide_back()
+    {
+        var (remote, display, screen, _) = await Create();
+        await Show(remote);
+        remote.NextCommand.Execute(null);
+
+        remote.ToggleBlankCommand.Execute(null);
+
+        remote.Status.Should().Be(RemoteStatus.Blank);
+        screen.IsOpen.Should().BeTrue();
+
+        remote.NextCommand.Execute(null);
+
+        display.IsBlanked.Should().BeFalse();
+        display.CurrentVerseContent.Should().StartWith("Stanza one", "a press on a blank screen never skips a slide");
+    }
+
+    [Fact]
+    public async Task Esc_closes_the_display_and_rewinds()
+    {
+        var (remote, display, screen, _) = await Create();
+        await Show(remote);
+        remote.NextCommand.Execute(null);
+
+        remote.CloseDisplayCommand.Execute(null);
+
+        screen.IsOpen.Should().BeFalse();
+        remote.Status.Should().Be(RemoteStatus.Off);
+        remote.NextCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Letters_search_titles_then_lyrics_and_the_first_hit_is_selected()
+    {
+        var (remote, _, _, search) = await Create();
+        search.Setup(s => s.SearchAsync("cantati", "crestine")).ReturnsAsync(new SearchResults(
+            [],
+            [new TitleHit(16, 16, "Cântați mărire-n cor", "crestine", MatchTier.StartsWith, false)],
+            [new LyricHit(1, 24, "Măriți pe Isus prin cântare", "crestine", "Cântați toți iubirea-I cea mare", "1.", MatchTier.InOrder, false)]));
+
+        remote.Input = "cantati";
+        await Task.Yield();
+
+        remote.IsSearching.Should().BeTrue();
+        remote.Results.OfType<ResultHeader>().Select(h => h.Label).Should().Equal("TITLURI", "VERSURI");
+        var rows = remote.Results.OfType<ResultRow>().ToList();
+        rows.Select(r => r.Number).Should().Equal(16, 24);
+        remote.SelectedResult.Should().Be(rows[0]);
+        rows[1].LineParts!.Where(p => p.IsMatch).Select(p => p.Text).Should().Equal("Cântați");
+        remote.HelperText.Should().Be("2 rezultate în Creștine");
+
+        remote.MoveSelection(1);
+
+        remote.SelectedResult.Should().Be(rows[1]);
+        rows[0].IsSelected.Should().BeFalse();
+        rows[1].IsSelected.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Enter_on_a_lyrics_result_shows_that_hymn()
+    {
+        var (remote, display, _, search) = await Create();
+        search.Setup(s => s.SearchAsync("iubirea", "crestine")).ReturnsAsync(new SearchResults(
+            [], [], [new LyricHit(1, 24, "Măriți pe Isus prin cântare", "crestine", "Cântați toți iubirea-I cea mare", "1.", MatchTier.InOrder, false)]));
+        remote.Input = "iubirea";
+        await Task.Yield();
+
+        await remote.ShowCommand.ExecuteAsync(null);
+
+        display.CurrentHymn!.Number.Should().Be(24);
+        remote.IsSearching.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_book_picker_changes_where_numbers_are_looked_up()
+    {
+        var (remote, _, _, _) = await Create();
+
+        remote.SelectBookCommand.Execute(remote.Books[1]);
+        remote.Input = "99";
+
+        remote.HelperText.Should().Be("Nu există imnul 99 în Tineret (1–69)");
+        remote.Books[1].IsCurrent.Should().BeTrue();
+        remote.Settings.Book.Should().Be("tineret");
     }
 }

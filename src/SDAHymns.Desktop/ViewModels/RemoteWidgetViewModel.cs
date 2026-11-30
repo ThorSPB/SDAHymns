@@ -1,243 +1,763 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SDAHymns.Core.Data.Models;
 using SDAHymns.Core.Models;
 using SDAHymns.Core.Services;
-using System;
-using System.Threading.Tasks;
+using SDAHymns.Core.Services.Search;
+using SDAHymns.Desktop.Controls;
+using SDAHymns.Desktop.Localization;
+using SDAHymns.Desktop.Services;
 
 namespace SDAHymns.Desktop.ViewModels;
 
-public partial class RemoteWidgetViewModel : ViewModelBase
+/// <summary>What the projector is doing, as the remote reports it.</summary>
+public enum RemoteStatus
 {
-    private readonly IHymnDisplayService _hymnService;
-    private readonly IAudioPlayerService? _audioService;
-    private readonly ISettingsService _settingsService;
+    Off,
+    Live,
+    Blank,
+    End,
+}
+
+/// <summary>What the line under the field says.</summary>
+public enum HelperKind
+{
+    Idle,
+    Match,
+    NotFound,
+    Results,
+}
+
+/// <summary>The remote widget: the one field, the "Acum pe ecran" card, the transport and the pad (design SPEC §6).</summary>
+/// <remarks>
+/// The projector is sacred (SPEC §1): typing and searching never touch it. Only <see cref="Show"/>,
+/// the transport and Close do. The slides themselves belong to the shared presentation
+/// (<see cref="MainWindowViewModel"/>), which the display window renders; the remote sends it
+/// presses and mirrors where it is, and keeps no counter of its own.
+/// </remarks>
+public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
+{
+    /// <summary>The width of the card's slide strip: the card's content width inside its border.</summary>
+    public const double StripWidth = 270;
+
+    private readonly IHymnDisplayService _hymns;
+    private readonly ISearchService _search;
+    private readonly ISettingsService _settings;
+    private readonly IDisplayHost? _display;
+
+    private readonly SemaphoreSlim _data = new(1, 1);   // one query at a time on this view model's context
+    private int _lookup;            // the latest number lookup / search; older answers are dropped
+    private CancellationTokenSource? _pendingSearch;
+    private Hymn? _matched;
+
+    public RemoteWidgetViewModel(
+        IHymnDisplayService hymns,
+        ISearchService search,
+        ISettingsService settings,
+        MainWindowViewModel presentation,
+        IDisplayHost? display = null)
+    {
+        _hymns = hymns;
+        _search = search;
+        _settings = settings;
+        _display = display;
+        Presentation = presentation;
+        Presentation.PropertyChanged += OnPresentationChanged;
+        if (_display is not null)
+        {
+            _display.IsOpenChanged += RefreshLive;
+        }
+
+        Settings = new RemoteWidgetSettings();
+        RefreshLive();
+    }
+
+    /// <summary>The show the remote drives - the same one the display window renders.</summary>
+    public MainWindowViewModel Presentation { get; }
+
+    public RemoteWidgetSettings Settings { get; private set; }
+
+    /// <summary>The display is up: shown, or opened by <see cref="Show"/>. Tests without a host count a loaded hymn as shown.</summary>
+    private bool DisplayIsOpen => _display?.IsOpen ?? Presentation.CurrentHymn is not null;
+
+    public async Task InitializeAsync()
+    {
+        Settings = await _settings.LoadRemoteWidgetSettingsAsync();
+        IsAlwaysOnTop = Settings.AlwaysOnTop;
+        IsPositionLocked = Settings.IsLocked;
+        ShowNumberPad = Settings.ShowNumberPad;
+        ShowCard = Settings.ShowCard;
+        IsCollapsed = Settings.IsCollapsed;
+
+        var books = await Query(_hymns.GetBooksAsync);
+        Books.Clear();
+        foreach (var book in books.Where(b => b.Count > 0))
+        {
+            Books.Add(new BookItem(book));
+        }
+
+        Book = Books.FirstOrDefault(b => b.Slug == Settings.Book) ?? Books.FirstOrDefault();
+    }
+
+    // ------------------------------------------------------------------ the field
+
+    /// <summary>What is typed: digits are a hymn number, anything with a letter is a search.</summary>
+    [ObservableProperty]
+    private string _input = "";
+
+    public bool IsEmpty => string.IsNullOrWhiteSpace(Input);
+
+    public bool IsNumber => !IsEmpty && Input.Trim().All(char.IsAsciiDigit);
+
+    public bool IsSearching => !IsEmpty && !IsNumber;
+
+    /// <summary>The typed number names a hymn in this book.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanShow))]
+    [NotifyCanExecuteChangedFor(nameof(ShowCommand))]
+    private bool _hasMatch;
 
     [ObservableProperty]
-    private string _hymnNumberInput = "";
+    private HelperKind _helper = HelperKind.Idle;
+
+    /// <summary>The helper line: the hint, the matched title, the error or the result count.</summary>
+    [ObservableProperty]
+    private string _helperText = Strings.Get("remote.helper.idle");
+
+    /// <summary>After a matched title: "· 5 strofe + refren".</summary>
+    [ObservableProperty]
+    private string _helperMeta = "";
+
+    public bool CanShow => IsSearching ? SelectedResult is not null : HasMatch;
+
+    public bool IsMatch => Helper == HelperKind.Match;
+
+    public bool IsNotFound => Helper == HelperKind.NotFound;
+
+    public bool IsPlainHelper => Helper is HelperKind.Idle or HelperKind.Results;
+
+    partial void OnHelperChanged(HelperKind value)
+    {
+        OnPropertyChanged(nameof(IsMatch));
+        OnPropertyChanged(nameof(IsNotFound));
+        OnPropertyChanged(nameof(IsPlainHelper));
+    }
+
+    partial void OnInputChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(IsNumber));
+        OnPropertyChanged(nameof(IsSearching));
+        OnPropertyChanged(nameof(CanShow));
+        ShowCommand.NotifyCanExecuteChanged();
+        HasMatch = false;
+        _matched = null;
+        _ = EvaluateAsync();
+    }
+
+    private async Task EvaluateAsync()
+    {
+        var ticket = ++_lookup;
+        _pendingSearch?.Cancel();
+
+        if (IsEmpty)
+        {
+            Results.Clear();
+            SelectedResult = null;
+            SetHelper(HelperKind.Idle, Strings.Get("remote.helper.idle"));
+            return;
+        }
+
+        if (IsNumber)
+        {
+            Results.Clear();
+            SelectedResult = null;
+            await LookUpNumberAsync(ticket);
+            return;
+        }
+
+        var cancel = _pendingSearch = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(SearchDelay, cancel.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        await SearchAsync(ticket);
+    }
+
+    /// <summary>Searches wait this long after the last key, so typing a word runs one search.</summary>
+    public TimeSpan SearchDelay { get; set; } = TimeSpan.FromMilliseconds(120);
+
+    private async Task LookUpNumberAsync(int ticket)
+    {
+        var book = Book;
+        if (book is null || !int.TryParse(Input.Trim(), out var number))
+        {
+            return;
+        }
+
+        var hymn = number is > 0 && number <= book.HighestNumber
+            ? await Query(() => _hymns.GetHymnByNumberAsync(number, book.Slug))
+            : null;
+        if (ticket != _lookup)
+        {
+            return;
+        }
+
+        if (hymn is null)
+        {
+            SetHelper(HelperKind.NotFound, Strings.Format("remote.helper.notFound",
+                ("n", number), ("book", book.ShortName), ("max", book.HighestNumber)));
+            return;
+        }
+
+        _matched = hymn;
+        HasMatch = true;
+        SetHelper(HelperKind.Match, hymn.Title, "· " + Describe(hymn.Verses));
+    }
+
+    private async Task<T> Query<T>(Func<Task<T>> query)
+    {
+        await _data.WaitAsync();
+        try
+        {
+            return await query();
+        }
+        finally
+        {
+            _data.Release();
+        }
+    }
+
+    /// <summary>"5 strofe + refren".</summary>
+    private static string Describe(IEnumerable<Verse> verses)
+    {
+        var list = verses.ToList();
+        var stanzas = list.Where(v => v.VerseNumber > 0 && !IsRefrain(v)).Select(v => v.VerseNumber).Distinct().Count();
+        var text = Strings.Stanzas(stanzas);
+        return list.Any(IsRefrain) ? $"{text} {Strings.Get("hymn.plusRefrain")}" : text;
+    }
+
+    private static bool IsRefrain(Verse verse) =>
+        verse.Label is { } label && label.StartsWith("Refren", StringComparison.OrdinalIgnoreCase);
+
+    private void SetHelper(HelperKind kind, string text, string meta = "")
+    {
+        Helper = kind;
+        HelperText = text;
+        HelperMeta = meta;
+    }
+
+    [RelayCommand]
+    private void PadDigit(string digit)
+    {
+        if (IsSearching)
+        {
+            Input = "";
+        }
+
+        Input += digit;
+    }
+
+    [RelayCommand]
+    private void PadBackspace()
+    {
+        if (Input.Length > 0)
+        {
+            Input = Input[..^1];
+        }
+    }
+
+    [RelayCommand]
+    private void ClearInput() => Input = "";
+
+    /// <summary>Raised after Show: the field lets go of the keyboard, so keys drive the projector (SPEC §9).</summary>
+    public event Action? FieldReleased;
+
+    /// <summary>Shows the typed hymn, or the selected search result, on the projector.</summary>
+    [RelayCommand(CanExecute = nameof(CanShow))]
+    private async Task ShowAsync()
+    {
+        Hymn? hymn = null;
+        if (IsSearching && SelectedResult is { } row)
+        {
+            hymn = await Query(() => _hymns.GetHymnByNumberAsync(row.Number, row.CategorySlug));
+        }
+        else if (HasMatch)
+        {
+            hymn = _matched;
+        }
+
+        if (hymn is null)
+        {
+            return;
+        }
+
+        await Presentation.LoadHymnDirectlyAsync(hymn);
+        Presentation.IsBlanked = false;
+        _display?.Open();
+
+        Settings.LastHymnNumber = hymn.Number;
+        SaveSettings();
+
+        Input = "";
+        FieldReleased?.Invoke();
+        RefreshLive();
+    }
+
+    // ------------------------------------------------------------------ books
+
+    public ObservableCollection<BookItem> Books { get; } = [];
 
     [ObservableProperty]
-    private string _currentHymnDisplay = "No hymn loaded";
+    private BookItem? _book;
+
+    partial void OnBookChanged(BookItem? value)
+    {
+        foreach (var book in Books)
+        {
+            book.IsCurrent = book == value;
+        }
+
+        if (value is not null && Settings.Book != value.Slug)
+        {
+            Settings.Book = value.Slug;
+            SaveSettings();
+        }
+
+        _ = EvaluateAsync();
+    }
+
+    [RelayCommand]
+    private void SelectBook(BookItem book) => Book = book;
+
+    // ------------------------------------------------------------------ search
+
+    /// <summary>Section headers and rows: TITLURI, then VERSURI.</summary>
+    public ObservableCollection<ResultItem> Results { get; } = [];
 
     [ObservableProperty]
-    private string _verseIndicator = "";
+    [NotifyPropertyChangedFor(nameof(CanShow))]
+    [NotifyCanExecuteChangedFor(nameof(ShowCommand))]
+    private ResultRow? _selectedResult;
+
+    partial void OnSelectedResultChanged(ResultRow? oldValue, ResultRow? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.IsSelected = false;
+        }
+
+        if (newValue is not null)
+        {
+            newValue.IsSelected = true;
+        }
+    }
+
+    private async Task SearchAsync(int ticket)
+    {
+        var book = Book;
+        var query = Input;
+        var found = await Query(() => _search.SearchAsync(query, book?.Slug));
+        if (ticket != _lookup)
+        {
+            return;
+        }
+
+        Results.Clear();
+        var rows = new List<ResultRow>();
+        if (found.Titles.Count > 0)
+        {
+            Results.Add(new ResultHeader(Strings.Get("remote.section.titles"), found.Titles.Count));
+            foreach (var hit in found.Titles)
+            {
+                var row = new ResultRow(hit.HymnId, hit.Number, hit.CategorySlug, Parts(hit.Title, query), null, null);
+                rows.Add(row);
+                Results.Add(row);
+            }
+        }
+
+        if (found.Lyrics.Count > 0)
+        {
+            Results.Add(new ResultHeader(Strings.Get("remote.section.lyrics"), found.Lyrics.Count));
+            foreach (var hit in found.Lyrics)
+            {
+                var row = new ResultRow(hit.HymnId, hit.Number, hit.CategorySlug, [new TextPart(hit.Title, false)], Parts(hit.Line, query), hit.Caption);
+                rows.Add(row);
+                Results.Add(row);
+            }
+        }
+
+        SelectedResult = rows.FirstOrDefault();
+        SetHelper(HelperKind.Results, Strings.Format("remote.searchResults", ("n", rows.Count), ("book", book?.ShortName ?? "")));
+    }
+
+    /// <summary>The text cut where the query matched it.</summary>
+    public static IReadOnlyList<TextPart> Parts(string text, string query)
+    {
+        var parts = new List<TextPart>();
+        var at = 0;
+        foreach (var (start, length) in SearchText.MatchedWords(text, query))
+        {
+            if (start > at)
+            {
+                parts.Add(new TextPart(text[at..start], false));
+            }
+
+            parts.Add(new TextPart(text.Substring(start, length), true));
+            at = start + length;
+        }
+
+        if (at < text.Length)
+        {
+            parts.Add(new TextPart(text[at..], false));
+        }
+
+        return parts;
+    }
+
+    /// <summary>↑ ↓ in the results.</summary>
+    public void MoveSelection(int delta)
+    {
+        var rows = Results.OfType<ResultRow>().ToList();
+        if (rows.Count == 0)
+        {
+            return;
+        }
+
+        var index = SelectedResult is null ? -1 : rows.IndexOf(SelectedResult);
+        SelectedResult = rows[Math.Clamp(index + delta, 0, rows.Count - 1)];
+    }
+
+    [RelayCommand]
+    private void SelectResult(ResultRow row) => SelectedResult = row;
+
+    // ------------------------------------------------------------------ the live card
+
+    [ObservableProperty]
+    private RemoteStatus _status = RemoteStatus.Off;
+
+    [ObservableProperty]
+    private string _statusText = Strings.Get("status.off");
+
+    /// <summary>"3 / 7".</summary>
+    [ObservableProperty]
+    private string _positionText = "";
+
+    /// <summary>The bar's second line says it in words: "În direct", "Ecran negru", "Sfârșit".</summary>
+    [ObservableProperty]
+    private string _barStatusText = "";
+
+    [ObservableProperty]
+    private string _liveNumber = "";
+
+    [ObservableProperty]
+    private string _liveTitle = "";
+
+    [ObservableProperty]
+    private IReadOnlyList<StripSegment> _segments = [];
+
+    /// <summary>"STROFA 2 + REFREN".</summary>
+    [ObservableProperty]
+    private string _slideTag = "";
+
+    /// <summary>The first line on screen, or what a title / end slide is.</summary>
+    [ObservableProperty]
+    private string _nowText = "";
+
+    [ObservableProperty]
+    private string _nextText = "";
+
+    /// <summary>The next line is a warning: the next press closes the display.</summary>
+    [ObservableProperty]
+    private bool _nextIsWarning;
+
+    /// <summary>Without the card the header says it: "24 · Strofa 2 + refren".</summary>
+    [ObservableProperty]
+    private string _liveLine = "";
+
+    /// <summary>"3/7".</summary>
+    [ObservableProperty]
+    private string _livePosition = "";
+
+    public bool IsLive => Status != RemoteStatus.Off;
+
+    /// <summary>A slide is on screen: live, not blanked, not the end slide.</summary>
+    public bool IsShowing => Status == RemoteStatus.Live;
+
+    public bool IsOff => Status == RemoteStatus.Off;
+
+    public bool IsBlanked => Status == RemoteStatus.Blank;
+
+    public bool IsAtEnd => Status == RemoteStatus.End;
+
+    /// <summary>The header shows the live line instead of the app name: card off and something on screen.</summary>
+    public bool ShowLiveInHeader => !ShowCard && IsLive;
+
+    partial void OnStatusChanged(RemoteStatus value)
+    {
+        OnPropertyChanged(nameof(IsLive));
+        OnPropertyChanged(nameof(IsShowing));
+        OnPropertyChanged(nameof(IsOff));
+        OnPropertyChanged(nameof(IsBlanked));
+        OnPropertyChanged(nameof(IsAtEnd));
+        OnPropertyChanged(nameof(ShowLiveInHeader));
+    }
+
+    private void OnPresentationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainWindowViewModel.SlidePosition)
+            or nameof(MainWindowViewModel.Slides)
+            or nameof(MainWindowViewModel.IsBlanked)
+            or nameof(MainWindowViewModel.IsOnEndingSlide)
+            or nameof(MainWindowViewModel.IsTitleSlide)
+            or nameof(MainWindowViewModel.CurrentHymn)
+            or nameof(MainWindowViewModel.CanGoNext)
+            or nameof(MainWindowViewModel.CanGoPrevious)
+            or nameof(MainWindowViewModel.IsDisplayWindowOpen))
+        {
+            RefreshLive();
+        }
+    }
+
+    private void RefreshLive()
+    {
+        var hymn = Presentation.CurrentHymn;
+        var slides = Presentation.Slides;
+        if (hymn is null || slides.Count == 0 || !DisplayIsOpen)
+        {
+            Status = RemoteStatus.Off;
+            StatusText = Strings.Get("status.off");
+            Segments = [];
+            LiveLine = LivePosition = PositionText = "";
+            UpdateTransport();
+            return;
+        }
+
+        var position = Math.Clamp(Presentation.SlidePosition, 0, slides.Count - 1);
+        var stop = slides[position];
+        Status = Presentation.IsBlanked ? RemoteStatus.Blank
+            : stop.Kind == SlideKind.End ? RemoteStatus.End
+            : RemoteStatus.Live;
+        StatusText = Strings.Get(Status switch
+        {
+            RemoteStatus.Blank => "status.blank",
+            RemoteStatus.End => "status.end",
+            _ => "status.live",
+        });
+        BarStatusText = Strings.Get(Status switch
+        {
+            RemoteStatus.Blank => "remote.bar.blank",
+            RemoteStatus.End => "slide.name.end",
+            _ => "remote.bar.live",
+        });
+
+        PositionText = $"{position + 1} / {slides.Count}";
+        LivePosition = $"{position + 1}/{slides.Count}";
+        LiveNumber = hymn.Number.ToString();
+        LiveTitle = hymn.Title;
+        LiveLine = $"{hymn.Number} · {Name(stop)}";
+        SlideTag = Tag(stop);
+        NowText = stop.Kind switch
+        {
+            SlideKind.Title => Strings.Get("remote.card.titleNow"),
+            SlideKind.End => Strings.Get("remote.card.endNow"),
+            _ => FirstLine(stop),
+        };
+
+        NextIsWarning = stop.Kind == SlideKind.End;
+        if (stop.Kind == SlideKind.End)
+        {
+            NextText = Strings.Get("remote.card.endNext");
+        }
+        else if (position + 1 >= slides.Count)
+        {
+            NextText = Strings.Get("remote.card.lastSlide");
+        }
+        else
+        {
+            var next = slides[position + 1];
+            NextText = next.Kind == SlideKind.End
+                ? Strings.Get("slide.name.end")
+                : $"{Lead(next)}  {FirstLine(next)}";
+        }
+
+        Segments = Strip(slides, position, Status == RemoteStatus.Blank);
+        UpdateTransport();
+    }
+
+    /// <summary>"Strofa 2 + refren", "Refren", "Cont. 1", "Titlu", "Sfârșit".</summary>
+    private static string Name(SlideStop stop) => Describe(stop, "slide.name.");
+
+    /// <summary>"STROFA 2 + REFREN", …</summary>
+    private static string Tag(SlideStop stop) => Describe(stop, "slide.tag.");
+
+    private static string Describe(SlideStop stop, string prefix)
+    {
+        if (stop.Kind == SlideKind.Title)
+        {
+            return Strings.Get(prefix + "title");
+        }
+
+        if (stop.Kind == SlideKind.End)
+        {
+            return Strings.Get(prefix + "end");
+        }
+
+        var first = stop.Sections[0];
+        if (first.IsContinuation)
+        {
+            return Strings.Format(prefix + "cont", ("n", ContinuationNumber(first)));
+        }
+
+        if (IsRefrain(first))
+        {
+            return Strings.Get(prefix + "refrain");
+        }
+
+        return stop.Sections.Skip(1).Any(IsRefrain)
+            ? Strings.Format(prefix + "stanzaRefrain", ("n", first.VerseNumber))
+            : Strings.Format(prefix + "stanza", ("n", first.VerseNumber));
+    }
+
+    /// <summary>The N of "(continuare – N)"; 1 when the deck did not number it.</summary>
+    private static int ContinuationNumber(Verse verse)
+    {
+        var digits = new string((verse.Label ?? "").Where(char.IsAsciiDigit).ToArray());
+        return int.TryParse(digits, out var n) && n > 0 ? n : 1;
+    }
+
+    /// <summary>How the next line starts: "2.", "Refren", "(Cont. 1)".</summary>
+    private static string Lead(SlideStop stop)
+    {
+        if (stop.Kind == SlideKind.Title)
+        {
+            return Strings.Get("slide.name.title");
+        }
+
+        var first = stop.Sections[0];
+        if (first.IsContinuation)
+        {
+            return "(" + Strings.Format("slide.name.cont", ("n", ContinuationNumber(first))) + ")";
+        }
+
+        return IsRefrain(first) ? Strings.Get("slide.name.refrain") : $"{first.VerseNumber}.";
+    }
+
+    private static string FirstLine(SlideStop stop) =>
+        stop.Sections.Count == 0 ? "" : stop.Sections[0].Content.Split('\n')[0].Trim();
+
+    /// <summary>
+    /// The strip: one segment per stop. A continuation is a half segment joined to its stanza;
+    /// past 18 stops only the current one keeps its label and widens to carry it.
+    /// </summary>
+    public static IReadOnlyList<StripSegment> Strip(IReadOnlyList<SlideStop> slides, int current, bool blanked)
+    {
+        var dense = slides.Count > 18;
+        var gap = dense ? 2.0 : 3.0;
+        var units = slides.Select((s, i) => dense && i == current ? 2.6 : IsContinuationStop(s) ? 0.55 : s.Kind == SlideKind.End ? 0.8 : 1.0).ToList();
+        var gaps = slides.Select((s, i) => i == 0 ? 0 : IsContinuationStop(s) ? 1 : gap).ToList();
+        var unit = (StripWidth - gaps.Sum()) / units.Sum();
+
+        return slides.Select((stop, i) =>
+        {
+            var kind = stop.Kind switch
+            {
+                SlideKind.Title => SegmentKind.Title,
+                SlideKind.End => SegmentKind.End,
+                _ when IsContinuationStop(stop) => SegmentKind.Continuation,
+                _ when IsRefrain(stop.Sections[0]) => SegmentKind.Refrain,
+                _ => SegmentKind.Stanza,
+            };
+            var label = kind switch
+            {
+                SegmentKind.Title => Strings.Get("remote.strip.title"),
+                SegmentKind.Refrain => Strings.Get("remote.strip.refrain"),
+                SegmentKind.Stanza => stop.Sections[0].VerseNumber.ToString(),
+                _ => "",
+            };
+            if (dense && i != current)
+            {
+                label = "";
+            }
+
+            var joinsNext = i + 1 < slides.Count && IsContinuationStop(slides[i + 1]);
+            return new StripSegment(i, kind, label, units[i] * unit, gaps[i], i == current, i < current, blanked && i == current, kind == SegmentKind.Continuation, joinsNext);
+        }).ToList();
+    }
+
+    private static bool IsContinuationStop(SlideStop stop) =>
+        stop.Kind == SlideKind.Lyrics && stop.Sections.Count > 0 && stop.Sections[0].IsContinuation;
+
+    [RelayCommand]
+    private void GoToSlide(StripSegment segment) => Presentation.GoToSlide(segment.Position);
+
+    // ------------------------------------------------------------------ transport
+
+    [ObservableProperty]
+    private bool _canGoPrevious;
+
+    [ObservableProperty]
+    private bool _canGoNext;
+
+    private void UpdateTransport()
+    {
+        var open = DisplayIsOpen && Presentation.CurrentHymn is not null;
+        CanGoPrevious = open && Presentation.CanGoPrevious;
+        CanGoNext = open && Presentation.CanGoNext;
+        NextCommand.NotifyCanExecuteChanged();
+        PreviousCommand.NotifyCanExecuteChanged();
+        ToggleBlankCommand.NotifyCanExecuteChanged();
+        CloseDisplayCommand.NotifyCanExecuteChanged();
+        FirstSlideCommand.NotifyCanExecuteChanged();
+        LastSlideCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoNext))]
+    private void Next() => Presentation.NextVerse();
+
+    [RelayCommand(CanExecute = nameof(CanGoPrevious))]
+    private void Previous() => Presentation.PreviousVerse();
+
+    [RelayCommand(CanExecute = nameof(IsLive))]
+    private void ToggleBlank() => Presentation.ToggleBlank();
+
+    [RelayCommand(CanExecute = nameof(IsLive))]
+    private void FirstSlide() => Presentation.GoToSlide(0);
+
+    [RelayCommand(CanExecute = nameof(IsLive))]
+    private void LastSlide() => Presentation.GoToSlide(Presentation.Slides.Count(s => s.Kind != SlideKind.End) - 1);
+
+    [RelayCommand(CanExecute = nameof(IsLive))]
+    private void CloseDisplay()
+    {
+        Presentation.CloseDisplay();
+        _display?.Close();
+    }
+
+    // ------------------------------------------------------------------ window options (⋯ menu)
 
     [ObservableProperty]
     private bool _isAlwaysOnTop = true;
 
     [ObservableProperty]
-    private bool _isPositionLocked = false;
+    private bool _isPositionLocked;
 
     [ObservableProperty]
     private bool _showNumberPad = true;
 
     [ObservableProperty]
-    private bool _canNavigateNext = false;
+    [NotifyPropertyChangedFor(nameof(ShowLiveInHeader))]
+    private bool _showCard = true;
 
     [ObservableProperty]
-    private bool _canNavigatePrevious = false;
-
-    [ObservableProperty]
-    private bool _isAudioAvailable = false;
-
-    [ObservableProperty]
-    private bool _isPlaying = false;
-
-    [ObservableProperty]
-    private string _statusMessage = "Ready";
-
-    public RemoteWidgetSettings Settings { get; set; }
-
-    private Hymn? _currentHymn;
-
-    /// <summary>
-    /// The presentation the remote controls - the same view model the display window
-    /// renders. The remote sends Next/Previous to it and mirrors its position, rather than
-    /// keeping a second verse counter: with its own counter it reloaded the hymn at an
-    /// index on every press, which skipped stanza 1 once a hymn began on a title slide.
-    /// </summary>
-    public MainWindowViewModel? Presentation
-    {
-        get => _presentation;
-        set
-        {
-            if (_presentation is not null)
-            {
-                _presentation.PropertyChanged -= OnPresentationChanged;
-            }
-
-            _presentation = value;
-            if (_presentation is not null)
-            {
-                _presentation.PropertyChanged += OnPresentationChanged;
-            }
-
-            UpdateNavigationButtons();
-        }
-    }
-
-    private MainWindowViewModel? _presentation;
-
-    // Window callbacks
-    public Action<Hymn, int>? OnShowHymnRequested { get; set; }
-    public Action? OnBlankDisplayRequested { get; set; }
-
-    public RemoteWidgetViewModel(
-        IHymnDisplayService hymnService,
-        ISettingsService settingsService,
-        IAudioPlayerService? audioService = null)
-    {
-        _hymnService = hymnService;
-        _settingsService = settingsService;
-        _audioService = audioService;
-
-        // Settings will be loaded asynchronously in InitializeAsync
-        Settings = new RemoteWidgetSettings();
-
-        // Subscribe to audio events if available
-        if (_audioService != null)
-        {
-            _audioService.StateChanged += OnPlaybackStateChanged;
-        }
-    }
-
-    /// <summary>
-    /// Initialize the ViewModel asynchronously - call this after construction
-    /// </summary>
-    public async Task InitializeAsync()
-    {
-        // Load settings asynchronously
-        Settings = await _settingsService.LoadRemoteWidgetSettingsAsync();
-        IsAlwaysOnTop = Settings.AlwaysOnTop;
-        IsPositionLocked = Settings.IsLocked;
-        ShowNumberPad = Settings.ShowNumberPad;
-    }
-
-    [RelayCommand]
-    private async Task LoadHymnAsync()
-    {
-        if (string.IsNullOrWhiteSpace(HymnNumberInput))
-        {
-            ShowError("Please enter a hymn number");
-            return;
-        }
-
-        if (!int.TryParse(HymnNumberInput, out int hymnNumber))
-        {
-            ShowError("Invalid hymn number");
-            return;
-        }
-
-        try
-        {
-            var hymn = await _hymnService.GetHymnByNumberAsync(hymnNumber, "crestine");
-
-            if (hymn == null)
-            {
-                ShowError($"Hymn {hymnNumber} not found");
-                return;
-            }
-
-            _currentHymn = hymn;
-
-            // Update display
-            CurrentHymnDisplay = $"Hymn {hymn.Number}";
-            HymnNumberInput = ""; // Clear for next input
-
-            // Check audio availability
-            IsAudioAvailable = hymn.AudioRecordings?.Any() == true;
-
-            UpdateNavigationButtons();
-            StatusMessage = $"Loaded: {hymn.Title}";
-
-            // Save last hymn number
-            Settings.LastHymnNumber = hymnNumber;
-            SaveSettings();
-
-            // The presentation opens on the hymn's first slide; the window shows it.
-            if (Presentation != null)
-            {
-                await Presentation.LoadHymnDirectlyAsync(hymn);
-            }
-
-            OnShowHymnRequested?.Invoke(hymn, 0);
-        }
-        catch (Exception ex)
-        {
-            ShowError($"Error loading hymn: {ex.Message}");
-        }
-    }
-
-    [RelayCommand]
-    private void NumberPadPress(string digit)
-    {
-        HymnNumberInput += digit;
-    }
-
-    [RelayCommand]
-    private void NumberPadBackspace()
-    {
-        if (!string.IsNullOrEmpty(HymnNumberInput))
-        {
-            HymnNumberInput = HymnNumberInput[..^1];
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(CanNavigateNext))]
-    private void NextVerse()
-    {
-        if (Presentation?.NextVerseCommand.CanExecute(null) == true)
-        {
-            Presentation.NextVerseCommand.Execute(null);
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(CanNavigatePrevious))]
-    private void PreviousVerse()
-    {
-        if (Presentation?.PreviousVerseCommand.CanExecute(null) == true)
-        {
-            Presentation.PreviousVerseCommand.Execute(null);
-        }
-    }
-
-    [RelayCommand]
-    private void BlankDisplay()
-    {
-        OnBlankDisplayRequested?.Invoke();
-        StatusMessage = "Display blanked";
-    }
-
-    [RelayCommand(CanExecute = nameof(IsAudioAvailable))]
-    private async Task ToggleAudioAsync()
-    {
-        if (_audioService == null || _currentHymn == null)
-            return;
-
-        try
-        {
-            if (IsPlaying)
-            {
-                await _audioService.PauseAsync();
-            }
-            else
-            {
-                if (!_audioService.IsLoaded && _currentHymn.AudioRecordings?.Any() == true)
-                {
-                    // Load audio file first
-                    var audioRecording = _currentHymn.AudioRecordings.First();
-                    var audioLibraryPath = await _settingsService.GetAudioLibraryPathAsync();
-                    await _audioService.LoadAsync(audioRecording, audioLibraryPath);
-                }
-                await _audioService.PlayAsync();
-            }
-        }
-        catch (Exception ex)
-        {
-            ShowError($"Audio error: {ex.Message}");
-        }
-    }
+    private bool _isCollapsed;
 
     [RelayCommand]
     private void ToggleAlwaysOnTop()
@@ -264,50 +784,56 @@ public partial class RemoteWidgetViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void OpenAdvancedMode()
+    private void ToggleCard()
     {
-        // This will be handled by the RemoteWidget code-behind
+        ShowCard = !ShowCard;
+        Settings.ShowCard = ShowCard;
+        SaveSettings();
     }
 
-    private void UpdateNavigationButtons()
-    {
-        CanNavigatePrevious = Presentation?.CanGoPrevious ?? false;
-        CanNavigateNext = Presentation?.CanGoNext ?? false;
-        VerseIndicator = Presentation?.CurrentHymn is null ? "" : Presentation.VerseIndicator;
+    [RelayCommand]
+    private void ToggleCollapsed() => SetCollapsed(!IsCollapsed);
 
-        NextVerseCommand.NotifyCanExecuteChanged();
-        PreviousVerseCommand.NotifyCanExecuteChanged();
+    public void SetCollapsed(bool collapsed)
+    {
+        IsCollapsed = collapsed;
+        Settings.IsCollapsed = collapsed;
+        SaveSettings();
     }
 
-    private void OnPresentationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is nameof(MainWindowViewModel.CanGoNext)
-            or nameof(MainWindowViewModel.CanGoPrevious)
-            or nameof(MainWindowViewModel.VerseIndicator)
-            or nameof(MainWindowViewModel.CurrentHymn))
-        {
-            UpdateNavigationButtons();
-        }
-    }
+    public string AspectLabel => Presentation.IsAspectRatio43 ? "4:3" : "16:9";
 
-    private void OnPlaybackStateChanged(object? sender, PlaybackState state)
+    [RelayCommand]
+    private void ToggleAspect()
     {
-        if (_audioService != null)
-        {
-            IsPlaying = _audioService.PlaybackState == PlaybackState.Playing;
-            ToggleAudioCommand.NotifyCanExecuteChanged();
-        }
-    }
-
-    private void ShowError(string message)
-    {
-        StatusMessage = $"Error: {message}";
-        // TODO: Show toast notification
+        Presentation.IsAspectRatio43 = !Presentation.IsAspectRatio43;
+        OnPropertyChanged(nameof(AspectLabel));
     }
 
     private async void SaveSettings()
     {
-        await _settingsService.SaveRemoteWidgetSettingsAsync(Settings);
+        try
+        {
+            await _settings.SaveRemoteWidgetSettingsAsync(Settings);
+        }
+        catch (Exception)
+        {
+            // Window options are a convenience; failing to remember one must not break the show.
+        }
+    }
+
+    public void Dispose()
+    {
+        Presentation.PropertyChanged -= OnPresentationChanged;
+        if (_display is not null)
+        {
+            _display.IsOpenChanged -= RefreshLive;
+        }
+
+        _pendingSearch?.Cancel();
+        _pendingSearch?.Dispose();
+        _data.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     public void UpdatePosition(double x, double y)
@@ -319,4 +845,85 @@ public partial class RemoteWidgetViewModel : ViewModelBase
             SaveSettings();
         }
     }
+}
+
+/// <summary>A hymn book in the picker.</summary>
+public sealed partial class BookItem : ObservableObject
+{
+    public BookItem(HymnBook book)
+    {
+        Slug = book.Slug;
+        Name = book.Name;
+        Count = book.Count;
+        HighestNumber = book.HighestNumber;
+        ShortName = Strings.Get("remote.book." + book.Slug) is var s && s != "remote.book." + book.Slug ? s : book.Name;
+    }
+
+    public string Slug { get; }
+
+    public string Name { get; }
+
+    /// <summary>"Creștine": the chip's label.</summary>
+    public string ShortName { get; }
+
+    public int Count { get; }
+
+    public int HighestNumber { get; }
+
+    /// <summary>Creștine stays neutral; the other books have a colour (SPEC §2).</summary>
+    public bool HasTone => Slug != "crestine";
+
+    [ObservableProperty]
+    private bool _isCurrent;
+}
+
+/// <summary>A line of the results list: a section header or a hymn.</summary>
+public abstract class ResultItem : ObservableObject;
+
+public sealed class ResultHeader(string label, int count) : ResultItem
+{
+    public string Label { get; } = label;
+
+    public string Count { get; } = "· " + count;
+}
+
+/// <param name="LineParts">For a lyrics hit: the matching line, cut where it matched.</param>
+/// <param name="Caption">The line's section: "1.", "Refren".</param>
+public sealed partial class ResultRow(int hymnId, int number, string categorySlug, IReadOnlyList<TextPart> titleParts, IReadOnlyList<TextPart>? lineParts, string? caption) : ResultItem
+{
+    public int HymnId { get; } = hymnId;
+
+    public int Number { get; } = number;
+
+    public string CategorySlug { get; } = categorySlug;
+
+    public IReadOnlyList<TextPart> TitleParts { get; } = titleParts;
+
+    public IReadOnlyList<TextPart>? LineParts { get; } = lineParts;
+
+    public string? Caption { get; } = caption;
+
+    public bool IsLyrics => LineParts is not null;
+
+    [ObservableProperty]
+    private bool _isSelected;
+}
+
+public enum SegmentKind
+{
+    Title,
+    Stanza,
+    Refrain,
+    Continuation,
+    End,
+}
+
+/// <param name="Position">The stop it stands for (<see cref="MainWindowViewModel.GoToSlide"/>).</param>
+/// <param name="Gap">The space before it: 1 px when it continues the segment before.</param>
+/// <param name="JoinsNext">The next segment continues this one: square right corners.</param>
+public sealed record StripSegment(int Position, SegmentKind Kind, string Label, double Width, double Gap, bool IsCurrent, bool IsPast, bool IsBlanked, bool JoinsPrevious, bool JoinsNext)
+{
+    public bool IsEnd => Kind == SegmentKind.End;
+
+    public bool IsDot => Kind == SegmentKind.Continuation && !IsCurrent;
 }

@@ -14,6 +14,11 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
 - The show ends like PowerPoint: end slide, then the next press closes the display; Blank is separate (D3).
 - Romanian is the default UI language; every user-facing string goes through the string table (D4).
 - Deck parsing changes are judged by `scripts/verify-decks/` against LibreOffice, never by a second reader of our own (D1).
+- Search folds case, diacritics, punctuation and word order and tolerates typos; exact forms rank first;
+  titles before lyrics (D5).
+- Lyrics always fit; per hymn by default, per slide optional, with an optional user ceiling (D6).
+- Enter shows a hymn now; queueing is explicit; a queue runs as one show, history cleared when the display closes (D7).
+- Settings are layered: everyday choices up front, everything else advanced (D8).
 
 ## Spec-Driven Development
 
@@ -269,14 +274,12 @@ SDAHymns.Tests/
 
 ### Dual-Window System
 
-**RemoteWidget (Default GUI):**
-- Compact, widget-style window (launches by default)
-- Custom title bar with menu, minimize, close
-- Hymn number input with optional number pad
-- SHOW/BLANK buttons, verse navigation
-- Lockable position, always-on-top toggle
-- PowerPoint-style keyboard controls (Space/arrows for navigation, Esc/B to blank)
-- Color scheme: #1E1E2E background, #6366F1 accent, #2A2A3C surface
+**RemoteWidget (Default GUI):** the design repo's SPEC §6/§9 (`~/projects/sdahymns-penpot`). One field for a
+number or a search, the optional "Acum pe ecran" card, icon transport, number pad; compact and bar sizes.
+- Colours, type, icons and strings come from `tools/design-sync/sync.py` (generated `Styles/*.axaml`,
+  `Localization/Strings*.resx`); never edit those by hand (D9). New components are styled under `Classes="ds"`.
+- One presentation and one display window for the whole app (`IDisplayHost`, D10).
+- Check a UI change with `tools/SDAHymns.Render remote --out DIR` against the design's `exports/remote-*.png`.
 
 **MainWindow (Advanced Mode):**
 - Full control interface (launch with `--advanced` flag)

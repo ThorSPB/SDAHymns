@@ -1,290 +1,660 @@
+<!--
+  The remote widget: 99 % of use. Design: the design repo's SPEC §6 and §9, boards exports/remote-*.png.
+  320 wide; the height follows the content (card on/off, number pad on/off, collapsed bar).
+-->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:SDAHymns.Desktop.ViewModels"
-        mc:Ignorable="d" d:DesignWidth="280" d:DesignHeight="520"
+        xmlns:c="using:SDAHymns.Desktop.Controls"
+        xmlns:l="using:SDAHymns.Desktop.Localization"
         x:Class="SDAHymns.Desktop.Views.RemoteWidget"
         x:DataType="vm:RemoteWidgetViewModel"
-        Title="SDAHymns Remote"
-        Width="280"
-        Height="520"
+        Title="SDAHymns"
+        Width="320"
+        SizeToContent="Height"
         CanResize="False"
-        SystemDecorations="None"
-        TransparencyLevelHint="AcrylicBlur"
-        Background="Transparent"
-        Topmost="{Binding IsAlwaysOnTop}">
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        Background="{DynamicResource Brush.Panel}"
+        Topmost="{Binding IsAlwaysOnTop}"
+        Classes="ds">
 
-    <Window.Styles>
-        <Style Selector="Border.remote-container">
-            <Setter Property="Background" Value="#1E1E2E"/>
-            <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="BoxShadow" Value="0 4 20 0 #3C000000"/>
-        </Style>
+  <Window.Styles>
+    <!-- the one field -->
+    <Style Selector="Border#Field, Border#BarField">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+    </Style>
+    <Style Selector="Border#Field.focused">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+      <Setter Property="BoxShadow" Value="0 0 0 3 #385458E8"/>
+    </Style>
+    <Style Selector="Border#Field.error">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}"/>
+      <Setter Property="BoxShadow" Value="0 0 0 3 #2ED63A48"/>
+    </Style>
+    <Style Selector="TextBox.field">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource Brush.AccentText}"/>
+      <Setter Property="SelectionBrush" Value="{DynamicResource Brush.Accent}"/>
+      <Setter Property="SelectionForegroundBrush" Value="{DynamicResource Brush.OnAccent}"/>
+    </Style>
+    <Style Selector="TextBox.field.number">
+      <Setter Property="FontSize" Value="28"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="TextBox.field.error">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}"/>
+    </Style>
+    <Style Selector="TextBox.field /template/ Border#PART_BorderElement, TextBox.field:pointerover /template/ Border#PART_BorderElement, TextBox.field:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="TextBox.field:pointerover, TextBox.field:focus">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    </Style>
+    <Style Selector="TextBox.field.error:focus">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}"/>
+    </Style>
+    <Style Selector="TextBox.field /template/ TextBlock#PART_Watermark">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
 
-        <Style Selector="Border.custom-titlebar">
-            <Setter Property="Background" Value="#16161E"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="CornerRadius" Value="12 12 0 0"/>
-            <Setter Property="Padding" Value="12,0"/>
-        </Style>
+    <!-- book chip -->
+    <Style Selector="Button.book">
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Padding" Value="10,0,8,0"/>
+      <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    <Style Selector="Button.book:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    </Style>
 
-        <Style Selector="TextBlock.title">
-            <Setter Property="Foreground" Value="#E5E7EB"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
+    <!-- strip segments -->
+    <Style Selector="Button.seg">
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+      <Setter Property="FontSize" Value="10"/>
+    </Style>
+    <Style Selector="Button.seg.joinsNext">
+      <Setter Property="CornerRadius" Value="4,0,0,4"/>
+    </Style>
+    <Style Selector="Button.seg.joinsPrevious">
+      <Setter Property="CornerRadius" Value="0,4,4,0"/>
+    </Style>
+    <Style Selector="Button.seg.joinsPrevious.joinsNext">
+      <Setter Property="CornerRadius" Value="0"/>
+    </Style>
+    <Style Selector="Button.seg.past">
+      <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    </Style>
+    <Style Selector="Button.seg.current">
+      <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+    </Style>
+    <Style Selector="Button.seg.current.blanked">
+      <Setter Property="Background" Value="{DynamicResource Brush.WarnSoft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warn}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.WarnText}"/>
+    </Style>
+    <Style Selector="Button.seg:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    </Style>
+    <Style Selector="Button.seg.current:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+    </Style>
 
-        <Style Selector="Button.titlebar-button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#9CA3AF"/>
-            <Setter Property="Width" Value="24"/>
-            <Setter Property="Height" Value="24"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
+    <!-- result rows -->
+    <Style Selector="Button.result">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+      <Setter Property="Margin" Value="0,0,0,2"/>
+    </Style>
+    <Style Selector="Button.result.selected">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+    </Style>
+    <Style Selector="Button.result.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#242850"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+    </Style>
+    <Style Selector="Button.result TextBlock.number">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    </Style>
+    <Style Selector="Button.result.selected TextBlock.number">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="Button.result.selected c|HighlightedText.title">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+  </Window.Styles>
 
-        <Style Selector="Button.titlebar-button:pointerover">
-            <Setter Property="Background" Value="#2A2A3C"/>
-        </Style>
+  <Border Name="Root" Focusable="True" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+    <Panel>
 
-        <Style Selector="Button.titlebar-button.close:pointerover">
-            <Setter Property="Background" Value="#EF4444"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
+      <!-- ============================================================ expanded -->
+      <StackPanel Name="Expanded" IsVisible="{Binding !IsCollapsed}">
 
-        <Style Selector="Border.status-panel">
-            <Setter Property="Background" Value="#2A2A3C"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Padding" Value="12"/>
-            <Setter Property="Margin" Value="0,0,0,12"/>
-        </Style>
+        <!-- header 40: app mark, or the live line when the card is off -->
+        <Grid Name="Header" Height="40" ColumnDefinitions="*,Auto" Background="Transparent">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center"
+                      IsVisible="{Binding !ShowLiveInHeader}">
+            <Border Width="18" Height="18" CornerRadius="5" Background="{DynamicResource Brush.Accent}">
+              <c:Icon Data="{StaticResource Icon.Music}" Width="11" Height="11" StrokeWidth="1.75"
+                      Foreground="{DynamicResource Brush.OnAccent}"/>
+            </Border>
+            <TextBlock Classes="small-strong" Text="{l:Str remote.title}" VerticalAlignment="Center"
+                       Foreground="{DynamicResource Brush.Text2}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="14,0,0,0" VerticalAlignment="Center"
+                      IsVisible="{Binding ShowLiveInHeader}">
+            <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Live}" IsVisible="{Binding IsShowing}"/>
+            <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Warn}" IsVisible="{Binding IsBlanked}"/>
+            <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Text2}" IsVisible="{Binding IsAtEnd}"/>
+            <TextBlock Classes="small-strong" Text="{Binding LiveLine}" VerticalAlignment="Center"/>
+            <TextBlock Classes="small" Text="{Binding LivePosition}" VerticalAlignment="Center"
+                       Foreground="{DynamicResource Brush.Text3}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
+            <Button Name="MenuButton" Classes="icon" ToolTip.Tip="{l:Str remote.menu.window}">
+              <c:Icon Data="{StaticResource Icon.Ellipsis}"/>
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="ds-menu">
+                  <StackPanel Width="272" Classes="ds">
+                    <TextBlock Classes="label" Text="{l:Str remote.menu.window}" Margin="8,6,8,4"
+                               Foreground="{DynamicResource Brush.Text3}"/>
+                    <Button Classes="menu-item" Command="{Binding ToggleAlwaysOnTopCommand}">
+                      <Grid ColumnDefinitions="26,*,Auto">
+                        <c:Icon Data="{StaticResource Icon.Pin}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Str remote.menu.onTop}" VerticalAlignment="Center"/>
+                        <ToggleButton Grid.Column="2" Theme="{StaticResource Switch}" IsHitTestVisible="False" IsChecked="{Binding IsAlwaysOnTop, Mode=OneWay}"/>
+                      </Grid>
+                    </Button>
+                    <Button Classes="menu-item" Command="{Binding ToggleLockPositionCommand}">
+                      <Grid ColumnDefinitions="26,*,Auto">
+                        <c:Icon Data="{StaticResource Icon.Lock}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Str remote.menu.lock}" VerticalAlignment="Center"/>
+                        <ToggleButton Grid.Column="2" Theme="{StaticResource Switch}" IsHitTestVisible="False" IsChecked="{Binding IsPositionLocked, Mode=OneWay}"/>
+                      </Grid>
+                    </Button>
+                    <Button Classes="menu-item" Command="{Binding ToggleNumberPadCommand}">
+                      <Grid ColumnDefinitions="26,*,Auto">
+                        <c:Icon Data="{StaticResource Icon.Grid3x3}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Str remote.menu.pad}" VerticalAlignment="Center"/>
+                        <ToggleButton Grid.Column="2" Theme="{StaticResource Switch}" IsHitTestVisible="False" IsChecked="{Binding ShowNumberPad, Mode=OneWay}"/>
+                      </Grid>
+                    </Button>
+                    <Button Classes="menu-item" Command="{Binding ToggleCardCommand}">
+                      <Grid ColumnDefinitions="26,*,Auto">
+                        <c:Icon Data="{StaticResource Icon.LayoutTemplate}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Str remote.menu.card}" VerticalAlignment="Center"/>
+                        <ToggleButton Grid.Column="2" Theme="{StaticResource Switch}" IsHitTestVisible="False" IsChecked="{Binding ShowCard, Mode=OneWay}"/>
+                      </Grid>
+                    </Button>
+                    <Button Classes="menu-item" Command="{Binding ToggleCollapsedCommand}">
+                      <Grid ColumnDefinitions="26,*,Auto">
+                        <c:Icon Data="{StaticResource Icon.Minimize2}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Str remote.menu.collapse}" VerticalAlignment="Center"/>
+                        <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Ctrl ↓"/></Border>
+                      </Grid>
+                    </Button>
+                    <Border Height="1" Margin="-4,4" Background="{DynamicResource Brush.Border}"/>
+                    <TextBlock Classes="label" Text="{l:Str remote.menu.display}" Margin="8,6,8,4"
+                               Foreground="{DynamicResource Brush.Text3}"/>
+                    <Button Classes="menu-item" Command="{Binding ToggleAspectCommand}">
+                      <Grid ColumnDefinitions="26,*,Auto">
+                        <c:Icon Data="{StaticResource Icon.Ratio}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Str remote.menu.aspect}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Classes="small" Text="{Binding AspectLabel}" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Brush.Text3}"/>
+                      </Grid>
+                    </Button>
+                    <Button Classes="menu-item" Command="{Binding CloseDisplayCommand}">
+                      <Grid ColumnDefinitions="26,*,Auto">
+                        <c:Icon Data="{StaticResource Icon.MonitorX}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Str remote.menu.close}" VerticalAlignment="Center"/>
+                        <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Esc"/></Border>
+                      </Grid>
+                    </Button>
+                    <Border Height="1" Margin="-4,4" Background="{DynamicResource Brush.Border}"/>
+                    <Button Classes="menu-item" Click="OpenApp_Click">
+                      <Grid ColumnDefinitions="26,*,Auto">
+                        <c:Icon Data="{StaticResource Icon.AppWindow}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Str remote.menu.openApp}" VerticalAlignment="Center"/>
+                        <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Ctrl M"/></Border>
+                      </Grid>
+                    </Button>
+                    <Button Classes="menu-item" Click="Shortcuts_Click">
+                      <Grid ColumnDefinitions="26,*,Auto">
+                        <c:Icon Data="{StaticResource Icon.Keyboard}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Str remote.menu.keys}" VerticalAlignment="Center"/>
+                        <Border Grid.Column="2" Classes="kbd"><TextBlock Text="F1"/></Border>
+                      </Grid>
+                    </Button>
+                    <Button Classes="menu-item" Click="Quit_Click">
+                      <Grid ColumnDefinitions="26,*,Auto">
+                        <c:Icon Data="{StaticResource Icon.Power}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="1" Text="{l:Str remote.menu.quit}" VerticalAlignment="Center"/>
+                        <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Ctrl Q"/></Border>
+                      </Grid>
+                    </Button>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <Button Classes="icon" Command="{Binding ToggleCollapsedCommand}" ToolTip.Tip="{l:Str remote.menu.collapse}">
+              <c:Icon Data="{StaticResource Icon.Minimize2}"/>
+            </Button>
+            <Button Classes="icon" Click="Minimize_Click">
+              <c:Icon Data="{StaticResource Icon.Minus}"/>
+            </Button>
+            <Button Classes="icon" Click="Close_Click">
+              <c:Icon Data="{StaticResource Icon.X}"/>
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
 
-        <Style Selector="TextBlock.status-title">
-            <Setter Property="Foreground" Value="#E5E7EB"/>
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
+        <StackPanel Margin="12,11,12,12">
 
-        <Style Selector="TextBlock.status-subtitle">
-            <Setter Property="Foreground" Value="#9CA3AF"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Margin" Value="0,2,0,0"/>
-        </Style>
-
-        <Style Selector="TextBox.hymn-input">
-            <Setter Property="Background" Value="#2A2A3C"/>
-            <Setter Property="Foreground" Value="#E5E7EB"/>
-            <Setter Property="BorderBrush" Value="#3E3E52"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="12,10"/>
-            <Setter Property="FontSize" Value="18"/>
-            <Setter Property="Margin" Value="0,8,0,0"/>
-        </Style>
-
-        <Style Selector="TextBox.hymn-input:focus">
-            <Setter Property="BorderBrush" Value="#6366F1"/>
-            <Setter Property="BorderThickness" Value="2"/>
-        </Style>
-
-        <Style Selector="Button.primary">
-            <Setter Property="Background" Value="#6366F1"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="16,10"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-
-        <Style Selector="Button.primary:pointerover">
-            <Setter Property="Background" Value="#7C3AED"/>
-        </Style>
-
-        <Style Selector="Button.primary:pressed">
-            <Setter Property="Background" Value="#5B21B6"/>
-        </Style>
-
-        <Style Selector="Button.secondary">
-            <Setter Property="Background" Value="#2A2A3C"/>
-            <Setter Property="Foreground" Value="#E5E7EB"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="16,10"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-
-        <Style Selector="Button.secondary:pointerover">
-            <Setter Property="Background" Value="#3E3E52"/>
-        </Style>
-
-        <Style Selector="Button.numpad">
-            <Setter Property="Background" Value="#2A2A3C"/>
-            <Setter Property="Foreground" Value="#E5E7EB"/>
-            <Setter Property="Width" Value="52"/>
-            <Setter Property="Height" Value="48"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-
-        <Style Selector="Button.numpad:pointerover">
-            <Setter Property="Background" Value="#3E3E52"/>
-        </Style>
-
-        <Style Selector="Button.icon-button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#9CA3AF"/>
-            <Setter Property="Width" Value="32"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="FontSize" Value="14"/>
-        </Style>
-
-        <Style Selector="Button.icon-button:pointerover">
-            <Setter Property="Background" Value="#2A2A3C"/>
-        </Style>
-
-        <Style Selector="Button.icon-button.active">
-            <Setter Property="Background" Value="#6366F1"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-
-        <Style Selector="Border.bottom-toolbar">
-            <Setter Property="Background" Value="#16161E"/>
-            <Setter Property="Height" Value="48"/>
-            <Setter Property="CornerRadius" Value="0 0 12 12"/>
-            <Setter Property="Padding" Value="12,0"/>
-        </Style>
-    </Window.Styles>
-
-    <Border Classes="remote-container">
-        <DockPanel>
-            <!-- Custom Title Bar -->
-            <Border Classes="custom-titlebar" DockPanel.Dock="Top" Name="TitleBar" PointerPressed="TitleBar_PointerPressed">
-                <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Grid.Column="0" Classes="title" Text="SDAHymns Remote"/>
-
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                        <Button Classes="titlebar-button" Content="≡" ToolTip.Tip="Menu">
-                            <Button.Flyout>
-                                <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                                    <MenuItem Header="Advanced Mode" Click="AdvancedMode_Click"/>
-                                    <MenuItem Header="Toggle Number Pad" Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).ToggleNumberPadCommand}"/>
-                                    <Separator/>
-                                    <MenuItem Header="About SDAHymns"/>
-                                </MenuFlyout>
-                            </Button.Flyout>
-                        </Button>
-                        <Button Classes="titlebar-button" Content="_" Click="Minimize_Click" ToolTip.Tip="Minimize"/>
-                        <Button Classes="titlebar-button close" Content="×" Click="Close_Click" ToolTip.Tip="Close"/>
+          <!-- the field: book chip, then a number or a search -->
+          <Border Name="Field" Height="56"
+                  Classes.focused="{Binding #Input.IsFocused}"
+                  Classes.error="{Binding IsNotFound}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Button Name="BookChip" Classes="book" Margin="7,0,0,0"
+                      Background="{Binding Book.Slug, Converter={x:Static c:BookTone.Fill}, FallbackValue={x:Null}}"
+                      BorderBrush="{Binding Book.Slug, Converter={x:Static c:BookTone.Border}, FallbackValue={x:Null}}"
+                      Foreground="{Binding Book.Slug, Converter={x:Static c:BookTone.Text}, FallbackValue={x:Null}}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Classes="small-strong" Text="{Binding Book.ShortName, FallbackValue=''}" VerticalAlignment="Center"/>
+                  <c:Icon Classes="sm" Data="{StaticResource Icon.ChevronDown}"/>
+                </StackPanel>
+                <Button.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="ds-menu">
+                    <StackPanel Width="204" Classes="ds">
+                      <TextBlock Classes="label" Text="{l:Str remote.bookMenu}" Margin="8,6,8,4"
+                                 Foreground="{DynamicResource Brush.Text3}"/>
+                      <ItemsControl ItemsSource="{Binding Books}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:BookItem">
+                            <Button Classes="menu-item" Click="Book_Click"
+                                    Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).SelectBookCommand}"
+                                    CommandParameter="{Binding}">
+                              <Grid ColumnDefinitions="24,*,Auto,Auto">
+                                <c:Icon Data="{StaticResource Icon.Check}" HorizontalAlignment="Left"
+                                        Foreground="{DynamicResource Brush.AccentText}" IsVisible="{Binding IsCurrent}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding ShortName}" VerticalAlignment="Center"/>
+                                <Ellipse Grid.Column="2" Width="8" Height="8" Margin="0,0,10,0"
+                                         Fill="{Binding Slug, Converter={x:Static c:BookTone.Dot}}"/>
+                                <TextBlock Grid.Column="3" Classes="small" Text="{Binding Count}" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Brush.Text3}"/>
+                              </Grid>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
                     </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+
+              <Grid Grid.Column="1" ColumnDefinitions="Auto,*" Margin="14,0,8,0">
+                <c:Icon Data="{StaticResource Icon.Search}" Margin="0,0,10,0" Foreground="{DynamicResource Brush.Text3}"
+                        IsVisible="{Binding IsSearching}"/>
+                <TextBox Name="Input" Grid.Column="1" Classes="field"
+                         Classes.number="{Binding IsNumber}" Classes.error="{Binding IsNotFound}"
+                         Text="{Binding Input}" Watermark="{l:Str remote.field.placeholder}"/>
+              </Grid>
+
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0" VerticalAlignment="Center">
+                <Button Classes="icon" Command="{Binding ClearInputCommand}" IsVisible="{Binding IsSearching}">
+                  <c:Icon Data="{StaticResource Icon.X}"/>
+                </Button>
+                <Border Classes="kbd" Margin="0,0,6,0">
+                  <Border.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="HasMatch"/>
+                      <Binding Path="ShowNumberPad"/>
+                    </MultiBinding>
+                  </Border.IsVisible>
+                  <TextBlock Text="Enter"/>
+                </Border>
+                <Button Classes="primary" Width="100" Height="40" CornerRadius="8"
+                        Command="{Binding ShowCommand}">
+                  <Button.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="!ShowNumberPad"/>
+                      <Binding Path="!IsSearching"/>
+                    </MultiBinding>
+                  </Button.IsVisible>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:Icon Data="{StaticResource Icon.CornerDownLeft}"/>
+                    <TextBlock Text="{l:Str remote.show}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- the helper line -->
+          <StackPanel Orientation="Horizontal" Height="20" Margin="2,8,0,0" Spacing="6">
+            <TextBlock Classes="small" Text="{Binding HelperText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       MaxWidth="292" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsPlainHelper}"/>
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsMatch}">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.CornerDownLeft}" Margin="2,0,0,0" Foreground="{DynamicResource Brush.AccentText}"/>
+              <TextBlock Classes="small-strong" Text="{Binding HelperText}" VerticalAlignment="Center"
+                         MaxWidth="170" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Classes="small" Text="{Binding HelperMeta}" VerticalAlignment="Center"
+                         Foreground="{DynamicResource Brush.Text3}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsNotFound}">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.CircleAlert}" Margin="2,0,0,0" Foreground="{DynamicResource Brush.DangerText}"/>
+              <TextBlock Classes="small" Text="{Binding HelperText}" VerticalAlignment="Center"
+                         Foreground="{DynamicResource Brush.DangerText}"/>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- ======================================================== normal: card, transport, pad -->
+          <StackPanel Name="Normal" Margin="0,8,0,0" Spacing="12" IsVisible="{Binding !IsSearching}">
+
+            <!-- "Acum pe ecran": nothing on screen -->
+            <Border Classes="card" Height="104" Padding="12">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="ShowCard"/>
+                  <Binding Path="IsOff"/>
+                </MultiBinding>
+              </Border.IsVisible>
+              <StackPanel>
+                <Border Classes="chip" HorizontalAlignment="Left">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="7" Height="7" Stroke="{DynamicResource Brush.Text3}" StrokeThickness="1.5"/>
+                    <TextBlock Text="{Binding StatusText}"/>
+                  </StackPanel>
+                </Border>
+                <TextBlock Classes="body-strong" Text="{l:Str remote.card.nothing}" Margin="0,12,0,0"/>
+                <TextBlock Classes="small" Text="{l:Str remote.card.nothingHint}" Margin="0,6,0,0"
+                           Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+            </Border>
+
+            <!-- "Acum pe ecran": live -->
+            <Border Name="Card" Classes="card" Height="156" Padding="12,10,12,12"
+                    Classes.live="{Binding IsShowing}" Classes.blank="{Binding IsBlanked}">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="ShowCard"/>
+                  <Binding Path="IsLive"/>
+                </MultiBinding>
+              </Border.IsVisible>
+              <StackPanel>
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="28">
+                  <Border Classes="chip" Classes.live="{Binding IsShowing}"
+                          Classes.blank="{Binding IsBlanked}" Classes.end="{Binding IsAtEnd}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Live}" IsVisible="{Binding IsShowing}"/>
+                      <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Warn}" IsVisible="{Binding IsBlanked}"/>
+                      <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Text2}" IsVisible="{Binding IsAtEnd}"/>
+                      <TextBlock Text="{Binding StatusText}"/>
+                    </StackPanel>
+                  </Border>
+                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding PositionText}" Margin="8,0,0,0"
+                             VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                  <Button Grid.Column="3" Height="28" Padding="8,0" Margin="0,0,-6,0" FontSize="12"
+                          Command="{Binding CloseDisplayCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Classes="sm" Data="{StaticResource Icon.MonitorX}"/>
+                      <TextBlock Text="{l:Str remote.card.close}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
                 </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                  <TextBlock Classes="num" Text="{Binding LiveNumber}" Foreground="{DynamicResource Brush.Text2}"/>
+                  <TextBlock Classes="body-strong" Text="{Binding LiveTitle}" MaxWidth="230" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Segments}" Margin="0,10,0,0" Height="22">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StripSegment">
+                      <Button Classes="seg" Width="{Binding Width}" Margin="{Binding Gap, Converter={x:Static c:Gap.Left}}"
+                              Classes.current="{Binding IsCurrent}" Classes.past="{Binding IsPast}"
+                              Classes.blanked="{Binding IsBlanked}" Classes.joinsNext="{Binding JoinsNext}"
+                              Classes.joinsPrevious="{Binding JoinsPrevious}"
+                              Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).GoToSlideCommand}"
+                              CommandParameter="{Binding}">
+                        <Panel>
+                          <TextBlock Text="{Binding Label}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          <Border Width="8" Height="8" CornerRadius="1.5" Background="{Binding $parent[Button].Foreground}" IsVisible="{Binding IsEnd}"/>
+                          <Ellipse Width="3.2" Height="3.2" Fill="{Binding $parent[Button].Foreground}" IsVisible="{Binding IsDot}"/>
+                        </Panel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid ColumnDefinitions="Auto,*" Margin="0,12,0,0">
+                  <Border Classes="tag" Classes.blank="{Binding IsBlanked}">
+                    <TextBlock Text="{Binding SlideTag}"/>
+                  </Border>
+                  <TextBlock Grid.Column="1" Text="{Binding NowText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*" Margin="0,8,0,0">
+                  <TextBlock Classes="label" Text="{l:Str remote.card.next}" Foreground="{DynamicResource Brush.Text3}"/>
+                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
+                             Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !NextIsWarning}"/>
+                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
+                             Foreground="{DynamicResource Brush.WarnText}" IsVisible="{Binding NextIsWarning}"/>
+                </Grid>
+              </StackPanel>
             </Border>
 
-            <!-- Bottom Toolbar -->
-            <Border Classes="bottom-toolbar" DockPanel.Dock="Bottom">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-                    <Button Classes="icon-button" Content="📌" Command="{Binding ToggleAlwaysOnTopCommand}"
-                            Classes.active="{Binding IsAlwaysOnTop}"
-                            ToolTip.Tip="Always on Top"/>
-                    <Button Classes="icon-button" Content="🔒" Command="{Binding ToggleLockPositionCommand}"
-                            Classes.active="{Binding IsPositionLocked}"
-                            ToolTip.Tip="Lock Position"/>
-                    <Button Classes="icon-button" Content="⚙" Click="AdvancedMode_Click"
-                            ToolTip.Tip="Advanced Mode"/>
+            <!-- transport: on the pad's three columns, icons only -->
+            <Grid ColumnDefinitions="*,7,*,7,*">
+              <Button Classes="secondary transport" Command="{Binding PreviousCommand}">
+                <ToolTip.Tip>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{l:Str remote.prev}" VerticalAlignment="Center"/>
+                    <Border Classes="kbd"><TextBlock Text="←"/></Border>
+                  </StackPanel>
+                </ToolTip.Tip>
+                <c:Icon Classes="lg" Data="{StaticResource Icon.ChevronLeft}"/>
+              </Button>
+              <Button Grid.Column="2" Classes="secondary transport" Classes.warn="{Binding IsBlanked}"
+                      Command="{Binding ToggleBlankCommand}">
+                <ToolTip.Tip>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{l:Str remote.blank}" VerticalAlignment="Center" IsVisible="{Binding !IsBlanked}"/>
+                    <TextBlock Text="{l:Str remote.unblank}" VerticalAlignment="Center" IsVisible="{Binding IsBlanked}"/>
+                    <Border Classes="kbd"><TextBlock Text="B"/></Border>
+                  </StackPanel>
+                </ToolTip.Tip>
+                <Panel>
+                  <c:Icon Classes="lg" Data="{StaticResource Icon.MonitorOff}" IsVisible="{Binding !IsBlanked}"/>
+                  <c:Icon Classes="lg" Data="{StaticResource Icon.Monitor}" IsVisible="{Binding IsBlanked}"/>
+                </Panel>
+              </Button>
+              <Button Grid.Column="4" Classes="transport" Classes.secondary="{Binding !IsAtEnd}"
+                      Classes.forward="{Binding CanGoNext}" Classes.primary="{Binding IsAtEnd}"
+                      Command="{Binding NextCommand}">
+                <ToolTip.Tip>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{l:Str remote.next}" VerticalAlignment="Center" IsVisible="{Binding !IsAtEnd}"/>
+                    <TextBlock Text="{l:Str remote.closeDisplay}" VerticalAlignment="Center" IsVisible="{Binding IsAtEnd}"/>
+                    <Border Classes="kbd"><TextBlock Text="→"/></Border>
+                  </StackPanel>
+                </ToolTip.Tip>
+                <Panel>
+                  <c:Icon Classes="lg" Data="{StaticResource Icon.ChevronRight}" IsVisible="{Binding !IsAtEnd}"/>
+                  <c:Icon Classes="lg" Data="{StaticResource Icon.MonitorX}" IsVisible="{Binding IsAtEnd}"/>
+                </Panel>
+              </Button>
+            </Grid>
+
+            <!-- number pad 3 × 4 -->
+            <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44" IsVisible="{Binding ShowNumberPad}">
+              <Button Grid.Row="0" Grid.Column="0" Classes="key" Content="7" Command="{Binding PadDigitCommand}" CommandParameter="7"/>
+              <Button Grid.Row="0" Grid.Column="2" Classes="key" Content="8" Command="{Binding PadDigitCommand}" CommandParameter="8"/>
+              <Button Grid.Row="0" Grid.Column="4" Classes="key" Content="9" Command="{Binding PadDigitCommand}" CommandParameter="9"/>
+              <Button Grid.Row="2" Grid.Column="0" Classes="key" Content="4" Command="{Binding PadDigitCommand}" CommandParameter="4"/>
+              <Button Grid.Row="2" Grid.Column="2" Classes="key" Content="5" Command="{Binding PadDigitCommand}" CommandParameter="5"/>
+              <Button Grid.Row="2" Grid.Column="4" Classes="key" Content="6" Command="{Binding PadDigitCommand}" CommandParameter="6"/>
+              <Button Grid.Row="4" Grid.Column="0" Classes="key" Content="1" Command="{Binding PadDigitCommand}" CommandParameter="1"/>
+              <Button Grid.Row="4" Grid.Column="2" Classes="key" Content="2" Command="{Binding PadDigitCommand}" CommandParameter="2"/>
+              <Button Grid.Row="4" Grid.Column="4" Classes="key" Content="3" Command="{Binding PadDigitCommand}" CommandParameter="3"/>
+              <Button Grid.Row="6" Grid.Column="0" Classes="key back" Command="{Binding PadBackspaceCommand}">
+                <c:Icon Classes="lg" Data="{StaticResource Icon.Delete}"/>
+              </Button>
+              <Button Grid.Row="6" Grid.Column="2" Classes="key" Content="0" Command="{Binding PadDigitCommand}" CommandParameter="0"/>
+              <Button Grid.Row="6" Grid.Column="4" Classes="key primary" Command="{Binding ShowCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Data="{StaticResource Icon.CornerDownLeft}"/>
+                  <TextBlock Text="{l:Str remote.show}" VerticalAlignment="Center"/>
                 </StackPanel>
+              </Button>
+            </Grid>
+          </StackPanel>
+
+          <!-- ======================================================== search: titles, then lyrics -->
+          <DockPanel Name="SearchPanel" Margin="0,8,0,0" IsVisible="{Binding IsSearching}">
+            <!-- what keeps the screen visible while searching -->
+            <Border DockPanel.Dock="Bottom" Classes="card" Classes.live="{Binding IsShowing}" Classes.blank="{Binding IsBlanked}" Height="40" CornerRadius="8" Padding="12,0,6,0"
+                    Margin="0,0,0,0" IsVisible="{Binding IsLive}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Live}" IsVisible="{Binding IsShowing}"/>
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Warn}" IsVisible="{Binding IsBlanked}"/>
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Text2}" IsVisible="{Binding IsAtEnd}"/>
+                  <TextBlock Classes="small-strong" Text="{Binding LiveLine}" VerticalAlignment="Center"/>
+                  <TextBlock Classes="small" Text="{Binding LivePosition}" VerticalAlignment="Center"
+                             Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Classes="icon" Command="{Binding PreviousCommand}"><c:Icon Data="{StaticResource Icon.ChevronLeft}"/></Button>
+                  <Button Classes="icon" Command="{Binding NextCommand}"><c:Icon Data="{StaticResource Icon.ChevronRight}"/></Button>
+                </StackPanel>
+              </Grid>
             </Border>
-
-            <!-- Main Content Area -->
-            <ScrollViewer>
-                <StackPanel Margin="16" Spacing="12">
-                    <!-- Current Hymn Display -->
-                    <Border Classes="status-panel">
-                        <StackPanel>
-                            <TextBlock Classes="status-title" Text="{Binding CurrentHymnDisplay}"/>
-                            <TextBlock Classes="status-subtitle" Text="{Binding VerseIndicator}"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Hymn Input -->
-                    <StackPanel>
-                        <TextBlock Text="Load Hymn:" Foreground="#9CA3AF" FontSize="12" Margin="0,0,0,4"/>
-                        <TextBox Classes="hymn-input"
-                                 Text="{Binding HymnNumberInput}"
-                                 Watermark="Enter hymn number..."
-                                 Name="HymnInput">
-                            <TextBox.KeyBindings>
-                                <KeyBinding Gesture="Enter" Command="{Binding LoadHymnCommand}"/>
-                            </TextBox.KeyBindings>
-                        </TextBox>
+            <Border DockPanel.Dock="Bottom" Height="40" Margin="-12,6,-12,0" Padding="12,0" BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource Brush.BorderSubtle}">
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Border Classes="kbd"><TextBlock Text="Enter"/></Border>
+                <TextBlock Classes="small" Text="{l:Str remote.hint.show}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}" Margin="0,0,6,0"/>
+                <Border Classes="kbd"><TextBlock Text="↑↓"/></Border>
+                <TextBlock Classes="small" Text="{l:Str remote.hint.select}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}" Margin="0,0,6,0"/>
+                <Border Classes="kbd"><TextBlock Text="Esc"/></Border>
+                <TextBlock Classes="small" Text="{l:Str remote.hint.back}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+            </Border>
+            <ScrollViewer Name="ResultsScroll" Margin="-4,0" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding Results}">
+                <ItemsControl.DataTemplates>
+                  <DataTemplate DataType="vm:ResultHeader">
+                    <StackPanel Orientation="Horizontal" Spacing="6" Height="26" Margin="12,4,0,2">
+                      <TextBlock Classes="label" Text="{Binding Label}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                      <TextBlock Classes="small" Text="{Binding Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
                     </StackPanel>
-
-                    <!-- Number Pad -->
-                    <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,*,*" IsVisible="{Binding ShowNumberPad}" ColumnSpacing="6" RowSpacing="6">
-                        <!-- Row 1: 7,8,9 -->
-                        <Button Grid.Row="0" Grid.Column="0" Classes="numpad" Content="7" Command="{Binding NumberPadPressCommand}" CommandParameter="7"/>
-                        <Button Grid.Row="0" Grid.Column="1" Classes="numpad" Content="8" Command="{Binding NumberPadPressCommand}" CommandParameter="8"/>
-                        <Button Grid.Row="0" Grid.Column="2" Classes="numpad" Content="9" Command="{Binding NumberPadPressCommand}" CommandParameter="9"/>
-
-                        <!-- Row 2: 4,5,6 -->
-                        <Button Grid.Row="1" Grid.Column="0" Classes="numpad" Content="4" Command="{Binding NumberPadPressCommand}" CommandParameter="4"/>
-                        <Button Grid.Row="1" Grid.Column="1" Classes="numpad" Content="5" Command="{Binding NumberPadPressCommand}" CommandParameter="5"/>
-                        <Button Grid.Row="1" Grid.Column="2" Classes="numpad" Content="6" Command="{Binding NumberPadPressCommand}" CommandParameter="6"/>
-
-                        <!-- Row 3: 1,2,3 -->
-                        <Button Grid.Row="2" Grid.Column="0" Classes="numpad" Content="1" Command="{Binding NumberPadPressCommand}" CommandParameter="1"/>
-                        <Button Grid.Row="2" Grid.Column="1" Classes="numpad" Content="2" Command="{Binding NumberPadPressCommand}" CommandParameter="2"/>
-                        <Button Grid.Row="2" Grid.Column="2" Classes="numpad" Content="3" Command="{Binding NumberPadPressCommand}" CommandParameter="3"/>
-
-                        <!-- Row 4: ←,0,⏎ -->
-                        <Button Grid.Row="3" Grid.Column="0" Classes="numpad" Content="←" Command="{Binding NumberPadBackspaceCommand}"/>
-                        <Button Grid.Row="3" Grid.Column="1" Classes="numpad" Content="0" Command="{Binding NumberPadPressCommand}" CommandParameter="0"/>
-                        <Button Grid.Row="3" Grid.Column="2" Classes="numpad" Content="⏎" Command="{Binding LoadHymnCommand}"/>
-                    </Grid>
-
-                    <!-- Action Buttons -->
-                    <StackPanel Spacing="8">
-                        <Button Classes="primary" Content="SHOW" Command="{Binding LoadHymnCommand}" HorizontalAlignment="Stretch"/>
-                        <Button Classes="secondary" Content="BLANK" Command="{Binding BlankDisplayCommand}" HorizontalAlignment="Stretch"/>
-                    </StackPanel>
-
-                    <!-- Verse Navigation -->
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Button Grid.Column="0" Classes="secondary" Content="▲ Prev" Command="{Binding PreviousVerseCommand}"/>
-                        <Button Grid.Column="1" Classes="secondary" Content="▼ Next" Command="{Binding NextVerseCommand}"/>
-                    </Grid>
-
-                    <!-- Audio Control -->
-                    <Button Classes="primary"
-                            Content="▶ Play Audio"
-                            Command="{Binding ToggleAudioCommand}"
-                            IsVisible="{Binding IsAudioAvailable}"
-                            HorizontalAlignment="Stretch"/>
-
-                    <!-- Status Message -->
-                    <TextBlock Text="{Binding StatusMessage}"
-                               Foreground="#9CA3AF"
-                               FontSize="11"
-                               TextAlignment="Center"
-                               Margin="0,8,0,0"/>
-                </StackPanel>
+                  </DataTemplate>
+                  <DataTemplate DataType="vm:ResultRow">
+                    <Button Classes="result" Classes.selected="{Binding IsSelected}" Padding="12,0"
+                            Height="{Binding IsLyrics, Converter={x:Static c:RowHeight.Instance}}"
+                            Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).SelectResultCommand}"
+                            CommandParameter="{Binding}" DoubleTapped="Result_DoubleTapped">
+                      <Grid ColumnDefinitions="44,*" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
+                        <TextBlock Classes="num number" Text="{Binding Number}" VerticalAlignment="Center"/>
+                        <c:HighlightedText Grid.Column="1" Classes="title" Parts="{Binding TitleParts}" FontSize="14" LineHeight="20"
+                                           TextTrimming="CharacterEllipsis" MatchBrush="{DynamicResource Brush.AccentText}"/>
+                        <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="Auto,*" Margin="0,2,0,0" IsVisible="{Binding IsLyrics}">
+                          <TextBlock Classes="small" Text="{Binding Caption}" Margin="0,0,6,0" Foreground="{DynamicResource Brush.Text3}"/>
+                          <c:HighlightedText Grid.Column="1" Classes="small" Parts="{Binding LineParts}"
+                                             TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text2}"
+                                             MatchBrush="{DynamicResource Brush.AccentText}" BoldMatches="True"/>
+                        </Grid>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.DataTemplates>
+              </ItemsControl>
             </ScrollViewer>
-        </DockPanel>
-    </Border>
+          </DockPanel>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- ============================================================ collapsed bar 320 × 52 -->
+      <Grid Name="Bar" Height="52" ColumnDefinitions="*,Auto" Background="Transparent" IsVisible="{Binding IsCollapsed}">
+        <!-- typing: the book, the number, Show -->
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,0,0,0" IsVisible="{Binding !IsEmpty}">
+          <Button Classes="book" IsHitTestVisible="False"
+                  Background="{Binding Book.Slug, Converter={x:Static c:BookTone.Fill}, FallbackValue={x:Null}}"
+                  Foreground="{Binding Book.Slug, Converter={x:Static c:BookTone.Text}, FallbackValue={x:Null}}">
+            <TextBlock Classes="small-strong" Text="{Binding Book.ShortName, FallbackValue=''}" VerticalAlignment="Center"/>
+          </Button>
+          <TextBox Name="BarInput" Grid.Column="1" Classes="field number" FontSize="22" Margin="12,0,8,0"
+                   Classes.error="{Binding IsNotFound}" Text="{Binding Input}"/>
+          <Button Grid.Column="2" Classes="primary" Width="100" Height="36" CornerRadius="8" Margin="0,0,6,0"
+                  Command="{Binding ShowCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Data="{StaticResource Icon.CornerDownLeft}"/>
+              <TextBlock Text="{l:Str remote.show}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+        <!-- not typing: what is on screen, ‹ › -->
+        <Grid Name="BarLive" ColumnDefinitions="Auto,*,Auto" Margin="14,0,0,0" Background="Transparent" IsVisible="{Binding IsEmpty}">
+          <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Live}" VerticalAlignment="Center" IsVisible="{Binding IsShowing}"/>
+          <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Warn}" VerticalAlignment="Center" IsVisible="{Binding IsBlanked}"/>
+          <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Text3}" VerticalAlignment="Center" IsVisible="{Binding IsAtEnd}"/>
+          <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" IsVisible="{Binding IsLive}">
+            <TextBlock Classes="body-strong" Text="{Binding LiveLine}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Classes="small" Foreground="{DynamicResource Brush.Text3}" TextTrimming="CharacterEllipsis">
+              <Run Text="{Binding PositionText}"/>
+              <Run Text="  ·  "/>
+              <Run Text="{Binding BarStatusText}"/>
+            </TextBlock>
+          </StackPanel>
+          <TextBlock Grid.Column="1" Classes="body" Margin="0,0,8,0" VerticalAlignment="Center" Text="{l:Str remote.card.nothing}"
+                     Foreground="{DynamicResource Brush.Text2}" IsVisible="{Binding IsOff}"/>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="0,0,6,0" VerticalAlignment="Center">
+            <Button Classes="secondary" Width="36" Height="36" CornerRadius="8" Command="{Binding PreviousCommand}">
+              <c:Icon Data="{StaticResource Icon.ChevronLeft}"/>
+            </Button>
+            <Button Width="40" Height="36" CornerRadius="8" Command="{Binding NextCommand}"
+                    Classes.secondary="{Binding !IsAtEnd}" Classes.forward="{Binding CanGoNext}" Classes.primary="{Binding IsAtEnd}">
+              <Panel>
+                <c:Icon Data="{StaticResource Icon.ChevronRight}" IsVisible="{Binding !IsAtEnd}"/>
+                <c:Icon Data="{StaticResource Icon.MonitorX}" IsVisible="{Binding IsAtEnd}"/>
+              </Panel>
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Button Grid.Column="1" Classes="icon" Margin="0,0,8,0" Command="{Binding ToggleCollapsedCommand}">
+          <c:Icon Data="{StaticResource Icon.Maximize2}"/>
+        </Button>
+      </Grid>
+    </Panel>
+  </Border>
 </Window>

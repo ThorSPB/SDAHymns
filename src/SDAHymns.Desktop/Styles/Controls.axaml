@@ -1,0 +1,317 @@
+<!--
+  The design system's components (design repo SPEC §5, §13), hand-written on the generated tokens.
+  Scoped to a root with Classes="ds" so the windows not yet redesigned keep their look.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:SDAHymns.Desktop.Controls">
+
+  <Styles.Resources>
+    <!-- Toggle 34 × 20 -->
+    <ControlTheme x:Key="Switch" TargetType="ToggleButton">
+      <Setter Property="Width" Value="34"/>
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="track" CornerRadius="10" BorderThickness="1"
+                  Background="{DynamicResource Brush.Pressed}" BorderBrush="{DynamicResource Brush.BorderStrong}">
+            <Ellipse Name="knob" Width="14" Height="14" Margin="2,0" HorizontalAlignment="Left"
+                     Fill="{DynamicResource Brush.Text2}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:checked /template/ Border#track">
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+      </Style>
+      <Style Selector="^:checked /template/ Ellipse#knob">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="Fill" Value="{DynamicResource Brush.OnAccent}"/>
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <!-- ===================================================================== base -->
+  <Style Selector=":is(Control).ds">
+    <Setter Property="TextElement.FontFamily" Value="fonts:Inter#Inter"/>
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Text}"/>
+    <Setter Property="TextElement.FontSize" Value="14"/>
+  </Style>
+
+  <Style Selector=".ds c|Icon.sm">
+    <Setter Property="Width" Value="14"/>
+    <Setter Property="Height" Value="14"/>
+  </Style>
+  <Style Selector=".ds c|Icon.lg">
+    <Setter Property="Width" Value="20"/>
+    <Setter Property="Height" Value="20"/>
+  </Style>
+
+  <!-- ===================================================================== buttons -->
+  <Style Selector=".ds Button">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="MinHeight" Value="0"/>
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+  </Style>
+  <Style Selector=".ds Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+  </Style>
+  <Style Selector=".ds Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+  </Style>
+  <Style Selector=".ds Button:pressed">
+    <Setter Property="RenderTransform" Value="none"/>
+  </Style>
+  <Style Selector=".ds Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Disabled}"/>
+  </Style>
+
+  <!-- icon button 28 × 28 (header, rows) -->
+  <Style Selector=".ds Button.icon">
+    <Setter Property="Width" Value="28"/>
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="BorderThickness" Value="0"/>
+  </Style>
+
+  <!-- secondary -->
+  <Style Selector=".ds Button.secondary">
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+  </Style>
+  <Style Selector=".ds Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+  </Style>
+  <Style Selector=".ds Button.secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+  </Style>
+  <Style Selector=".ds Button.secondary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+  </Style>
+  <!-- the step forward is one shade brighter -->
+  <Style Selector=".ds Button.secondary.forward">
+    <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+  </Style>
+  <Style Selector=".ds Button.secondary.forward:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+  </Style>
+
+  <!-- primary (one per view) -->
+  <Style Selector=".ds Button.primary">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+  </Style>
+  <Style Selector=".ds Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentHover}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+  </Style>
+  <Style Selector=".ds Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentPressed}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentPressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+  </Style>
+  <Style Selector=".ds Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Disabled}"/>
+  </Style>
+
+  <!-- toggled on: Blank while blanked -->
+  <Style Selector=".ds Button.warn">
+    <Setter Property="Background" Value="{DynamicResource Brush.WarnSoft}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warn}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.WarnText}"/>
+  </Style>
+  <Style Selector=".ds Button.warn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#3D2F12"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warn}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.WarnText}"/>
+  </Style>
+  <Style Selector=".ds Button.warn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#47361A"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warn}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.WarnText}"/>
+  </Style>
+
+  <!-- number-pad key 94 × 44 -->
+  <Style Selector=".ds Button.key">
+    <Setter Property="Height" Value="44"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    <Setter Property="FontSize" Value="20"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+  </Style>
+  <Style Selector=".ds Button.key:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+  </Style>
+  <Style Selector=".ds Button.key:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+  </Style>
+  <Style Selector=".ds Button.key.primary">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+  </Style>
+  <Style Selector=".ds Button.key.back">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+  </Style>
+
+  <!-- transport key 94 × 48 -->
+  <Style Selector=".ds Button.transport">
+    <Setter Property="Height" Value="48"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="CornerRadius" Value="8"/>
+  </Style>
+
+  <!-- menu row 32 -->
+  <Style Selector=".ds Button.menu-item">
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Padding" Value="8,0"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="FontWeight" Value="Normal"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+  </Style>
+
+  <!-- ===================================================================== chips, tags, kbd -->
+  <Style Selector=".ds Border.chip">
+    <Setter Property="Height" Value="22"/>
+    <Setter Property="CornerRadius" Value="11"/>
+    <Setter Property="Padding" Value="8,0"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+  </Style>
+  <Style Selector=".ds Border.chip TextBlock">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="LetterSpacing" Value="0.66"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+  </Style>
+  <Style Selector=".ds Border.chip.live">
+    <Setter Property="Background" Value="{DynamicResource Brush.LiveSoft}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+  </Style>
+  <Style Selector=".ds Border.chip.live TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.LiveText}"/>
+  </Style>
+  <Style Selector=".ds Border.chip.blank">
+    <Setter Property="Background" Value="{DynamicResource Brush.WarnSoft}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+  </Style>
+  <Style Selector=".ds Border.chip.blank TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.WarnText}"/>
+  </Style>
+  <Style Selector=".ds Border.chip.end">
+    <Setter Property="BorderBrush" Value="Transparent"/>
+  </Style>
+  <Style Selector=".ds Border.chip.end TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+  </Style>
+
+  <Style Selector=".ds Border.tag">
+    <Setter Property="Height" Value="18"/>
+    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="Padding" Value="5,0"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+  </Style>
+  <Style Selector=".ds Border.tag TextBlock">
+    <Setter Property="FontSize" Value="10"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="LetterSpacing" Value="0.2"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+  </Style>
+  <Style Selector=".ds Border.tag.blank">
+    <Setter Property="Background" Value="{DynamicResource Brush.WarnSoft}"/>
+  </Style>
+  <Style Selector=".ds Border.tag.blank TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.WarnText}"/>
+  </Style>
+
+  <Style Selector=".ds Border.kbd">
+    <Setter Property="Height" Value="20"/>
+    <Setter Property="MinWidth" Value="20"/>
+    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="Padding" Value="5,0"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Panel}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector=".ds Border.kbd TextBlock">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+  </Style>
+
+  <Style Selector=".ds Border.card">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="10"/>
+  </Style>
+  <Style Selector=".ds Border.card.live">
+    <Setter Property="BorderBrush" Value="#4A2027"/>
+  </Style>
+  <Style Selector=".ds Border.card.blank">
+    <Setter Property="BorderBrush" Value="#4A3A16"/>
+  </Style>
+
+  <!-- ===================================================================== menus, tooltips -->
+  <Style Selector="FlyoutPresenter.ds-menu">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Padding" Value="4"/>
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="MaxWidth" Value="400"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    <Setter Property="FontFamily" Value="fonts:Inter#Inter"/>
+  </Style>
+
+  <Style Selector="ToolTip">
+    <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding" Value="10,4"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    <Setter Property="FontFamily" Value="fonts:Inter#Inter"/>
+    <Setter Property="FontSize" Value="12"/>
+  </Style>
+</Styles>

@@ -26,8 +26,24 @@ public static class Strings
     public static string Get(string key) =>
         Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 
+    /// <summary>A string with its <c>{name}</c> placeholders filled: <c>Format("hymn.stanzas", ("n", 5))</c>.</summary>
+    public static string Format(string key, params (string Name, object? Value)[] values)
+    {
+        var text = Get(key);
+        foreach (var (name, value) in values)
+        {
+            text = text.Replace("{" + name + "}", Convert.ToString(value, CultureInfo.CurrentCulture));
+        }
+
+        return text;
+    }
+
     /// <summary>The end slide's line, worded like PowerPoint's (D3).</summary>
     public static string EndOfShow => Get(nameof(EndOfShow));
 
     public static string RefrainLabel => Get(nameof(RefrainLabel));
+
+    /// <summary>"5 strofe", "1 strofă".</summary>
+    public static string Stanzas(int count) =>
+        count == 1 ? Get("hymn.stanza1") : Format("hymn.stanzas", ("n", count));
 }

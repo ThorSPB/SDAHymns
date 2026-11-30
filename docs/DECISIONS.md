@@ -53,3 +53,66 @@ shown next. Blank (B) is a deliberate, separate action: black, window and place 
 ## D4 — Romanian is the default UI language (2026-11-29)
 
 The operators are Romanian church members; English stays available.
+
+## D5 — Search forgives everything a person would forgive, and ranks exact forms first (2026-11-30)
+
+The operator: case and Romanian diacritics must never matter ("the old app cares about both and it's very
+stupid"), the search should be "as smart as possible", but an exactly typed form (capitals, ș/ț) may rank
+first. The previous search already folded case and diacritics but matched titles only, needed the exact
+word order and spelling, and ranked nothing but an exact number.
+
+Search matches titles and lyrics, folding case, diacritics (both ş/ș spellings), punctuation and word order,
+and tolerates a typo in longer words. Results come in two sections, titles first, then lyrics with the
+matching line. Within a section: exact form > starts with > all words in order > all words > typo-tolerant.
+
+## D6 — Text size always fits; per hymn or per slide; an optional ceiling (2026-11-30)
+
+The operator: the size is "dynamic, never higher than what would make it not fit"; two modes, the biggest
+size that fits every slide of the hymn (default — sizes jumping between slides look worse) or the biggest
+per slide; plus an optional user ceiling ("dynamic but never bigger than X"). Default: per hymn, no ceiling
+beyond fitting (`MaxFontSize` 0 = none). Supersedes the fixed caps in D2's preset.
+
+## D7 — The queue is explicit and runs as one show (2026-11-30)
+
+Enter always shows the typed hymn now; adding to the queue is a separate action (+ / Ctrl+Enter, or from a
+search result). An open hymn never sends a new one to the queue by default.
+
+With hymns queued, the last slide is followed by the end slide as usual, but it names what comes next; the
+next press shows that hymn's title slide (when auto-advance is on — otherwise the press closes, as D3). Back
+walks back across hymns, as far as the show goes; the remote can jump to any queued hymn in any order. The
+history is dropped when the display closes.
+
+Queues are kept automatically, named by date, in a history; renaming one moves it into the user's saved
+queues, apart from the automatic ones.
+
+## D8 — Customise everything, but layer it (2026-11-30)
+
+The operator wants as much customisation as possible ("that's one of the things that makes an app good")
+while the default stays "simple, modern and straightforward" for people who just want it to work. Settings
+are layered: a small set of everyday choices up front, everything else in an advanced area. Per-book chip
+colours stay as designed; making them customisable is a later option.
+
+## D9 — The design system is generated from the design repo, never copied by hand (2026-11-30)
+
+The redesign lives in `~/projects/sdahymns-penpot` (Penpot file, `SPEC.md`, `tokens.json`, `strings.json`,
+`penpot/icons.json`). `tools/design-sync/sync.py` turns those into `Styles/Tokens.axaml`,
+`Styles/TextStyles.axaml`, `Styles/Icons.axaml` and `Localization/Strings*.resx`; strings the design does not
+carry live in `tools/design-sync/app-strings.json`. Hand-copied hex values and labels drift within a week;
+a generator keeps one source. Icons are Lucide strokes drawn by `Controls/Icon` (Avalonia's PathIcon fills).
+
+Verification: the headless renderer (`tools/SDAHymns.Render remote`) draws the remote in the design's states;
+compared side by side with `exports/remote-*.png` (sizes 320×578 / 410 / 372 / 52 match).
+Found while doing it: joining several `<path>` elements into one geometry made a later element's leading
+relative `m` start where the previous one ended (×, ↵, ⌫ drew broken); the generator now treats each
+element's first `m` as absolute.
+
+## D10 — One show: one presentation, one display window, shared by every window (2026-11-30)
+
+`MainWindowViewModel` (the presentation) and `IDisplayHost` are singletons: the remote, the main window and
+the display window drive and render the same show. Before, the remote and the main window each made their own
+presentation and display window, so the main window opened from the remote showed something else.
+
+Blank (B) keeps the display window and paints it black; a slide press on a blanked screen brings the slide
+back without moving (a press must never skip a slide the congregation has not seen). Esc closes the display.
+Data services and `HymnsContext` are transient, so two windows never share a busy EF Core context; the remote
+also runs its own lookups one at a time (typing "24" fast starts two).
