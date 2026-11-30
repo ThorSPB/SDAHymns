@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SDAHymns.Core.Data.Models;
@@ -28,6 +29,7 @@ public enum HelperKind
     Match,
     NotFound,
     Results,
+    Added,
 }
 
 /// <summary>The remote widget: the one field, the "Acum pe ecran" card, the transport and the pad (design SPEC §6).</summary>
@@ -57,6 +59,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         ISearchService search,
         ISettingsService settings,
         MainWindowViewModel presentation,
+        ShowQueue queue,
         IDisplayHost? display = null)
     {
         _hymns = hymns;
@@ -64,7 +67,9 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         _settings = settings;
         _display = display;
         Presentation = presentation;
+        Queue = queue;
         Presentation.PropertyChanged += OnPresentationChanged;
+        Queue.PropertyChanged += OnQueueChanged;
         if (_display is not null)
         {
             _display.IsOpenChanged += RefreshLive;
@@ -78,6 +83,9 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     public MainWindowViewModel Presentation { get; }
 
     public RemoteWidgetSettings Settings { get; private set; }
+
+    /// <summary>The show's queue (D7), shared with the main window.</summary>
+    public ShowQueue Queue { get; }
 
     /// <summary>The display is up: shown, or opened by <see cref="Show"/>. Tests without a host count a loaded hymn as shown.</summary>
     private bool DisplayIsOpen => _display?.IsOpen ?? Presentation.CurrentHymn is not null;
@@ -99,6 +107,11 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         }
 
         Book = Books.FirstOrDefault(b => b.Slug == Settings.Book) ?? Books.FirstOrDefault();
+        Queue.AutoContinue = Settings.QueueAutoContinue;
+        if (!Queue.HasItems)
+        {
+            await Queue.RestoreAsync();
+        }
     }
 
     // ------------------------------------------------------------------ the field
@@ -117,6 +130,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanShow))]
     [NotifyCanExecuteChangedFor(nameof(ShowCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AddToQueueCommand))]
     private bool _hasMatch;
 
     [ObservableProperty]
@@ -138,11 +152,14 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     public bool IsPlainHelper => Helper is HelperKind.Idle or HelperKind.Results;
 
+    public bool IsAdded => Helper == HelperKind.Added;
+
     partial void OnHelperChanged(HelperKind value)
     {
         OnPropertyChanged(nameof(IsMatch));
         OnPropertyChanged(nameof(IsNotFound));
         OnPropertyChanged(nameof(IsPlainHelper));
+        OnPropertyChanged(nameof(IsAdded));
     }
 
     partial void OnInputChanged(string value)
@@ -152,6 +169,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsSearching));
         OnPropertyChanged(nameof(CanShow));
         ShowCommand.NotifyCanExecuteChanged();
+        AddToQueueCommand.NotifyCanExecuteChanged();
         HasMatch = false;
         _matched = null;
         _ = EvaluateAsync();
@@ -284,23 +302,12 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     [RelayCommand(CanExecute = nameof(CanShow))]
     private async Task ShowAsync()
     {
-        Hymn? hymn = null;
-        if (IsSearching && SelectedResult is { } row)
-        {
-            hymn = await Query(() => _hymns.GetHymnByNumberAsync(row.Number, row.CategorySlug));
-        }
-        else if (HasMatch)
-        {
-            hymn = _matched;
-        }
-
-        if (hymn is null)
+        if (await TypedHymnAsync() is not { } hymn)
         {
             return;
         }
 
-        await Presentation.LoadHymnDirectlyAsync(hymn);
-        Presentation.IsBlanked = false;
+        await Queue.ShowAsync(hymn);
         _display?.Open();
 
         Settings.LastHymnNumber = hymn.Number;
@@ -308,6 +315,152 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
         Input = "";
         FieldReleased?.Invoke();
+        RefreshLive();
+    }
+
+    /// <summary>The typed number's hymn, or the selected search result's.</summary>
+    private async Task<Hymn?> TypedHymnAsync()
+    {
+        if (IsSearching && SelectedResult is { } row)
+        {
+            return await Query(() => _hymns.GetHymnByNumberAsync(row.Number, row.CategorySlug));
+        }
+
+        return HasMatch ? _matched : null;
+    }
+
+    /// <summary>+ or Ctrl+Enter: the hymn waits in the queue; the screen stays as it is (D7).</summary>
+    [RelayCommand(CanExecute = nameof(CanShow))]
+    private async Task AddToQueueAsync()
+    {
+        if (await TypedHymnAsync() is not { } hymn)
+        {
+            return;
+        }
+
+        Queue.Add(hymn);
+        Input = "";
+        var said = IsLive
+            ? Strings.Format("remote.helper.added", ("n", hymn.Number), ("m", LiveNumber))
+            : Strings.Format("remote.helper.addedOnly", ("n", hymn.Number));
+        SetHelper(HelperKind.Added, said);
+        _ = ExpireConfirmationAsync(said);
+    }
+
+    /// <summary>The confirmation is for the moment; the line goes back to its hint.</summary>
+    private async Task ExpireConfirmationAsync(string said)
+    {
+        await Task.Delay(ConfirmationTime);
+        if (Helper == HelperKind.Added && HelperText == said && IsEmpty)
+        {
+            SetHelper(HelperKind.Idle, Strings.Get("remote.helper.idle"));
+        }
+    }
+
+    /// <summary>How long "471 adăugat în coadă" stays under the field.</summary>
+    public TimeSpan ConfirmationTime { get; set; } = TimeSpan.FromSeconds(4);
+
+    // ------------------------------------------------------------------ queue
+
+    /// <summary>The queue's list is open, in place of the number pad.</summary>
+    [ObservableProperty]
+    private bool _isQueueOpen;
+
+    [RelayCommand]
+    private void ToggleQueue() => IsQueueOpen = !IsQueueOpen && Queue.HasItems;
+
+    /// <summary>The strip: "471 · Eu sunt un sol trimis".</summary>
+    public string QueueNextText => Queue.NextItem is { } next ? $"{next.Number} · {next.Title}" : "";
+
+    public string QueueCount => Queue.Count.ToString(CultureInfo.CurrentCulture);
+
+    /// <summary>"Pornește 471".</summary>
+    public string QueueStartText => Queue.NextItem is { } next ? Strings.Format("queue.startNext", ("n", next.Number)) : "";
+
+    /// <summary>At the end slide the show goes on by itself: Next is the accent and says where it goes.</summary>
+    public bool WillContinue => IsAtEnd && Queue.CanContinue;
+
+    /// <summary>At the end slide with the queue waiting but not going on by itself: Pornește 471 (N).</summary>
+    public bool OffersNext => IsAtEnd && !Queue.CanContinue && Queue.NextItem is not null;
+
+    /// <summary>Next closes the display (the end slide, nothing to go on to).</summary>
+    public bool NextCloses => IsAtEnd && !Queue.CanContinue;
+
+    /// <summary>Next is the accent: it closes (nothing waiting) or goes on.</summary>
+    public bool NextIsAccent => WillContinue || (IsAtEnd && !OffersNext);
+
+    /// <summary>The strip is the accent at the end slide when something waits.</summary>
+    public bool QueueStripIsAccent => WillContinue || OffersNext;
+
+    /// <summary>Next's tooltip: "Următorul", "Continuă cu 471", "Închide ecranul".</summary>
+    public string NextTooltip =>
+        WillContinue && Queue.UpcomingHymn is { } n ? Strings.Format("remote.continueTo", ("n", n.Number))
+        : NextCloses ? Strings.Get("remote.closeDisplay")
+        : Strings.Get("remote.next");
+
+    /// <summary>Previous's tooltip: "Înapoi la 24" on a first slide when a hymn came before.</summary>
+    public string PreviousTooltip =>
+        Queue.CanGoBack && Presentation.SlidePosition == 0 && Queue.Previous is { } p
+            ? Strings.Format("remote.backTo", ("n", p.Number))
+            : Strings.Get("remote.prev");
+
+    [RelayCommand]
+    private Task ShowQueued(QueueItem item) => ShowQueuedAsync(item);
+
+    private async Task ShowQueuedAsync(QueueItem item)
+    {
+        await Queue.ShowAsync(item.Hymn);
+        _display?.Open();
+        IsQueueOpen = false;
+        RefreshLive();
+    }
+
+    /// <summary>N, Pornește: the first hymn still waiting.</summary>
+    [RelayCommand]
+    private async Task ShowNextQueuedAsync()
+    {
+        if (Queue.NextItem is { } next)
+        {
+            await ShowQueuedAsync(next);
+        }
+    }
+
+    [RelayCommand]
+    private void MoveQueuedUp(QueueItem item) => Queue.Move(item, -1);
+
+    [RelayCommand]
+    private void MoveQueuedDown(QueueItem item) => Queue.Move(item, 1);
+
+    [RelayCommand]
+    private void RemoveQueued(QueueItem item)
+    {
+        Queue.Remove(item);
+        if (!Queue.HasItems)
+        {
+            IsQueueOpen = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ClearQueueAsync()
+    {
+        await Queue.ClearAsync();
+        IsQueueOpen = false;
+    }
+
+    [RelayCommand]
+    private void ToggleAutoContinue()
+    {
+        Queue.AutoContinue = !Queue.AutoContinue;
+        Settings.QueueAutoContinue = Queue.AutoContinue;
+        SaveSettings();
+    }
+
+    private void OnQueueChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(QueueNextText));
+        OnPropertyChanged(nameof(QueueCount));
+        OnPropertyChanged(nameof(QueueStartText));
         RefreshLive();
     }
 
@@ -345,6 +498,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanShow))]
     [NotifyCanExecuteChangedFor(nameof(ShowCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AddToQueueCommand))]
     private ResultRow? _selectedResult;
 
     partial void OnSelectedResultChanged(ResultRow? oldValue, ResultRow? newValue)
@@ -478,6 +632,10 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _nextIsWarning;
 
+    /// <summary>The card's next line is the accent: the next press goes on to another hymn.</summary>
+    [ObservableProperty]
+    private bool _nextLineIsAccent;
+
     /// <summary>Without the card the header says it: "24 · Strofa 2 + refren".</summary>
     [ObservableProperty]
     private string _liveLine = "";
@@ -571,8 +729,19 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
             _ => FirstLine(stop),
         };
 
-        NextIsWarning = stop.Kind == SlideKind.End;
-        if (stop.Kind == SlideKind.End)
+        NextIsWarning = stop.Kind == SlideKind.End && !Queue.CanContinue && Queue.NextItem is null;
+        NextLineIsAccent = stop.Kind == SlideKind.End && !NextIsWarning;
+        var upcoming = Queue.UpcomingHymn?.Number;
+        if (stop.Kind == SlideKind.End && upcoming is { } goingOn)
+        {
+            NowText = Strings.Get("remote.card.endNowNext");
+            NextText = Strings.Format("remote.card.continueNext", ("n", goingOn));
+        }
+        else if (stop.Kind == SlideKind.End && Queue.NextItem is { } waiting)
+        {
+            NextText = Strings.Format("queue.endNext", ("n", waiting.Number));
+        }
+        else if (stop.Kind == SlideKind.End)
         {
             NextText = Strings.Get("remote.card.endNext");
         }
@@ -583,14 +752,15 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         else
         {
             var next = slides[position + 1];
-            NextText = next.Kind == SlideKind.End
-                ? Strings.Get("slide.name.end")
-                : $"{Lead(next)}  {FirstLine(next)}";
+            NextText = next.Kind != SlideKind.End ? $"{Lead(next)}  {FirstLine(next)}"
+                : Queue.UpcomingHymn is { } then ? Strings.Format("remote.card.endThen", ("n", then.Number))
+                : Strings.Get("slide.name.end");
         }
 
         Segments = Strip(slides, position, Status == RemoteStatus.Blank);
         UpdateTransport();
     }
+
 
     /// <summary>"Strofa 2 + refren", "Refren", "Cont. 1", "Titlu", "Sfârșit".</summary>
     private static string Name(SlideStop stop) => Describe(stop, "slide.name.");
@@ -708,6 +878,13 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     private void UpdateTransport()
     {
+        OnPropertyChanged(nameof(WillContinue));
+        OnPropertyChanged(nameof(OffersNext));
+        OnPropertyChanged(nameof(NextCloses));
+        OnPropertyChanged(nameof(NextIsAccent));
+        OnPropertyChanged(nameof(QueueStripIsAccent));
+        OnPropertyChanged(nameof(NextTooltip));
+        OnPropertyChanged(nameof(PreviousTooltip));
         var open = DisplayIsOpen && Presentation.CurrentHymn is not null;
         CanGoPrevious = open && Presentation.CanGoPrevious;
         CanGoNext = open && Presentation.CanGoNext;
@@ -825,6 +1002,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         Presentation.PropertyChanged -= OnPresentationChanged;
+        Queue.PropertyChanged -= OnQueueChanged;
         if (_display is not null)
         {
             _display.IsOpenChanged -= RefreshLive;

@@ -240,6 +240,7 @@
   <data name="remote.continueTo" xml:space="preserve"><value>Continue with {n}</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Number or title</value></data>
   <data name="remote.helper.added" xml:space="preserve"><value>{n} added to the queue · {m} stays on screen</value></data>
+  <data name="remote.helper.addedOnly" xml:space="preserve"><value>{n} added to the queue</value></data>
   <data name="remote.helper.idle" xml:space="preserve"><value>A hymn number, or words from a title or the lyrics</value></data>
   <data name="remote.helper.notFound" xml:space="preserve"><value>No hymn {n} in {book} (1–{max})</value></data>
   <data name="remote.hint.back" xml:space="preserve"><value>back</value></data>

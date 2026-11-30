@@ -130,6 +130,7 @@ public partial class RemoteWidget : Window
         {
             e.Handled = e.Key switch
             {
+                Key.Enter => Run(vm.AddToQueueCommand),
                 Key.F => Do(FocusField),
                 Key.B => Do(() => BookChip.Flyout?.ShowAt(BookChip)),
                 Key.Down => Do(() => vm.SetCollapsed(true)),
@@ -186,6 +187,7 @@ public partial class RemoteWidget : Window
             Key.Home => Run(vm.FirstSlideCommand),
             Key.End => Run(vm.LastSlideCommand),
             Key.B => Run(vm.ToggleBlankCommand),
+            Key.N => Run(vm.ShowNextQueuedCommand),
             Key.Escape => Run(vm.CloseDisplayCommand),
             _ => false,
         };

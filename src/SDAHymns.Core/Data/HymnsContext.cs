@@ -232,6 +232,7 @@ public class HymnsContext : DbContext
 
             entity.HasIndex(s => s.ServiceDate);
             entity.HasIndex(s => s.IsActive);
+            entity.HasIndex(s => new { s.IsAutomatic, s.UpdatedAt });
             entity.HasIndex(s => s.Name);
         });
     }

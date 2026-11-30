@@ -58,6 +58,8 @@ public partial class App : Application
         // One show: the remote, the main window and the display window share this presentation.
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<SDAHymns.Desktop.Services.IDisplayHost, SDAHymns.Desktop.Services.DisplayHost>();
+        services.AddTransient<IQueueStore, QueueStore>();
+        services.AddSingleton<ShowQueue>();
         services.AddTransient<SettingsWindowViewModel>();
         services.AddTransient<RemoteWidgetViewModel>();
     }

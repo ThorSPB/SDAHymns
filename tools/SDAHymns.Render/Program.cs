@@ -227,6 +227,44 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         vm.CloseDisplayCommand.Execute(null);
         Settle();
         ok &= Capture(remote, "remote-15-closed");
+
+        // The queue (D7): add without touching the screen, the strip, the list, the end slide that
+        // names the next hymn, the press that shows it.
+        vm.Book = vm.Books.First(b => b.Slug == "crestine");
+        Type(vm, "24");
+        WaitFor(() => vm.HasMatch);
+        Wait(vm.ShowCommand.ExecuteAsync(null));
+        foreach (var number in new[] { "471", "583" })
+        {
+            Type(vm, number);
+            WaitFor(() => vm.HasMatch);
+            Wait(vm.AddToQueueCommand.ExecuteAsync(null));
+        }
+
+        ok &= Capture(remote, "remote-16-queue-in-use");
+        vm.ToggleQueueCommand.Execute(null);
+        ok &= Capture(remote, "remote-17-queue-open");
+        vm.ToggleQueueCommand.Execute(null);
+
+        for (var i = 0; i < 60 && !vm.IsAtEnd; i++)
+        {
+            vm.NextCommand.Execute(null);
+        }
+
+        ok &= Capture(remote, "remote-18-end-names-next");
+        ok &= host.Window is { } d4 && Capture(d4, "display-18-end-names-next");
+        vm.NextCommand.Execute(null);
+        WaitFor(() => vm.Presentation.CurrentHymn?.Number == 471);
+        ok &= Capture(remote, "remote-19-next-hymn-title");
+        Console.WriteLine($"after the end slide: {vm.LiveLine} | back: {vm.PreviousTooltip}");
+
+        vm.ToggleAutoContinueCommand.Execute(null);
+        for (var i = 0; i < 60 && !vm.IsAtEnd; i++)
+        {
+            vm.NextCommand.Execute(null);
+        }
+
+        ok &= Capture(remote, "remote-20-end-offers-next");
         return ok ? 0 : 2;
     }
 

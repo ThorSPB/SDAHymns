@@ -449,7 +449,50 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         (IsTitleSlide ? Verses.Any() : NextScreenStart(CurrentVerseIndex) is not null || (ShowsEndingSlide && Verses.Any()));
 
     public bool CanGoPrevious =>
-        IsOnEndingSlide || (!IsTitleSlide && (CurrentVerseIndex > 0 || ShowsTitleSlide));
+        IsOnEndingSlide || (!IsTitleSlide && (CurrentVerseIndex > 0 || ShowsTitleSlide))
+        || (IsOnFirstSlide && Continuation?.CanGoBack == true);
+
+    /// <summary>The hymn's first slide: its title slide, or stanza 1 without one.</summary>
+    private bool IsOnFirstSlide =>
+        Verses.Count > 0 && !IsOnEndingSlide && (IsTitleSlide || (!ShowsTitleSlide && CurrentVerseIndex == 0));
+
+    /// <summary>
+    /// The queue's hold on the show (D7): the end slide names the next hymn and a press goes on
+    /// to it; Back on a first slide returns to the hymn before. Null = every hymn is a show of its own.
+    /// </summary>
+    public IShowContinuation? Continuation
+    {
+        get => _continuation;
+        set
+        {
+            if (_continuation is not null)
+            {
+                _continuation.Changed -= OnContinuationChanged;
+            }
+
+            _continuation = value;
+            if (_continuation is not null)
+            {
+                _continuation.Changed += OnContinuationChanged;
+            }
+
+            OnContinuationChanged();
+        }
+    }
+
+    private IShowContinuation? _continuation;
+
+    private void OnContinuationChanged()
+    {
+        OnPropertyChanged(nameof(EndSlideText));
+        OnPropertyChanged(nameof(CanGoNext));
+        OnPropertyChanged(nameof(CanGoPrevious));
+        NextVerseCommand.NotifyCanExecuteChanged();
+        PreviousVerseCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>The end slide's line: PowerPoint's, or the next hymn when the show goes on.</summary>
+    public string EndSlideText => Continuation?.EndAnnouncement ?? SDAHymns.Desktop.Localization.Strings.EndOfShow;
 
     [RelayCommand]
     public async Task LoadHymnAsync()
@@ -540,7 +583,16 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         if (IsOnEndingSlide)
         {
-            EndShow();
+            if (Continuation is { CanContinue: true } show)
+            {
+                StopEndingSlideTimer();
+                show.Continue();
+            }
+            else
+            {
+                EndShow();
+            }
+
             return;
         }
 
@@ -578,6 +630,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             IsOnEndingSlide = false;
             StopEndingSlideTimer();
+            return;
+        }
+
+        if (IsOnFirstSlide && Continuation is { CanGoBack: true } show)
+        {
+            show.GoBack();
             return;
         }
 
@@ -1107,6 +1165,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private void EndShow()
     {
+        Continuation?.ShowEnded();
         IsBlanked = false;
         StopEndingSlideTimer();
         IsOnEndingSlide = false;
