@@ -1,0 +1,29 @@
+# Live reorder in the queue (in the pad's place).
+wait 2500
+type 1
+vm AddToQueue
+wait 300
+type 5
+vm AddToQueue
+wait 300
+type 12
+vm AddToQueue
+wait 300
+type 24
+vm AddToQueue
+wait 1500
+vm ToggleQueue
+wait 800
+order
+mark drag-0-to-2
+drag-row 0 2
+wait 800
+order
+mark drag-3-to-0
+drag-row 3 0
+wait 800
+order
+mark hover-row
+hover-row 1
+wait 800
+quit

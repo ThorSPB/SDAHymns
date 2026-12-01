@@ -7,15 +7,17 @@
         xmlns:vm="using:SDAHymns.Desktop.ViewModels"
         xmlns:c="using:SDAHymns.Desktop.Controls"
         xmlns:l="using:SDAHymns.Desktop.Localization"
+        xmlns:v="using:SDAHymns.Desktop.Views"
         x:Class="SDAHymns.Desktop.Views.RemoteWidget"
         x:DataType="vm:RemoteWidgetViewModel"
         Title="SDAHymns"
-        SizeToContent="WidthAndHeight"
+        SizeToContent="Manual"
+        Width="352" Height="600"
         CanResize="False"
-        ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaChromeHints="NoChrome"
-        ExtendClientAreaTitleBarHeightHint="-1"
-        Background="{DynamicResource Brush.Panel}"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        ShowInTaskbar="True"
         Topmost="{Binding IsAlwaysOnTop}"
         Classes="ds">
 
@@ -45,15 +47,13 @@
           </Grid>
           <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
           <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Queue.Items}" Margin="4,2">
+            <ItemsControl ItemsSource="{Binding Queue.Items}" Margin="4,2" c:ReorderDrag.MoveCommand="{Binding MoveQueuedToCommand}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:QueueItem">
-                  <Grid Classes="queue-row" Height="40" ColumnDefinitions="24,40,*,Auto" Background="Transparent" DragDrop.AllowDrop="True">
+                  <Grid Classes="queue-row" Height="40" ColumnDefinitions="24,40,*,Auto" Cursor="Hand">
                     <Border Width="3" Margin="0,8" HorizontalAlignment="Left" CornerRadius="2"
                             Background="{DynamicResource Brush.Live}" IsVisible="{Binding IsNow}"/>
-                    <Border Classes="grip" Background="Transparent" Cursor="SizeNorthSouth" ToolTip.Tip="{l:Str queue.drag}">
-                      <c:Icon Classes="sm" Data="{StaticResource Icon.GripVertical}" Foreground="{DynamicResource Brush.Text3}"/>
-                    </Border>
+                    <c:Icon Classes="sm grip" Data="{StaticResource Icon.GripVertical}" Foreground="{DynamicResource Brush.Text3}"/>
                     <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center"
                                Foreground="{DynamicResource Brush.Text2}"/>
                     <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
@@ -142,6 +142,21 @@
     </Style>
 
     <!-- quick toggles (the ⋯ menu) and the book picker -->
+    <!-- two things sharing one place (the pad and the queue in its slot): a crossfade, no size change -->
+    <Style Selector=":is(Control).swap">
+      <Setter Property="Opacity" Value="0"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.16" Easing="CubicEaseOut"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector=":is(Control).swap.on">
+      <Setter Property="Opacity" Value="1"/>
+      <Setter Property="IsHitTestVisible" Value="True"/>
+    </Style>
+
     <Style Selector="Button.tile">
       <Setter Property="Height" Value="58"/>
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -157,11 +172,20 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
       <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
     </Style>
+    <!-- an "on" tile stays purple under the pointer: the hover only brightens its edge -->
+    <Style Selector="Button.tile.on:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.tile.on:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
     <Style Selector="Button.menu-item.on">
       <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style Selector="Button.icon.lit">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="Button.icon.lit:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
     </Style>
     <Style Selector="Button.icon.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -287,8 +311,27 @@
     <Style Selector="Grid.queue-row:pointerover StackPanel.state">
       <Setter Property="IsVisible" Value="False"/>
     </Style>
+    <!-- rows get their background from styles only (a local Background would override hover) -->
+    <Style Selector="Grid.queue-row">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <c:SmoothBrushTransition Property="Background" Duration="0:0:0.12"/>
+        </Transitions>
+      </Setter>
+    </Style>
     <Style Selector="Grid.queue-row:pointerover">
       <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    </Style>
+    <!-- the row being dragged: lifted, opaque over the rows it passes, without its hover buttons -->
+    <Style Selector="Grid.queue-row.lifted">
+      <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    </Style>
+    <Style Selector="Grid.queue-row.lifted StackPanel.actions">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Grid.queue-row.lifted StackPanel.state">
+      <Setter Property="IsVisible" Value="True"/>
     </Style>
     <Style Selector="Grid.queue-row TextBlock.sung">
       <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
@@ -322,15 +365,25 @@
     </Style>
   </Window.Styles>
 
-  <Border Name="Root" Focusable="True" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-    <Grid ColumnDefinitions="Auto,Auto">
+  <!--
+    The window is transparent and a little bigger than the remote: the frame below is the remote. When
+    something opens, the window grows once to its final size and only the frame animates inside it, then
+    the window shrinks once (RemoteWidget.axaml.cs, "the envelope"). Resizing the window itself frame by
+    frame is what stuttered.
+  -->
+  <Panel Name="Envelope">
+  <Border Name="Frame" Margin="{x:Static v:RemoteWidget.ShadowMargin}" Opacity="0" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+          Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+          CornerRadius="12" BoxShadow="0 8 24 0 #73000000" ClipToBounds="True">
+  <Border Name="Root" Focusable="True" CornerRadius="11" ClipToBounds="True">
+    <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Top">
     <!-- debug layout: the queue slides open to the left of the remote -->
     <c:Drawer Orientation="Horizontal" IsOpen="{Binding SideQueue}" VerticalAlignment="Top">
       <Border Name="SideQueue" Width="300" Padding="12,12,0,12" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0">
         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}" Margin="0,0,12,0"/>
       </Border>
     </c:Drawer>
-    <Panel Grid.Column="1" Width="318">
+    <Panel Name="Main" Grid.Column="1" Width="318" VerticalAlignment="Top">
 
       <!-- ============================================================ expanded -->
       <StackPanel Name="Expanded" IsVisible="{Binding !IsCollapsed}">
@@ -789,34 +842,33 @@
               </Button>
             </Grid>
 
-            <!-- the queue in the pad's place, at the pad's height: the remote keeps its size -->
-            <c:Drawer IsOpen="{Binding PadQueue}">
-              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}" Height="194" Margin="0,12,0,0"/>
-            </c:Drawer>
-
-            <!-- number pad 3 × 4 -->
-            <c:Drawer IsOpen="{Binding PadVisible}">
-            <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44" Margin="0,12,0,0">
-              <Button Grid.Row="0" Grid.Column="0" Classes="key" Content="7" Command="{Binding PadDigitCommand}" CommandParameter="7"/>
-              <Button Grid.Row="0" Grid.Column="2" Classes="key" Content="8" Command="{Binding PadDigitCommand}" CommandParameter="8"/>
-              <Button Grid.Row="0" Grid.Column="4" Classes="key" Content="9" Command="{Binding PadDigitCommand}" CommandParameter="9"/>
-              <Button Grid.Row="2" Grid.Column="0" Classes="key" Content="4" Command="{Binding PadDigitCommand}" CommandParameter="4"/>
-              <Button Grid.Row="2" Grid.Column="2" Classes="key" Content="5" Command="{Binding PadDigitCommand}" CommandParameter="5"/>
-              <Button Grid.Row="2" Grid.Column="4" Classes="key" Content="6" Command="{Binding PadDigitCommand}" CommandParameter="6"/>
-              <Button Grid.Row="4" Grid.Column="0" Classes="key" Content="1" Command="{Binding PadDigitCommand}" CommandParameter="1"/>
-              <Button Grid.Row="4" Grid.Column="2" Classes="key" Content="2" Command="{Binding PadDigitCommand}" CommandParameter="2"/>
-              <Button Grid.Row="4" Grid.Column="4" Classes="key" Content="3" Command="{Binding PadDigitCommand}" CommandParameter="3"/>
-              <Button Grid.Row="6" Grid.Column="0" Classes="key back" Command="{Binding PadBackspaceCommand}">
-                <c:Icon Classes="lg" Data="{StaticResource Icon.Delete}"/>
-              </Button>
-              <Button Grid.Row="6" Grid.Column="2" Classes="key" Content="0" Command="{Binding PadDigitCommand}" CommandParameter="0"/>
-              <Button Grid.Row="6" Grid.Column="4" Classes="key primary" Command="{Binding ShowCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <c:Icon Data="{StaticResource Icon.CornerDownLeft}"/>
-                  <TextBlock Text="{l:Str remote.show}" VerticalAlignment="Center"/>
-                </StackPanel>
-              </Button>
-            </Grid>
+            <!-- the pad's slot: the pad, or the queue in its place at exactly its height, crossfading,
+                 so opening the queue never changes the remote's size; only turning the pad off does -->
+            <c:Drawer IsOpen="{Binding ShowNumberPad}">
+              <Panel Height="194" Margin="0,12,0,0">
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}" Classes="swap" Classes.on="{Binding PadQueue}"/>
+                <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44" Classes="swap" Classes.on="{Binding PadVisible}">
+                  <Button Grid.Row="0" Grid.Column="0" Classes="key" Content="7" Command="{Binding PadDigitCommand}" CommandParameter="7"/>
+                  <Button Grid.Row="0" Grid.Column="2" Classes="key" Content="8" Command="{Binding PadDigitCommand}" CommandParameter="8"/>
+                  <Button Grid.Row="0" Grid.Column="4" Classes="key" Content="9" Command="{Binding PadDigitCommand}" CommandParameter="9"/>
+                  <Button Grid.Row="2" Grid.Column="0" Classes="key" Content="4" Command="{Binding PadDigitCommand}" CommandParameter="4"/>
+                  <Button Grid.Row="2" Grid.Column="2" Classes="key" Content="5" Command="{Binding PadDigitCommand}" CommandParameter="5"/>
+                  <Button Grid.Row="2" Grid.Column="4" Classes="key" Content="6" Command="{Binding PadDigitCommand}" CommandParameter="6"/>
+                  <Button Grid.Row="4" Grid.Column="0" Classes="key" Content="1" Command="{Binding PadDigitCommand}" CommandParameter="1"/>
+                  <Button Grid.Row="4" Grid.Column="2" Classes="key" Content="2" Command="{Binding PadDigitCommand}" CommandParameter="2"/>
+                  <Button Grid.Row="4" Grid.Column="4" Classes="key" Content="3" Command="{Binding PadDigitCommand}" CommandParameter="3"/>
+                  <Button Grid.Row="6" Grid.Column="0" Classes="key back" Command="{Binding PadBackspaceCommand}">
+                    <c:Icon Classes="lg" Data="{StaticResource Icon.Delete}"/>
+                  </Button>
+                  <Button Grid.Row="6" Grid.Column="2" Classes="key" Content="0" Command="{Binding PadDigitCommand}" CommandParameter="0"/>
+                  <Button Grid.Row="6" Grid.Column="4" Classes="key primary" Command="{Binding ShowCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Data="{StaticResource Icon.CornerDownLeft}"/>
+                      <TextBlock Text="{l:Str remote.show}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </Panel>
             </c:Drawer>
 
             <!-- without the pad, the queue opens downwards (debug: or to the side) -->
@@ -954,4 +1006,6 @@
     </Panel>
     </Grid>
   </Border>
+  </Border>
+  </Panel>
 </Window>

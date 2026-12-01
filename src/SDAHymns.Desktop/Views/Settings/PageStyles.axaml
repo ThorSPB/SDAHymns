@@ -134,17 +134,17 @@
   <Style Selector=".ds Button /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Transitions">
       <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.12"/>
-        <BrushTransition Property="BorderBrush" Duration="0:0:0.12"/>
-        <BrushTransition Property="Foreground" Duration="0:0:0.12"/>
+        <c:SmoothBrushTransition Property="Background" Duration="0:0:0.12"/>
+        <c:SmoothBrushTransition Property="BorderBrush" Duration="0:0:0.12"/>
+        <c:SmoothBrushTransition Property="Foreground" Duration="0:0:0.12"/>
       </Transitions>
     </Setter>
   </Style>
   <Style Selector="Border.row, Border.group, Border.banner, Border.field">
     <Setter Property="Transitions">
       <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.12"/>
-        <BrushTransition Property="BorderBrush" Duration="0:0:0.12"/>
+        <c:SmoothBrushTransition Property="Background" Duration="0:0:0.12"/>
+        <c:SmoothBrushTransition Property="BorderBrush" Duration="0:0:0.12"/>
       </Transitions>
     </Setter>
   </Style>
@@ -153,8 +153,8 @@
   <Style Selector="ToggleButton /template/ Border#track">
     <Setter Property="Transitions">
       <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.14"/>
-        <BrushTransition Property="BorderBrush" Duration="0:0:0.14"/>
+        <c:SmoothBrushTransition Property="Background" Duration="0:0:0.14"/>
+        <c:SmoothBrushTransition Property="BorderBrush" Duration="0:0:0.14"/>
       </Transitions>
     </Setter>
   </Style>
@@ -164,7 +164,7 @@
     <Setter Property="Transitions">
       <Transitions>
         <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="0.2,0,0,1"/>
-        <BrushTransition Property="Fill" Duration="0:0:0.14"/>
+        <c:SmoothBrushTransition Property="Fill" Duration="0:0:0.14"/>
       </Transitions>
     </Setter>
   </Style>
@@ -289,7 +289,7 @@
   <Style Selector="TextBox.input /template/ Border#PART_BorderElement">
     <Setter Property="Transitions">
       <Transitions>
-        <BrushTransition Property="BorderBrush" Duration="0:0:0.12"/>
+        <c:SmoothBrushTransition Property="BorderBrush" Duration="0:0:0.12"/>
       </Transitions>
     </Setter>
   </Style>

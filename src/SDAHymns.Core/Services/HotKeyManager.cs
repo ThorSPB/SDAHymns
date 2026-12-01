@@ -16,10 +16,8 @@ public class HotKeyManager : IHotKeyManager
 
     public HotKeyManager()
     {
-        var appDataPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "SDAHymns"
-        );
+        // Beside the user's database (honours SDAHYMNS_DATA, so a test run never touches real data).
+        var appDataPath = Data.UserDatabase.DefaultDirectory();
         Directory.CreateDirectory(appDataPath);
         _defaultConfigPath = Path.Combine(appDataPath, "keyboard-shortcuts.json");
 

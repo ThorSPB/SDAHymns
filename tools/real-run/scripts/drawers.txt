@@ -1,0 +1,89 @@
+# Sizes and drawers: menu, pad, card, queue in the pad's place, side queue.
+wait 3000
+trace on
+mark start
+hits
+wait 500
+mark menu-open
+fps 400
+vm ToggleMenu
+wait 900
+hits
+mark menu-close
+fps 400
+vm ToggleMenu
+wait 900
+mark pad-off
+fps 400
+vm ToggleNumberPad
+wait 900
+mark card-off
+fps 400
+vm ToggleCard
+wait 900
+mark card-on
+fps 400
+vm ToggleCard
+wait 900
+mark pad-on
+fps 400
+vm ToggleNumberPad
+wait 900
+mark enqueue
+type 1
+vm AddToQueue
+wait 500
+type 5
+vm AddToQueue
+wait 500
+type 12
+vm AddToQueue
+wait 1200
+mark queue-open-pad
+fps 400
+vm ToggleQueue
+wait 900
+mark queue-close-pad
+vm ToggleQueue
+wait 900
+mark pad-off-2
+vm ToggleNumberPad
+wait 900
+mark layout-side
+vm SetQueueLayout side
+wait 300
+mark queue-open-side
+fps 400
+vm ToggleQueue
+wait 900
+hits
+mark queue-close-side
+fps 400
+vm ToggleQueue
+wait 900
+mark queue-open-side-2
+fps 400
+vm ToggleQueue
+wait 900
+mark queue-close-side-2
+fps 400
+vm ToggleQueue
+wait 900
+mark layout-expand
+vm SetQueueLayout expand
+mark queue-open-expand
+fps 400
+vm ToggleQueue
+wait 900
+mark queue-close-expand
+vm ToggleQueue
+wait 900
+mark hover-menu
+hover MenuButton
+wait 900
+move 5 5
+wait 600
+trace off
+hits
+dump
+quit

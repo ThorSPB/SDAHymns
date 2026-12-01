@@ -76,6 +76,12 @@ public partial class AppShellViewModel : ViewModelBase
         Queue.PropertyChanged += (_, e) =>
         {
             OnPropertyChanged(nameof(QueueNextText));
+            if (e.PropertyName == nameof(ShowQueue.AutoContinue))
+            {
+                // The remote's switch and this one are the same switch (D15).
+                OnPropertyChanged(nameof(AutoContinue));
+            }
+
             if (e.PropertyName == nameof(ShowQueue.HasItems))
             {
                 _ = LoadKeptQueuesAsync();
@@ -921,6 +927,16 @@ public partial class AppShellViewModel : ViewModelBase
         await LoadKeptQueuesAsync();
     }
 
+    /// <summary>A row dragged to another place in the queue.</summary>
+    [RelayCommand]
+    private void MoveQueuedTo(Controls.ReorderMove move)
+    {
+        if (move.Item is QueueItem item && Queue.Items.IndexOf(item) is var from and >= 0)
+        {
+            Queue.Move(item, move.To - from);
+        }
+    }
+
     [RelayCommand]
     private void RemoveQueued(QueueItem item) => Queue.Remove(item);
 
@@ -937,22 +953,11 @@ public partial class AppShellViewModel : ViewModelBase
         await LoadKeptQueuesAsync();
     }
 
+    /// <summary>Continuă cu următorul imn: the queue's one switch, shared with the remote and Setări.</summary>
     public bool AutoContinue
     {
         get => Queue.AutoContinue;
-        set
-        {
-            if (_settingsPage is not null)
-            {
-                _settingsPage.AutoContinue = value;
-            }
-            else
-            {
-                Queue.AutoContinue = value;
-            }
-
-            OnPropertyChanged();
-        }
+        set => Queue.AutoContinue = value;
     }
 
     // ------------------------------------------------------------------ the language changed: re-word what was computed

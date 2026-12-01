@@ -1,0 +1,305 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using SDAHymns.Desktop.ViewModels;
+
+namespace SDAHymns.Desktop.Diagnostics;
+
+/// <summary>
+/// Drives the remote from a script so it can be recorded and checked on a real Windows desktop:
+/// animations, hover, dragging. Off unless SDAHYMNS_DRIVE names a script file. Pointer steps move
+/// the real cursor (SetCursorPos / mouse_event), so hover and drag go through Windows like a hand's.
+/// </summary>
+/// <remarks>
+/// One step per line: <c>wait 800</c>, <c>mark label</c> (logged with a timestamp, to find it in the
+/// video), <c>vm Command [argument]</c> (a remote command, e.g. <c>vm ToggleMenu</c>,
+/// <c>vm SetQueueLayout side</c>), <c>type 471</c>, <c>hover Name</c>, <c>click Name</c>,
+/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>drag-row FROM TO</c>, <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>dump</c> (the window's
+/// and the frame's bounds), <c>trace on|off</c> (log every change of those, frame by frame), <c>quit</c>.
+/// </remarks>
+public static partial class DevDriver
+{
+    public static string? ScriptPath => Environment.GetEnvironmentVariable("SDAHYMNS_DRIVE");
+
+    private static readonly Stopwatch Clock = Stopwatch.StartNew();
+
+    public static async Task RunAsync(Window window, RemoteWidgetViewModel vm)
+    {
+        if (ScriptPath is not { } path || !File.Exists(path))
+        {
+            return;
+        }
+
+        var log = Path.ChangeExtension(path, ".log");
+        await File.WriteAllTextAsync(log, "");
+        _log = log;
+        foreach (var raw in await File.ReadAllLinesAsync(path))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith('#'))
+            {
+                continue;
+            }
+
+            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            await Log(line);
+            try
+            {
+                await StepAsync(window, vm, parts);
+            }
+            catch (Exception ex)
+            {
+                await Log($"! {ex.Message}");
+            }
+
+            if (parts[0] == "quit")
+            {
+                return;
+            }
+        }
+    }
+
+    private static async Task StepAsync(Window window, RemoteWidgetViewModel vm, string[] parts)
+    {
+        switch (parts[0])
+        {
+            case "wait":
+                await Task.Delay(int.Parse(parts[1]));
+                break;
+            case "mark":
+                break;
+            case "dump":
+                await Log(Bounds(window));
+                break;
+            case "fps":
+                CountFrames(window, int.Parse(parts[1]));
+                break;
+            case "hits":
+                LogHits(window);
+                break;
+            case "trace":
+                Trace(window, parts[1] == "on");
+                break;
+            case "vm":
+                var command = vm.GetType().GetProperty(parts[1] + "Command")?.GetValue(vm) as System.Windows.Input.ICommand;
+                var argument = parts.Length > 2 ? parts[2] : null;
+                if (command?.CanExecute(argument) == true)
+                {
+                    command.Execute(argument);
+                }
+
+                break;
+            case "type":
+                vm.Input = parts.Length > 1 ? parts[1] : "";
+                break;
+            case "hover":
+                MoveTo(window, Find(window, parts[1]));
+                break;
+            case "click":
+                MoveTo(window, Find(window, parts[1]));
+                await Task.Delay(60);
+                Click();
+                break;
+            case "move":
+                MoveCursor(window.PointToScreen(new Point(double.Parse(parts[1]), double.Parse(parts[2]))));
+                break;
+            case "hover-class":
+                MoveTo(window, WithClass(window, parts[1])[int.Parse(parts[2])]);
+                break;
+            case "hover-row":
+                MoveTo(window, Rows(window)[int.Parse(parts[1])]);
+                break;
+            case "drag-row":
+                await DragRowAsync(window, int.Parse(parts[1]), int.Parse(parts[2]));
+                break;
+            case "order":
+                await Log("queue " + string.Join(" ", vm.Queue.Items.Select(i => i.Number)));
+                break;
+            case "quit":
+                Dispatcher.UIThread.Post(() => (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown());
+                break;
+        }
+    }
+
+    private static string? _log;
+    private static DispatcherTimer? _tracer;
+
+    private static readonly object Gate = new();
+
+    /// <summary>One line in the run's log; several writers (steps, the tracer, frame counts) share it.</summary>
+    private static Task Log(string text)
+    {
+        if (_log is { } log)
+        {
+            lock (Gate)
+            {
+                File.AppendAllText(log, $"{Clock.ElapsedMilliseconds,7}   {text}{Environment.NewLine}");
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>A note from the app itself (e.g. how long a window resize took); ignored outside a run.</summary>
+    public static void Note(string text) => Log(text);
+
+    /// <summary>The window (screen pixels) and the drawn frame inside it (window pixels).</summary>
+    private static string Bounds(Window window)
+    {
+        var frame = window.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "Frame");
+        var scale = window.RenderScaling;
+        var f = frame?.Bounds ?? default;
+        var size = window.FrameSize ?? window.ClientSize;
+        return $"window {window.Position.X},{window.Position.Y} {size.Width * scale:0}x{size.Height * scale:0}"
+             + $" frame {f.X * scale:0},{f.Y * scale:0} {f.Width * scale:0}x{f.Height * scale:0}";
+    }
+
+    /// <summary>Logs the bounds whenever they change, polled faster than the screen refreshes.</summary>
+    private static void Trace(Window window, bool on)
+    {
+        _tracer?.Stop();
+        _tracer = null;
+        if (!on)
+        {
+            return;
+        }
+
+        var last = "";
+        _tracer = new DispatcherTimer(TimeSpan.FromMilliseconds(4), DispatcherPriority.Background, (_, _) =>
+        {
+            var now = Bounds(window);
+            if (now != last)
+            {
+                last = now;
+                _ = Log(now);
+            }
+        });
+        _tracer.Start();
+    }
+
+    /// <summary>Which of a few points the remote's window takes clicks at: inside the frame (it should), just outside it (it should not).</summary>
+    private static void LogHits(Window window)
+    {
+        if (window.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "Frame") is not { } frame)
+        {
+            return;
+        }
+
+        var b = frame.Bounds;
+        string At(string label, Point p) => $"{label}={(Controls.WindowBounds.Hits(window, window.PointToScreen(p)) ? "remote" : "through")}";
+        _ = Log(string.Join(" ", At("centre", b.Center), At("above", new Point(b.Center.X, b.Y - 30)),
+            At("left", new Point(b.X - 30, b.Center.Y)), At("window-corner", new Point(3, 3))));
+    }
+
+    /// <summary>Counts the frames the remote renders over the next few milliseconds (runs alongside).</summary>
+    private static void CountFrames(Window window, int milliseconds)
+    {
+        var frames = 0;
+        var started = Clock.ElapsedMilliseconds;
+        var last = started;
+        var gaps = new List<string>();
+        void Next(TimeSpan time)
+        {
+            frames++;
+            var now = Clock.ElapsedMilliseconds;
+            if (now - last > 24)
+            {
+                gaps.Add($"{now - started}:{now - last}");
+            }
+
+            last = now;
+            if (Clock.ElapsedMilliseconds - started < milliseconds)
+            {
+                window.RequestAnimationFrame(Next);
+            }
+            else
+            {
+                _ = Log($"rendered {frames} frames in {Clock.ElapsedMilliseconds - started} ms; gaps (at:length ms) {string.Join(" ", gaps)}");
+            }
+        }
+
+        window.RequestAnimationFrame(Next);
+    }
+
+    private static Control Find(Window window, string name) =>
+        window.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name && Shown(c))
+        ?? throw new InvalidOperationException($"no visible control named {name}");
+
+    /// <summary>The visible controls with a class, in reading order (top to bottom, left to right).</summary>
+    private static List<Control> WithClass(Window window, string name) =>
+        window.GetVisualDescendants().OfType<Control>()
+            .Where(c => c.Classes.Contains(name) && Shown(c) && c.Bounds.Width > 0)
+            .OrderBy(c => Math.Round(c.TranslatePoint(default, window)?.Y ?? 0))
+            .ThenBy(c => c.TranslatePoint(default, window)?.X ?? 0)
+            .ToList();
+
+    /// <summary>On screen: visible, and no ancestor faded out or in a closed drawer.</summary>
+    private static bool Shown(Control control) =>
+        control.IsEffectivelyVisible
+        && control.GetSelfAndVisualAncestors().All(v => v.Opacity > 0 && v is not Controls.Drawer { IsOpen: false });
+
+    /// <summary>The queue rows on screen, top to bottom.</summary>
+    private static List<Control> Rows(Window window) =>
+        window.GetVisualDescendants().OfType<Control>()
+            .Where(c => c.Classes.Contains("queue-row") && Shown(c))
+            .OrderBy(c => c.TranslatePoint(default, window)?.Y ?? 0)
+            .ToList();
+
+    private static void MoveTo(Window window, Control control)
+    {
+        var centre = new Point(control.Bounds.Width / 2, control.Bounds.Height / 2);
+        var inWindow = control.TranslatePoint(centre, window) ?? centre;
+        var screen = window.PointToScreen(inWindow);
+        _ = Log($"pointer at {screen.X},{screen.Y} on {control.GetType().Name} {control.Bounds.Width * window.RenderScaling:0}x{control.Bounds.Height * window.RenderScaling:0}");
+        MoveCursor(screen);
+    }
+
+    /// <summary>Press on a row, move in small steps (as a hand would) to another row, release.</summary>
+    private static async Task DragRowAsync(Window window, int from, int to)
+    {
+        var rows = Rows(window);
+        var start = rows[from];
+        var end = rows[to];
+        var a = window.PointToScreen(start.TranslatePoint(new Point(start.Bounds.Width * 0.6, start.Bounds.Height / 2), window) ?? default);
+        var b = window.PointToScreen(end.TranslatePoint(new Point(end.Bounds.Width * 0.6, end.Bounds.Height / 2), window) ?? default);
+        MoveCursor(a);
+        await Task.Delay(120);
+        mouse_event(LeftDown, 0, 0, 0, 0);
+        const int steps = 40;
+        for (var i = 1; i <= steps; i++)
+        {
+            MoveCursor(new PixelPoint(a.X + (b.X - a.X) * i / steps, a.Y + (b.Y - a.Y) * i / steps));
+            await Task.Delay(16);
+        }
+
+        await Task.Delay(150);
+        mouse_event(LeftUp, 0, 0, 0, 0);
+    }
+
+    private static void Click()
+    {
+        mouse_event(LeftDown, 0, 0, 0, 0);
+        mouse_event(LeftUp, 0, 0, 0, 0);
+    }
+
+    private static void MoveCursor(PixelPoint point)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            SetCursorPos(point.X, point.Y);
+        }
+    }
+
+    private const uint LeftDown = 0x0002;
+    private const uint LeftUp = 0x0004;
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetCursorPos(int x, int y);
+
+    [LibraryImport("user32.dll")]
+    private static partial void mouse_event(uint flags, uint dx, uint dy, uint data, nint extra);
+}

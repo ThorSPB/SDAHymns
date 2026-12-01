@@ -123,11 +123,25 @@ public class RemotePreferencesTests
     [Fact]
     public void Upgraded_preferences_are_left_alone()
     {
-        var prefs = new RemoteWidgetSettings { PrefsVersion = 2, IsLocked = false, AlwaysOnTop = true };
+        var prefs = new RemoteWidgetSettings { PrefsVersion = 3, IsLocked = false, AlwaysOnTop = true, PositionX = 900, PositionY = 700 };
 
         prefs.Upgrade().Should().BeFalse();
 
         prefs.IsLocked.Should().BeFalse("the user unlocked it after the upgrade");
+        prefs.AlwaysOnTop.Should().BeTrue();
+        prefs.PositionX.Should().Be(900);
+    }
+
+    [Fact]
+    public void A_window_position_from_version_2_is_dropped_but_the_choices_stay()
+    {
+        var prefs = new RemoteWidgetSettings { PrefsVersion = 2, IsLocked = false, AlwaysOnTop = true, PositionX = 40, PositionY = 50, AnchorBottom = false };
+
+        prefs.Upgrade().Should().BeTrue();
+
+        prefs.PositionX.Should().BeNull("it was the window's corner; now it is the remote's");
+        prefs.AnchorBottom.Should().BeTrue();
+        prefs.IsLocked.Should().BeFalse();
         prefs.AlwaysOnTop.Should().BeTrue();
     }
 

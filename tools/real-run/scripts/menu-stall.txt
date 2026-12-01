@@ -1,0 +1,31 @@
+# Menu stall probe: compact (fits the screen) vs with the pad (taller than the screen), twice each.
+wait 2500
+vm ToggleNumberPad
+wait 900
+mark menu-compact-1
+fps 400
+vm ToggleMenu
+wait 900
+vm ToggleMenu
+wait 900
+mark menu-compact-2
+fps 400
+vm ToggleMenu
+wait 900
+vm ToggleMenu
+wait 900
+vm ToggleNumberPad
+wait 900
+mark menu-pad-1
+fps 400
+vm ToggleMenu
+wait 900
+vm ToggleMenu
+wait 900
+mark menu-pad-2
+fps 400
+vm ToggleMenu
+wait 900
+vm ToggleMenu
+wait 900
+quit

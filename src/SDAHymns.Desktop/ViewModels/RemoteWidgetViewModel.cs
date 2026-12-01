@@ -543,6 +543,16 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void MoveQueuedDown(QueueItem item) => Queue.Move(item, 1);
 
+    /// <summary>A row dragged to another place in the queue.</summary>
+    [RelayCommand]
+    private void MoveQueuedTo(Controls.ReorderMove move)
+    {
+        if (move.Item is QueueItem item && Queue.Items.IndexOf(item) is var from and >= 0)
+        {
+            Queue.Move(item, move.To - from);
+        }
+    }
+
     [RelayCommand]
     private void RemoveQueued(QueueItem item)
     {
@@ -560,16 +570,19 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         IsQueueOpen = false;
     }
 
+    /// <summary>One switch for the whole app: the queue holds it, the remote remembers it (OnQueueChanged).</summary>
     [RelayCommand]
-    private void ToggleAutoContinue()
-    {
-        Queue.AutoContinue = !Queue.AutoContinue;
-        Settings.QueueGoesOn = Queue.AutoContinue;
-        SaveSettings();
-    }
+    private void ToggleAutoContinue() => Queue.AutoContinue = !Queue.AutoContinue;
 
     private void OnQueueChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // Whichever window flipped it (the remote, the main window's queue, Setări), it is remembered.
+        if (e.PropertyName == nameof(ShowQueue.AutoContinue) && Settings.QueueGoesOn != Queue.AutoContinue)
+        {
+            Settings.QueueGoesOn = Queue.AutoContinue;
+            SaveSettings();
+        }
+
         OnPropertyChanged(nameof(QueueNextText));
         OnPropertyChanged(nameof(QueueCount));
         OnPropertyChanged(nameof(QueueStartText));
@@ -1154,12 +1167,15 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         SaveSettings();
     }
 
-    public void UpdatePosition(double x, double y)
+    /// <summary>Where the remote was moved to: its anchored corner (screen pixels) and which corner that is.</summary>
+    public void UpdatePosition(double x, double y, bool anchorRight = true, bool anchorBottom = true)
     {
         if (!Settings.IsLocked)
         {
             Settings.PositionX = x;
             Settings.PositionY = y;
+            Settings.AnchorRight = anchorRight;
+            Settings.AnchorBottom = anchorBottom;
             SaveSettings();
         }
     }

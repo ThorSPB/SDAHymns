@@ -104,6 +104,28 @@ public class RemoteWidgetNavigationTests
     }
 
     [Fact]
+    public async Task Auto_continue_is_one_switch_for_the_remote_and_the_main_window()
+    {
+        var (remote, display, _, search) = await Create();
+        search.Setup(s => s.GetRecentHymnsAsync(It.IsAny<int>())).ReturnsAsync([]);
+        search.Setup(s => s.GetFavoriteHymnsAsync()).ReturnsAsync([]);
+        var shell = new AppShellViewModel(Mock.Of<IHymnDisplayService>(), search.Object, display, remote.Queue);
+        var told = new List<string?>();
+        shell.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+
+        remote.ToggleAutoContinueCommand.Execute(null);
+
+        shell.AutoContinue.Should().BeTrue();
+        told.Should().Contain(nameof(AppShellViewModel.AutoContinue), "the main window's switch moves with the remote's");
+        remote.Settings.QueueGoesOn.Should().BeTrue("the choice is remembered whichever window made it");
+
+        shell.AutoContinue = false;
+
+        remote.Queue.AutoContinue.Should().BeFalse();
+        remote.Settings.QueueGoesOn.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Typing_a_number_names_the_hymn_and_never_touches_the_screen()
     {
         var (remote, display, screen, _) = await Create();

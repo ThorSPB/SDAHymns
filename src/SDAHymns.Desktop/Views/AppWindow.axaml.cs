@@ -25,9 +25,6 @@ public partial class AppWindow : Window
 #endif
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(PointerPressedEvent, OnSideButton, RoutingStrategies.Tunnel);
-        AddHandler(PointerPressedEvent, OnGripPressed, RoutingStrategies.Tunnel);
-        AddHandler(DragDrop.DragOverEvent, OnQueueDragOver);
-        AddHandler(DragDrop.DropEvent, OnQueueDrop);
         TitleBar.PointerPressed += OnTitleBarPressed;
         TitleBar.DoubleTapped += (_, e) =>
         {
@@ -106,40 +103,6 @@ public partial class AppWindow : Window
         {
             vm.GoForward();
             e.Handled = true;
-        }
-    }
-
-    // ------------------------------------------------------------------ the queue: drag to reorder
-
-    private const string QueueItemFormat = "sdahymns/queue-item";
-
-    private async void OnGripPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (e.Source is not Visual source || source.FindAncestorOfType<Border>(includeSelf: true) is not { } grip
-            || !grip.Classes.Contains("grip") || grip.DataContext is not QueueItem item
-            || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-        {
-            return;
-        }
-
-        var data = new DataObject();
-        data.Set(QueueItemFormat, item);
-        await DragDrop.DoDragDrop(e, data, DragDropEffects.Move);
-    }
-
-    private static QueueItem? RowUnder(DragEventArgs e) =>
-        (e.Source as Visual)?.FindAncestorOfType<Grid>(includeSelf: true) is { } row && row.Classes.Contains("queue-row")
-            ? row.DataContext as QueueItem
-            : null;
-
-    private void OnQueueDragOver(object? sender, DragEventArgs e) =>
-        e.DragEffects = e.Data.Contains(QueueItemFormat) && RowUnder(e) is not null ? DragDropEffects.Move : DragDropEffects.None;
-
-    private void OnQueueDrop(object? sender, DragEventArgs e)
-    {
-        if (ViewModel is { } vm && e.Data.Get(QueueItemFormat) is QueueItem dragged && RowUnder(e) is { } target && target != dragged)
-        {
-            vm.Queue.Move(dragged, vm.Queue.Items.IndexOf(target) - vm.Queue.Items.IndexOf(dragged));
         }
     }
 

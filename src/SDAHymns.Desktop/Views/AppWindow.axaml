@@ -22,7 +22,7 @@
   <Window.Resources>
     <!-- a kept queue: name, count, Încarcă; on hover add to the queue, rename, delete -->
     <DataTemplate x:Key="KeptQueueRow" x:DataType="vm:KeptQueue">
-      <Grid Classes="queue-row" Height="40" ColumnDefinitions="36,*,Auto" Background="Transparent" Margin="0,0,0,2">
+      <Grid Classes="queue-row" Height="40" ColumnDefinitions="36,*,Auto" Margin="0,0,0,2">
         <Panel Margin="10,0,0,0" HorizontalAlignment="Left">
           <c:Icon Classes="sm" Data="{StaticResource Icon.History}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsAutomatic}"/>
           <c:Icon Classes="sm" Data="{StaticResource Icon.CalendarDays}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !IsAutomatic}"/>
@@ -85,12 +85,26 @@
     <Style Selector="Grid.queue-row">
       <Setter Property="Transitions">
         <Transitions>
-          <BrushTransition Property="Background" Duration="0:0:0.12"/>
+          <c:SmoothBrushTransition Property="Background" Duration="0:0:0.12"/>
         </Transitions>
       </Setter>
     </Style>
+    <!-- rows get their background from styles only (a local Background would override hover) -->
+    <Style Selector="Grid.queue-row">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
     <Style Selector="Grid.queue-row:pointerover">
       <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    </Style>
+    <!-- the row being dragged: lifted, opaque over the rows it passes, without its hover buttons -->
+    <Style Selector="Grid.queue-row.lifted">
+      <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    </Style>
+    <Style Selector="Grid.queue-row.lifted StackPanel.actions">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Grid.queue-row.lifted StackPanel.state">
+      <Setter Property="IsVisible" Value="True"/>
     </Style>
     <Style Selector="Grid.queue-row TextBlock.sung">
       <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
@@ -531,14 +545,12 @@
                 </Grid>
                 <TextBlock Classes="small" Margin="10,8" Text="{l:Str queue.emptyHint}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"
                            IsVisible="{Binding !Queue.HasItems}"/>
-                <ItemsControl Name="QueueList" ItemsSource="{Binding Queue.Items}">
+                <ItemsControl Name="QueueList" ItemsSource="{Binding Queue.Items}" c:ReorderDrag.MoveCommand="{Binding MoveQueuedToCommand}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:QueueItem">
-                      <Grid Classes="queue-row" Height="44" ColumnDefinitions="26,46,*,Auto" Background="Transparent" Margin="0,0,0,2" DragDrop.AllowDrop="True">
+                      <Grid Classes="queue-row" Height="44" ColumnDefinitions="26,46,*,Auto" Margin="0,0,0,2" Cursor="Hand">
                         <Border Width="3" Margin="0,8" HorizontalAlignment="Left" CornerRadius="2" Background="{DynamicResource Brush.Live}" IsVisible="{Binding IsNow}"/>
-                        <Border Classes="grip" Background="Transparent" Cursor="SizeNorthSouth" ToolTip.Tip="{l:Str queue.drag}">
-                          <c:Icon Classes="sm" Data="{StaticResource Icon.GripVertical}" Foreground="{DynamicResource Brush.Text3}"/>
-                        </Border>
+                        <c:Icon Classes="sm grip" Data="{StaticResource Icon.GripVertical}" Foreground="{DynamicResource Brush.Text3}"/>
                         <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
                         <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                    Classes.body-strong="{Binding IsNow}" Classes.sung="{Binding IsSung}"/>

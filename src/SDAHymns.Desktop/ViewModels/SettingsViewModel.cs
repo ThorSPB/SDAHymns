@@ -110,6 +110,16 @@ public partial class SettingsViewModel : ViewModelBase
         _hymns = hymns;
         _remote = remote;
         Live = live;
+        if (remote is not null)
+        {
+            remote.Queue.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ShowQueue.AutoContinue))
+                {
+                    OnPropertyChanged(nameof(AutoContinue));
+                }
+            };
+        }
     }
 
     public MainWindowViewModel Live { get; }
@@ -454,16 +464,20 @@ public partial class SettingsViewModel : ViewModelBase
         Save();
     }
 
+    /// <summary>The queue's one switch (the remote remembers it); without a remote, the preference itself.</summary>
     public bool AutoContinue
     {
         get => _remote?.Queue.AutoContinue ?? _prefs.QueueGoesOn;
         set
         {
-            if (_remote is not null && _remote.Queue.AutoContinue != value)
+            if (_remote is not null)
             {
-                _remote.ToggleAutoContinueCommand.Execute(null);
+                _remote.Queue.AutoContinue = value;
+                return;
             }
 
+            _prefs.QueueGoesOn = value;
+            Save();
             OnPropertyChanged();
         }
     }

@@ -69,6 +69,9 @@ public partial class App : Application
 
     private static AppWindow? _appWindow;
 
+    /// <summary>The single-instance key this app holds (set by Program; null in tools and tests).</summary>
+    public static string? InstanceKey { get; set; }
+
     /// <summary>The main window: one per app; asking again brings it forward.</summary>
     public static AppWindow OpenAppWindow(IServiceProvider services)
     {
@@ -107,9 +110,6 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        // Velopack startup hook - MUST be called first
-        VelopackApp.Build().Run();
-
         // Romanian unless the user chose otherwise (docs/DECISIONS.md D4). The choice will be
         // read from settings once the settings screen offers it.
         SDAHymns.Desktop.Localization.Strings.Use(Environment.GetEnvironmentVariable("SDAHYMNS_LANGUAGE"));
@@ -173,9 +173,36 @@ public partial class App : Application
                     System.Diagnostics.Trace.WriteLine($"SDAHymns: update check failed: {ex.Message}");
                 }
             });
+
+            // Started again while running: the running app comes forward with what that start
+            // would have opened - the remote, or the main window with --advanced (D15).
+            if (InstanceKey is { } key)
+            {
+                Services.SingleInstance.Listen(key, args => Dispatcher.UIThread.Post(() => BringForward(desktop, provider, args)));
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static void BringForward(IClassicDesktopStyleApplicationLifetime desktop, IServiceProvider services, string[] args)
+    {
+        if (args.Contains("--advanced"))
+        {
+            OpenAppWindow(services);
+            return;
+        }
+
+        if (desktop.MainWindow is { } window)
+        {
+            if (window.WindowState == Avalonia.Controls.WindowState.Minimized)
+            {
+                window.WindowState = Avalonia.Controls.WindowState.Normal;
+            }
+
+            window.Show();
+            window.Activate();
+        }
     }
 
     private void DisableAvaloniaDataAnnotationValidation()

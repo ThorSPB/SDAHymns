@@ -1,0 +1,29 @@
+# Hover: header button (plain), then the menu's tiles (one off, one on).
+wait 3000
+dump
+mark hover-header
+hover MenuButton
+wait 700
+move 5 5
+wait 700
+vm ToggleMenu
+wait 900
+dump
+mark hover-tile-on
+hover-class tile 0
+wait 700
+move 5 5
+wait 700
+mark hover-tile-off
+hover-class tile 1
+wait 700
+move 5 5
+wait 700
+mark hover-key
+vm ToggleMenu
+wait 900
+hover-class key 4
+wait 700
+move 5 5
+wait 700
+quit
