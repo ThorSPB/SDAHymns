@@ -84,15 +84,6 @@
     <!-- the list of pages -->
     <Border Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0">
       <DockPanel>
-        <Border DockPanel.Dock="Bottom" Padding="18,14" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,0,0">
-          <Grid ColumnDefinitions="*,Auto">
-            <StackPanel Spacing="2">
-              <TextBlock Classes="body-strong" Text="{l:Str settings.advanced}"/>
-              <TextBlock Classes="small" Text="{l:Str settings.advancedHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"/>
-            </StackPanel>
-            <ToggleButton Theme="{StaticResource Switch}" Grid.Column="1" IsChecked="{Binding Advanced}" VerticalAlignment="Top"/>
-          </Grid>
-        </Border>
         <StackPanel Margin="8,16,8,0" Spacing="2">
           <TextBlock Classes="title" Text="{l:Str settings.title}" Margin="10,0,0,12"/>
           <Button Classes="nav" Classes.on="{Binding IsEssentials}" Command="{Binding ShowPageCommand}" CommandParameter="essentials">
@@ -101,13 +92,12 @@
               <TextBlock Grid.Column="1" Text="{l:Str settings.nav.essentials}" VerticalAlignment="Center"/>
             </Grid>
           </Button>
-          <StackPanel IsVisible="{Binding Advanced}" Spacing="2">
+          <StackPanel Spacing="2">
             <TextBlock Classes="label" Text="{l:Str settings.nav.advancedGroup}" Margin="10,16,0,6" Foreground="{DynamicResource Brush.Text3}"/>
-            <Button Classes="nav" Click="Profiles_Click">
-              <Grid ColumnDefinitions="26,*,Auto">
+            <Button Classes="nav" Classes.on="{Binding IsProfilesPage}" Command="{Binding ShowPageCommand}" CommandParameter="profiles">
+              <Grid ColumnDefinitions="26,*">
                 <c:Icon Data="{StaticResource Icon.SlidersHorizontal}" HorizontalAlignment="Left"/>
                 <TextBlock Grid.Column="1" Text="{l:Str settings.nav.profiles}" VerticalAlignment="Center"/>
-                <c:Icon Grid.Column="2" Classes="sm" Data="{StaticResource Icon.ExternalLink}" Foreground="{DynamicResource Brush.Text3}"/>
               </Grid>
             </Button>
             <Button Classes="nav" Classes.on="{Binding IsQueuePage}" Command="{Binding ShowPageCommand}" CommandParameter="queue">
@@ -116,18 +106,16 @@
                 <TextBlock Grid.Column="1" Text="{l:Str settings.nav.queue}" VerticalAlignment="Center"/>
               </Grid>
             </Button>
-            <Button Classes="nav" Click="Shortcuts_Click">
-              <Grid ColumnDefinitions="26,*,Auto">
+            <Button Classes="nav" Classes.on="{Binding IsShortcutsPage}" Command="{Binding ShowPageCommand}" CommandParameter="shortcuts">
+              <Grid ColumnDefinitions="26,*">
                 <c:Icon Data="{StaticResource Icon.Keyboard}" HorizontalAlignment="Left"/>
                 <TextBlock Grid.Column="1" Text="{l:Str settings.nav.shortcuts}" VerticalAlignment="Center"/>
-                <c:Icon Grid.Column="2" Classes="sm" Data="{StaticResource Icon.ExternalLink}" Foreground="{DynamicResource Brush.Text3}"/>
               </Grid>
             </Button>
-            <Button Classes="nav" Click="Audio_Click">
-              <Grid ColumnDefinitions="26,*,Auto">
+            <Button Classes="nav" Classes.on="{Binding IsAudioPage}" Command="{Binding ShowPageCommand}" CommandParameter="audio">
+              <Grid ColumnDefinitions="26,*">
                 <c:Icon Data="{StaticResource Icon.Piano}" HorizontalAlignment="Left"/>
                 <TextBlock Grid.Column="1" Text="{l:Str settings.nav.audio}" VerticalAlignment="Center"/>
-                <c:Icon Grid.Column="2" Classes="sm" Data="{StaticResource Icon.ExternalLink}" Foreground="{DynamicResource Brush.Text3}"/>
               </Grid>
             </Button>
           </StackPanel>
@@ -320,6 +308,9 @@
             </Grid>
           </Border>
         </StackPanel>
+
+        <!-- ============================================================ the redrawn advanced pages -->
+        <ContentControl Name="PageHost" IsVisible="{Binding IsHostedPage}"/>
 
         <!-- ============================================================ Despre -->
         <StackPanel IsVisible="{Binding IsAboutPage}">

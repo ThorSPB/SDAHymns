@@ -359,8 +359,17 @@ public partial class SettingsViewModel : ViewModelBase
 
     /// <summary>Which page the right side shows: "essentials", "queue", "about".</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEssentials), nameof(IsQueuePage), nameof(IsAboutPage))]
+    [NotifyPropertyChangedFor(nameof(IsEssentials), nameof(IsQueuePage), nameof(IsAboutPage), nameof(IsProfilesPage), nameof(IsShortcutsPage), nameof(IsAudioPage), nameof(IsHostedPage))]
     private string _page = "essentials";
+
+    public bool IsProfilesPage => Page == "profiles";
+
+    public bool IsShortcutsPage => Page == "shortcuts";
+
+    public bool IsAudioPage => Page == "audio";
+
+    /// <summary>A page drawn by its own view (Views/Settings), hosted in the settings view.</summary>
+    public bool IsHostedPage => IsProfilesPage || IsShortcutsPage || IsAudioPage;
 
     public bool IsEssentials => Page == "essentials";
 

@@ -65,6 +65,7 @@ public partial class App : Application
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<AppShellViewModel>();
         services.AddSingleton<UpdateNotice>();
+        SDAHymns.Desktop.Views.Settings.SettingsPages.Register(services);
     }
 
     private static AppWindow? _appWindow;

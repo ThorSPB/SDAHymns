@@ -21,6 +21,8 @@ public partial class SettingsView : UserControl
 
             vm.EditProfilesRequested -= OpenProfiles;
             vm.EditProfilesRequested += OpenProfiles;
+            vm.PropertyChanged -= OnPageChanged;
+            vm.PropertyChanged += OnPageChanged;
             await vm.InitializeAsync();
             if (TopLevel.GetTopLevel(this) is Window window)
             {
@@ -32,11 +34,34 @@ public partial class SettingsView : UserControl
         };
     }
 
+    /// <summary>Profiles, shortcuts, audio: their own views, hosted here.</summary>
+    private void OnPageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SettingsViewModel.Page) && sender is SettingsViewModel vm && Services is { } services)
+        {
+            PageHost.Content = vm.IsHostedPage ? Settings.SettingsPages.Create(vm.Page, services) ?? LegacyButton(vm.Page) : null;
+        }
+    }
+
+    /// <summary>Until a page is redrawn, a button opens its old window.</summary>
+    private Control LegacyButton(string page)
+    {
+        var button = new Button { Content = page, Classes = { "secondary" }, Height = 36, Padding = new Avalonia.Thickness(12, 0) };
+        button.Click += (_, e) =>
+        {
+            switch (page)
+            {
+                case "profiles": OpenProfiles(); break;
+                case "shortcuts": Shortcuts_Click(this, e); break;
+                default: Audio_Click(this, e); break;
+            }
+        };
+        return button;
+    }
+
     private IServiceProvider? Services => (TopLevel.GetTopLevel(this) as AppWindow)?.Services;
 
     private Window? Owner => TopLevel.GetTopLevel(this) as Window;
-
-    private void Profiles_Click(object? sender, RoutedEventArgs e) => OpenProfiles();
 
     private async void OpenProfiles()
     {

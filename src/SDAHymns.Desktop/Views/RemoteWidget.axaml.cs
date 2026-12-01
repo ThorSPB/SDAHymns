@@ -319,15 +319,9 @@ public partial class RemoteWidget : Window
 
     private void OpenShortcuts()
     {
-        if (_services is null)
+        if (_services is not null)
         {
-            return;
+            Settings.SettingsPages.ShowKeyboardHelp(this, _services);
         }
-
-        var window = new ShortcutsWindow
-        {
-            DataContext = ActivatorUtilities.CreateInstance<ShortcutsWindowViewModel>(_services),
-        };
-        window.Show(this);
     }
 }
