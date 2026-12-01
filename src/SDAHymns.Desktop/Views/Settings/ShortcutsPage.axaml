@@ -1,0 +1,164 @@
+<!--
+  Setări › Scurtături (design board main-08, SPEC §9): every shortcut in one table, grouped; click a line
+  (or one of its keys) and press the new keys; a clash in the same window is offered as a swap.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SDAHymns.Desktop.ViewModels.Settings"
+             xmlns:s="using:SDAHymns.Desktop.Views.Settings"
+             xmlns:c="using:SDAHymns.Desktop.Controls"
+             xmlns:l="using:SDAHymns.Desktop.Localization"
+             x:Class="SDAHymns.Desktop.Views.Settings.ShortcutsPage"
+             x:DataType="vm:ShortcutsViewModel"
+             Classes="ds">
+
+  <UserControl.Styles>
+    <StyleInclude Source="/Views/Settings/PageStyles.axaml"/>
+
+    <!-- a line of the table: 38 high, the whole line is the target -->
+    <Style Selector="Button.line">
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="16,0,12,0"/>
+      <Setter Property="CornerRadius" Value="0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    </Style>
+    <Style Selector="Button.line.fixed">
+      <Setter Property="Cursor" Value="Arrow"/>
+    </Style>
+    <Style Selector="Button.line.fixed:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.line.capturing /template/ ContentPresenter#PART_ContentPresenter, Button.line.capturing:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+    </Style>
+    <Style Selector="ItemsControl.lines > ContentPresenter:not(:nth-child(1)) Border.linetop">
+      <Setter Property="BorderThickness" Value="0,1,0,0"/>
+    </Style>
+
+    <!-- a key chip inside a line can be clicked on its own -->
+    <Style Selector="Button.chip">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.chip:pointerover Border.kbd">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+    </Style>
+    <Style Selector="Border.kbd c|Icon">
+      <Setter Property="Width" Value="12"/>
+      <Setter Property="Height" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    </Style>
+
+    <!-- the field that waits for keys -->
+    <Style Selector="Border.capture">
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Width" Value="220"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.Panel}"/>
+      <Setter Property="BoxShadow" Value="0 0 0 3 #385458E8"/>
+      <Setter Property="Padding" Value="8,0,4,0"/>
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:KeyChip">
+      <Button Classes="chip" Command="{Binding $parent[UserControl].((vm:ShortcutsViewModel)DataContext).CaptureCommand}" CommandParameter="{Binding}">
+        <Border Classes="kbd">
+          <StackPanel Orientation="Horizontal" Spacing="3">
+            <TextBlock Text="{Binding Text}" IsVisible="{Binding HasText}"/>
+            <c:Icon Data="{Binding Icon, Converter={x:Static s:IconByKey.Instance}}" IsVisible="{Binding HasIcon}"/>
+          </StackPanel>
+        </Border>
+      </Button>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <Grid Margin="40,32,40,40">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MaxWidth="760"/>
+    </Grid.ColumnDefinitions>
+    <StackPanel Classes="enter">
+      <TextBlock Classes="title" Text="{l:Str settings.nav.shortcuts}"/>
+      <TextBlock Classes="sub" Text="{l:Str settings.keys.sub}" Margin="0,4,0,20"/>
+
+      <Grid ColumnDefinitions="320,*,Auto" Margin="0,0,0,4">
+        <Panel>
+          <TextBox Classes="input icon-left" Text="{Binding Filter}" Watermark="{l:Str settings.keys.filter}"/>
+          <c:Icon Data="{StaticResource Icon.Search}" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
+        </Panel>
+        <Button Grid.Column="2" Classes="md" Command="{Binding ResetDefaultsCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:Icon Data="{StaticResource Icon.RotateCcw}"/>
+            <TextBlock Text="{l:Str settings.keys.reset}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <ItemsControl ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:ShortcutGroup">
+            <StackPanel IsVisible="{Binding IsVisible}" Margin="0,20,0,0">
+              <TextBlock Classes="heading2" Text="{Binding Title}" Margin="0,0,0,8"/>
+              <Border Classes="group">
+                <ItemsControl Classes="lines" ItemsSource="{Binding Lines}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:ShortcutLine">
+                      <Border Classes="linetop" BorderBrush="{DynamicResource Brush.BorderSubtle}" IsVisible="{Binding IsVisible}">
+                        <Button Classes="line" Classes.fixed="{Binding !IsEditable}" Classes.capturing="{Binding IsCapturing}"
+                                Command="{Binding $parent[UserControl].((vm:ShortcutsViewModel)DataContext).CaptureCommand}" CommandParameter="{Binding}">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" VerticalAlignment="Center" IsVisible="{Binding !IsCapturing}">
+                              <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                  <StackPanel Orientation="Horizontal" Spacing="6"/>
+                                </ItemsPanelTemplate>
+                              </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <Border Grid.Column="1" Classes="capture appear" IsVisible="{Binding IsCapturing}">
+                              <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Border Classes="caret" Width="1" Height="14" Background="{DynamicResource Brush.AccentText}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Classes="small" Text="{l:Str settings.keys.capture}" Margin="4,0,0,0"
+                                           VerticalAlignment="Center" Foreground="{DynamicResource Brush.AccentText}"/>
+                                <ContentControl Grid.Column="2" Content="{Binding CaptureChip}" VerticalAlignment="Center"/>
+                              </Grid>
+                            </Border>
+                          </Grid>
+                        </Button>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+
+              <Border Classes="banner warn appear" Margin="0,8,0,0" MinHeight="44" Padding="12,0,8,0" IsVisible="{Binding HasConflict}">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                  <c:Icon Data="{StaticResource Icon.TriangleAlert}" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding Conflict.Message, FallbackValue=''}" Margin="10,0"
+                             VerticalAlignment="Center" TextWrapping="Wrap"/>
+                  <Button Grid.Column="2" Classes="secondary sm" Margin="0,0,4,0" IsVisible="{Binding Conflict.CanSwap, FallbackValue=False}"
+                          Content="{l:Str settings.keys.swap}"
+                          Command="{Binding $parent[UserControl].((vm:ShortcutsViewModel)DataContext).SwapCommand}" CommandParameter="{Binding}"/>
+                  <Button Grid.Column="3" Classes="sm" Content="{l:Str common.cancel}"
+                          Command="{Binding $parent[UserControl].((vm:ShortcutsViewModel)DataContext).DismissCommand}" CommandParameter="{Binding}"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

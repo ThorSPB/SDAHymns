@@ -1,12 +1,9 @@
 using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Microsoft.Extensions.DependencyInjection;
-using SDAHymns.Core.Services;
 using SDAHymns.Desktop.ViewModels;
 
 namespace SDAHymns.Desktop.Views;
 
-/// <summary>The settings page; the advanced pages not redrawn yet open their existing windows.</summary>
+/// <summary>The settings page; profiles, shortcuts and audio are hosted from Views/Settings.</summary>
 public partial class SettingsView : UserControl
 {
     public SettingsView()
@@ -21,51 +18,44 @@ public partial class SettingsView : UserControl
 
             vm.EditProfilesRequested -= OpenProfiles;
             vm.EditProfilesRequested += OpenProfiles;
+            vm.PropertyChanged -= OnPageChanged;
+            vm.PropertyChanged += OnPageChanged;
+
+            // Opened straight onto a page (F1's "Schimbă scurtăturile", Personalizează…): host it now.
+            OnPageChanged(vm, new System.ComponentModel.PropertyChangedEventArgs(nameof(SettingsViewModel.Page)));
             await vm.InitializeAsync();
             if (TopLevel.GetTopLevel(this) is Window window)
             {
                 vm.SetScreens(window.Screens.All.Select((s, i) => new ProjectorChoice(
-                    $"{s.Bounds.X},{s.Bounds.Y},{s.Bounds.Width},{s.Bounds.Height}",
-                    $"{i + 1} · {s.DisplayName ?? "Display"} · {s.Bounds.Width} × {s.Bounds.Height}{(s.IsPrimary ? " ★" : "")}",
-                    s.Bounds.Width / (double)Math.Max(1, s.Bounds.Height))));
+                    i + 1, s.DisplayName ?? "", s.Bounds.X, s.Bounds.Y, s.Bounds.Width, s.Bounds.Height, s.IsPrimary)).ToList());
             }
         };
     }
 
+    /// <summary>Profiles, shortcuts, audio: their own views (Views/Settings), hosted here.</summary>
+    private void OnPageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SettingsViewModel.Page) && sender is SettingsViewModel vm && Services is { } services)
+        {
+            PageHost.Content = vm.IsHostedPage ? Settings.SettingsPages.Create(vm.Page, services) : null;
+        }
+    }
+
     private IServiceProvider? Services => (TopLevel.GetTopLevel(this) as AppWindow)?.Services;
 
-    private Window? Owner => TopLevel.GetTopLevel(this) as Window;
-
-    private void Profiles_Click(object? sender, RoutedEventArgs e) => OpenProfiles();
-
-    private async void OpenProfiles()
+    /// <summary>Personalizează… made a copy of the style: the editor opens on it.</summary>
+    private void OpenProfiles()
     {
-        if (Services?.GetService<IDisplayProfileService>() is not { } profiles || Owner is not { } owner)
+        if (DataContext is not SettingsViewModel vm || Services is not { } services)
         {
             return;
         }
 
-        await new ProfileEditorWindow { DataContext = new ProfileEditorViewModel(profiles) }.ShowDialog(owner);
-        if (DataContext is SettingsViewModel vm)
+        if (vm.Live.ActiveProfile is { } copy)
         {
-            await vm.Live.LoadProfilesCommand.ExecuteAsync(null);
-            await vm.InitializeAsync();
+            Settings.SettingsPages.SelectProfileNext(services, copy.Id);
         }
-    }
 
-    private void Shortcuts_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Services?.GetService<IHotKeyManager>() is { } keys && Owner is { } owner)
-        {
-            new ShortcutsWindow { DataContext = new ShortcutsWindowViewModel(keys) }.Show(owner);
-        }
-    }
-
-    private async void Audio_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Services?.GetService<SettingsWindowViewModel>() is { } audio && Owner is { } owner)
-        {
-            await new SettingsWindow { DataContext = audio }.ShowDialog(owner);
-        }
+        vm.ShowPageCommand.Execute("profiles");
     }
 }

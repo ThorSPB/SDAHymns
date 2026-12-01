@@ -20,6 +20,9 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
   titles before lyrics (D5).
 - Lyrics always fit; per hymn by default, per slide optional, with an optional user ceiling (D6).
 - Enter shows a hymn now; queueing is explicit; a queue runs as one show, history cleared when the display closes (D7).
+- The remote opens locked in the bottom-right corner, not on top; everyday actions never resize it (D13).
+- A hymn's lyrics slides share one box: the text's left/top never move between slides (D13).
+- The UI says "slide", never "diapozitiv" (D13).
 - Settings are layered: everyday choices up front, everything else advanced (D8).
 
 ## Spec-Driven Development
@@ -283,7 +286,8 @@ number or a search, the optional "Acum pe ecran" card, icon transport, number pa
 - One presentation and one display window for the whole app (`IDisplayHost`, D10).
 - The queue and the show's trail are `ShowQueue` (one per app); the presentation asks it through
   `IShowContinuation` whether the end slide goes on and whether Back crosses into the hymn before (D7).
-- Check a UI change with `tools/SDAHymns.Render remote --out DIR` against the design's `exports/remote-*.png`.
+- Check a UI change with `tools/SDAHymns.Render remote|windows|pages --out DIR` against the design's `exports/*.png`.
+- Keys come from one table (`IHotKeyManager` + `Views/Settings/ShortcutKeys`), never a hard-coded switch (D14).
 
 **MainWindow (Advanced Mode):**
 - Full control interface (launch with `--advanced` flag)

@@ -26,40 +26,49 @@ public class HotKeyManager : IHotKeyManager
         RegisterDefaultHotKeys();
     }
 
+    /// <summary>
+    /// The design's table (SPEC §9, Setări › Scurtături): one table for the remote and the main
+    /// window. Categories are the groups the settings page shows: "presentation" and "windows"
+    /// act in both windows, "remote" only in the remote, "library" only in the main window.
+    /// The display names are English; the app shows its own localised labels.
+    /// </summary>
     private void RegisterDefaultHotKeys()
     {
-        // Global shortcuts
-        Register("FocusSearch", "Focus Search Box", "Global", "F", "Ctrl", "Focus the search box to find hymns");
-        Register("ClearSearch", "Clear Search / Close Dialog", "Global", "Escape", "", "Clear search or close open dialogs");
-        Register("ToggleDisplay", "Toggle Display Window", "Global", "F5", "", "Show or hide the display window");
-        Register("ToggleFullscreen", "Toggle Fullscreen", "Global", "F11", "", "Toggle fullscreen mode on display window");
-        Register("OpenSettings", "Open Settings", "Global", "OemComma", "Ctrl", "Open application settings");
-        Register("QuitApp", "Quit Application", "Global", "Q", "Ctrl", "Close the application");
+        // The live show: both windows.
+        Register("NextVerse", "Next slide", "presentation", "Space", "", "Next slide");
+        Register("NextVerseArrow", "Next slide (arrow)", "presentation", "Right", "", "Next slide");
+        Register("NextVersePage", "Next slide (Page Down)", "presentation", "PageDown", "", "Next slide");
+        Register("PreviousVerse", "Previous slide", "presentation", "Space", "Shift", "Previous slide");
+        Register("PreviousVerseArrow", "Previous slide (arrow)", "presentation", "Left", "", "Previous slide");
+        Register("PreviousVersePage", "Previous slide (Page Up)", "presentation", "PageUp", "", "Previous slide");
+        Register("FirstVerse", "First slide", "presentation", "Home", "", "Jump to the first slide");
+        Register("LastVerse", "Last slide", "presentation", "End", "", "Jump to the last slide");
+        Register("BlankDisplay", "Blank / unblank", "presentation", "B", "", "Black screen; again brings the slide back");
+        Register("CloseDisplay", "Close the display", "presentation", "Escape", "", "Close the display window");
+        Register("ShowHymn", "Show the typed hymn", "presentation", "Enter", "", "Show the typed or selected hymn now");
+        Register("NextQueued", "Next hymn in the queue", "presentation", "N", "", "Start the next queued hymn now");
+        Register("AddToQueue", "Add to queue", "presentation", "Enter", "Ctrl", "Add the typed or selected hymn to the queue");
 
-        // Hymn navigation
-        Register("NextVerse", "Next Verse", "Navigation", "Space", "", "Move to next verse");
-        Register("PreviousVerse", "Previous Verse", "Navigation", "Space", "Shift", "Move to previous verse");
-        Register("NextVerseArrow", "Next Verse (Arrow)", "Navigation", "Right", "", "Move to next verse");
-        Register("PreviousVerseArrow", "Previous Verse (Arrow)", "Navigation", "Left", "", "Move to previous verse");
-        Register("NextVersePage", "Next Verse (Page Down)", "Navigation", "PageDown", "", "Move to next verse");
-        Register("PreviousVersePage", "Previous Verse (Page Up)", "Navigation", "PageUp", "", "Move to previous verse");
-        Register("FirstVerse", "First Verse", "Navigation", "Home", "", "Jump to first verse");
-        Register("LastVerse", "Last Verse", "Navigation", "End", "", "Jump to last verse");
+        // The remote's field.
+        Register("FocusField", "Go to the field", "remote", "F", "Ctrl", "Put the keyboard in the remote's field");
+        Register("CollapseRemote", "Collapse to bar", "remote", "Down", "Ctrl", "Collapse the remote to its bar");
 
-        // Search & selection
-        Register("SelectHymn", "Select Hymn", "Search", "Enter", "", "Load selected hymn from search results");
-        Register("ToggleFavorite", "Toggle Favorite", "Search", "D", "Ctrl", "Mark current hymn as favorite");
+        // The main window's library.
+        Register("FocusSearch", "Search", "library", "F", "Ctrl", "Focus the search box");
+        Register("ToggleFavorite", "Favourite", "library", "D", "Ctrl", "Mark the hymn as a favourite");
+        Register("LoadRecent1", "Preview recent hymn 1", "library", "D1", "Ctrl", "Preview the first recent hymn");
+        Register("LoadRecent2", "Preview recent hymn 2", "library", "D2", "Ctrl", "Preview the second recent hymn");
+        Register("LoadRecent3", "Preview recent hymn 3", "library", "D3", "Ctrl", "Preview the third recent hymn");
+        Register("LoadRecent4", "Preview recent hymn 4", "library", "D4", "Ctrl", "Preview the fourth recent hymn");
+        Register("LoadRecent5", "Preview recent hymn 5", "library", "D5", "Ctrl", "Preview the fifth recent hymn");
+        Register("BookPicker", "Book picker", "library", "B", "Ctrl", "Choose the hymn book");
 
-        // Recent hymns (Ctrl+1 through Ctrl+5)
-        Register("LoadRecent1", "Load Recent Hymn 1", "Search", "D1", "Ctrl", "Load first recent hymn");
-        Register("LoadRecent2", "Load Recent Hymn 2", "Search", "D2", "Ctrl", "Load second recent hymn");
-        Register("LoadRecent3", "Load Recent Hymn 3", "Search", "D3", "Ctrl", "Load third recent hymn");
-        Register("LoadRecent4", "Load Recent Hymn 4", "Search", "D4", "Ctrl", "Load fourth recent hymn");
-        Register("LoadRecent5", "Load Recent Hymn 5", "Search", "D5", "Ctrl", "Load fifth recent hymn");
-
-        // Display control
-        Register("BlankDisplay", "Blank Display", "Display", "B", "", "Show black screen on display");
-        Register("ShowHelpOverlay", "Show Keyboard Shortcuts", "Global", "F1", "", "Show keyboard shortcuts overlay");
+        // Windows: both.
+        Register("ToggleDisplay", "Open / close the display", "windows", "F5", "", "Open or close the display window");
+        Register("SwitchWindow", "Remote / app", "windows", "M", "Ctrl", "Switch between the remote and the app");
+        Register("OpenSettings", "Settings", "windows", "OemComma", "Ctrl", "Open the settings");
+        Register("ShowHelpOverlay", "Keyboard shortcuts", "windows", "F1", "", "Show the keyboard shortcuts");
+        Register("QuitApp", "Quit", "windows", "Q", "Ctrl", "Close the application");
     }
 
     private void Register(string action, string displayName, string category, string key, string modifiers, string? description = null)

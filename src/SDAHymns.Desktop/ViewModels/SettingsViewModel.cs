@@ -9,9 +9,58 @@ using SDAHymns.Desktop.Rendering;
 
 namespace SDAHymns.Desktop.ViewModels;
 
-/// <summary>A screen the display can open on.</summary>
-/// <param name="Bounds">"x,y,w,h": how the choice is remembered.</param>
-public sealed record ProjectorChoice(string Bounds, string Label, double Aspect);
+/// <summary>A screen the show can be projected on, drawn where it sits among the others.</summary>
+public sealed partial class ProjectorChoice : ObservableObject
+{
+    public ProjectorChoice(int number, string name, int x, int y, int width, int height, bool isPrimary)
+    {
+        Number = number;
+        Name = name;
+        X = x;
+        Y = y;
+        PixelWidth = width;
+        PixelHeight = height;
+        IsPrimary = isPrimary;
+    }
+
+    /// <summary>"x,y,w,h": how the choice is remembered.</summary>
+    public string Bounds => $"{X},{Y},{PixelWidth},{PixelHeight}";
+
+    public int Number { get; }
+
+    public string Name { get; }
+
+    public int X { get; }
+
+    public int Y { get; }
+
+    public int PixelWidth { get; }
+
+    public int PixelHeight { get; }
+
+    public bool IsPrimary { get; }
+
+    public double Aspect => PixelWidth / (double)Math.Max(1, PixelHeight);
+
+    /// <summary>"1920 × 1080".</summary>
+    public string Resolution => $"{PixelWidth} × {PixelHeight}";
+
+    /// <summary>Where the screen is drawn on the map.</summary>
+    [ObservableProperty]
+    private double _left;
+
+    [ObservableProperty]
+    private double _top;
+
+    [ObservableProperty]
+    private double _width;
+
+    [ObservableProperty]
+    private double _height;
+
+    [ObservableProperty]
+    private bool _isSelected;
+}
 
 /// <summary>A screen style in the picker: a profile and a thumbnail of it.</summary>
 public sealed partial class StyleChoice(DisplayProfile profile, string label, SlidePreview sample) : ObservableObject
@@ -64,6 +113,11 @@ public partial class SettingsViewModel : ViewModelBase
     }
 
     public MainWindowViewModel Live { get; }
+
+    /// <summary>The user's preferences: one object shared with the remote.</summary>
+    public RemoteWidgetSettings Prefs => _prefs;
+
+    public void SavePrefs() => Save();
 
     public async Task InitializeAsync()
     {
@@ -202,35 +256,92 @@ public partial class SettingsViewModel : ViewModelBase
 
     public ObservableCollection<ProjectorChoice> Projectors { get; } = [];
 
-    [ObservableProperty]
-    private ProjectorChoice? _projector;
+    /// <summary>The map's size: the screens drawn to scale inside it.</summary>
+    public const double MapWidth = 420;
 
-    /// <summary>The window lists the screens it can see.</summary>
-    public void SetScreens(IEnumerable<ProjectorChoice> screens)
+    public const double MapHeight = 150;
+
+    /// <summary>The first chosen screen (its shape decides "Automat").</summary>
+    public ProjectorChoice? Projector => Projectors.FirstOrDefault(p => p.IsSelected) ?? Projectors.FirstOrDefault(p => !p.IsPrimary);
+
+    /// <summary>The window lists the screens it can see; they are laid out to scale, as Windows shows them.</summary>
+    public void SetScreens(IReadOnlyList<ProjectorChoice> screens)
     {
-        _loading = true;
         Projectors.Clear();
-        foreach (var screen in screens)
-        {
-            Projectors.Add(screen);
-        }
-
-        Projector = Projectors.FirstOrDefault(p => p.Bounds == _prefs.ProjectorScreen) ?? Projectors.LastOrDefault();
-        _loading = false;
-        ApplyAspect();
-    }
-
-    partial void OnProjectorChanged(ProjectorChoice? value)
-    {
-        if (_loading || value is null)
+        if (screens.Count == 0)
         {
             return;
         }
 
-        _prefs.ProjectorScreen = value.Bounds;
-        Services.DisplayHost.PreferredScreen = value.Bounds;
+        var minX = screens.Min(sc => sc.X);
+        var minY = screens.Min(sc => sc.Y);
+        var spanX = screens.Max(sc => sc.X + sc.PixelWidth) - minX;
+        var spanY = screens.Max(sc => sc.Y + sc.PixelHeight) - minY;
+        var scale = Math.Min((MapWidth - 8) / spanX, (MapHeight - 8) / spanY);
+        var offsetX = (MapWidth - spanX * scale) / 2;
+        var offsetY = (MapHeight - spanY * scale) / 2;
+        var chosen = _prefs.ProjectorScreens.Count > 0 ? _prefs.ProjectorScreens : (_prefs.ProjectorScreen is { } one ? [one] : []);
+        foreach (var screen in screens)
+        {
+            screen.Left = offsetX + (screen.X - minX) * scale + 2;
+            screen.Top = offsetY + (screen.Y - minY) * scale + 2;
+            screen.Width = screen.PixelWidth * scale - 4;
+            screen.Height = screen.PixelHeight * scale - 4;
+            screen.IsSelected = chosen.Contains(screen.Bounds);
+            Projectors.Add(screen);
+        }
+
+        // Nothing chosen yet: the screen that is not the primary one, as the display has always opened there.
+        if (!Projectors.Any(p => p.IsSelected) && (Projectors.FirstOrDefault(p => !p.IsPrimary) ?? Projectors.FirstOrDefault()) is { } first)
+        {
+            first.IsSelected = true;
+        }
+
+        OnPropertyChanged(nameof(Projector));
+        OnPropertyChanged(nameof(MirrorCount));
+        ApplyAspect();
+    }
+
+    /// <summary>A screen on the map: chosen or not. Several chosen = the show is mirrored on each.</summary>
+    [RelayCommand]
+    private void ToggleProjector(ProjectorChoice screen)
+    {
+        screen.IsSelected = !screen.IsSelected;
+        if (!Projectors.Any(p => p.IsSelected))
+        {
+            screen.IsSelected = true;   // at least one: a show has to go somewhere
+        }
+
+        _prefs.ProjectorScreens = Projectors.Where(p => p.IsSelected).Select(p => p.Bounds).ToList();
+        _prefs.ProjectorScreen = _prefs.ProjectorScreens.FirstOrDefault();
+        Services.DisplayHost.PreferredScreens = _prefs.ProjectorScreens;
+        OnPropertyChanged(nameof(Projector));
+        OnPropertyChanged(nameof(MirrorCount));
         ApplyAspect();
         Save();
+    }
+
+    /// <summary>"Oglindit pe 2 ecrane" when more than one is chosen.</summary>
+    public string MirrorCount
+    {
+        get
+        {
+            var n = Projectors.Count(p => p.IsSelected);
+            return n > 1 ? Strings.Format("settings.mirrored", ("n", n)) : Strings.Get("settings.projectorHelp");
+        }
+    }
+
+    /// <summary>A projector in a window of its own, for OBS or a stream.</summary>
+    public bool ProjectorWindow
+    {
+        get => _prefs.ProjectorWindow;
+        set
+        {
+            _prefs.ProjectorWindow = value;
+            Services.DisplayHost.WindowedProjector = value;
+            OnPropertyChanged();
+            Save();
+        }
     }
 
     /// <summary>"auto", "16:9", "4:3".</summary>
@@ -328,7 +439,7 @@ public partial class SettingsViewModel : ViewModelBase
 
         Language = language;
         _prefs.Language = language;
-        LanguageChanged = true;
+        Strings.Use(language);   // live: every label re-binds (StrExtension), view models re-word
         Save();
     }
 
@@ -345,7 +456,7 @@ public partial class SettingsViewModel : ViewModelBase
 
     public bool AutoContinue
     {
-        get => _remote?.Queue.AutoContinue ?? _prefs.QueueAutoContinue;
+        get => _remote?.Queue.AutoContinue ?? _prefs.QueueGoesOn;
         set
         {
             if (_remote is not null && _remote.Queue.AutoContinue != value)
@@ -359,8 +470,17 @@ public partial class SettingsViewModel : ViewModelBase
 
     /// <summary>Which page the right side shows: "essentials", "queue", "about".</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEssentials), nameof(IsQueuePage), nameof(IsAboutPage))]
+    [NotifyPropertyChangedFor(nameof(IsEssentials), nameof(IsQueuePage), nameof(IsAboutPage), nameof(IsProfilesPage), nameof(IsShortcutsPage), nameof(IsAudioPage), nameof(IsHostedPage))]
     private string _page = "essentials";
+
+    public bool IsProfilesPage => Page == "profiles";
+
+    public bool IsShortcutsPage => Page == "shortcuts";
+
+    public bool IsAudioPage => Page == "audio";
+
+    /// <summary>A page drawn by its own view (Views/Settings), hosted in the settings view.</summary>
+    public bool IsHostedPage => IsProfilesPage || IsShortcutsPage || IsAudioPage;
 
     public bool IsEssentials => Page == "essentials";
 
@@ -369,7 +489,17 @@ public partial class SettingsViewModel : ViewModelBase
     public bool IsAboutPage => Page == "about";
 
     [RelayCommand]
-    private void ShowPage(string page) => Page = page;
+    private void ShowPage(string page)
+    {
+        if (page != Page)
+        {
+            PageChanging?.Invoke();
+            Page = page;
+        }
+    }
+
+    /// <summary>About to move to another page: the main window's Back can return.</summary>
+    public event Action? PageChanging;
 
     public string VersionText => Strings.Format("settings.versionNow", ("v", Version));
 

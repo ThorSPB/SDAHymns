@@ -15,7 +15,7 @@
             Height="{Binding DisplayHeight}"
             Background="Black"
             ClipToBounds="True">
-        <Grid>
+        <Grid x:Name="SlideLayer">
             <!-- Title slide: number and title alone, as in the decks -->
             <Panel x:Name="TitleLayer" IsVisible="{Binding ShowTitleSlide}">
                 <!-- Filled in code: "24." in bold, as the decks set it, then the title -->

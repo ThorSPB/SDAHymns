@@ -6,25 +6,40 @@ namespace SDAHymns.Core.Models;
 /// </summary>
 public class RemoteWidgetSettings
 {
-    /// <summary>
-    /// X position of the widget window. NaN = use default position.
-    /// </summary>
-    public double PositionX { get; set; } = double.NaN;
+    /// <summary>Where the widget was moved to; null = the default corner (bottom right, above the taskbar).</summary>
+    public double? PositionX { get; set; }
+
+    public double? PositionY { get; set; }
+
+    /// <summary>The widget stays where it is: in the bottom-right corner by default (D13).</summary>
+    public bool IsLocked { get; set; } = true;
+
+    /// <summary>Above every other window (off by default, D13).</summary>
+    public bool AlwaysOnTop { get; set; }
+
+    /// <summary>Which defaults these preferences have been brought up to; see <see cref="Upgrade"/>.</summary>
+    public int PrefsVersion { get; set; }
+
+    /// <summary>Debug: how the queue opens when the number pad is off - "expand" (downwards) or "side" (to the left).</summary>
+    public string QueueLayout { get; set; } = "expand";
 
     /// <summary>
-    /// Y position of the widget window. NaN = use default position.
+    /// Brings preferences saved by an older version to the current defaults. Version 2 (D13): the
+    /// remote locked in its corner and not on top - the first versions defaulted to the opposite.
     /// </summary>
-    public double PositionY { get; set; } = double.NaN;
+    public bool Upgrade()
+    {
+        if (PrefsVersion >= 2)
+        {
+            return false;
+        }
 
-    /// <summary>
-    /// Whether the widget position is locked (cannot be dragged).
-    /// </summary>
-    public bool IsLocked { get; set; } = false;
-
-    /// <summary>
-    /// Whether the widget should stay on top of all other windows.
-    /// </summary>
-    public bool AlwaysOnTop { get; set; } = true;
+        IsLocked = true;
+        AlwaysOnTop = false;
+        PositionX = PositionY = null;
+        PrefsVersion = 2;
+        return true;
+    }
 
     /// <summary>
     /// Whether to show the number pad for hymn input.
@@ -45,8 +60,8 @@ public class RemoteWidgetSettings
     /// <summary>Whether the remote is collapsed to its one-line bar.</summary>
     public bool IsCollapsed { get; set; } = false;
 
-    /// <summary>Continuă cu următorul imn: the end slide names the queue's next hymn and a press shows it (D7).</summary>
-    public bool QueueAutoContinue { get; set; } = true;
+    /// <summary>Continuă cu următorul imn: the end slide names the queue's next hymn and a press shows it (D7; off by default, D13).</summary>
+    public bool QueueGoesOn { get; set; }
 
     // ------------------------------------------------------------------ app-wide preferences
     // (the settings page's Esențiale; kept here so one JSON holds the user's UI choices)
@@ -68,6 +83,18 @@ public class RemoteWidgetSettings
     /// <summary>The UI language: "ro" (the default, D4) or "en".</summary>
     public string Language { get; set; } = "ro";
 
-    /// <summary>Setări avansate: profiles, queue, shortcuts, audio (D8; off by default).</summary>
+    /// <summary>Unused since D13: the advanced settings are always listed.</summary>
     public bool AdvancedSettings { get; set; }
+
+    /// <summary>The main window's sidebar folded to icons.</summary>
+    public bool SidebarCollapsed { get; set; }
+
+    /// <summary>The main window's list folded away.</summary>
+    public bool ListCollapsed { get; set; }
+
+    /// <summary>The screens the show is projected on, full screen, all mirroring one show ("x,y,w,h" each).</summary>
+    public List<string> ProjectorScreens { get; set; } = [];
+
+    /// <summary>Also a projector in a window of its own (for OBS or a stream), like OBS's windowed projector.</summary>
+    public bool ProjectorWindow { get; set; }
 }

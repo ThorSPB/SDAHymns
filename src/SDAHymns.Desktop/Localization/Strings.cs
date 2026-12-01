@@ -19,9 +19,19 @@ public static class Strings
     public static void Use(string? language)
     {
         var culture = CultureInfo.GetCultureInfo(Languages.Contains(language ?? "") ? language! : "ro");
+        if (Equals(CultureInfo.CurrentUICulture, culture) && Equals(CultureInfo.DefaultThreadCurrentUICulture, culture))
+        {
+            return;
+        }
+
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentUICulture = culture;
+        LanguageSource.Instance.Bump();
+        LanguageChanged?.Invoke();
     }
+
+    /// <summary>The language changed: view models re-word what they computed (labels bound with {l:Str} follow by themselves).</summary>
+    public static event Action? LanguageChanged;
 
     public static string Get(string key) =>
         Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;

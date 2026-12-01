@@ -41,6 +41,10 @@ public partial class RemoteWidget : Window
         Header.PointerPressed += Drag;
         Bar.PointerPressed += Drag;
         Root.SizeChanged += OnRootSizeChanged;
+        Expanded.SizeChanged += (_, e) => SideQueue.Height = e.NewSize.Height;
+        AddHandler(PointerPressedEvent, OnGripPressed, RoutingStrategies.Tunnel);
+        AddHandler(DragDrop.DragOverEvent, OnQueueDragOver);
+        AddHandler(DragDrop.DropEvent, OnQueueDrop);
     }
 
     private RemoteWidgetViewModel? ViewModel => DataContext as RemoteWidgetViewModel;
@@ -73,9 +77,14 @@ public partial class RemoteWidget : Window
 
         await vm.InitializeAsync();
 
-        Position = !double.IsNaN(vm.Settings.PositionX) && !double.IsNaN(vm.Settings.PositionY)
-            ? new PixelPoint((int)vm.Settings.PositionX, (int)vm.Settings.PositionY)
+        // The bottom-right corner, right above the taskbar, unless the remote was moved (D13).
+        Position = vm.Settings.PositionX is { } x && vm.Settings.PositionY is { } y
+            ? new PixelPoint((int)x, (int)y)
             : DefaultPosition();
+        if (DisplayHost.FourByThree(vm.Settings.AspectMode, Screens) is { } fourByThree)
+        {
+            vm.Presentation.IsAspectRatio43 = fourByThree;
+        }
 
         // Idle: the field has the keyboard (SPEC board 01).
         FocusField();
@@ -116,6 +125,11 @@ public partial class RemoteWidget : Window
         e.Handled = true;
     }
 
+    /// <summary>
+    /// Keys, per SPEC §9, from the one shortcut table Setări › Scurtături edits. Typing in the field
+    /// comes first (digits, letters, Enter shows, Esc clears, ↑ ↓ pick a result); with the field let
+    /// go, the table's actions drive the projector, plus fixed aliases (↓ ↑ Backspace) it doesn't list.
+    /// </summary>
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (ViewModel is not { } vm)
@@ -123,74 +137,94 @@ public partial class RemoteWidget : Window
             return;
         }
 
-        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
-        var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-
-        if (ctrl)
+        if (e.Key == Key.Escape && (vm.IsMenuOpen || vm.IsBookPickerOpen))
         {
-            e.Handled = e.Key switch
-            {
-                Key.Enter => Run(vm.AddToQueueCommand),
-                Key.F => Do(FocusField),
-                Key.B => Do(() => BookChip.Flyout?.ShowAt(BookChip)),
-                Key.Down => Do(() => vm.SetCollapsed(true)),
-                Key.Up => Do(() => vm.SetCollapsed(false)),
-                Key.M => Do(OpenApp),
-                Key.Q => Do(Quit),
-                _ => false,
-            };
+            vm.IsMenuOpen = vm.IsBookPickerOpen = false;
+            e.Handled = true;
             return;
         }
 
-        if (e.Key == Key.F1)
-        {
-            e.Handled = Do(OpenShortcuts);
-            return;
-        }
+        var action = _services?.GetService<IHotKeyManager>() is { } keys
+            ? Settings.ShortcutKeys.Action(keys, e, ViewModels.Settings.ShortcutScope.Remote)
+            : null;
 
         if (Typing)
         {
             switch (e.Key)
             {
-                case Key.Enter:
-                    if (vm.ShowCommand.CanExecute(null))
-                    {
-                        vm.ShowCommand.Execute(null);
-                    }
-
-                    e.Handled = true;
-                    break;
+                case Key.Enter when e.KeyModifiers == KeyModifiers.None:
+                    e.Handled = Run(vm.ShowCommand);
+                    return;
                 case Key.Escape:
                     vm.Input = "";
                     ReleaseField();
                     e.Handled = true;
-                    break;
+                    return;
                 case Key.Down when vm.IsSearching:
                     vm.MoveSelection(1);
                     e.Handled = true;
-                    break;
+                    return;
                 case Key.Up when vm.IsSearching:
                     vm.MoveSelection(-1);
                     e.Handled = true;
-                    break;
+                    return;
             }
 
+            // In the field only shortcuts with a modifier (or F-keys) act; plain keys type.
+            if (e.KeyModifiers == KeyModifiers.None && e.Key is not (>= Key.F1 and <= Key.F24))
+            {
+                return;
+            }
+        }
+
+        e.Handled = action switch
+        {
+            "NextVerse" or "NextVerseArrow" or "NextVersePage" => Run(vm.NextCommand),
+            "ShowHymn" => Run(vm.NextCommand),   // Enter with the field let go: the next slide (at the end slide, close)
+            "PreviousVerse" or "PreviousVerseArrow" or "PreviousVersePage" => Run(vm.PreviousCommand),
+            "FirstVerse" => Run(vm.FirstSlideCommand),
+            "LastVerse" => Run(vm.LastSlideCommand),
+            "BlankDisplay" => Run(vm.ToggleBlankCommand),
+            "CloseDisplay" => Run(vm.CloseDisplayCommand),
+            "NextQueued" => Run(vm.ShowNextQueuedCommand),
+            "AddToQueue" => Run(vm.AddToQueueCommand),
+            "FocusField" => Do(FocusField),
+            "CollapseRemote" => Do(() => vm.SetCollapsed(!vm.IsCollapsed)),
+            "BookPicker" => Run(vm.ToggleBookPickerCommand),
+            "ToggleDisplay" => Run(vm.IsLive ? vm.CloseDisplayCommand : vm.ShowCommand),
+            "SwitchWindow" => Do(OpenApp),
+            "OpenSettings" => Do(OpenSettings),
+            "ShowHelpOverlay" => Do(OpenShortcuts),
+            "QuitApp" => Do(Quit),
+            _ => Typing ? false : e.Key switch
+            {
+                // Aliases the table doesn't carry: the arrows a remote clicker sends, Backspace.
+                Key.Down => Run(vm.NextCommand),
+                Key.Up or Key.Back => Run(vm.PreviousCommand),
+                _ when e.Key == Key.Up && e.KeyModifiers == KeyModifiers.Control => Do(() => vm.SetCollapsed(false)),
+                _ => false,
+            },
+        };
+
+        if (!e.Handled && e.Key == Key.Up && e.KeyModifiers == KeyModifiers.Control)
+        {
+            vm.SetCollapsed(false);
+            e.Handled = true;
+        }
+    }
+
+    private void OpenSettings()
+    {
+        if (_services is null)
+        {
             return;
         }
 
-        // The field is let go: the keys drive the projector.
-        e.Handled = e.Key switch
+        var window = App.OpenAppWindow(_services);
+        if (window.DataContext is AppShellViewModel shell && !shell.IsSettings)
         {
-            Key.Space when shift => Run(vm.PreviousCommand),
-            Key.Enter or Key.Space or Key.Right or Key.Down or Key.PageDown => Run(vm.NextCommand),
-            Key.Back or Key.Left or Key.Up or Key.PageUp => Run(vm.PreviousCommand),
-            Key.Home => Run(vm.FirstSlideCommand),
-            Key.End => Run(vm.LastSlideCommand),
-            Key.B => Run(vm.ToggleBlankCommand),
-            Key.N => Run(vm.ShowNextQueuedCommand),
-            Key.Escape => Run(vm.CloseDisplayCommand),
-            _ => false,
-        };
+            shell.ShowSettingsCommand.Execute(null);
+        }
     }
 
     private static bool Do(Action action)
@@ -235,10 +269,38 @@ public partial class RemoteWidget : Window
         }
     }
 
-    private void Book_Click(object? sender, RoutedEventArgs e)
+    // ------------------------------------------------------------------ queue: drag to reorder
+
+    private const string QueueItemFormat = "sdahymns/queue-item";
+
+    private async void OnGripPressed(object? sender, PointerPressedEventArgs e)
     {
-        BookChip.Flyout?.Hide();
-        FocusField();
+        if (e.Source is not Visual source || source.FindAncestorOfType<Border>(includeSelf: true) is not { } grip
+            || !grip.Classes.Contains("grip") || grip.DataContext is not QueueItem item
+            || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        var data = new DataObject();
+        data.Set(QueueItemFormat, item);
+        await DragDrop.DoDragDrop(e, data, DragDropEffects.Move);
+    }
+
+    private static QueueItem? RowUnder(DragEventArgs e) =>
+        (e.Source as Visual)?.FindAncestorOfType<Grid>(includeSelf: true) is { } row && row.Classes.Contains("queue-row")
+            ? row.DataContext as QueueItem
+            : null;
+
+    private void OnQueueDragOver(object? sender, DragEventArgs e) =>
+        e.DragEffects = e.Data.Contains(QueueItemFormat) && RowUnder(e) is not null ? DragDropEffects.Move : DragDropEffects.None;
+
+    private void OnQueueDrop(object? sender, DragEventArgs e)
+    {
+        if (ViewModel is { } vm && e.Data.Get(QueueItemFormat) is QueueItem dragged && RowUnder(e) is { } target && target != dragged)
+        {
+            vm.Queue.Move(dragged, vm.Queue.Items.IndexOf(target) - vm.Queue.Items.IndexOf(dragged));
+        }
     }
 
     // ------------------------------------------------------------------ window
@@ -252,24 +314,49 @@ public partial class RemoteWidget : Window
         }
     }
 
-    private void OnPositionChanged(object? sender, PixelPointEventArgs e) =>
-        ViewModel?.UpdatePosition(e.Point.X, e.Point.Y);
+    private void OnPositionChanged(object? sender, PixelPointEventArgs e)
+    {
+        if (!_moving)
+        {
+            ViewModel?.UpdatePosition(e.Point.X, e.Point.Y);
+        }
+    }
 
-    /// <summary>In the lower half of the screen the window grows upwards, so it never runs off the bottom.</summary>
+    /// <summary>
+    /// The remote grows towards the middle of the screen: in the lower half upwards, in the right
+    /// half to the left, so it never runs off an edge and, in its corner, its bottom-right stays put
+    /// while drawers open and close.
+    /// </summary>
     private void OnRootSizeChanged(object? sender, SizeChangedEventArgs e)
     {
-        if (!e.HeightChanged || e.PreviousSize.Height <= 0 || Screens.ScreenFromWindow(this) is not { } screen)
+        if (e.PreviousSize.Height <= 0 || Screens.ScreenFromWindow(this) is not { } screen)
         {
             return;
         }
 
         var area = screen.WorkingArea;
-        if (Position.Y + e.PreviousSize.Height * RenderScaling / 2 > area.Y + area.Height / 2)
+        var x = Position.X;
+        var y = Position.Y;
+        if (e.HeightChanged && Position.Y + e.PreviousSize.Height * RenderScaling / 2 > area.Y + area.Height / 2)
         {
-            var delta = (int)Math.Round((e.NewSize.Height - e.PreviousSize.Height) * RenderScaling);
-            Position = new PixelPoint(Position.X, Math.Max(area.Y, Position.Y - delta));
+            y = Math.Max(area.Y, y - (int)Math.Round((e.NewSize.Height - e.PreviousSize.Height) * RenderScaling));
+        }
+
+        if (e.WidthChanged && Position.X + e.PreviousSize.Width * RenderScaling / 2 > area.X + area.Width / 2)
+        {
+            x = Math.Max(area.X, x - (int)Math.Round((e.NewSize.Width - e.PreviousSize.Width) * RenderScaling));
+        }
+
+        if (x != Position.X || y != Position.Y)
+        {
+            _moving = true;
+            Position = new PixelPoint(x, y);
+            _moving = false;
         }
     }
+
+    /// <summary>The window is being moved to follow a size change, not by the user.</summary>
+    private bool _moving;
 
     private PixelPoint DefaultPosition()
     {
@@ -279,9 +366,10 @@ public partial class RemoteWidget : Window
         }
 
         var area = screen.WorkingArea;
-        var width = (int)(Width * RenderScaling);
+        var width = (int)(Bounds.Width * RenderScaling);
         var height = (int)(Bounds.Height * RenderScaling);
-        return new PixelPoint(area.X + area.Width - width - 20, area.Y + area.Height - height - 20);
+        var gap = (int)(12 * RenderScaling);
+        return new PixelPoint(area.X + area.Width - width - gap, area.Y + area.Height - height - gap);
     }
 
     private void Minimize_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -319,15 +407,9 @@ public partial class RemoteWidget : Window
 
     private void OpenShortcuts()
     {
-        if (_services is null)
+        if (_services is not null)
         {
-            return;
+            Settings.SettingsPages.ShowKeyboardHelp(this, _services);
         }
-
-        var window = new ShortcutsWindow
-        {
-            DataContext = ActivatorUtilities.CreateInstance<ShortcutsWindowViewModel>(_services),
-        };
-        window.Show(this);
     }
 }

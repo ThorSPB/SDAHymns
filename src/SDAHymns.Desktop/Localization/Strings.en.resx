@@ -7,6 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="EndOfShow" xml:space="preserve"><value>End of slide show, press any key to exit.</value></data>
   <data name="RefrainLabel" xml:space="preserve"><value>Refren</value></data>
+  <data name="app.back" xml:space="preserve"><value>Back (Alt ←, the mouse's side button)</value></data>
   <data name="app.blank" xml:space="preserve"><value>Blank</value></data>
   <data name="app.blankNote" xml:space="preserve"><value>The projector is black · press B to show this slide</value></data>
   <data name="app.book.companioni" xml:space="preserve"><value>Imnuri companioni</value></data>
@@ -18,6 +19,8 @@
   <data name="app.filter.all" xml:space="preserve"><value>All</value></data>
   <data name="app.filter.lyrics" xml:space="preserve"><value>Lyrics</value></data>
   <data name="app.filter.titles" xml:space="preserve"><value>Titles</value></data>
+  <data name="app.forward" xml:space="preserve"><value>Forward (Alt →)</value></data>
+  <data name="app.listToggle" xml:space="preserve"><value>Hide / show the list</value></data>
   <data name="app.openDisplay" xml:space="preserve"><value>Open display</value></data>
   <data name="app.queue.count" xml:space="preserve"><value>{n} queued</value></data>
   <data name="app.queue.startNext" xml:space="preserve"><value>Start the next one</value></data>
@@ -30,6 +33,7 @@
   <data name="app.side.history" xml:space="preserve"><value>History</value></data>
   <data name="app.side.queue" xml:space="preserve"><value>Queue</value></data>
   <data name="app.side.recent" xml:space="preserve"><value>RECENT</value></data>
+  <data name="app.sidebar" xml:space="preserve"><value>Fold / unfold the sidebar</value></data>
   <data name="app.stage.empty" xml:space="preserve"><value>Pick a hymn from the list to preview it.</value></data>
   <data name="app.stage.emptyHint" xml:space="preserve"><value>Previewing never changes the screen; Enter shows it.</value></data>
   <data name="app.stage.next" xml:space="preserve"><value>Next</value></data>
@@ -55,6 +59,9 @@
   <data name="count.hymns.few" xml:space="preserve"><value>{n} hymns</value></data>
   <data name="count.hymns.many" xml:space="preserve"><value>{n} hymns</value></data>
   <data name="count.hymns.one" xml:space="preserve"><value>1 hymn</value></data>
+  <data name="count.recordings.few" xml:space="preserve"><value>{n} recordings</value></data>
+  <data name="count.recordings.many" xml:space="preserve"><value>{n} recordings</value></data>
+  <data name="count.recordings.one" xml:space="preserve"><value>1 recording</value></data>
   <data name="count.results.few" xml:space="preserve"><value>{n} results</value></data>
   <data name="count.results.many" xml:space="preserve"><value>{n} results</value></data>
   <data name="count.results.one" xml:space="preserve"><value>1 result</value></data>
@@ -109,26 +116,79 @@
   <data name="preset.stream" xml:space="preserve"><value>Stream (OBS)</value></data>
   <data name="preset.stream.desc" xml:space="preserve"><value>Transparent, at the bottom</value></data>
   <data name="profiles.align" xml:space="preserve"><value>Alignment</value></data>
+  <data name="profiles.align.center" xml:space="preserve"><value>Centre</value></data>
   <data name="profiles.align.left" xml:space="preserve"><value>Left</value></data>
+  <data name="profiles.align.right" xml:space="preserve"><value>Right</value></data>
+  <data name="profiles.autoClose" xml:space="preserve"><value>Close by itself after the end slide</value></data>
+  <data name="profiles.autoCloseHelp" xml:space="preserve"><value>Off (as in PowerPoint): waits for a press.</value></data>
   <data name="profiles.basedOn" xml:space="preserve"><value>based on “{p}”</value></data>
+  <data name="profiles.bg.choose" xml:space="preserve"><value>Choose…</value></data>
+  <data name="profiles.bg.fill" xml:space="preserve"><value>Fill</value></data>
+  <data name="profiles.bg.fit" xml:space="preserve"><value>Fit</value></data>
+  <data name="profiles.bg.image" xml:space="preserve"><value>Background image</value></data>
+  <data name="profiles.bg.imageHelp" xml:space="preserve"><value>With an image, it takes the place of the background colour.</value></data>
+  <data name="profiles.bg.imageOpacity" xml:space="preserve"><value>Image opacity</value></data>
+  <data name="profiles.bg.mode" xml:space="preserve"><value>How it fits</value></data>
+  <data name="profiles.bg.noImage" xml:space="preserve"><value>No image</value></data>
+  <data name="profiles.bg.opacity" xml:space="preserve"><value>Background colour opacity</value></data>
+  <data name="profiles.bg.remove" xml:space="preserve"><value>Remove the image</value></data>
+  <data name="profiles.bg.stretch" xml:space="preserve"><value>Stretch</value></data>
+  <data name="profiles.bg.tile" xml:space="preserve"><value>Tile</value></data>
+  <data name="profiles.bg.transparent" xml:space="preserve"><value>Transparent background</value></data>
+  <data name="profiles.bg.transparentHelp" xml:space="preserve"><value>For OBS: what is behind the text shows through.</value></data>
+  <data name="profiles.captionScale" xml:space="preserve"><value>Size of the labels above</value></data>
+  <data name="profiles.captionScaleHelp" xml:space="preserve"><value>“Refren:” and numbers on their own line, relative to the lyrics.</value></data>
   <data name="profiles.ceiling" xml:space="preserve"><value>Never bigger than</value></data>
   <data name="profiles.ceilingOff" xml:space="preserve"><value>Off: grows as far as it fits</value></data>
+  <data name="profiles.ceilingOn" xml:space="preserve"><value>On: text never grows past this size.</value></data>
+  <data name="profiles.chorus" xml:space="preserve"><value>The refrain</value></data>
+  <data name="profiles.chorus.colour" xml:space="preserve"><value>Refrain colour</value></data>
+  <data name="profiles.chorus.coloured" xml:space="preserve"><value>Another colour</value></data>
+  <data name="profiles.chorus.combined" xml:space="preserve"><value>Indented, coloured and on a band</value></data>
+  <data name="profiles.chorus.fill" xml:space="preserve"><value>Refrain band</value></data>
+  <data name="profiles.chorus.highlight" xml:space="preserve"><value>On a coloured band</value></data>
+  <data name="profiles.chorus.indent" xml:space="preserve"><value>Indent</value></data>
+  <data name="profiles.chorus.indented" xml:space="preserve"><value>Indented</value></data>
+  <data name="profiles.chorus.italic" xml:space="preserve"><value>Italic</value></data>
+  <data name="profiles.chorus.italicToo" xml:space="preserve"><value>Italic too</value></data>
+  <data name="profiles.chorus.same" xml:space="preserve"><value>Like the stanzas</value></data>
+  <data name="profiles.chorusHelp" xml:space="preserve"><value>How the refrain differs from the stanzas.</value></data>
+  <data name="profiles.colour.accent" xml:space="preserve"><value>Accent</value></data>
+  <data name="profiles.colour.accentHelp" xml:space="preserve"><value>The stanza number's badge</value></data>
+  <data name="profiles.colour.background" xml:space="preserve"><value>Background</value></data>
+  <data name="profiles.colour.continuation" xml:space="preserve"><value>“(continuare)”</value></data>
+  <data name="profiles.colour.hex" xml:space="preserve"><value>Hex</value></data>
+  <data name="profiles.colour.numbers" xml:space="preserve"><value>Numbers and “Refren:”</value></data>
+  <data name="profiles.colour.numbersHelp" xml:space="preserve"><value>And the hymn number on the title</value></data>
+  <data name="profiles.colour.text" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="profiles.colour.title" xml:space="preserve"><value>Title</value></data>
+  <data name="profiles.colour.titleHelp" xml:space="preserve"><value>The title slide</value></data>
   <data name="profiles.custom" xml:space="preserve"><value>My profile</value></data>
   <data name="profiles.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="profiles.deleteAsk" xml:space="preserve"><value>Delete “{name}”?</value></data>
   <data name="profiles.duplicate" xml:space="preserve"><value>Duplicate</value></data>
   <data name="profiles.duplicateToEdit" xml:space="preserve"><value>Duplicate to customise</value></data>
   <data name="profiles.endSlide" xml:space="preserve"><value>End slide (as in PowerPoint)</value></data>
+  <data name="profiles.error" xml:space="preserve"><value>That didn't work: {message}</value></data>
   <data name="profiles.export" xml:space="preserve"><value>Export</value></data>
+  <data name="profiles.exported" xml:space="preserve"><value>Saved to {path}</value></data>
+  <data name="profiles.fitEnd" xml:space="preserve"><value>The end slide: one grey line at the top, as in PowerPoint.</value></data>
   <data name="profiles.fitHymn" xml:space="preserve"><value>Hymn {n}: one size for all {k} slides.</value></data>
   <data name="profiles.fitLyrics" xml:space="preserve"><value>Lyrics {s} px · {l} lines · widest line {w} % of the width</value></data>
+  <data name="profiles.fitSlide" xml:space="preserve"><value>Hymn {n}: each slide at its own size.</value></data>
   <data name="profiles.fitTitle" xml:space="preserve"><value>Title {s} px · {l} line(s)</value></data>
   <data name="profiles.fitTitleHelp" xml:space="preserve"><value>Title: the largest that fits, at most 2 lines.</value></data>
   <data name="profiles.fitter" xml:space="preserve"><value>FITTER</value></data>
   <data name="profiles.followDeck" xml:space="preserve"><value>Stanza and refrain on one screen</value></data>
   <data name="profiles.followDeckHelp" xml:space="preserve"><value>Screens follow the PowerPoint's slides.</value></data>
   <data name="profiles.font" xml:space="preserve"><value>Typeface</value></data>
+  <data name="profiles.fontBundled" xml:space="preserve"><value>Bundled with the app: looks the same on any computer.</value></data>
   <data name="profiles.fontHelp" xml:space="preserve"><value>Georgia if installed, else Gelasio (bundled, same widths).</value></data>
+  <data name="profiles.fontSample" xml:space="preserve"><value>Slăviți-L, iubirea-I · Îl · ș ț</value></data>
+  <data name="profiles.fontSystem" xml:space="preserve"><value>Installed on this computer; where it is missing, Gelasio is used.</value></data>
   <data name="profiles.import" xml:space="preserve"><value>Import</value></data>
+  <data name="profiles.importFailed" xml:space="preserve"><value>That file is not an SDAHymns profile</value></data>
+  <data name="profiles.imported" xml:space="preserve"><value>“{name}” is in My profiles</value></data>
   <data name="profiles.inUse" xml:space="preserve"><value>IN USE</value></data>
   <data name="profiles.kind.cont" xml:space="preserve"><value>Continuation</value></data>
   <data name="profiles.kind.end" xml:space="preserve"><value>End</value></data>
@@ -136,17 +196,33 @@
   <data name="profiles.kind.refrain" xml:space="preserve"><value>Refrain</value></data>
   <data name="profiles.kind.stanza" xml:space="preserve"><value>Stanza</value></data>
   <data name="profiles.kind.title" xml:space="preserve"><value>Title</value></data>
+  <data name="profiles.kindMissing" xml:space="preserve"><value>This profile has no such slide.</value></data>
   <data name="profiles.letterSpacing" xml:space="preserve"><value>Letter spacing</value></data>
   <data name="profiles.lineSpacing" xml:space="preserve"><value>Line spacing</value></data>
   <data name="profiles.mine" xml:space="preserve"><value>MY PROFILES</value></data>
   <data name="profiles.mineName1" xml:space="preserve"><value>Maranatha</value></data>
   <data name="profiles.mineName2" xml:space="preserve"><value>Youth – Friday</value></data>
   <data name="profiles.name" xml:space="preserve"><value>Name</value></data>
+  <data name="profiles.nameEmpty" xml:space="preserve"><value>The profile needs a name</value></data>
+  <data name="profiles.nameTaken" xml:space="preserve"><value>A profile with this name already exists</value></data>
+  <data name="profiles.new" xml:space="preserve"><value>New profile, started from Classic</value></data>
   <data name="profiles.number" xml:space="preserve"><value>Stanza number</value></data>
+  <data name="profiles.number.above" xml:space="preserve"><value>“1.” on the line above</value></data>
+  <data name="profiles.number.badge" xml:space="preserve"><value>“1.” in a badge, above</value></data>
   <data name="profiles.number.hanging" xml:space="preserve"><value>“1.” on the left, the lines aligned after it</value></data>
+  <data name="profiles.number.hangingBold" xml:space="preserve"><value>Bold “1.” on the left, the lines aligned after it</value></data>
+  <data name="profiles.number.inlineHelp" xml:space="preserve"><value>With centred or right-aligned text, the number starts the first line.</value></data>
+  <data name="profiles.number.large" xml:space="preserve"><value>A large, quiet “1.” above</value></data>
+  <data name="profiles.number.none" xml:space="preserve"><value>No numbers and no “Refren:”</value></data>
+  <data name="profiles.number.noneHelp" xml:space="preserve"><value>Also hides the “Refren:” and “(continuare)” labels.</value></data>
+  <data name="profiles.outline" xml:space="preserve"><value>Outline</value></data>
+  <data name="profiles.outlineColour" xml:space="preserve"><value>Outline colour</value></data>
+  <data name="profiles.outlineHelp" xml:space="preserve"><value>A rim around the letters, for bright backgrounds or streaming.</value></data>
+  <data name="profiles.outlineWidth" xml:space="preserve"><value>Outline width</value></data>
   <data name="profiles.px1080" xml:space="preserve"><value>px at 1080p</value></data>
   <data name="profiles.readOnly" xml:space="preserve"><value>Built-in style: read-only. Duplicate it to change it.</value></data>
   <data name="profiles.refrainLabel" xml:space="preserve"><value>Refrain label</value></data>
+  <data name="profiles.refrainLabel.line" xml:space="preserve"><value>Upright “Refren:” on the line above</value></data>
   <data name="profiles.refrainLabel.lineItalic" xml:space="preserve"><value>“Refren:” in italics, on the line above</value></data>
   <data name="profiles.revert" xml:space="preserve"><value>Revert</value></data>
   <data name="profiles.safe" xml:space="preserve"><value>Safe area (percent of the screen)</value></data>
@@ -157,12 +233,21 @@
   <data name="profiles.safeHelp" xml:space="preserve"><value>Tune them on the church projector: text never leaves the area.</value></data>
   <data name="profiles.save" xml:space="preserve"><value>Save</value></data>
   <data name="profiles.saved" xml:space="preserve"><value>Saved · in use on the display</value></data>
+  <data name="profiles.savedOnly" xml:space="preserve"><value>Saved</value></data>
+  <data name="profiles.shadow" xml:space="preserve"><value>Text shadow</value></data>
+  <data name="profiles.shadowBlur" xml:space="preserve"><value>Blur</value></data>
+  <data name="profiles.shadowColour" xml:space="preserve"><value>Shadow colour</value></data>
+  <data name="profiles.shadowHelp" xml:space="preserve"><value>Helps text read over an image.</value></data>
+  <data name="profiles.shadowOffset" xml:space="preserve"><value>Offset (across · down)</value></data>
   <data name="profiles.showSafe" xml:space="preserve"><value>Show the safe area on the preview</value></data>
   <data name="profiles.size" xml:space="preserve"><value>Text size</value></data>
+  <data name="profiles.size.essentialsCeiling" xml:space="preserve"><value>Settings › Essentials keeps text at {n} px or less in every profile.</value></data>
+  <data name="profiles.size.essentialsPerSlide" xml:space="preserve"><value>Settings › Essentials asks for “Per slide” in every profile, so here too.</value></data>
   <data name="profiles.size.mode" xml:space="preserve"><value>Text size</value></data>
   <data name="profiles.size.perHymn" xml:space="preserve"><value>Per hymn</value></data>
   <data name="profiles.size.perHymnHelp" xml:space="preserve"><value>The biggest text that fits every slide of the hymn; it does not jump between slides.</value></data>
   <data name="profiles.size.perSlide" xml:space="preserve"><value>Per slide</value></data>
+  <data name="profiles.size.perSlideHelp" xml:space="preserve"><value>Each slide with the biggest text it fits; the size can jump between slides.</value></data>
   <data name="profiles.smallest" xml:space="preserve"><value>Smallest</value></data>
   <data name="profiles.smallestHelp" xml:space="preserve"><value>Below this size, lines wrap.</value></data>
   <data name="profiles.styleHelp" xml:space="preserve"><value>Start from a style, then adjust anything.</value></data>
@@ -174,10 +259,24 @@
   <data name="profiles.tab.slides" xml:space="preserve"><value>Slides</value></data>
   <data name="profiles.tab.text" xml:space="preserve"><value>Text</value></data>
   <data name="profiles.test" xml:space="preserve"><value>Test on display</value></data>
+  <data name="profiles.testing" xml:space="preserve"><value>Testing on the display · stop</value></data>
   <data name="profiles.title" xml:space="preserve"><value>Display profiles</value></data>
+  <data name="profiles.titleNumberAbove" xml:space="preserve"><value>Hymn number above the title</value></data>
   <data name="profiles.titleSlide" xml:space="preserve"><value>Open each hymn on its title slide</value></data>
+  <data name="profiles.transition" xml:space="preserve"><value>Between slides</value></data>
+  <data name="profiles.transition.black" xml:space="preserve"><value>Through black</value></data>
+  <data name="profiles.transition.dissolve" xml:space="preserve"><value>Dissolve</value></data>
+  <data name="profiles.transition.fade" xml:space="preserve"><value>Fade</value></data>
+  <data name="profiles.transition.none" xml:space="preserve"><value>None, as in PowerPoint</value></data>
+  <data name="profiles.transition.slide" xml:space="preserve"><value>Slide</value></data>
+  <data name="profiles.transitionDuration" xml:space="preserve"><value>Transition length</value></data>
   <data name="profiles.unsaved" xml:space="preserve"><value>Unsaved changes · the display still uses the saved profile</value></data>
+  <data name="profiles.unsavedShort" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="profiles.use" xml:space="preserve"><value>Use on the display</value></data>
   <data name="profiles.vertical" xml:space="preserve"><value>Vertical position</value></data>
+  <data name="profiles.vertical.bottom" xml:space="preserve"><value>Bottom</value></data>
+  <data name="profiles.vertical.center" xml:space="preserve"><value>Middle</value></data>
+  <data name="profiles.vertical.top" xml:space="preserve"><value>Top</value></data>
   <data name="profiles.weight" xml:space="preserve"><value>Weight</value></data>
   <data name="profiles.weight.bold" xml:space="preserve"><value>Bold</value></data>
   <data name="profiles.weight.medium" xml:space="preserve"><value>Medium</value></data>
@@ -220,14 +319,27 @@
   <data name="queue.start" xml:space="preserve"><value>Start</value></data>
   <data name="queue.startNext" xml:space="preserve"><value>Start {n}</value></data>
   <data name="queue.title" xml:space="preserve"><value>QUEUE</value></data>
+  <data name="rec.allDone" xml:space="preserve"><value>Every slide is timed</value></data>
+  <data name="rec.allDoneHelp" xml:space="preserve"><value>Save them, or remove one to time it again.</value></data>
+  <data name="rec.cannotPlay" xml:space="preserve"><value>The recording can't be played: {message}</value></data>
   <data name="rec.clear" xml:space="preserve"><value>Clear all</value></data>
   <data name="rec.help" xml:space="preserve"><value>Play the recording and tap as each slide begins. The title starts at 0:00.</value></data>
+  <data name="rec.missing" xml:space="preserve"><value>{path} is missing. Check the library in Settings › Audio.</value></data>
   <data name="rec.more" xml:space="preserve"><value>2 more slides to time</value></data>
+  <data name="rec.more.few" xml:space="preserve"><value>{n} more slides to time</value></data>
+  <data name="rec.more.many" xml:space="preserve"><value>{n} more slides to time</value></data>
+  <data name="rec.more.one" xml:space="preserve"><value>1 more slide to time</value></data>
+  <data name="rec.playPause" xml:space="preserve"><value>Play / pause</value></data>
   <data name="rec.recorded" xml:space="preserve"><value>RECORDED</value></data>
+  <data name="rec.remove" xml:space="preserve"><value>Remove this timing</value></data>
   <data name="rec.save" xml:space="preserve"><value>Save timings</value></data>
+  <data name="rec.stop" xml:space="preserve"><value>Stop</value></data>
   <data name="rec.sub" xml:space="preserve"><value>24 · Măriți pe Isus prin cântare · piano, 3:12</value></data>
+  <data name="rec.subOf" xml:space="preserve"><value>{n} · {title} · piano, {d}</value></data>
   <data name="rec.tap" xml:space="preserve"><value>Tap: stanza 4 starts</value></data>
   <data name="rec.tapNext" xml:space="preserve"><value>To time: slide 5 of 6</value></data>
+  <data name="rec.tapNextOf" xml:space="preserve"><value>To time: slide {n} of {k}</value></data>
+  <data name="rec.tapOf" xml:space="preserve"><value>Tap: {slide} starts</value></data>
   <data name="rec.title" xml:space="preserve"><value>Record slide timings</value></data>
   <data name="remote.addToQueue" xml:space="preserve"><value>Add to queue</value></data>
   <data name="remote.backTo" xml:space="preserve"><value>Back to {n}</value></data>
@@ -253,6 +365,10 @@
   <data name="remote.card.titleNow" xml:space="preserve"><value>Number and title</value></data>
   <data name="remote.closeDisplay" xml:space="preserve"><value>Close display</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continue with {n}</value></data>
+  <data name="remote.debug" xml:space="preserve"><value>DEBUG</value></data>
+  <data name="remote.debug.expand" xml:space="preserve"><value>Down</value></data>
+  <data name="remote.debug.queue" xml:space="preserve"><value>Queue without the keypad</value></data>
+  <data name="remote.debug.side" xml:space="preserve"><value>Side</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Number or title</value></data>
   <data name="remote.helper.added" xml:space="preserve"><value>{n} is queued · {m} stays on screen</value></data>
   <data name="remote.helper.addedOnly" xml:space="preserve"><value>{n} is in the queue</value></data>
@@ -262,6 +378,8 @@
   <data name="remote.hint.queue" xml:space="preserve"><value>queue</value></data>
   <data name="remote.hint.select" xml:space="preserve"><value>select</value></data>
   <data name="remote.hint.show" xml:space="preserve"><value>show</value></data>
+  <data name="remote.lock.off" xml:space="preserve"><value>Position free · drag the top bar</value></data>
+  <data name="remote.lock.on" xml:space="preserve"><value>Position locked · click to move it</value></data>
   <data name="remote.menu.aspect" xml:space="preserve"><value>Aspect ratio</value></data>
   <data name="remote.menu.card" xml:space="preserve"><value>“Now showing” card</value></data>
   <data name="remote.menu.close" xml:space="preserve"><value>Close display</value></data>
@@ -284,6 +402,11 @@
   <data name="remote.show" xml:space="preserve"><value>Show</value></data>
   <data name="remote.strip.refrain" xml:space="preserve"><value>R</value></data>
   <data name="remote.strip.title" xml:space="preserve"><value>T</value></data>
+  <data name="remote.tile.bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="remote.tile.card" xml:space="preserve"><value>Card</value></data>
+  <data name="remote.tile.lock" xml:space="preserve"><value>Locked</value></data>
+  <data name="remote.tile.onTop" xml:space="preserve"><value>On top</value></data>
+  <data name="remote.tile.pad" xml:space="preserve"><value>Keypad</value></data>
   <data name="remote.title" xml:space="preserve"><value>SDAHymns</value></data>
   <data name="remote.unblank" xml:space="preserve"><value>Unblank</value></data>
   <data name="settings.about.sub" xml:space="preserve"><value>SDAHymns, for the Romanian Seventh-day Adventist Church.</value></data>
@@ -293,16 +416,33 @@
   <data name="settings.aspect" xml:space="preserve"><value>Aspect ratio</value></data>
   <data name="settings.aspectHelp" xml:space="preserve"><value>Detected 4:3 from the projector; change it if the image is letterboxed.</value></data>
   <data name="settings.audio.browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="settings.audio.browseTitle" xml:space="preserve"><value>Where are the recordings?</value></data>
   <data name="settings.audio.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="settings.audio.confirmRemove" xml:space="preserve"><value>Remove the recordings?</value></data>
   <data name="settings.audio.countdown" xml:space="preserve"><value>Count-down before playing</value></data>
+  <data name="settings.audio.defaultDevice" xml:space="preserve"><value>The system's default device</value></data>
   <data name="settings.audio.device" xml:space="preserve"><value>Output device</value></data>
   <data name="settings.audio.deviceValue" xml:space="preserve"><value>Speakers (Realtek) · default</value></data>
   <data name="settings.audio.doUpdate" xml:space="preserve"><value>Update</value></data>
   <data name="settings.audio.download" xml:space="preserve"><value>Download</value></data>
+  <data name="settings.audio.downloading" xml:space="preserve"><value>Downloading</value></data>
+  <data name="settings.audio.empty" xml:space="preserve"><value>No recordings yet</value></data>
+  <data name="settings.audio.error" xml:space="preserve"><value>That didn't work: {message}</value></data>
   <data name="settings.audio.follow" xml:space="preserve"><value>Follow audio by default</value></data>
+  <data name="settings.audio.followHelp" xml:space="preserve"><value>Slides move with the recorded timings, when the hymn has them.</value></data>
+  <data name="settings.audio.free" xml:space="preserve"><value>{size} free</value></data>
   <data name="settings.audio.installed" xml:space="preserve"><value>INSTALLED</value></data>
   <data name="settings.audio.library" xml:space="preserve"><value>LIBRARY</value></data>
   <data name="settings.audio.move" xml:space="preserve"><value>Move library…</value></data>
+  <data name="settings.audio.moveFailed" xml:space="preserve"><value>The library could not be moved; it stays where it was.</value></data>
+  <data name="settings.audio.moveTitle" xml:space="preserve"><value>Move the library to…</value></data>
+  <data name="settings.audio.moved" xml:space="preserve"><value>The library is now in {path}.</value></data>
+  <data name="settings.audio.moving" xml:space="preserve"><value>Moving the library…</value></data>
+  <data name="settings.audio.noCountdown" xml:space="preserve"><value>No count-down</value></data>
+  <data name="settings.audio.noDevice" xml:space="preserve"><value>No audio device found</value></data>
+  <data name="settings.audio.nonePublished" xml:space="preserve"><value>No recordings are published for download yet. When they are, they appear here.</value></data>
+  <data name="settings.audio.notInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="settings.audio.offline" xml:space="preserve"><value>The list of packs could not be loaded (offline?). What is installed still works.</value></data>
   <data name="settings.audio.pack1" xml:space="preserve"><value>920 recordings · 2.4 GB · verified 12 Nov</value></data>
   <data name="settings.audio.pack2" xml:space="preserve"><value>63 recordings · 160 MB · 4 changed</value></data>
   <data name="settings.audio.pack3" xml:space="preserve"><value>Downloading 54 of 120 · 2.1 MB/s</value></data>
@@ -310,12 +450,23 @@
   <data name="settings.audio.pack5" xml:space="preserve"><value>69 recordings · 170 MB</value></data>
   <data name="settings.audio.playback" xml:space="preserve"><value>PLAYBACK</value></data>
   <data name="settings.audio.remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="settings.audio.removeFailed" xml:space="preserve"><value>The recordings could not be removed.</value></data>
+  <data name="settings.audio.retry" xml:space="preserve"><value>Try again</value></data>
   <data name="settings.audio.scan" xml:space="preserve"><value>Scan library health</value></data>
+  <data name="settings.audio.scanBad" xml:space="preserve"><value>Problems found: {n}. Verify or download that book's pack again.</value></data>
+  <data name="settings.audio.scanEmpty" xml:space="preserve"><value>The library is empty: nothing to check.</value></data>
+  <data name="settings.audio.scanOk" xml:space="preserve"><value>The library is fine: {count}, no problems.</value></data>
+  <data name="settings.audio.scanning" xml:space="preserve"><value>Checking the library…</value></data>
   <data name="settings.audio.seconds" xml:space="preserve"><value>{n} seconds</value></data>
   <data name="settings.audio.size" xml:space="preserve"><value>2.6 GB · 983 recordings · 52 GB free</value></data>
   <data name="settings.audio.sub" xml:space="preserve"><value>Piano accompaniment recordings and how they play.</value></data>
   <data name="settings.audio.update" xml:space="preserve"><value>UPDATE</value></data>
+  <data name="settings.audio.updateReady" xml:space="preserve"><value>newer pack published</value></data>
+  <data name="settings.audio.updating" xml:space="preserve"><value>Updating</value></data>
+  <data name="settings.audio.verified" xml:space="preserve"><value>Verified: {count}, no problems.</value></data>
   <data name="settings.audio.verify" xml:space="preserve"><value>Verify</value></data>
+  <data name="settings.audio.verifyBad" xml:space="preserve"><value>Some files differ from what was published. Download the pack again.</value></data>
+  <data name="settings.audio.verifying" xml:space="preserve"><value>Verifying…</value></data>
   <data name="settings.audio.volume" xml:space="preserve"><value>Default volume</value></data>
   <data name="settings.auto" xml:space="preserve"><value>Auto</value></data>
   <data name="settings.blankCloses" xml:space="preserve"><value>Blank closes the display window</value></data>
@@ -331,6 +482,8 @@
   <data name="settings.general.sub" xml:space="preserve"><value>How SDAHymns starts, which screen is the projector, the language.</value></data>
   <data name="settings.keys.capture" xml:space="preserve"><value>Press keys…</value></data>
   <data name="settings.keys.conflict" xml:space="preserve"><value>Ctrl+B is already “Book picker”. Swap the two?</value></data>
+  <data name="settings.keys.conflictOf" xml:space="preserve"><value>{keys} is already “{action}”. Swap the two?</value></data>
+  <data name="settings.keys.digits" xml:space="preserve"><value>Digits type the hymn number; pick another key or add Ctrl.</value></data>
   <data name="settings.keys.filter" xml:space="preserve"><value>Filter shortcuts</value></data>
   <data name="settings.keys.reset" xml:space="preserve"><value>Reset to defaults</value></data>
   <data name="settings.keys.sub" xml:space="preserve"><value>Click a shortcut, then press the new keys. The remote and the app share one table.</value></data>
@@ -342,6 +495,7 @@
   <data name="settings.language" xml:space="preserve"><value>Interface language</value></data>
   <data name="settings.languageRestart" xml:space="preserve"><value>The language changes on the next start.</value></data>
   <data name="settings.mine" xml:space="preserve"><value>MY PROFILES</value></data>
+  <data name="settings.mirrored" xml:space="preserve"><value>The same picture on {n} screens, like OBS's projectors.</value></data>
   <data name="settings.nav.about" xml:space="preserve"><value>About</value></data>
   <data name="settings.nav.advancedGroup" xml:space="preserve"><value>ADVANCED</value></data>
   <data name="settings.nav.audio" xml:space="preserve"><value>Audio</value></data>
@@ -356,8 +510,12 @@
   <data name="settings.openDisplayOnStart" xml:space="preserve"><value>Open the display on start</value></data>
   <data name="settings.openOnStart" xml:space="preserve"><value>Open on start</value></data>
   <data name="settings.openOnStartHelp" xml:space="preserve"><value>The remote is the everyday control; the app is one click away.</value></data>
+  <data name="settings.primary" xml:space="preserve"><value>main</value></data>
   <data name="settings.projector" xml:space="preserve"><value>Projector screen</value></data>
   <data name="settings.projectorHelp" xml:space="preserve"><value>The display window opens full screen here.</value></data>
+  <data name="settings.projectorWindow" xml:space="preserve"><value>Projector window</value></data>
+  <data name="settings.projectorWindowHelp" xml:space="preserve"><value>Also a separate window, to capture in OBS or a stream.</value></data>
+  <data name="settings.projectorsHelp" xml:space="preserve"><value>Pick one or more screens; each shows the same picture.</value></data>
   <data name="settings.queue.clearHelp" xml:space="preserve"><value>Saved (named) queues stay.</value></data>
   <data name="settings.queue.clearHistory" xml:space="preserve"><value>Clear history</value></data>
   <data name="settings.queue.endNames" xml:space="preserve"><value>The end slide names the next hymn</value></data>

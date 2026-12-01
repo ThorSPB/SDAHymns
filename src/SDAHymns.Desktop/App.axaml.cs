@@ -60,11 +60,11 @@ public partial class App : Application
         services.AddSingleton<SDAHymns.Desktop.Services.IDisplayHost, SDAHymns.Desktop.Services.DisplayHost>();
         services.AddTransient<IQueueStore, QueueStore>();
         services.AddSingleton<ShowQueue>();
-        services.AddTransient<SettingsWindowViewModel>();
         services.AddSingleton<RemoteWidgetViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<AppShellViewModel>();
         services.AddSingleton<UpdateNotice>();
+        SDAHymns.Desktop.Views.Settings.SettingsPages.Register(services);
     }
 
     private static AppWindow? _appWindow;
@@ -145,6 +145,20 @@ public partial class App : Application
                 remoteWidget.SetServiceProvider(_serviceProvider);
                 desktop.MainWindow = remoteWidget;
             }
+
+            // F1's "Schimbă scurtăturile": the main window, on the shortcuts page.
+            var provider = _serviceProvider;
+            SDAHymns.Desktop.Views.Settings.SettingsPages.ShortcutsPageRequested += _ =>
+            {
+                OpenAppWindow(provider);
+                var shell = provider.GetRequiredService<AppShellViewModel>();
+                if (!shell.IsSettings)
+                {
+                    shell.ShowSettingsCommand.Execute(null);
+                }
+
+                provider.GetRequiredService<SettingsViewModel>().ShowPageCommand.Execute("shortcuts");
+            };
 
             // A new version downloads in the background and installs when the app closes.
             var notice = _serviceProvider.GetRequiredService<UpdateNotice>();

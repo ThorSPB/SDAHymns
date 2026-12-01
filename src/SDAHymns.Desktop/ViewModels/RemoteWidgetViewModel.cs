@@ -72,6 +72,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         Queue = queue;
         Presentation.PropertyChanged += OnPresentationChanged;
         Queue.PropertyChanged += OnQueueChanged;
+        Strings.LanguageChanged += OnLanguageChanged;
         if (_display is not null)
         {
             _display.IsOpenChanged += RefreshLive;
@@ -95,6 +96,20 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     /// <summary>The display is up: shown, or opened by <see cref="Show"/>. Tests without a host count a loaded hymn as shown.</summary>
     private bool DisplayIsOpen => _display?.IsOpen ?? Presentation.CurrentHymn is not null;
 
+    /// <summary>The language changed: re-word what this view model computed.</summary>
+    private void OnLanguageChanged()
+    {
+        foreach (var book in Books)
+        {
+            book.Reword();
+        }
+
+        RefreshLive();
+        OnPropertyChanged(nameof(LockTooltip));
+        OnPropertyChanged(nameof(QueueStartText));
+        _ = EvaluateAsync();
+    }
+
     /// <summary>The settings are loaded: other windows may share <see cref="Settings"/>.</summary>
     public bool IsInitialized { get; private set; }
 
@@ -106,8 +121,17 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     private async Task LoadAsync()
     {
         Settings = await _settings.LoadRemoteWidgetSettingsAsync();
-        DisplayHost.PreferredScreen = Settings.ProjectorScreen;
+        DisplayHost.PreferredScreens = Settings.ProjectorScreens.Count > 0
+            ? Settings.ProjectorScreens
+            : Settings.ProjectorScreen is { } one ? [one] : [];
+        DisplayHost.WindowedProjector = Settings.ProjectorWindow;
         Rendering.TextSize.Set(Settings.TextSizePerSlide, Settings.TextCeilingOn ? Settings.TextCeiling : 0);
+        if (Settings.Upgrade())
+        {
+            SaveSettings();
+        }
+
+        QueueLayout = Settings.QueueLayout;
         IsAlwaysOnTop = Settings.AlwaysOnTop;
         IsPositionLocked = Settings.IsLocked;
         ShowNumberPad = Settings.ShowNumberPad;
@@ -122,7 +146,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         }
 
         Book = Books.FirstOrDefault(b => b.Slug == Settings.Book) ?? Books.FirstOrDefault();
-        Queue.AutoContinue = Settings.QueueAutoContinue;
+        Queue.AutoContinue = Settings.QueueGoesOn;
         if (!Queue.HasItems)
         {
             await Queue.RestoreAsync();
@@ -142,6 +166,9 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     public bool IsNumber => !IsEmpty && Input.Trim().All(char.IsAsciiDigit);
 
     public bool IsSearching => !IsEmpty && !IsNumber;
+
+    /// <summary>Lock tooltip: "Poziție fixată" / "Poziție liberă".</summary>
+    public string LockTooltip => Strings.Get(IsPositionLocked ? "remote.lock.on" : "remote.lock.off");
 
     /// <summary>The typed number names a hymn in this book.</summary>
     [ObservableProperty]
@@ -184,6 +211,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(IsNumber));
         OnPropertyChanged(nameof(IsSearching));
+        RaiseLayout();
         OnPropertyChanged(nameof(CanShow));
         ShowCommand.NotifyCanExecuteChanged();
         AddToQueueCommand.NotifyCanExecuteChanged();
@@ -386,6 +414,73 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void ToggleQueue() => IsQueueOpen = !IsQueueOpen && Queue.HasItems;
 
+    partial void OnIsQueueOpenChanged(bool value) => RaiseLayout();
+
+    /// <summary>
+    /// Where the open queue sits. With the number pad it takes the pad's place, at the pad's
+    /// height, so the remote keeps its size and the list scrolls. Without the pad there is no place
+    /// to take: it opens downwards or to the left, animated (a debug choice for now, D13).
+    /// </summary>
+    [ObservableProperty]
+    private string _queueLayout = "expand";
+
+    public bool PadQueue => IsQueueOpen && ShowNumberPad && !IsSearching;
+
+    public bool ExpandQueue => IsQueueOpen && !ShowNumberPad && QueueLayout != "side" && !IsSearching;
+
+    public bool SideQueue => IsQueueOpen && !ShowNumberPad && QueueLayout == "side" && !IsSearching;
+
+    /// <summary>The number pad shows: on, and the queue is not in its place.</summary>
+    public bool PadVisible => ShowNumberPad && !IsQueueOpen;
+
+    public bool IsExpandLayout => QueueLayout != "side";
+
+    public bool IsSideLayout => QueueLayout == "side";
+
+    partial void OnQueueLayoutChanged(string value) => RaiseLayout();
+
+    [RelayCommand]
+    private void SetQueueLayout(string layout)
+    {
+        QueueLayout = layout;
+        Settings.QueueLayout = layout;
+        SaveSettings();
+    }
+
+    private void RaiseLayout()
+    {
+        OnPropertyChanged(nameof(PadQueue));
+        OnPropertyChanged(nameof(ExpandQueue));
+        OnPropertyChanged(nameof(SideQueue));
+        OnPropertyChanged(nameof(PadVisible));
+        OnPropertyChanged(nameof(IsExpandLayout));
+        OnPropertyChanged(nameof(IsSideLayout));
+    }
+
+    // ------------------------------------------------------------------ the drawers (⋯ menu, book picker)
+
+    /// <summary>The ⋯ menu: a drawer under the header, not a floating box.</summary>
+    [ObservableProperty]
+    private bool _isMenuOpen;
+
+    /// <summary>The book picker: a row of book icons under the field.</summary>
+    [ObservableProperty]
+    private bool _isBookPickerOpen;
+
+    [RelayCommand]
+    private void ToggleMenu()
+    {
+        IsBookPickerOpen = false;
+        IsMenuOpen = !IsMenuOpen;
+    }
+
+    [RelayCommand]
+    private void ToggleBookPicker()
+    {
+        IsMenuOpen = false;
+        IsBookPickerOpen = !IsBookPickerOpen;
+    }
+
     /// <summary>The strip: "471 · Eu sunt un sol trimis".</summary>
     public string QueueNextText => Queue.NextItem is { } next ? $"{next.Number} · {next.Title}" : "";
 
@@ -469,7 +564,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     private void ToggleAutoContinue()
     {
         Queue.AutoContinue = !Queue.AutoContinue;
-        Settings.QueueAutoContinue = Queue.AutoContinue;
+        Settings.QueueGoesOn = Queue.AutoContinue;
         SaveSettings();
     }
 
@@ -505,7 +600,11 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
-    private void SelectBook(BookItem book) => Book = book;
+    private void SelectBook(BookItem book)
+    {
+        Book = book;
+        IsBookPickerOpen = false;
+    }
 
     // ------------------------------------------------------------------ search
 
@@ -943,12 +1042,14 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     // ------------------------------------------------------------------ window options (⋯ menu)
 
     [ObservableProperty]
-    private bool _isAlwaysOnTop = true;
+    private bool _isAlwaysOnTop;
 
     [ObservableProperty]
-    private bool _isPositionLocked;
+    [NotifyPropertyChangedFor(nameof(LockTooltip))]
+    private bool _isPositionLocked = true;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PadQueue), nameof(ExpandQueue), nameof(SideQueue), nameof(PadVisible))]
     private bool _showNumberPad = true;
 
     [ObservableProperty]
@@ -1002,6 +1103,16 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     public string AspectLabel => Presentation.IsAspectRatio43 ? "4:3" : "16:9";
 
+    /// <summary>16:9 | 4:3 in the menu: an explicit choice, kept (the settings page also offers Automat).</summary>
+    [RelayCommand]
+    private void SetAspect(string aspect)
+    {
+        Presentation.IsAspectRatio43 = aspect == "4:3";
+        Settings.AspectMode = aspect;
+        OnPropertyChanged(nameof(AspectLabel));
+        SaveSettings();
+    }
+
     [RelayCommand]
     private void ToggleAspect()
     {
@@ -1036,6 +1147,13 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>Back to the default corner (unlocking and locking again keeps a moved remote where it is).</summary>
+    public void ForgetPosition()
+    {
+        Settings.PositionX = Settings.PositionY = null;
+        SaveSettings();
+    }
+
     public void UpdatePosition(double x, double y)
     {
         if (!Settings.IsLocked)
@@ -1053,18 +1171,28 @@ public sealed partial class BookItem : ObservableObject
     public BookItem(HymnBook book)
     {
         Slug = book.Slug;
-        Name = Strings.Get("app.book." + book.Slug) is var full && full != "app.book." + book.Slug ? full : book.Name;
+
         Count = book.Count;
         HighestNumber = book.HighestNumber;
-        ShortName = Strings.Get("remote.book." + book.Slug) is var s && s != "remote.book." + book.Slug ? s : book.Name;
+        _dbName = book.Name;
     }
+
+    private readonly string _dbName;
 
     public string Slug { get; }
 
-    public string Name { get; }
+    /// <summary>"Imnuri creștine".</summary>
+    public string Name => Strings.Get("app.book." + Slug) is var full && full != "app.book." + Slug ? full : _dbName;
 
     /// <summary>"Creștine": the chip's label.</summary>
-    public string ShortName { get; }
+    public string ShortName => Strings.Get("remote.book." + Slug) is var s && s != "remote.book." + Slug ? s : _dbName;
+
+    /// <summary>The language changed.</summary>
+    public void Reword()
+    {
+        OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(ShortName));
+    }
 
     public int Count { get; }
 

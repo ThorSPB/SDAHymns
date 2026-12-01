@@ -2,6 +2,9 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Styling;
+using Avalonia.Animation.Easings;
+using Avalonia.Animation;
 using Avalonia.Media;
 using SDAHymns.Core.Data.Models;
 using Avalonia.Controls.Documents;
@@ -88,12 +91,21 @@ public partial class SlideView : UserControl
                 Refit();
                 break;
 
+            case nameof(ISlideSource.ShowTitleSlide):
+                QueueTransition();
+                break;
+
             case nameof(ISlideSource.EndSlideText):
             case nameof(ISlideSource.CurrentScreen):
             case nameof(ISlideSource.CurrentVerseLabel):
             case nameof(ISlideSource.CurrentVerseContent):
             case nameof(ISlideSource.ShowVerseContent):
             case nameof(ISlideSource.IsOnEndingSlide):
+                if (e.PropertyName is nameof(ISlideSource.CurrentScreen) or nameof(ISlideSource.IsOnEndingSlide))
+                {
+                    QueueTransition();
+                }
+
                 if (_profile is { } p && !TextSize.UniformFor(p))
                 {
                     Refit();
@@ -112,6 +124,8 @@ public partial class SlideView : UserControl
         _profile = profile;
 
         RootBorder.Background = BackgroundBrush(profile);
+        ContentPanel.Effect = TextEffect(profile);
+        TitleLayer.Effect = TextEffect(profile);
 
         var family = ProjectionFonts.Resolve(profile.FontFamily);
         var weight = ParseFontWeight(profile.FontWeight);
@@ -153,13 +167,16 @@ public partial class SlideView : UserControl
         }
 
         _safeWidth = safeWidth;
+        _box = HymnBox(profile, family, safeWidth, safeHeight, measurer);
 
         var title = _viewModel?.HymnTitle;
         BuildTitle(profile, family);
         if (!string.IsNullOrEmpty(title))
         {
+            // Measured bold: the number is drawn bold, and a title measured lighter than it is drawn
+            // runs past the safe area.
             var titleFit = LyricsFitter.FitTitle(title, safeWidth, TitleMaxSize, TitleMinOneLine,
-                new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, ParseFontWeight(profile.FontWeight))));
+                new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, FontWeight.Bold)));
             HymnTitleText.FontSize = titleFit.FontSize;
             HymnTitleText.MaxWidth = safeWidth;
         }
@@ -237,6 +254,59 @@ public partial class SlideView : UserControl
         return $"{widest}. ";
     }
 
+    /// <summary>
+    /// The box every lyrics slide of the hymn is drawn in: as wide as its widest screen and as tall
+    /// as its tallest. Each screen starts at the box's top-left corner, so from slide to slide the
+    /// text stays put and only its right and bottom edges move.
+    /// </summary>
+    private Size _box;
+
+    private Size HymnBox(DisplayProfile profile, FontFamily family, double safeWidth, double safeHeight, AvaloniaTextMeasurer measurer)
+    {
+        var screens = _viewModel?.Screens ?? [];
+        var perSlide = profile.AutoFitText && !TextSize.UniformFor(profile);
+        var keep = _fit;
+        double width = 0, height = 0;
+        try
+        {
+            foreach (var screen in screens)
+            {
+                if (perSlide)
+                {
+                    _fit = LyricsFitter.FitScreens([screen.Select(v => SlideFor(v, profile)).ToList()], Settings(profile, safeWidth, safeHeight), measurer);
+                }
+
+                var panel = BuildScreen(screen, profile, family);
+                panel.Measure(new Size(safeWidth, double.PositiveInfinity));
+                width = Math.Max(width, panel.DesiredSize.Width);
+                height = Math.Max(height, panel.DesiredSize.Height);
+            }
+        }
+        finally
+        {
+            _fit = keep;
+        }
+
+        return new Size(Math.Min(Math.Ceiling(width), safeWidth), Math.Min(Math.Ceiling(height), safeHeight));
+    }
+
+    private StackPanel BuildScreen(IReadOnlyList<Verse> screen, DisplayProfile profile, FontFamily family)
+    {
+        var panel = new StackPanel();
+        for (var i = 0; i < screen.Count; i++)
+        {
+            var section = BuildSection(screen[i], profile, family);
+            if (i > 0)
+            {
+                section.Margin = new Thickness(0, _fit.FontSize * LyricsFitter.SectionGap, 0, 0);
+            }
+
+            panel.Children.Add(section);
+        }
+
+        return panel;
+    }
+
     private (double Width, double Height) CanvasSize() =>
         _viewModel is null ? (1920, 1080) : (_viewModel.DisplayWidth, _viewModel.DisplayHeight);
 
@@ -261,6 +331,10 @@ public partial class SlideView : UserControl
 
             ContentPanel.Children.Add(section);
         }
+
+        // The hymn's box: the same top-left corner on every slide (see HymnBox).
+        ContentPanel.Width = _box.Width > 0 ? _box.Width : double.NaN;
+        ContentPanel.Height = _box.Height > 0 ? _box.Height : double.NaN;
     }
 
     /// <summary>One section: its caption on its own line when it has one there, then its lyrics.</summary>
@@ -437,10 +511,14 @@ public partial class SlideView : UserControl
     /// The title slide: the hymn number bold in the number colour, then the title - "24."
     /// before it as the decks set it, or on its own line above when the profile says so.
     /// </summary>
+    /// <summary>
+    /// The title slide: the number in the title colour (the decks' gold), the title itself in the
+    /// text colour (white).
+    /// </summary>
     private void BuildTitle(DisplayProfile profile, FontFamily family)
     {
         HymnTitleText.FontFamily = family;
-        HymnTitleText.Foreground = Brush(profile.TitleColor);
+        HymnTitleText.Foreground = Brush(profile.TextColor);
         HymnTitleText.Inlines?.Clear();
 
         var hymn = _viewModel?.CurrentHymn;
@@ -450,11 +528,11 @@ public partial class SlideView : UserControl
             return;
         }
 
-        var numberBrush = Brush(string.IsNullOrEmpty(profile.VerseNumberColor) ? profile.TitleColor : profile.VerseNumberColor);
+        var numberBrush = Brush(profile.TitleColor);
         HymnTitleText.Inlines = [
             new Run($"{hymn.Number}.") { FontWeight = FontWeight.Bold, Foreground = numberBrush },
             profile.TitleNumberSeparateLine ? new LineBreak() : new Run(" "),
-            new Run(hymn.Title) { FontWeight = ParseFontWeight(profile.FontWeight) },
+            new Run(hymn.Title) { FontWeight = ParseFontWeight(profile.FontWeight), Foreground = Brush(profile.TextColor) },
         ];
     }
 
@@ -527,10 +605,99 @@ public partial class SlideView : UserControl
 
     private static FontWeight ParseFontWeight(string? weight) => weight?.ToLowerInvariant() switch
     {
-        "bold" => FontWeight.Bold,
+        "light" => FontWeight.Light,
+        "medium" => FontWeight.Medium,
         "semibold" => FontWeight.SemiBold,
+        "bold" => FontWeight.Bold,
+        "black" or "extrabold" => FontWeight.ExtraBold,
         _ => FontWeight.Normal,
     };
+
+    /// <summary>
+    /// Shadow or outline under the words (OBS, bright rooms). The outline is drawn as a tight halo of
+    /// the outline colour around every glyph; with both on, the outline wins.
+    /// </summary>
+    private static IEffect? TextEffect(DisplayProfile profile)
+    {
+        if (profile.EnableTextOutline && profile.OutlineThickness > 0)
+        {
+            return new DropShadowEffect
+            {
+                Color = Color.TryParse(profile.OutlineColor, out var c) ? c : Colors.Black,
+                BlurRadius = profile.OutlineThickness * 2.5,
+                OffsetX = 0,
+                OffsetY = 0,
+                Opacity = 1,
+            };
+        }
+
+        if (profile.EnableTextShadow)
+        {
+            return new DropShadowEffect
+            {
+                Color = Color.TryParse(profile.ShadowColor, out var c) ? c : Colors.Black,
+                BlurRadius = profile.ShadowBlurRadius,
+                OffsetX = profile.ShadowOffsetX,
+                OffsetY = profile.ShadowOffsetY,
+                Opacity = 0.9,
+            };
+        }
+
+        return null;
+    }
+
+    // ------------------------------------------------------------------ transitions between slides
+
+    private bool _transitionPending;
+    private bool _hasShownSlide;
+
+    /// <summary>
+    /// The profile's transition (Fade, Slide, Dissolve, FadeToBlack) when the slide changes. Several
+    /// properties change for one press; the transition runs once, after them.
+    /// </summary>
+    private void QueueTransition()
+    {
+        if (!_hasShownSlide)
+        {
+            _hasShownSlide = true;
+            return;
+        }
+
+        if (_transitionPending || _profile is not { } profile || string.IsNullOrEmpty(profile.VerseTransition)
+            || profile.VerseTransition == "None" || profile.TransitionDuration <= 0)
+        {
+            return;
+        }
+
+        _transitionPending = true;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            _transitionPending = false;
+            _ = PlayTransition(profile.VerseTransition, TimeSpan.FromMilliseconds(Math.Clamp(profile.TransitionDuration, 50, 2000)));
+        }, Avalonia.Threading.DispatcherPriority.Render);
+    }
+
+    private Task PlayTransition(string kind, TimeSpan duration)
+    {
+        var from = new KeyFrame { Cue = new Cue(0) };
+        var to = new KeyFrame { Cue = new Cue(1) };
+        from.Setters.Add(new Setter(OpacityProperty, 0.0));
+        to.Setters.Add(new Setter(OpacityProperty, 1.0));
+        if (kind == "Slide")
+        {
+            from.Setters.Add(new Setter(TranslateTransform.XProperty, 60.0));
+            to.Setters.Add(new Setter(TranslateTransform.XProperty, 0.0));
+        }
+
+        var animation = new Animation
+        {
+            Duration = duration,
+            Easing = new CubicEaseOut(),
+            FillMode = FillMode.Forward,
+            Children = { from, to },
+        };
+        return animation.RunAsync(SlideLayer);
+    }
 
     private static TextAlignment ParseTextAlignment(string? alignment) => alignment?.ToLowerInvariant() switch
     {

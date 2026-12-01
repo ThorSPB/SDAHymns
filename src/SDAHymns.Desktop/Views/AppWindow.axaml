@@ -14,11 +14,103 @@
         Width="1280" Height="800" MinWidth="1024" MinHeight="700"
         WindowStartupLocation="CenterScreen"
         ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaTitleBarHeightHint="44"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="-1"
         Background="{DynamicResource Brush.Canvas}"
         Classes="ds">
 
+  <Window.Resources>
+    <!-- a kept queue: name, count, Încarcă; on hover add to the queue, rename, delete -->
+    <DataTemplate x:Key="KeptQueueRow" x:DataType="vm:KeptQueue">
+      <Grid Classes="queue-row" Height="40" ColumnDefinitions="36,*,Auto" Background="Transparent" Margin="0,0,0,2">
+        <Panel Margin="10,0,0,0" HorizontalAlignment="Left">
+          <c:Icon Classes="sm" Data="{StaticResource Icon.History}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsAutomatic}"/>
+          <c:Icon Classes="sm" Data="{StaticResource Icon.CalendarDays}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !IsAutomatic}"/>
+        </Panel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding !IsRenaming}">
+          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="170"/>
+          <TextBlock Classes="small" Text="{Binding CountText}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+        </StackPanel>
+        <TextBox Grid.Column="1" Grid.ColumnSpan="2" Classes="rename" Text="{Binding EditName}" IsVisible="{Binding IsRenaming}" Margin="0,4,6,4"
+                 Watermark="{l:Str queue.renameHint}"/>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="0,0,4,0" VerticalAlignment="Center" IsVisible="{Binding !IsRenaming}">
+          <StackPanel Classes="actions" Orientation="Horizontal" Spacing="2">
+            <Button Classes="icon" ToolTip.Tip="{l:Str queue.loadAppend}"
+                    Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).AppendKeptCommand}" CommandParameter="{Binding}">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Plus}"/>
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="{l:Str queue.rename}"
+                    Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).StartRenameCommand}" CommandParameter="{Binding}">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Pencil}"/>
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="{l:Str queue.delete}"
+                    Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).DeleteKeptCommand}" CommandParameter="{Binding}">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Trash2}"/>
+            </Button>
+          </StackPanel>
+          <Button Height="28" Padding="10,0" FontSize="12" Content="{l:Str queue.load}" ToolTip.Tip="{l:Str queue.loadNote}"
+                  Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).LoadKeptCommand}" CommandParameter="{Binding}"/>
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </Window.Resources>
+
   <Window.Styles>
+    <!-- the sidebar as a rail: icons only -->
+    <Style Selector="Border.rail :is(Control).wide">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Border.railgap">
+      <Setter Property="Height" Value="0"/>
+    </Style>
+    <Style Selector="Border.rail Border.railgap">
+      <Setter Property="Height" Value="12"/>
+    </Style>
+    <Style Selector="Border.rail Button.nav">
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="Width" Value="44"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+
+    <!-- queue rows: the state, or on hover the actions -->
+    <Style Selector="Grid.queue-row StackPanel.actions">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Grid.queue-row:pointerover StackPanel.actions">
+      <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="Grid.queue-row:pointerover StackPanel.state">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Grid.queue-row">
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.12"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Grid.queue-row:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    </Style>
+    <Style Selector="Grid.queue-row TextBlock.sung">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+    </Style>
+
+    <!-- window buttons -->
+    <Style Selector="Button.caption">
+      <Setter Property="Width" Value="36"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.Danger}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+    </Style>
+    <Style Selector="Button.icon.lit">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    </Style>
     <!-- title bar tabs -->
     <Style Selector="Button.tab">
       <Setter Property="Height" Value="32"/>
@@ -154,33 +246,39 @@
 
   <Grid RowDefinitions="44,*">
 
-    <!-- ================================================================ title bar -->
+    <!-- ================================================================ title bar (drag it; double-click maximises) -->
     <Border Name="TitleBar" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,0,1">
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto,140" Margin="14,0,0,0">
-        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" IsHitTestVisible="False">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" Margin="8,0,8,0">
+        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Classes="icon" Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="{l:Str app.sidebar}" IsVisible="{Binding IsLibrary}">
+            <Panel>
+              <c:Icon Data="{StaticResource Icon.PanelLeftClose}" IsVisible="{Binding !IsSidebarCollapsed}"/>
+              <c:Icon Data="{StaticResource Icon.PanelLeftOpen}" IsVisible="{Binding IsSidebarCollapsed}"/>
+            </Panel>
+          </Button>
+          <Button Classes="icon" Command="{Binding GoBackCommand}" IsEnabled="{Binding CanGoBack}" ToolTip.Tip="{l:Str app.back}">
+            <c:Icon Data="{StaticResource Icon.ArrowLeft}"/>
+          </Button>
+          <Button Classes="icon" Command="{Binding GoForwardCommand}" IsEnabled="{Binding CanGoForward}" ToolTip.Tip="{l:Str app.forward}">
+            <c:Icon Data="{StaticResource Icon.ArrowRight}"/>
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
           <Border Width="20" Height="20" CornerRadius="6" Background="{DynamicResource Brush.Accent}">
             <c:Icon Data="{StaticResource Icon.Music}" Width="12" Height="12" StrokeWidth="1.75" Foreground="{DynamicResource Brush.OnAccent}"/>
           </Border>
           <TextBlock Classes="body-strong" Text="SDAHymns" VerticalAlignment="Center"/>
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="24,0,0,0" VerticalAlignment="Center">
-          <Button Classes="tab" Classes.on="{Binding IsLibrary}" Command="{Binding ShowLibraryCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <c:Icon Data="{StaticResource Icon.Library}"/>
-              <TextBlock Text="{l:Str app.tab.library}" VerticalAlignment="Center"/>
-            </StackPanel>
-          </Button>
-          <Button Classes="tab" Classes.on="{Binding IsSettings}" Command="{Binding ShowSettingsCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <c:Icon Data="{StaticResource Icon.Settings}"/>
-              <TextBlock Text="{l:Str app.tab.settings}" VerticalAlignment="Center"/>
-            </StackPanel>
-          </Button>
-        </StackPanel>
+        <Button Grid.Column="2" Classes="tab" Margin="16,0,0,0" VerticalAlignment="Center" Classes.on="{Binding IsLibrary}" Command="{Binding ShowLibraryCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:Icon Data="{StaticResource Icon.Library}"/>
+            <TextBlock Text="{l:Str app.tab.library}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
 
         <!-- the live cluster -->
-        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsLive}">
+        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsLive}" Classes="fade">
             <Border Width="58" Height="34" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Brush.Live}" ClipToBounds="True">
               <Viewbox Stretch="Uniform">
                 <v:SlideView DataContext="{Binding Live}"/>
@@ -224,80 +322,124 @@
             </StackPanel>
           </Button>
         </StackPanel>
+
+        <!-- settings: the first thing on the right -->
+        <Button Grid.Column="5" Classes="icon" Width="34" Height="32" Margin="10,0,0,0" VerticalAlignment="Center"
+                Classes.lit="{Binding IsSettings}" Command="{Binding ShowSettingsCommand}" ToolTip.Tip="{l:Str app.tab.settings}">
+          <c:Icon Classes="lg" Data="{StaticResource Icon.Settings}"/>
+        </Button>
+
+        <!-- window buttons: centred in the bar, rounded -->
+        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
+          <Border Width="1" Height="20" Margin="0,0,8,0" Background="{DynamicResource Brush.Border}"/>
+          <Button Classes="caption" Click="Minimize_Click">
+            <c:Icon Data="{StaticResource Icon.Minus}"/>
+          </Button>
+          <Button Classes="caption" Click="Maximize_Click">
+            <Panel>
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Square}" Name="MaximizeIcon"/>
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Copy}" Name="RestoreIcon" IsVisible="False"/>
+            </Panel>
+          </Button>
+          <Button Classes="caption close" Click="Close_Click">
+            <c:Icon Data="{StaticResource Icon.X}"/>
+          </Button>
+        </StackPanel>
       </Grid>
     </Border>
 
     <!-- ================================================================ library -->
-    <Grid Grid.Row="1" ColumnDefinitions="232,368,*" IsVisible="{Binding IsLibrary}">
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding IsLibrary}">
 
-      <!-- sidebar -->
-      <Border Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0">
+      <!-- sidebar: folds to a rail of icons -->
+      <Border Width="{Binding SidebarWidth}" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0"
+              ClipToBounds="True" Classes.rail="{Binding IsSidebarCollapsed}">
+        <Border.Transitions>
+          <Transitions>
+            <DoubleTransition Property="Width" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+          </Transitions>
+        </Border.Transitions>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="8,0,8,12">
-            <TextBlock Classes="section" Text="{l:Str app.side.books}"/>
+            <TextBlock Classes="section wide" Text="{l:Str app.side.books}"/>
+            <Border Classes="railgap"/>
             <ItemsControl ItemsSource="{Binding Books}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:BookItem">
-                  <Button Classes="nav" Classes.on="{Binding IsCurrent}"
+                  <Button Classes="nav" Classes.on="{Binding IsCurrent}" ToolTip.Tip="{Binding Name}"
                           Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).SelectBookCommand}" CommandParameter="{Binding}">
-                    <Grid ColumnDefinitions="*,Auto,Auto">
-                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                      <Ellipse Grid.Column="1" Width="7" Height="7" Margin="0,0,10,0" Fill="{Binding Slug, Converter={x:Static c:BookTone.Dot}}"/>
-                      <TextBlock Grid.Column="2" Classes="small" Text="{Binding Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                    <Grid ColumnDefinitions="26,*,Auto">
+                      <c:Icon HorizontalAlignment="Left" Data="{Binding Slug, Converter={x:Static c:BookIcon.Instance}}"
+                              Foreground="{Binding Slug, Converter={x:Static c:BookTone.Text}}"/>
+                      <TextBlock Grid.Column="1" Classes="wide" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Grid.Column="2" Classes="small wide" Text="{Binding Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
                     </Grid>
                   </Button>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock Classes="section" Text="{l:Str app.side.collections}"/>
-            <Button Classes="nav" Classes.on="{Binding IsFavoritesView}" Command="{Binding ShowFavoritesCommand}">
+            <TextBlock Classes="section wide" Text="{l:Str app.side.collections}"/>
+            <Border Classes="railgap"/>
+            <Button Classes="nav" Classes.on="{Binding IsFavoritesView}" Command="{Binding ShowFavoritesCommand}" ToolTip.Tip="{l:Str app.side.favourites}">
               <Grid ColumnDefinitions="26,*,Auto">
                 <c:Icon Data="{StaticResource Icon.Star}" HorizontalAlignment="Left"/>
-                <TextBlock Grid.Column="1" Text="{l:Str app.side.favourites}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="2" Classes="small" Text="{Binding FavoriteCount}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                <TextBlock Grid.Column="1" Classes="wide" Text="{l:Str app.side.favourites}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Classes="small wide" Text="{Binding FavoriteCount}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
               </Grid>
             </Button>
-            <Button Classes="nav" Classes.on="{Binding IsHistoryView}" Command="{Binding ShowHistoryCommand}">
+            <Button Classes="nav" Classes.on="{Binding IsHistoryView}" Command="{Binding ShowHistoryCommand}" ToolTip.Tip="{l:Str app.side.history}">
               <Grid ColumnDefinitions="26,*">
                 <c:Icon Data="{StaticResource Icon.History}" HorizontalAlignment="Left"/>
-                <TextBlock Grid.Column="1" Text="{l:Str app.side.history}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Classes="wide" Text="{l:Str app.side.history}" VerticalAlignment="Center"/>
               </Grid>
             </Button>
-            <Button Classes="nav" Classes.on="{Binding IsQueueView}" Command="{Binding ShowQueueViewCommand}" IsVisible="{Binding Queue.HasItems}">
+            <Button Classes="nav" Classes.on="{Binding IsQueueView}" Command="{Binding ShowQueueViewCommand}" ToolTip.Tip="{l:Str app.side.queue}">
               <Grid ColumnDefinitions="26,*,Auto">
                 <c:Icon Data="{StaticResource Icon.ListMusic}" HorizontalAlignment="Left"/>
-                <TextBlock Grid.Column="1" Text="{l:Str app.side.queue}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="2" Classes="small" Text="{Binding Queue.Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                <TextBlock Grid.Column="1" Classes="wide" Text="{l:Str app.side.queue}" VerticalAlignment="Center"/>
+                <Panel Grid.Column="2" Classes="wide">
+                  <TextBlock Classes="small" Text="{Binding Queue.Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"
+                             IsVisible="{Binding Queue.HasItems}"/>
+                </Panel>
               </Grid>
             </Button>
 
-            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasRecent}">
-              <TextBlock Classes="section" Text="{l:Str app.side.recent}"/>
-              <TextBlock Grid.Column="1" Classes="small" Text="Ctrl 1–5" Margin="0,18,10,6" Foreground="{DynamicResource Brush.Text3}"/>
-            </Grid>
-            <ItemsControl ItemsSource="{Binding Recent}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:HymnRow">
-                  <Button Classes="nav" Height="30" Classes.on="{Binding IsSelected}"
-                          Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
-                    <Grid ColumnDefinitions="10,36,*,Auto">
-                      <Ellipse Width="6" Height="6" HorizontalAlignment="Left" Fill="{DynamicResource Brush.Live}" IsVisible="{Binding IsLive}"/>
-                      <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding Number}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="2" Classes="small" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                      <TextBlock Grid.Column="3" Classes="small" Text="{Binding Meta}" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
-                    </Grid>
-                  </Button>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <Panel Classes="wide">
+            <StackPanel IsVisible="{Binding HasRecent}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="section" Text="{l:Str app.side.recent}"/>
+                <TextBlock Grid.Column="1" Classes="small" Text="Ctrl 1–5" Margin="0,18,10,6" Foreground="{DynamicResource Brush.Text3}"/>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Recent}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:HymnRow">
+                    <Button Classes="nav" Height="30" Classes.on="{Binding IsSelected}"
+                            Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="10,36,*,Auto">
+                        <Ellipse Width="6" Height="6" HorizontalAlignment="Left" Fill="{DynamicResource Brush.Live}" IsVisible="{Binding IsLive}"/>
+                        <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding Number}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Classes="small" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="3" Classes="small" Text="{Binding Meta}" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            </Panel>
           </StackPanel>
         </ScrollViewer>
       </Border>
 
-      <!-- the list -->
-      <Border Grid.Column="1" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0">
-        <DockPanel>
+      <!-- the list: folds away so the stage can take the room -->
+      <Border Grid.Column="1" Width="{Binding ListWidth}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0" ClipToBounds="True">
+        <Border.Transitions>
+          <Transitions>
+            <DoubleTransition Property="Width" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+          </Transitions>
+        </Border.Transitions>
+        <DockPanel Width="368" HorizontalAlignment="Left">
           <Panel DockPanel.Dock="Top" Margin="16,16,16,0">
             <TextBox Name="Search" Classes="search" Text="{Binding Query}" Watermark="{l:Str app.search.placeholder}"/>
             <c:Icon Data="{StaticResource Icon.Search}" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
@@ -327,7 +469,7 @@
 
           <Panel>
             <!-- a book, the favourites, the history -->
-            <ListBox Name="HymnList" Classes="rows" ItemsSource="{Binding Hymns}" SelectionChanged="HymnList_SelectionChanged">
+            <ListBox Name="HymnList" Classes="rows fade" ItemsSource="{Binding Hymns}" SelectionChanged="HymnList_SelectionChanged">
               <ListBox.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                   <Binding Path="!IsSearching"/>
@@ -354,7 +496,7 @@
             </ListBox>
 
             <!-- search: titles, then lyrics -->
-            <ListBox Name="ResultList" Classes="rows" ItemsSource="{Binding Results}" SelectionChanged="ResultList_SelectionChanged" IsVisible="{Binding IsSearching}">
+            <ListBox Name="ResultList" Classes="rows fade" ItemsSource="{Binding Results}" SelectionChanged="ResultList_SelectionChanged" IsVisible="{Binding IsSearching}">
               <ListBox.DataTemplates>
                 <DataTemplate DataType="vm:ResultHeader">
                   <StackPanel Orientation="Horizontal" Spacing="6" Height="26" Margin="10,6,0,0" IsHitTestVisible="False">
@@ -377,30 +519,88 @@
               </ListBox.DataTemplates>
             </ListBox>
 
-            <!-- the queue -->
-            <ScrollViewer IsVisible="{Binding IsQueueView}" Padding="8,4">
-              <ItemsControl ItemsSource="{Binding Queue.Items}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:QueueItem">
-                    <Grid Height="44" ColumnDefinitions="26,46,*,Auto" Background="Transparent" Margin="6,0">
-                      <c:Icon Classes="sm" Data="{StaticResource Icon.GripVertical}" Foreground="{DynamicResource Brush.Text3}"/>
-                      <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
-                      <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                        <Border Classes="chip live" IsVisible="{Binding IsNow}">
-                          <TextBlock Text="{l:Str queue.now}"/>
+            <!-- the queue, then the kept queues -->
+            <ScrollViewer IsVisible="{Binding IsQueueView}" Classes="fade" Padding="8,4">
+              <StackPanel>
+                <Grid ColumnDefinitions="*,Auto,Auto" Height="36" Margin="10,0,4,0" IsVisible="{Binding Queue.HasItems}">
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <c:Icon Width="12" Height="12" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Classes="small" Text="{l:Str queue.autoSaved}" Foreground="{DynamicResource Brush.Text3}"/>
+                  </StackPanel>
+                  <Button Grid.Column="2" Height="28" Padding="10,0" FontSize="12" Content="{l:Str queue.clear}" Command="{Binding ClearQueueCommand}"/>
+                </Grid>
+                <TextBlock Classes="small" Margin="10,8" Text="{l:Str queue.emptyHint}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"
+                           IsVisible="{Binding !Queue.HasItems}"/>
+                <ItemsControl Name="QueueList" ItemsSource="{Binding Queue.Items}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:QueueItem">
+                      <Grid Classes="queue-row" Height="44" ColumnDefinitions="26,46,*,Auto" Background="Transparent" Margin="0,0,0,2" DragDrop.AllowDrop="True">
+                        <Border Width="3" Margin="0,8" HorizontalAlignment="Left" CornerRadius="2" Background="{DynamicResource Brush.Live}" IsVisible="{Binding IsNow}"/>
+                        <Border Classes="grip" Background="Transparent" Cursor="SizeNorthSouth" ToolTip.Tip="{l:Str queue.drag}">
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.GripVertical}" Foreground="{DynamicResource Brush.Text3}"/>
                         </Border>
-                        <Border Classes="tag" IsVisible="{Binding IsNext}"><TextBlock Text="{l:Str queue.nextTag}"/></Border>
-                        <c:Icon Classes="sm" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsSung}"/>
-                        <Button Classes="primary" Width="28" Height="28" ToolTip.Tip="{l:Str queue.playNow}"
-                                Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).ShowQueuedCommand}" CommandParameter="{Binding}">
-                          <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
-                        </Button>
-                      </StackPanel>
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+                        <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   Classes.body-strong="{Binding IsNow}" Classes.sung="{Binding IsSung}"/>
+                        <Panel Grid.Column="3" Margin="6,0">
+                          <StackPanel Classes="state" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Border Classes="chip live" IsVisible="{Binding IsNow}"><TextBlock Text="{l:Str queue.now}"/></Border>
+                            <Border Classes="tag" IsVisible="{Binding IsNext}"><TextBlock Text="{l:Str queue.nextTag}"/></Border>
+                            <c:Icon Classes="sm" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsSung}"/>
+                          </StackPanel>
+                          <StackPanel Classes="actions" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                            <Button Classes="primary" Width="28" Height="28" ToolTip.Tip="{l:Str queue.playNow}"
+                                    Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).ShowQueuedCommand}" CommandParameter="{Binding}">
+                              <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+                            </Button>
+                            <Button Classes="icon" ToolTip.Tip="{l:Str queue.moveUp}"
+                                    Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).MoveQueuedUpCommand}" CommandParameter="{Binding}">
+                              <c:Icon Data="{StaticResource Icon.ArrowUp}"/>
+                            </Button>
+                            <Button Classes="icon" ToolTip.Tip="{l:Str queue.moveDown}"
+                                    Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).MoveQueuedDownCommand}" CommandParameter="{Binding}">
+                              <c:Icon Data="{StaticResource Icon.ArrowDown}"/>
+                            </Button>
+                            <Button Classes="icon" ToolTip.Tip="{l:Str queue.remove}"
+                                    Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).RemoveQueuedCommand}" CommandParameter="{Binding}">
+                              <c:Icon Data="{StaticResource Icon.X}"/>
+                            </Button>
+                          </StackPanel>
+                        </Panel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Continuă cu următorul imn -->
+                <Border Classes="card" Margin="2,8" Padding="12,10">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="2">
+                      <TextBlock Classes="small-strong" Text="{l:Str queue.auto}"/>
+                      <TextBlock Classes="small" Text="{l:Str queue.autoHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"/>
+                    </StackPanel>
+                    <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" VerticalAlignment="Center" IsChecked="{Binding AutoContinue}"/>
+                  </Grid>
+                </Border>
+
+                <!-- ISTORIC: every queue, by itself -->
+                <StackPanel IsVisible="{Binding HasHistory}">
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="10,12,0,4">
+                    <TextBlock Classes="label" Text="{l:Str queue.history}" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Classes="small" Text="{l:Str queue.historyHelp}" MaxWidth="250" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text3}"/>
+                  </StackPanel>
+                  <ItemsControl ItemsSource="{Binding History}" ItemTemplate="{StaticResource KeptQueueRow}"/>
+                </StackPanel>
+
+                <!-- SALVATE: the named ones -->
+                <StackPanel IsVisible="{Binding HasSaved}">
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="10,12,0,4">
+                    <TextBlock Classes="label" Text="{l:Str queue.saved}" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Classes="small" Text="{l:Str queue.savedHelp}" MaxWidth="250" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text3}"/>
+                  </StackPanel>
+                  <ItemsControl ItemsSource="{Binding Saved}" ItemTemplate="{StaticResource KeptQueueRow}"/>
+                </StackPanel>
+              </StackPanel>
             </ScrollViewer>
           </Panel>
         </DockPanel>
@@ -408,6 +608,14 @@
 
       <!-- ============================================================== the stage -->
       <DockPanel Grid.Column="2" Margin="16">
+        <!-- fold or unfold the list -->
+        <Button DockPanel.Dock="Left" Classes="icon" Width="22" Height="44" Margin="-12,0,4,0" VerticalAlignment="Center"
+                Command="{Binding ToggleListCommand}" ToolTip.Tip="{l:Str app.listToggle}">
+          <Panel>
+            <c:Icon Classes="sm" Data="{StaticResource Icon.ChevronsLeft}" IsVisible="{Binding !IsListCollapsed}"/>
+            <c:Icon Classes="sm" Data="{StaticResource Icon.ChevronsRight}" IsVisible="{Binding IsListCollapsed}"/>
+          </Panel>
+        </Button>
 
         <!-- a downloaded update -->
         <Panel DockPanel.Dock="Top">

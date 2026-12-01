@@ -151,3 +151,51 @@ Updates: before, the update banner lived only in the old main window, so remote-
 Now a new version downloads in the background, installs when the app exits (Velopack
 `WaitExitThenApplyUpdates`, silent, no restart) and the remote and the main window offer *Repornește* now.
 Nothing restarts the app during a service.
+
+## D13 — The operator's first-use round: defaults, steadiness, motion, every window on the design (2026-12-01)
+
+After using v0.14 the operator asked for, among others:
+- **Remote**: it opens in the bottom-right corner, right above the taskbar, **locked** there (a pin in its
+  header toggles the lock), **not on top** by default. Old preferences are upgraded once
+  (`RemoteWidgetSettings.Upgrade`, `PrefsVersion` 2). The size never changes for everyday actions: the queue
+  takes the number pad's place at the pad's height and scrolls. Without the pad, the queue opens downwards
+  or to the left — both kept behind a debug switch in the ⋯ menu until he picks one. Menus are drawers that
+  slide open under the header or the field (`Controls/Drawer`), so nothing floats over the remote or jumps
+  when an option changes the layout. The book chip shows the book's icon (church, tent, compass, sparkles,
+  flame); without the pad only the icon. Digits are 24 px.
+- **Projection**: on the title slide only the number is in the title colour (gold), the title in the text
+  colour. Every lyrics slide of a hymn is drawn in one box (the widest and tallest of its screens) placed
+  once, so the text's left and top never move between slides; only the right and bottom edges do.
+- **Queue**: *Continuă cu următorul imn* is **off** by default (`QueueGoesOn`, a new key so v0.13's saved
+  `true` doesn't carry over). A queue empties itself when the display closes with nothing left waiting; it
+  stays in ISTORIC, which now keeps every queue.
+- **Main window**: draggable, its own centred rounded window buttons, settings as a gear at the right, back
+  and forward (mouse side buttons, Alt ←/→), the sidebar folds to an icon rail and the list folds away,
+  kept queues (ISTORIC / SALVATE: load, append, rename = save, delete), drag-to-reorder.
+- **Settings**: no "advanced" switch (always listed); the projector is a map of the screens; several
+  screens can be chosen and the show is mirrored on each, plus an optional windowed projector for OBS.
+  The language switches live (`{l:Str}` is a binding).
+- "Diapozitiv" is not a word he uses: the UI says *slide*.
+- Motion: button colours ease, presses give, toggles slide, drawers and panels animate, pages fade in.
+
+Verification: tests for the remote's preferences upgrade, the queue emptying, the main window's navigation
+(302 total); headless renders of every state (remote drawers both ways, queue in the pad's place, the rail,
+the folded list, the screen map) and the slide edges measured on hymn 463 (left 149–152 px on every slide).
+
+## D14 — One shortcut table for both windows; timings recorded per screen (2026-12-01)
+
+Keys were hard-coded in the remote and the main window, so the shortcuts page edited a table nothing read.
+Now `IHotKeyManager` holds the design's actions (SPEC §9), each with the windows it acts in
+(`ShortcutTable`, scope Remote / App / Both), and both windows ask `ShortcutKeys.Action(...)`. Fixed,
+not editable: typing digits and letters into the remote's field, Esc clearing it, Ctrl 1–5, and the
+remote-clicker aliases ↓ ↑ Backspace. Bare digits are refused as shortcuts (they type the hymn number).
+
+Record timings saves one timing per screen, keyed by the screen's first section ("0" = the title,
+"k" = the screen holding section k − 1), so the same recording drives any profile's slides; the live
+show maps a key back with `RecordTimingsViewModel.StopFor`. The old key was the stanza number, which
+could not address refrains or continuations.
+
+Also: every settings page and dialog is now on the design (profiles editor with a live preview of the
+draft and *Testează pe ecran* — the unsaved draft on the projector until stopped —, shortcuts, audio,
+F1, record timings); the old windows are gone. `DuplicateProfileAsync` now copies every field (copies of
+Clasic lost the gold numbers and got a 10 s end-slide auto-close). `tools/SDAHymns.Render pages` draws them.

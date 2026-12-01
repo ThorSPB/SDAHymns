@@ -1,0 +1,151 @@
+using FluentAssertions;
+using Moq;
+using SDAHymns.Core.Data.Models;
+using SDAHymns.Core.Models;
+using SDAHymns.Core.Services;
+using SDAHymns.Desktop.Localization;
+using SDAHymns.Desktop.ViewModels;
+
+namespace SDAHymns.Tests.ViewModels;
+
+/// <summary>The main window's navigation: the sidebar, back and forward (D13).</summary>
+public class AppShellTests
+{
+    public AppShellTests() => Strings.Use("ro");
+
+    private static async Task<AppShellViewModel> Create()
+    {
+        var hymns = new Mock<IHymnDisplayService>();
+        hymns.Setup(s => s.GetBooksAsync()).ReturnsAsync([
+            new HymnBook("crestine", "Imnuri crestine", 920, 920),
+            new HymnBook("tineret", "Imnuri tineret", 69, 69),
+        ]);
+        hymns.Setup(s => s.GetHymnListAsync(It.IsAny<string>())).ReturnsAsync((string slug) =>
+            [new HymnListItem(slug == "crestine" ? 1 : 2, 1, "Imnul 1", slug, 3, false, false)]);
+        var search = new Mock<ISearchService>();
+        search.Setup(s => s.GetRecentHymnsAsync(It.IsAny<int>())).ReturnsAsync([]);
+        search.Setup(s => s.GetFavoriteHymnsAsync()).ReturnsAsync([]);
+        var profiles = new Mock<IDisplayProfileService>();
+        profiles.Setup(s => s.GetAllProfilesAsync()).ReturnsAsync([]);
+        var live = new MainWindowViewModel(hymns.Object, Mock.Of<IUpdateService>(), search.Object, profiles.Object,
+            Mock.Of<IAudioPlayerService>(), Mock.Of<ISettingsService>());
+        var shell = new AppShellViewModel(hymns.Object, search.Object, live, new ShowQueue(live)) { SearchDelay = TimeSpan.Zero };
+        await shell.InitializeAsync();
+        return shell;
+    }
+
+    [Fact]
+    public async Task A_book_is_highlighted_only_while_its_hymns_are_the_list()
+    {
+        var shell = await Create();
+
+        shell.Books[0].IsCurrent.Should().BeTrue();
+        shell.ShowQueueViewCommand.Execute(null);
+
+        shell.Books.Should().OnlyContain(b => !b.IsCurrent, "Coadă is selected, not the book");
+        shell.IsQueueView.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Choosing_the_same_book_again_comes_back_to_it()
+    {
+        var shell = await Create();
+        shell.ShowQueueViewCommand.Execute(null);
+
+        shell.SelectBookCommand.Execute(shell.Books[0]);
+
+        shell.IsBookView.Should().BeTrue();
+        shell.Books[0].IsCurrent.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Back_and_forward_walk_the_places_visited()
+    {
+        var shell = await Create();
+        shell.SelectBookCommand.Execute(shell.Books[1]);
+        await shell.ShowFavoritesCommand.ExecuteAsync(null);
+        shell.ShowSettingsCommand.Execute(null);
+
+        shell.GoBack();
+        shell.IsFavoritesView.Should().BeTrue();
+        shell.IsLibrary.Should().BeTrue();
+
+        shell.GoBack();
+        shell.IsBookView.Should().BeTrue();
+        shell.Book!.Slug.Should().Be("tineret");
+
+        shell.GoForward();
+        shell.IsFavoritesView.Should().BeTrue();
+        shell.CanGoForward.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task The_gear_goes_back_to_where_you_were()
+    {
+        var shell = await Create();
+        shell.ShowQueueViewCommand.Execute(null);
+        shell.ShowSettingsCommand.Execute(null);
+
+        shell.ShowSettingsCommand.Execute(null);
+
+        shell.IsLibrary.Should().BeTrue();
+        shell.IsQueueView.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task The_panels_fold()
+    {
+        var shell = await Create();
+
+        shell.ToggleSidebarCommand.Execute(null);
+        shell.ToggleListCommand.Execute(null);
+
+        shell.SidebarWidth.Should().Be(60);
+        shell.ListWidth.Should().Be(0);
+    }
+}
+
+/// <summary>Preferences saved by older versions are brought to today's defaults once (D13).</summary>
+public class RemotePreferencesTests
+{
+    [Fact]
+    public void Old_preferences_get_the_remote_locked_in_its_corner_and_not_on_top()
+    {
+        var old = new RemoteWidgetSettings { IsLocked = false, AlwaysOnTop = true, PositionX = 40, PositionY = 50, PrefsVersion = 0 };
+
+        old.Upgrade().Should().BeTrue();
+
+        old.IsLocked.Should().BeTrue();
+        old.AlwaysOnTop.Should().BeFalse();
+        old.PositionX.Should().BeNull("the remote goes back to the bottom-right corner");
+    }
+
+    [Fact]
+    public void Upgraded_preferences_are_left_alone()
+    {
+        var prefs = new RemoteWidgetSettings { PrefsVersion = 2, IsLocked = false, AlwaysOnTop = true };
+
+        prefs.Upgrade().Should().BeFalse();
+
+        prefs.IsLocked.Should().BeFalse("the user unlocked it after the upgrade");
+        prefs.AlwaysOnTop.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Queues_do_not_go_on_by_themselves_unless_asked()
+    {
+        new RemoteWidgetSettings().QueueGoesOn.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Preferences_survive_a_round_trip_through_json()
+    {
+        var prefs = new RemoteWidgetSettings { ProjectorScreens = ["0,0,1920,1080", "1920,0,1024,768"], ProjectorWindow = true };
+
+        var back = System.Text.Json.JsonSerializer.Deserialize<RemoteWidgetSettings>(System.Text.Json.JsonSerializer.Serialize(prefs))!;
+
+        back.ProjectorScreens.Should().Equal("0,0,1920,1080", "1920,0,1024,768");
+        back.ProjectorWindow.Should().BeTrue();
+        back.PositionX.Should().BeNull();
+    }
+}

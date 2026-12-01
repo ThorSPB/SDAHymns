@@ -5,10 +5,11 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="EndOfShow" xml:space="preserve"><value>Sfârșitul expunerii de diapozitive. Apăsați orice tastă pentru a ieși.</value></data>
+  <data name="EndOfShow" xml:space="preserve"><value>Sfârșitul prezentării. Apăsați orice tastă pentru a ieși.</value></data>
   <data name="RefrainLabel" xml:space="preserve"><value>Refren</value></data>
+  <data name="app.back" xml:space="preserve"><value>Înapoi (Alt ←, butonul lateral al mouse-ului)</value></data>
   <data name="app.blank" xml:space="preserve"><value>Ecran negru</value></data>
-  <data name="app.blankNote" xml:space="preserve"><value>Proiectorul e negru · apasă B ca să reafișezi diapozitivul</value></data>
+  <data name="app.blankNote" xml:space="preserve"><value>Proiectorul e negru · apasă B ca să reafișezi slide-ul</value></data>
   <data name="app.book.companioni" xml:space="preserve"><value>Imnuri companioni</value></data>
   <data name="app.book.crestine" xml:space="preserve"><value>Imnuri creștine</value></data>
   <data name="app.book.exploratori" xml:space="preserve"><value>Imnuri exploratori</value></data>
@@ -18,6 +19,8 @@
   <data name="app.filter.all" xml:space="preserve"><value>Toate</value></data>
   <data name="app.filter.lyrics" xml:space="preserve"><value>Versuri</value></data>
   <data name="app.filter.titles" xml:space="preserve"><value>Titluri</value></data>
+  <data name="app.forward" xml:space="preserve"><value>Înainte (Alt →)</value></data>
+  <data name="app.listToggle" xml:space="preserve"><value>Ascunde / arată lista</value></data>
   <data name="app.openDisplay" xml:space="preserve"><value>Deschide ecranul</value></data>
   <data name="app.queue.count" xml:space="preserve"><value>{n} în coadă</value></data>
   <data name="app.queue.startNext" xml:space="preserve"><value>Pornește următorul</value></data>
@@ -30,6 +33,7 @@
   <data name="app.side.history" xml:space="preserve"><value>Istoric</value></data>
   <data name="app.side.queue" xml:space="preserve"><value>Coadă</value></data>
   <data name="app.side.recent" xml:space="preserve"><value>RECENTE</value></data>
+  <data name="app.sidebar" xml:space="preserve"><value>Restrânge / extinde bara laterală</value></data>
   <data name="app.stage.empty" xml:space="preserve"><value>Alege un imn din listă ca să-l previzualizezi.</value></data>
   <data name="app.stage.emptyHint" xml:space="preserve"><value>Previzualizarea nu schimbă ce e pe ecran; Enter îl afișează.</value></data>
   <data name="app.stage.next" xml:space="preserve"><value>Următorul</value></data>
@@ -47,7 +51,7 @@
   <data name="audio.countdown" xml:space="preserve"><value>Acompaniamentul începe în {n} s</value></data>
   <data name="audio.countdownHelp" xml:space="preserve"><value>Titlul rămâne pe ecran; strofa 1 urmează înregistrarea.</value></data>
   <data name="audio.follow" xml:space="preserve"><value>Urmează înregistrarea</value></data>
-  <data name="audio.followNote" xml:space="preserve"><value>Diapozitivele urmează înregistrarea</value></data>
+  <data name="audio.followNote" xml:space="preserve"><value>Slide-urile urmează înregistrarea</value></data>
   <data name="audio.none" xml:space="preserve"><value>Nicio înregistrare pentru acest imn</value></data>
   <data name="audio.startNow" xml:space="preserve"><value>Pornește acum</value></data>
   <data name="common.cancel" xml:space="preserve"><value>Anulează</value></data>
@@ -55,19 +59,22 @@
   <data name="count.hymns.few" xml:space="preserve"><value>{n} imnuri</value></data>
   <data name="count.hymns.many" xml:space="preserve"><value>{n} de imnuri</value></data>
   <data name="count.hymns.one" xml:space="preserve"><value>1 imn</value></data>
+  <data name="count.recordings.few" xml:space="preserve"><value>{n} înregistrări</value></data>
+  <data name="count.recordings.many" xml:space="preserve"><value>{n} de înregistrări</value></data>
+  <data name="count.recordings.one" xml:space="preserve"><value>1 înregistrare</value></data>
   <data name="count.results.few" xml:space="preserve"><value>{n} rezultate</value></data>
   <data name="count.results.many" xml:space="preserve"><value>{n} de rezultate</value></data>
   <data name="count.results.one" xml:space="preserve"><value>1 rezultat</value></data>
-  <data name="count.slides.few" xml:space="preserve"><value>{n} diapozitive</value></data>
-  <data name="count.slides.many" xml:space="preserve"><value>{n} de diapozitive</value></data>
-  <data name="count.slides.one" xml:space="preserve"><value>1 diapozitiv</value></data>
+  <data name="count.slides.few" xml:space="preserve"><value>{n} slide-uri</value></data>
+  <data name="count.slides.many" xml:space="preserve"><value>{n} de slide-uri</value></data>
+  <data name="count.slides.one" xml:space="preserve"><value>1 slide</value></data>
   <data name="empty.fav" xml:space="preserve"><value>Niciun favorit încă</value></data>
   <data name="empty.favHint" xml:space="preserve"><value>Marchează un imn cu steaua din antet sau cu Ctrl+D.</value></data>
   <data name="field.nameExists" xml:space="preserve"><value>Există deja un profil cu acest nume</value></data>
   <data name="field.profileName" xml:space="preserve"><value>Numele profilului</value></data>
   <data name="hymn.count" xml:space="preserve"><value>{n} imnuri</value></data>
   <data name="hymn.plusRefrain" xml:space="preserve"><value>+ refren</value></data>
-  <data name="hymn.slides" xml:space="preserve"><value>{n} diapozitive</value></data>
+  <data name="hymn.slides" xml:space="preserve"><value>{n} slide-uri</value></data>
   <data name="hymn.stanza1" xml:space="preserve"><value>1 strofă</value></data>
   <data name="hymn.stanzas" xml:space="preserve"><value>{n} strofe</value></data>
   <data name="keys.addQueue" xml:space="preserve"><value>Adaugă în coadă</value></data>
@@ -81,16 +88,16 @@
   <data name="keys.f1.footer" xml:space="preserve"><value>Aceleași scurtături în telecomandă și în aplicație.</value></data>
   <data name="keys.f1.title" xml:space="preserve"><value>Scurtături de tastatură</value></data>
   <data name="keys.fav" xml:space="preserve"><value>Favorit</value></data>
-  <data name="keys.firstLast" xml:space="preserve"><value>Primul / ultimul diapozitiv</value></data>
+  <data name="keys.firstLast" xml:space="preserve"><value>Primul / ultimul slide</value></data>
   <data name="keys.focus" xml:space="preserve"><value>Mergi în câmp</value></data>
   <data name="keys.group.library" xml:space="preserve"><value>BIBLIOTECĂ</value></data>
   <data name="keys.group.presentation" xml:space="preserve"><value>PREZENTARE</value></data>
   <data name="keys.group.remote" xml:space="preserve"><value>TELECOMANDA</value></data>
   <data name="keys.group.windows" xml:space="preserve"><value>FERESTRE</value></data>
   <data name="keys.help" xml:space="preserve"><value>Scurtături de tastatură</value></data>
-  <data name="keys.next" xml:space="preserve"><value>Diapozitivul următor</value></data>
+  <data name="keys.next" xml:space="preserve"><value>Slide-ul următor</value></data>
   <data name="keys.nextHymn" xml:space="preserve"><value>Următorul imn din coadă</value></data>
-  <data name="keys.prev" xml:space="preserve"><value>Diapozitivul anterior</value></data>
+  <data name="keys.prev" xml:space="preserve"><value>Slide-ul anterior</value></data>
   <data name="keys.quit" xml:space="preserve"><value>Ieșire</value></data>
   <data name="keys.recent" xml:space="preserve"><value>Previzualizează un imn recent 1–5</value></data>
   <data name="keys.search" xml:space="preserve"><value>Caută</value></data>
@@ -103,32 +110,85 @@
   <data name="preset.contrast" xml:space="preserve"><value>Contrast mare</value></data>
   <data name="preset.contrast.desc" xml:space="preserve"><value>Aldin, galben pe negru, contur</value></data>
   <data name="preset.large" xml:space="preserve"><value>Text mare</value></data>
-  <data name="preset.large.desc" xml:space="preserve"><value>Aldin, cât încape pe fiecare diapozitiv</value></data>
+  <data name="preset.large.desc" xml:space="preserve"><value>Aldin, cât încape pe fiecare slide</value></data>
   <data name="preset.modern" xml:space="preserve"><value>Modern</value></data>
   <data name="preset.modern.desc" xml:space="preserve"><value>Centrat, Atkinson Hyperlegible, etichete deasupra</value></data>
   <data name="preset.stream" xml:space="preserve"><value>Transmisie (OBS)</value></data>
   <data name="preset.stream.desc" xml:space="preserve"><value>Fundal transparent, jos pe ecran</value></data>
   <data name="profiles.align" xml:space="preserve"><value>Aliniere</value></data>
+  <data name="profiles.align.center" xml:space="preserve"><value>Centrat</value></data>
   <data name="profiles.align.left" xml:space="preserve"><value>Stânga</value></data>
+  <data name="profiles.align.right" xml:space="preserve"><value>Dreapta</value></data>
+  <data name="profiles.autoClose" xml:space="preserve"><value>Închide singur după slide-ul de sfârșit</value></data>
+  <data name="profiles.autoCloseHelp" xml:space="preserve"><value>Oprit (ca în PowerPoint): așteaptă o apăsare.</value></data>
   <data name="profiles.basedOn" xml:space="preserve"><value>pornit din „{p}”</value></data>
+  <data name="profiles.bg.choose" xml:space="preserve"><value>Alege…</value></data>
+  <data name="profiles.bg.fill" xml:space="preserve"><value>Umple</value></data>
+  <data name="profiles.bg.fit" xml:space="preserve"><value>Încape</value></data>
+  <data name="profiles.bg.image" xml:space="preserve"><value>Imagine de fundal</value></data>
+  <data name="profiles.bg.imageHelp" xml:space="preserve"><value>Cu o imagine, ea ține locul culorii de fundal.</value></data>
+  <data name="profiles.bg.imageOpacity" xml:space="preserve"><value>Opacitatea imaginii</value></data>
+  <data name="profiles.bg.mode" xml:space="preserve"><value>Cum se așază</value></data>
+  <data name="profiles.bg.noImage" xml:space="preserve"><value>Fără imagine</value></data>
+  <data name="profiles.bg.opacity" xml:space="preserve"><value>Opacitatea culorii de fundal</value></data>
+  <data name="profiles.bg.remove" xml:space="preserve"><value>Scoate imaginea</value></data>
+  <data name="profiles.bg.stretch" xml:space="preserve"><value>Întinde</value></data>
+  <data name="profiles.bg.tile" xml:space="preserve"><value>Mozaic</value></data>
+  <data name="profiles.bg.transparent" xml:space="preserve"><value>Fundal transparent</value></data>
+  <data name="profiles.bg.transparentHelp" xml:space="preserve"><value>Pentru OBS: se vede ce e în spatele textului.</value></data>
+  <data name="profiles.captionScale" xml:space="preserve"><value>Mărimea etichetelor de deasupra</value></data>
+  <data name="profiles.captionScaleHelp" xml:space="preserve"><value>„Refren:” și numerele de pe rândul lor, față de versuri.</value></data>
   <data name="profiles.ceiling" xml:space="preserve"><value>Niciodată mai mare de</value></data>
   <data name="profiles.ceilingOff" xml:space="preserve"><value>Oprit: crește cât încape</value></data>
+  <data name="profiles.ceilingOn" xml:space="preserve"><value>Pornit: textul nu trece de mărimea aceasta.</value></data>
+  <data name="profiles.chorus" xml:space="preserve"><value>Refrenul</value></data>
+  <data name="profiles.chorus.colour" xml:space="preserve"><value>Culoarea refrenului</value></data>
+  <data name="profiles.chorus.coloured" xml:space="preserve"><value>Altă culoare</value></data>
+  <data name="profiles.chorus.combined" xml:space="preserve"><value>Retras, colorat și pe fundal</value></data>
+  <data name="profiles.chorus.fill" xml:space="preserve"><value>Fundalul refrenului</value></data>
+  <data name="profiles.chorus.highlight" xml:space="preserve"><value>Pe un fundal colorat</value></data>
+  <data name="profiles.chorus.indent" xml:space="preserve"><value>Retragerea</value></data>
+  <data name="profiles.chorus.indented" xml:space="preserve"><value>Retras</value></data>
+  <data name="profiles.chorus.italic" xml:space="preserve"><value>Cursiv</value></data>
+  <data name="profiles.chorus.italicToo" xml:space="preserve"><value>Și cursiv</value></data>
+  <data name="profiles.chorus.same" xml:space="preserve"><value>Ca strofele</value></data>
+  <data name="profiles.chorusHelp" xml:space="preserve"><value>Cum se deosebește refrenul de strofe.</value></data>
+  <data name="profiles.colour.accent" xml:space="preserve"><value>Accent</value></data>
+  <data name="profiles.colour.accentHelp" xml:space="preserve"><value>Insigna numărului strofei</value></data>
+  <data name="profiles.colour.background" xml:space="preserve"><value>Fundal</value></data>
+  <data name="profiles.colour.continuation" xml:space="preserve"><value>„(continuare)”</value></data>
+  <data name="profiles.colour.hex" xml:space="preserve"><value>Cod</value></data>
+  <data name="profiles.colour.numbers" xml:space="preserve"><value>Numere și „Refren:”</value></data>
+  <data name="profiles.colour.numbersHelp" xml:space="preserve"><value>Și numărul imnului de pe titlu</value></data>
+  <data name="profiles.colour.text" xml:space="preserve"><value>Versuri</value></data>
+  <data name="profiles.colour.title" xml:space="preserve"><value>Titlu</value></data>
+  <data name="profiles.colour.titleHelp" xml:space="preserve"><value>Slide-ul de titlu</value></data>
   <data name="profiles.custom" xml:space="preserve"><value>Profilul meu</value></data>
   <data name="profiles.delete" xml:space="preserve"><value>Șterge</value></data>
+  <data name="profiles.deleteAsk" xml:space="preserve"><value>Ștergi „{name}”?</value></data>
   <data name="profiles.duplicate" xml:space="preserve"><value>Duplică</value></data>
   <data name="profiles.duplicateToEdit" xml:space="preserve"><value>Duplică pentru a personaliza</value></data>
-  <data name="profiles.endSlide" xml:space="preserve"><value>Diapozitiv de sfârșit (ca în PowerPoint)</value></data>
+  <data name="profiles.endSlide" xml:space="preserve"><value>Slide de sfârșit (ca în PowerPoint)</value></data>
+  <data name="profiles.error" xml:space="preserve"><value>Nu s-a putut: {message}</value></data>
   <data name="profiles.export" xml:space="preserve"><value>Exportă</value></data>
-  <data name="profiles.fitHymn" xml:space="preserve"><value>Imnul {n}: aceeași mărime pe toate cele {k} diapozitive.</value></data>
+  <data name="profiles.exported" xml:space="preserve"><value>Salvat în {path}</value></data>
+  <data name="profiles.fitEnd" xml:space="preserve"><value>Slide-ul de sfârșit: un rând gri sus, ca în PowerPoint.</value></data>
+  <data name="profiles.fitHymn" xml:space="preserve"><value>Imnul {n}: aceeași mărime pe toate cele {k} slide-uri.</value></data>
   <data name="profiles.fitLyrics" xml:space="preserve"><value>Versuri {s} px · {l} rânduri · cel mai lung rând {w} % din lățime</value></data>
+  <data name="profiles.fitSlide" xml:space="preserve"><value>Imnul {n}: fiecare slide la mărimea lui.</value></data>
   <data name="profiles.fitTitle" xml:space="preserve"><value>Titlu {s} px · {l} rând(uri)</value></data>
   <data name="profiles.fitTitleHelp" xml:space="preserve"><value>Titlul: cel mai mare care încape, cel mult 2 rânduri.</value></data>
   <data name="profiles.fitter" xml:space="preserve"><value>POTRIVIRE</value></data>
   <data name="profiles.followDeck" xml:space="preserve"><value>Strofa și refrenul pe același ecran</value></data>
-  <data name="profiles.followDeckHelp" xml:space="preserve"><value>Ecranele urmează diapozitivele din PowerPoint.</value></data>
+  <data name="profiles.followDeckHelp" xml:space="preserve"><value>Ecranele urmează slide-urile din PowerPoint.</value></data>
   <data name="profiles.font" xml:space="preserve"><value>Font</value></data>
+  <data name="profiles.fontBundled" xml:space="preserve"><value>Inclus în aplicație: arată la fel pe orice calculator.</value></data>
   <data name="profiles.fontHelp" xml:space="preserve"><value>Georgia dacă e instalat, altfel Gelasio (inclus, aceeași lățime).</value></data>
+  <data name="profiles.fontSample" xml:space="preserve"><value>Slăviți-L, iubirea-I · Îl · ș ț</value></data>
+  <data name="profiles.fontSystem" xml:space="preserve"><value>Instalat pe acest calculator; unde lipsește, se folosește Gelasio.</value></data>
   <data name="profiles.import" xml:space="preserve"><value>Importă</value></data>
+  <data name="profiles.importFailed" xml:space="preserve"><value>Fișierul nu e un profil SDAHymns</value></data>
+  <data name="profiles.imported" xml:space="preserve"><value>„{name}” e în Profilurile mele</value></data>
   <data name="profiles.inUse" xml:space="preserve"><value>PE ECRAN</value></data>
   <data name="profiles.kind.cont" xml:space="preserve"><value>Continuare</value></data>
   <data name="profiles.kind.end" xml:space="preserve"><value>Sfârșit</value></data>
@@ -136,17 +196,33 @@
   <data name="profiles.kind.refrain" xml:space="preserve"><value>Refren</value></data>
   <data name="profiles.kind.stanza" xml:space="preserve"><value>Strofă</value></data>
   <data name="profiles.kind.title" xml:space="preserve"><value>Titlu</value></data>
+  <data name="profiles.kindMissing" xml:space="preserve"><value>Profilul acesta nu are un astfel de slide.</value></data>
   <data name="profiles.letterSpacing" xml:space="preserve"><value>Spațiere între litere</value></data>
   <data name="profiles.lineSpacing" xml:space="preserve"><value>Spațiere între rânduri</value></data>
   <data name="profiles.mine" xml:space="preserve"><value>PROFILURILE MELE</value></data>
   <data name="profiles.mineName1" xml:space="preserve"><value>Maranatha</value></data>
   <data name="profiles.mineName2" xml:space="preserve"><value>Tineret – vineri</value></data>
   <data name="profiles.name" xml:space="preserve"><value>Nume</value></data>
+  <data name="profiles.nameEmpty" xml:space="preserve"><value>Profilul are nevoie de un nume</value></data>
+  <data name="profiles.nameTaken" xml:space="preserve"><value>Există deja un profil cu acest nume</value></data>
+  <data name="profiles.new" xml:space="preserve"><value>Profil nou, pornit din Clasic</value></data>
   <data name="profiles.number" xml:space="preserve"><value>Numărul strofei</value></data>
+  <data name="profiles.number.above" xml:space="preserve"><value>„1.” pe rândul de deasupra</value></data>
+  <data name="profiles.number.badge" xml:space="preserve"><value>„1.” într-o insignă, deasupra</value></data>
   <data name="profiles.number.hanging" xml:space="preserve"><value>„1.” în stânga, versurile aliniate după el</value></data>
+  <data name="profiles.number.hangingBold" xml:space="preserve"><value>„1.” aldin în stânga, versurile aliniate după el</value></data>
+  <data name="profiles.number.inlineHelp" xml:space="preserve"><value>Cu textul centrat sau la dreapta, numărul stă la începutul primului rând.</value></data>
+  <data name="profiles.number.large" xml:space="preserve"><value>„1.” mare și discret, deasupra</value></data>
+  <data name="profiles.number.none" xml:space="preserve"><value>Fără numere și fără „Refren:”</value></data>
+  <data name="profiles.number.noneHelp" xml:space="preserve"><value>Ascunde și eticheta „Refren:” și „(continuare)”.</value></data>
+  <data name="profiles.outline" xml:space="preserve"><value>Contur</value></data>
+  <data name="profiles.outlineColour" xml:space="preserve"><value>Culoarea conturului</value></data>
+  <data name="profiles.outlineHelp" xml:space="preserve"><value>Un chenar în jurul literelor, pentru fundaluri luminoase sau transmisie.</value></data>
+  <data name="profiles.outlineWidth" xml:space="preserve"><value>Grosimea conturului</value></data>
   <data name="profiles.px1080" xml:space="preserve"><value>px la 1080p</value></data>
   <data name="profiles.readOnly" xml:space="preserve"><value>Stil inclus: doar citire. Duplică-l ca să-l schimbi.</value></data>
   <data name="profiles.refrainLabel" xml:space="preserve"><value>Eticheta refrenului</value></data>
+  <data name="profiles.refrainLabel.line" xml:space="preserve"><value>„Refren:” drept, pe rândul de deasupra</value></data>
   <data name="profiles.refrainLabel.lineItalic" xml:space="preserve"><value>„Refren:” cursiv, pe rândul de deasupra</value></data>
   <data name="profiles.revert" xml:space="preserve"><value>Revino</value></data>
   <data name="profiles.safe" xml:space="preserve"><value>Zona sigură (procent din ecran)</value></data>
@@ -157,12 +233,21 @@
   <data name="profiles.safeHelp" xml:space="preserve"><value>Reglează-le pe proiectorul bisericii: textul nu iese niciodată din zonă.</value></data>
   <data name="profiles.save" xml:space="preserve"><value>Salvează</value></data>
   <data name="profiles.saved" xml:space="preserve"><value>Salvat · folosit pe ecran</value></data>
+  <data name="profiles.savedOnly" xml:space="preserve"><value>Salvat</value></data>
+  <data name="profiles.shadow" xml:space="preserve"><value>Umbră sub text</value></data>
+  <data name="profiles.shadowBlur" xml:space="preserve"><value>Estompare</value></data>
+  <data name="profiles.shadowColour" xml:space="preserve"><value>Culoarea umbrei</value></data>
+  <data name="profiles.shadowHelp" xml:space="preserve"><value>Ajută textul să se citească peste o imagine.</value></data>
+  <data name="profiles.shadowOffset" xml:space="preserve"><value>Deplasare (orizontal · vertical)</value></data>
   <data name="profiles.showSafe" xml:space="preserve"><value>Arată zona sigură pe previzualizare</value></data>
   <data name="profiles.size" xml:space="preserve"><value>Mărimea textului</value></data>
+  <data name="profiles.size.essentialsCeiling" xml:space="preserve"><value>Setări › Esențiale nu lasă textul să treacă de {n} px în niciun profil.</value></data>
+  <data name="profiles.size.essentialsPerSlide" xml:space="preserve"><value>Setări › Esențiale cere „Per slide” pentru toate profilurile, deci și aici.</value></data>
   <data name="profiles.size.mode" xml:space="preserve"><value>Mărimea textului</value></data>
   <data name="profiles.size.perHymn" xml:space="preserve"><value>Per imn</value></data>
-  <data name="profiles.size.perHymnHelp" xml:space="preserve"><value>Cel mai mare text care încape pe toate diapozitivele imnului; nu sare între diapozitive.</value></data>
-  <data name="profiles.size.perSlide" xml:space="preserve"><value>Per diapozitiv</value></data>
+  <data name="profiles.size.perHymnHelp" xml:space="preserve"><value>Cel mai mare text care încape pe toate slide-urile imnului; nu sare între slide-uri.</value></data>
+  <data name="profiles.size.perSlide" xml:space="preserve"><value>Per slide</value></data>
+  <data name="profiles.size.perSlideHelp" xml:space="preserve"><value>Fiecare slide cu cel mai mare text care încape pe el; mărimea poate sări între slide-uri.</value></data>
   <data name="profiles.smallest" xml:space="preserve"><value>Cel mai mic</value></data>
   <data name="profiles.smallestHelp" xml:space="preserve"><value>Sub această mărime rândurile se rup în două.</value></data>
   <data name="profiles.styleHelp" xml:space="preserve"><value>Pornește de la un stil, apoi ajustează orice.</value></data>
@@ -171,13 +256,27 @@
   <data name="profiles.tab.colours" xml:space="preserve"><value>Culori</value></data>
   <data name="profiles.tab.effects" xml:space="preserve"><value>Efecte</value></data>
   <data name="profiles.tab.layout" xml:space="preserve"><value>Aranjare</value></data>
-  <data name="profiles.tab.slides" xml:space="preserve"><value>Diapozitive</value></data>
+  <data name="profiles.tab.slides" xml:space="preserve"><value>Slide-uri</value></data>
   <data name="profiles.tab.text" xml:space="preserve"><value>Text</value></data>
   <data name="profiles.test" xml:space="preserve"><value>Testează pe ecran</value></data>
+  <data name="profiles.testing" xml:space="preserve"><value>Se testează pe ecran · oprește</value></data>
   <data name="profiles.title" xml:space="preserve"><value>Profiluri de afișare</value></data>
-  <data name="profiles.titleSlide" xml:space="preserve"><value>Începe fiecare imn cu diapozitivul de titlu</value></data>
+  <data name="profiles.titleNumberAbove" xml:space="preserve"><value>Numărul imnului deasupra titlului</value></data>
+  <data name="profiles.titleSlide" xml:space="preserve"><value>Începe fiecare imn cu slide-ul de titlu</value></data>
+  <data name="profiles.transition" xml:space="preserve"><value>Trecerea între slide-uri</value></data>
+  <data name="profiles.transition.black" xml:space="preserve"><value>Prin negru</value></data>
+  <data name="profiles.transition.dissolve" xml:space="preserve"><value>Dizolvare</value></data>
+  <data name="profiles.transition.fade" xml:space="preserve"><value>Estompare</value></data>
+  <data name="profiles.transition.none" xml:space="preserve"><value>Fără, ca în PowerPoint</value></data>
+  <data name="profiles.transition.slide" xml:space="preserve"><value>Glisare</value></data>
+  <data name="profiles.transitionDuration" xml:space="preserve"><value>Durata trecerii</value></data>
   <data name="profiles.unsaved" xml:space="preserve"><value>Modificări nesalvate · ecranul folosește încă profilul salvat</value></data>
+  <data name="profiles.unsavedShort" xml:space="preserve"><value>Modificări nesalvate</value></data>
+  <data name="profiles.use" xml:space="preserve"><value>Folosește pe ecran</value></data>
   <data name="profiles.vertical" xml:space="preserve"><value>Poziție verticală</value></data>
+  <data name="profiles.vertical.bottom" xml:space="preserve"><value>Jos</value></data>
+  <data name="profiles.vertical.center" xml:space="preserve"><value>La mijloc</value></data>
+  <data name="profiles.vertical.top" xml:space="preserve"><value>Sus</value></data>
   <data name="profiles.weight" xml:space="preserve"><value>Grosime</value></data>
   <data name="profiles.weight.bold" xml:space="preserve"><value>Aldin</value></data>
   <data name="profiles.weight.medium" xml:space="preserve"><value>Mediu</value></data>
@@ -220,15 +319,28 @@
   <data name="queue.start" xml:space="preserve"><value>Pornește</value></data>
   <data name="queue.startNext" xml:space="preserve"><value>Pornește {n}</value></data>
   <data name="queue.title" xml:space="preserve"><value>COADĂ</value></data>
+  <data name="rec.allDone" xml:space="preserve"><value>Toate slide-urile au timpi</value></data>
+  <data name="rec.allDoneHelp" xml:space="preserve"><value>Salvează-i, sau scoate unul ca să-l marchezi din nou.</value></data>
+  <data name="rec.cannotPlay" xml:space="preserve"><value>Înregistrarea nu poate fi redată: {message}</value></data>
   <data name="rec.clear" xml:space="preserve"><value>Șterge tot</value></data>
-  <data name="rec.help" xml:space="preserve"><value>Pornește înregistrarea și apasă când începe fiecare diapozitiv. Titlul începe la 0:00.</value></data>
-  <data name="rec.more" xml:space="preserve"><value>Mai sunt 2 diapozitive</value></data>
+  <data name="rec.help" xml:space="preserve"><value>Pornește înregistrarea și apasă când începe fiecare slide. Titlul începe la 0:00.</value></data>
+  <data name="rec.missing" xml:space="preserve"><value>Lipsește {path}. Verifică biblioteca în Setări › Audio.</value></data>
+  <data name="rec.more" xml:space="preserve"><value>Mai sunt 2 slide-uri</value></data>
+  <data name="rec.more.few" xml:space="preserve"><value>Mai sunt {n} slide-uri</value></data>
+  <data name="rec.more.many" xml:space="preserve"><value>Mai sunt {n} de slide-uri</value></data>
+  <data name="rec.more.one" xml:space="preserve"><value>Mai e 1 slide</value></data>
+  <data name="rec.playPause" xml:space="preserve"><value>Redă / pauză</value></data>
   <data name="rec.recorded" xml:space="preserve"><value>ÎNREGISTRATE</value></data>
+  <data name="rec.remove" xml:space="preserve"><value>Scoate timpul</value></data>
   <data name="rec.save" xml:space="preserve"><value>Salvează timpii</value></data>
+  <data name="rec.stop" xml:space="preserve"><value>Oprește</value></data>
   <data name="rec.sub" xml:space="preserve"><value>24 · Măriți pe Isus prin cântare · pian, 3:12</value></data>
+  <data name="rec.subOf" xml:space="preserve"><value>{n} · {title} · pian, {d}</value></data>
   <data name="rec.tap" xml:space="preserve"><value>Apasă: începe strofa 4</value></data>
-  <data name="rec.tapNext" xml:space="preserve"><value>De marcat: diapozitivul 5 din 6</value></data>
-  <data name="rec.title" xml:space="preserve"><value>Înregistrează timpii diapozitivelor</value></data>
+  <data name="rec.tapNext" xml:space="preserve"><value>De marcat: slide-ul 5 din 6</value></data>
+  <data name="rec.tapNextOf" xml:space="preserve"><value>De marcat: slide-ul {n} din {k}</value></data>
+  <data name="rec.tapOf" xml:space="preserve"><value>Apasă: începe {slide}</value></data>
+  <data name="rec.title" xml:space="preserve"><value>Înregistrează timpii slide-urilor</value></data>
   <data name="remote.addToQueue" xml:space="preserve"><value>Adaugă în coadă</value></data>
   <data name="remote.backTo" xml:space="preserve"><value>Înapoi la {n}</value></data>
   <data name="remote.bar.blank" xml:space="preserve"><value>Ecran negru</value></data>
@@ -246,13 +358,17 @@
   <data name="remote.card.endNow" xml:space="preserve"><value>Negru, cu mesajul de sfârșit</value></data>
   <data name="remote.card.endNowNext" xml:space="preserve"><value>Negru, cu imnul următor</value></data>
   <data name="remote.card.endThen" xml:space="preserve"><value>Sfârșit, apoi {n}</value></data>
-  <data name="remote.card.lastSlide" xml:space="preserve"><value>Ultimul diapozitiv</value></data>
+  <data name="remote.card.lastSlide" xml:space="preserve"><value>Ultimul slide</value></data>
   <data name="remote.card.next" xml:space="preserve"><value>URMEAZĂ</value></data>
   <data name="remote.card.nothing" xml:space="preserve"><value>Nimic pe ecran</value></data>
   <data name="remote.card.nothingHint" xml:space="preserve"><value>Scrie numărul imnului și apasă Enter.</value></data>
   <data name="remote.card.titleNow" xml:space="preserve"><value>Numărul și titlul</value></data>
   <data name="remote.closeDisplay" xml:space="preserve"><value>Închide ecranul</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continuă cu {n}</value></data>
+  <data name="remote.debug" xml:space="preserve"><value>DEPANARE</value></data>
+  <data name="remote.debug.expand" xml:space="preserve"><value>În jos</value></data>
+  <data name="remote.debug.queue" xml:space="preserve"><value>Coada fără tastatură</value></data>
+  <data name="remote.debug.side" xml:space="preserve"><value>Lateral</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Număr sau titlu</value></data>
   <data name="remote.helper.added" xml:space="preserve"><value>{n} e în coadă · {m} rămâne pe ecran</value></data>
   <data name="remote.helper.addedOnly" xml:space="preserve"><value>{n} e în coadă</value></data>
@@ -262,6 +378,8 @@
   <data name="remote.hint.queue" xml:space="preserve"><value>în coadă</value></data>
   <data name="remote.hint.select" xml:space="preserve"><value>alege</value></data>
   <data name="remote.hint.show" xml:space="preserve"><value>afișează</value></data>
+  <data name="remote.lock.off" xml:space="preserve"><value>Poziție liberă · trage de bara de sus</value></data>
+  <data name="remote.lock.on" xml:space="preserve"><value>Poziție fixată · apasă ca s-o poți muta</value></data>
   <data name="remote.menu.aspect" xml:space="preserve"><value>Format</value></data>
   <data name="remote.menu.card" xml:space="preserve"><value>Cardul „Acum pe ecran”</value></data>
   <data name="remote.menu.close" xml:space="preserve"><value>Închide ecranul</value></data>
@@ -284,6 +402,11 @@
   <data name="remote.show" xml:space="preserve"><value>Afișează</value></data>
   <data name="remote.strip.refrain" xml:space="preserve"><value>R</value></data>
   <data name="remote.strip.title" xml:space="preserve"><value>T</value></data>
+  <data name="remote.tile.bar" xml:space="preserve"><value>Bară</value></data>
+  <data name="remote.tile.card" xml:space="preserve"><value>Card</value></data>
+  <data name="remote.tile.lock" xml:space="preserve"><value>Fixată</value></data>
+  <data name="remote.tile.onTop" xml:space="preserve"><value>Deasupra</value></data>
+  <data name="remote.tile.pad" xml:space="preserve"><value>Tastatură</value></data>
   <data name="remote.title" xml:space="preserve"><value>SDAHymns</value></data>
   <data name="remote.unblank" xml:space="preserve"><value>Reafișează</value></data>
   <data name="settings.about.sub" xml:space="preserve"><value>SDAHymns, pentru Biserica Adventistă de Ziua a Șaptea din România.</value></data>
@@ -293,16 +416,33 @@
   <data name="settings.aspect" xml:space="preserve"><value>Format</value></data>
   <data name="settings.aspectHelp" xml:space="preserve"><value>Detectat 4:3 de la proiector; schimbă-l dacă imaginea are benzi negre.</value></data>
   <data name="settings.audio.browse" xml:space="preserve"><value>Răsfoiește…</value></data>
+  <data name="settings.audio.browseTitle" xml:space="preserve"><value>Unde sunt înregistrările?</value></data>
   <data name="settings.audio.cancel" xml:space="preserve"><value>Anulează</value></data>
+  <data name="settings.audio.confirmRemove" xml:space="preserve"><value>Ștergi înregistrările?</value></data>
   <data name="settings.audio.countdown" xml:space="preserve"><value>Numărătoare înainte de redare</value></data>
+  <data name="settings.audio.defaultDevice" xml:space="preserve"><value>Dispozitivul implicit al sistemului</value></data>
   <data name="settings.audio.device" xml:space="preserve"><value>Dispozitiv de ieșire</value></data>
   <data name="settings.audio.deviceValue" xml:space="preserve"><value>Difuzoare (Realtek) · implicit</value></data>
   <data name="settings.audio.doUpdate" xml:space="preserve"><value>Actualizează</value></data>
   <data name="settings.audio.download" xml:space="preserve"><value>Descarcă</value></data>
+  <data name="settings.audio.downloading" xml:space="preserve"><value>Se descarcă</value></data>
+  <data name="settings.audio.empty" xml:space="preserve"><value>Nicio înregistrare încă</value></data>
+  <data name="settings.audio.error" xml:space="preserve"><value>Nu s-a putut: {message}</value></data>
   <data name="settings.audio.follow" xml:space="preserve"><value>Urmează înregistrarea implicit</value></data>
+  <data name="settings.audio.followHelp" xml:space="preserve"><value>Slide-urile merg după timpii înregistrați, dacă imnul îi are.</value></data>
+  <data name="settings.audio.free" xml:space="preserve"><value>{size} liberi</value></data>
   <data name="settings.audio.installed" xml:space="preserve"><value>INSTALAT</value></data>
   <data name="settings.audio.library" xml:space="preserve"><value>BIBLIOTECĂ</value></data>
   <data name="settings.audio.move" xml:space="preserve"><value>Mută biblioteca…</value></data>
+  <data name="settings.audio.moveFailed" xml:space="preserve"><value>Biblioteca nu s-a putut muta; a rămas unde era.</value></data>
+  <data name="settings.audio.moveTitle" xml:space="preserve"><value>Mută biblioteca în…</value></data>
+  <data name="settings.audio.moved" xml:space="preserve"><value>Biblioteca e acum în {path}.</value></data>
+  <data name="settings.audio.moving" xml:space="preserve"><value>Se mută biblioteca…</value></data>
+  <data name="settings.audio.noCountdown" xml:space="preserve"><value>Fără numărătoare</value></data>
+  <data name="settings.audio.noDevice" xml:space="preserve"><value>Niciun dispozitiv audio găsit</value></data>
+  <data name="settings.audio.nonePublished" xml:space="preserve"><value>Încă nu sunt publicate înregistrări de descărcat. Când vor fi, apar aici.</value></data>
+  <data name="settings.audio.notInstalled" xml:space="preserve"><value>Neinstalat</value></data>
+  <data name="settings.audio.offline" xml:space="preserve"><value>Lista pachetelor nu s-a putut încărca (fără internet?). Ce e instalat merge în continuare.</value></data>
   <data name="settings.audio.pack1" xml:space="preserve"><value>920 de înregistrări · 2,4 GB · verificat 12 nov.</value></data>
   <data name="settings.audio.pack2" xml:space="preserve"><value>63 de înregistrări · 160 MB · 4 modificate</value></data>
   <data name="settings.audio.pack3" xml:space="preserve"><value>Se descarcă 54 din 120 · 2,1 MB/s</value></data>
@@ -310,19 +450,30 @@
   <data name="settings.audio.pack5" xml:space="preserve"><value>69 de înregistrări · 170 MB</value></data>
   <data name="settings.audio.playback" xml:space="preserve"><value>REDARE</value></data>
   <data name="settings.audio.remove" xml:space="preserve"><value>Șterge</value></data>
+  <data name="settings.audio.removeFailed" xml:space="preserve"><value>Înregistrările nu s-au putut șterge.</value></data>
+  <data name="settings.audio.retry" xml:space="preserve"><value>Reîncearcă</value></data>
   <data name="settings.audio.scan" xml:space="preserve"><value>Verifică biblioteca</value></data>
+  <data name="settings.audio.scanBad" xml:space="preserve"><value>Probleme găsite: {n}. Verifică sau descarcă din nou pachetul cărții.</value></data>
+  <data name="settings.audio.scanEmpty" xml:space="preserve"><value>Biblioteca e goală: nu e nimic de verificat.</value></data>
+  <data name="settings.audio.scanOk" xml:space="preserve"><value>Biblioteca e în regulă: {count}, nicio problemă.</value></data>
+  <data name="settings.audio.scanning" xml:space="preserve"><value>Se verifică biblioteca…</value></data>
   <data name="settings.audio.seconds" xml:space="preserve"><value>{n} secunde</value></data>
   <data name="settings.audio.size" xml:space="preserve"><value>2,6 GB · 983 de înregistrări · 52 GB liberi</value></data>
   <data name="settings.audio.sub" xml:space="preserve"><value>Înregistrările cu acompaniament la pian și redarea lor.</value></data>
   <data name="settings.audio.update" xml:space="preserve"><value>ACTUALIZARE</value></data>
+  <data name="settings.audio.updateReady" xml:space="preserve"><value>versiune nouă publicată</value></data>
+  <data name="settings.audio.updating" xml:space="preserve"><value>Se actualizează</value></data>
+  <data name="settings.audio.verified" xml:space="preserve"><value>Verificat: {count}, nicio problemă.</value></data>
   <data name="settings.audio.verify" xml:space="preserve"><value>Verifică</value></data>
+  <data name="settings.audio.verifyBad" xml:space="preserve"><value>Unele fișiere nu sunt cum au fost publicate. Descarcă pachetul din nou.</value></data>
+  <data name="settings.audio.verifying" xml:space="preserve"><value>Se verifică…</value></data>
   <data name="settings.audio.volume" xml:space="preserve"><value>Volum implicit</value></data>
   <data name="settings.auto" xml:space="preserve"><value>Automat</value></data>
   <data name="settings.blankCloses" xml:space="preserve"><value>„Ecran negru” închide fereastra</value></data>
   <data name="settings.blankClosesHelp" xml:space="preserve"><value>Oprit (recomandat): negru, iar fereastra și locul rămân.</value></data>
   <data name="settings.ceilingOff" xml:space="preserve"><value>Oprit: textul crește cât încape.</value></data>
   <data name="settings.checkNow" xml:space="preserve"><value>Verifică acum</value></data>
-  <data name="settings.closeAfterEnd" xml:space="preserve"><value>După diapozitivul de sfârșit</value></data>
+  <data name="settings.closeAfterEnd" xml:space="preserve"><value>După slide-ul de sfârșit</value></data>
   <data name="settings.closeAfterEndValue" xml:space="preserve"><value>Închide la următoarea apăsare</value></data>
   <data name="settings.copyName" xml:space="preserve"><value>{name} (copie)</value></data>
   <data name="settings.customise" xml:space="preserve"><value>Personalizează…</value></data>
@@ -331,6 +482,8 @@
   <data name="settings.general.sub" xml:space="preserve"><value>Cum pornește SDAHymns, ce ecran e proiectorul, limba.</value></data>
   <data name="settings.keys.capture" xml:space="preserve"><value>Apasă tastele…</value></data>
   <data name="settings.keys.conflict" xml:space="preserve"><value>Ctrl+B este deja „Alege cartea”. Le schimbi între ele?</value></data>
+  <data name="settings.keys.conflictOf" xml:space="preserve"><value>{keys} este deja „{action}”. Le schimbi între ele?</value></data>
+  <data name="settings.keys.digits" xml:space="preserve"><value>Cifrele scriu numărul imnului; alege o altă tastă sau adaugă Ctrl.</value></data>
   <data name="settings.keys.filter" xml:space="preserve"><value>Caută o scurtătură</value></data>
   <data name="settings.keys.reset" xml:space="preserve"><value>Revino la implicite</value></data>
   <data name="settings.keys.sub" xml:space="preserve"><value>Apasă pe o scurtătură, apoi tastele noi. Telecomanda și aplicația folosesc același tabel.</value></data>
@@ -342,6 +495,7 @@
   <data name="settings.language" xml:space="preserve"><value>Limba interfeței</value></data>
   <data name="settings.languageRestart" xml:space="preserve"><value>Limba se schimbă la următoarea pornire.</value></data>
   <data name="settings.mine" xml:space="preserve"><value>PROFILURILE MELE</value></data>
+  <data name="settings.mirrored" xml:space="preserve"><value>Aceeași imagine pe {n} ecrane, ca proiectoarele din OBS.</value></data>
   <data name="settings.nav.about" xml:space="preserve"><value>Despre</value></data>
   <data name="settings.nav.advancedGroup" xml:space="preserve"><value>AVANSAT</value></data>
   <data name="settings.nav.audio" xml:space="preserve"><value>Audio</value></data>
@@ -356,8 +510,12 @@
   <data name="settings.openDisplayOnStart" xml:space="preserve"><value>Deschide ecranul la pornire</value></data>
   <data name="settings.openOnStart" xml:space="preserve"><value>La pornire deschide</value></data>
   <data name="settings.openOnStartHelp" xml:space="preserve"><value>Telecomanda e controlul de zi cu zi; aplicația e la un clic.</value></data>
+  <data name="settings.primary" xml:space="preserve"><value>principal</value></data>
   <data name="settings.projector" xml:space="preserve"><value>Proiector</value></data>
   <data name="settings.projectorHelp" xml:space="preserve"><value>Fereastra de afișare se deschide pe tot ecranul acesta.</value></data>
+  <data name="settings.projectorWindow" xml:space="preserve"><value>Fereastră de proiecție</value></data>
+  <data name="settings.projectorWindowHelp" xml:space="preserve"><value>Și o fereastră separată, de capturat în OBS sau într-o transmisie.</value></data>
+  <data name="settings.projectorsHelp" xml:space="preserve"><value>Alege unul sau mai multe ecrane; pe fiecare apare aceeași imagine.</value></data>
   <data name="settings.queue.clearHelp" xml:space="preserve"><value>Cozile salvate (cu nume) rămân.</value></data>
   <data name="settings.queue.clearHistory" xml:space="preserve"><value>Golește istoricul</value></data>
   <data name="settings.queue.endNames" xml:space="preserve"><value>Ecranul de sfârșit anunță imnul următor</value></data>
@@ -385,17 +543,17 @@
   <data name="settings.textSize" xml:space="preserve"><value>MĂRIMEA TEXTULUI</value></data>
   <data name="settings.textSize.ceiling" xml:space="preserve"><value>Niciodată mai mare de</value></data>
   <data name="settings.textSize.ceilingHelp" xml:space="preserve"><value>Oprit: textul crește cât încape.</value></data>
-  <data name="settings.textSize.help" xml:space="preserve"><value>Cel mai mare text care încape pe toate diapozitivele imnului.</value></data>
+  <data name="settings.textSize.help" xml:space="preserve"><value>Cel mai mare text care încape pe toate slide-urile imnului.</value></data>
   <data name="settings.textSize.hymn" xml:space="preserve"><value>Per imn</value></data>
   <data name="settings.textSize.mode" xml:space="preserve"><value>Mărimea</value></data>
-  <data name="settings.textSize.slide" xml:space="preserve"><value>Per diapozitiv</value></data>
-  <data name="settings.textSize.slideHelp" xml:space="preserve"><value>Fiecare diapozitiv cu cel mai mare text care încape pe el.</value></data>
+  <data name="settings.textSize.slide" xml:space="preserve"><value>Per slide</value></data>
+  <data name="settings.textSize.slideHelp" xml:space="preserve"><value>Fiecare slide cu cel mai mare text care încape pe el.</value></data>
   <data name="settings.title" xml:space="preserve"><value>Setări</value></data>
   <data name="settings.version" xml:space="preserve"><value>Versiunea 0.3.0 · la zi</value></data>
   <data name="settings.versionHelp" xml:space="preserve"><value>Verificat azi la 09:12. Actualizările se descarcă în fundal.</value></data>
   <data name="settings.versionNow" xml:space="preserve"><value>Versiunea {v}</value></data>
   <data name="slide.continuation" xml:space="preserve"><value>(continuare – {n})</value></data>
-  <data name="slide.end" xml:space="preserve"><value>Sfârșitul expunerii de diapozitive. Apăsați orice tastă pentru a ieși.</value></data>
+  <data name="slide.end" xml:space="preserve"><value>Sfârșitul prezentării. Apăsați orice tastă pentru a ieși.</value></data>
   <data name="slide.endNext" xml:space="preserve"><value>Urmează: {n} · {t} — apăsați pentru a continua.</value></data>
   <data name="slide.name.cont" xml:space="preserve"><value>Cont. {n}</value></data>
   <data name="slide.name.end" xml:space="preserve"><value>Sfârșit</value></data>

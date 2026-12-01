@@ -10,7 +10,7 @@ Writes (never edit these by hand — change the design repo, then re-run):
   src/SDAHymns.Desktop/Styles/Icons.axaml         every Lucide icon the design uses, as StreamGeometry
   src/SDAHymns.Desktop/Localization/Strings.resx  Romanian (the default, docs/DECISIONS.md D4)
   src/SDAHymns.Desktop/Localization/Strings.en.resx
-App-only strings that the design doesn't carry live in tools/design-sync/app-strings.json.
+App-only strings that the design doesn't carry live in tools/design-sync/app-strings*.json.
 """
 import json, math, pathlib, re, sys
 from xml.sax.saxutils import escape
@@ -173,9 +173,11 @@ def resx(entries, path, note):
 
 def strings():
     design = json.loads((DESIGN / "strings.json").read_text())
-    app = json.loads((pathlib.Path(__file__).parent / "app-strings.json").read_text())
     merged = {k: v for k, v in design.items() if not k.startswith("_")}
-    merged.update({k: v for k, v in app.items() if not k.startswith("_")})
+    # app-strings*.json: strings the app needs that the design doesn't carry (several files, so
+    # parallel work doesn't edit one file); they win over the design's.
+    for extra in sorted(pathlib.Path(__file__).parent.glob("app-strings*.json")):
+        merged.update({k: v for k, v in json.loads(extra.read_text()).items() if not k.startswith("_")})
     keys = sorted(merged)
     loc = DESKTOP / "Localization"
     resx([(k, merged[k][0]) for k in keys], loc / "Strings.resx", "Neutral = ROMANIAN, the default language.")

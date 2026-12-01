@@ -1,0 +1,551 @@
+{
+  "_about": "Strings of the settings pages and dialogs (Views/Settings) that the design's strings.json doesn't carry, or carries only as a filled-in example: key -> [Română, English].",
+  "count.recordings.one": [
+    "1 înregistrare",
+    "1 recording"
+  ],
+  "count.recordings.few": [
+    "{n} înregistrări",
+    "{n} recordings"
+  ],
+  "count.recordings.many": [
+    "{n} de înregistrări",
+    "{n} recordings"
+  ],
+  "settings.keys.conflictOf": [
+    "{keys} este deja „{action}”. Le schimbi între ele?",
+    "{keys} is already “{action}”. Swap the two?"
+  ],
+  "settings.keys.digits": [
+    "Cifrele scriu numărul imnului; alege o altă tastă sau adaugă Ctrl.",
+    "Digits type the hymn number; pick another key or add Ctrl."
+  ],
+  "settings.audio.empty": [
+    "Nicio înregistrare încă",
+    "No recordings yet"
+  ],
+  "settings.audio.free": [
+    "{size} liberi",
+    "{size} free"
+  ],
+  "settings.audio.notInstalled": [
+    "Neinstalat",
+    "Not installed"
+  ],
+  "settings.audio.updateReady": [
+    "versiune nouă publicată",
+    "newer pack published"
+  ],
+  "settings.audio.noCountdown": [
+    "Fără numărătoare",
+    "No count-down"
+  ],
+  "settings.audio.moving": [
+    "Se mută biblioteca…",
+    "Moving the library…"
+  ],
+  "settings.audio.moved": [
+    "Biblioteca e acum în {path}.",
+    "The library is now in {path}."
+  ],
+  "settings.audio.moveFailed": [
+    "Biblioteca nu s-a putut muta; a rămas unde era.",
+    "The library could not be moved; it stays where it was."
+  ],
+  "settings.audio.error": [
+    "Nu s-a putut: {message}",
+    "That didn't work: {message}"
+  ],
+  "settings.audio.scanning": [
+    "Se verifică biblioteca…",
+    "Checking the library…"
+  ],
+  "settings.audio.scanEmpty": [
+    "Biblioteca e goală: nu e nimic de verificat.",
+    "The library is empty: nothing to check."
+  ],
+  "settings.audio.scanOk": [
+    "Biblioteca e în regulă: {count}, nicio problemă.",
+    "The library is fine: {count}, no problems."
+  ],
+  "settings.audio.scanBad": [
+    "Probleme găsite: {n}. Verifică sau descarcă din nou pachetul cărții.",
+    "Problems found: {n}. Verify or download that book's pack again."
+  ],
+  "settings.audio.downloading": [
+    "Se descarcă",
+    "Downloading"
+  ],
+  "settings.audio.updating": [
+    "Se actualizează",
+    "Updating"
+  ],
+  "settings.audio.verifying": [
+    "Se verifică…",
+    "Verifying…"
+  ],
+  "settings.audio.verified": [
+    "Verificat: {count}, nicio problemă.",
+    "Verified: {count}, no problems."
+  ],
+  "settings.audio.verifyBad": [
+    "Unele fișiere nu sunt cum au fost publicate. Descarcă pachetul din nou.",
+    "Some files differ from what was published. Download the pack again."
+  ],
+  "settings.audio.removeFailed": [
+    "Înregistrările nu s-au putut șterge.",
+    "The recordings could not be removed."
+  ],
+  "settings.audio.confirmRemove": [
+    "Ștergi înregistrările?",
+    "Remove the recordings?"
+  ],
+  "settings.audio.offline": [
+    "Lista pachetelor nu s-a putut încărca (fără internet?). Ce e instalat merge în continuare.",
+    "The list of packs could not be loaded (offline?). What is installed still works."
+  ],
+  "settings.audio.retry": [
+    "Reîncearcă",
+    "Try again"
+  ],
+  "settings.audio.nonePublished": [
+    "Încă nu sunt publicate înregistrări de descărcat. Când vor fi, apar aici.",
+    "No recordings are published for download yet. When they are, they appear here."
+  ],
+  "settings.audio.noDevice": [
+    "Niciun dispozitiv audio găsit",
+    "No audio device found"
+  ],
+  "settings.audio.followHelp": [
+    "Slide-urile merg după timpii înregistrați, dacă imnul îi are.",
+    "Slides move with the recorded timings, when the hymn has them."
+  ],
+  "settings.audio.browseTitle": [
+    "Unde sunt înregistrările?",
+    "Where are the recordings?"
+  ],
+  "settings.audio.moveTitle": [
+    "Mută biblioteca în…",
+    "Move the library to…"
+  ],
+  "profiles.new": [
+    "Profil nou, pornit din Clasic",
+    "New profile, started from Classic"
+  ],
+  "profiles.use": [
+    "Folosește pe ecran",
+    "Use on the display"
+  ],
+  "profiles.savedOnly": [
+    "Salvat",
+    "Saved"
+  ],
+  "profiles.unsavedShort": [
+    "Modificări nesalvate",
+    "Unsaved changes"
+  ],
+  "profiles.nameEmpty": [
+    "Profilul are nevoie de un nume",
+    "The profile needs a name"
+  ],
+  "profiles.nameTaken": [
+    "Există deja un profil cu acest nume",
+    "A profile with this name already exists"
+  ],
+  "profiles.deleteAsk": [
+    "Ștergi „{name}”?",
+    "Delete “{name}”?"
+  ],
+  "profiles.error": [
+    "Nu s-a putut: {message}",
+    "That didn't work: {message}"
+  ],
+  "profiles.imported": [
+    "„{name}” e în Profilurile mele",
+    "“{name}” is in My profiles"
+  ],
+  "profiles.importFailed": [
+    "Fișierul nu e un profil SDAHymns",
+    "That file is not an SDAHymns profile"
+  ],
+  "profiles.exported": [
+    "Salvat în {path}",
+    "Saved to {path}"
+  ],
+  "profiles.fontSample": [
+    "Slăviți-L, iubirea-I · Îl · ș ț",
+    "Slăviți-L, iubirea-I · Îl · ș ț"
+  ],
+  "profiles.fontBundled": [
+    "Inclus în aplicație: arată la fel pe orice calculator.",
+    "Bundled with the app: looks the same on any computer."
+  ],
+  "profiles.fontSystem": [
+    "Instalat pe acest calculator; unde lipsește, se folosește Gelasio.",
+    "Installed on this computer; where it is missing, Gelasio is used."
+  ],
+  "profiles.size.perSlideHelp": [
+    "Fiecare slide cu cel mai mare text care încape pe el; mărimea poate sări între slide-uri.",
+    "Each slide with the biggest text it fits; the size can jump between slides."
+  ],
+  "profiles.ceilingOn": [
+    "Pornit: textul nu trece de mărimea aceasta.",
+    "On: text never grows past this size."
+  ],
+  "profiles.align.center": [
+    "Centrat",
+    "Centre"
+  ],
+  "profiles.align.right": [
+    "Dreapta",
+    "Right"
+  ],
+  "profiles.vertical.top": [
+    "Sus",
+    "Top"
+  ],
+  "profiles.vertical.center": [
+    "La mijloc",
+    "Middle"
+  ],
+  "profiles.vertical.bottom": [
+    "Jos",
+    "Bottom"
+  ],
+  "profiles.number.hangingBold": [
+    "„1.” aldin în stânga, versurile aliniate după el",
+    "Bold “1.” on the left, the lines aligned after it"
+  ],
+  "profiles.number.above": [
+    "„1.” pe rândul de deasupra",
+    "“1.” on the line above"
+  ],
+  "profiles.number.badge": [
+    "„1.” într-o insignă, deasupra",
+    "“1.” in a badge, above"
+  ],
+  "profiles.number.large": [
+    "„1.” mare și discret, deasupra",
+    "A large, quiet “1.” above"
+  ],
+  "profiles.number.none": [
+    "Fără numere și fără „Refren:”",
+    "No numbers and no “Refren:”"
+  ],
+  "profiles.number.noneHelp": [
+    "Ascunde și eticheta „Refren:” și „(continuare)”.",
+    "Also hides the “Refren:” and “(continuare)” labels."
+  ],
+  "profiles.number.inlineHelp": [
+    "Cu textul centrat sau la dreapta, numărul stă la începutul primului rând.",
+    "With centred or right-aligned text, the number starts the first line."
+  ],
+  "profiles.refrainLabel.line": [
+    "„Refren:” drept, pe rândul de deasupra",
+    "Upright “Refren:” on the line above"
+  ],
+  "profiles.captionScale": [
+    "Mărimea etichetelor de deasupra",
+    "Size of the labels above"
+  ],
+  "profiles.captionScaleHelp": [
+    "„Refren:” și numerele de pe rândul lor, față de versuri.",
+    "“Refren:” and numbers on their own line, relative to the lyrics."
+  ],
+  "profiles.titleNumberAbove": [
+    "Numărul imnului deasupra titlului",
+    "Hymn number above the title"
+  ],
+  "profiles.colour.background": [
+    "Fundal",
+    "Background"
+  ],
+  "profiles.colour.text": [
+    "Versuri",
+    "Lyrics"
+  ],
+  "profiles.colour.title": [
+    "Titlu",
+    "Title"
+  ],
+  "profiles.colour.titleHelp": [
+    "Slide-ul de titlu",
+    "The title slide"
+  ],
+  "profiles.colour.numbers": [
+    "Numere și „Refren:”",
+    "Numbers and “Refren:”"
+  ],
+  "profiles.colour.numbersHelp": [
+    "Și numărul imnului de pe titlu",
+    "And the hymn number on the title"
+  ],
+  "profiles.colour.continuation": [
+    "„(continuare)”",
+    "“(continuare)”"
+  ],
+  "profiles.colour.accent": [
+    "Accent",
+    "Accent"
+  ],
+  "profiles.colour.accentHelp": [
+    "Insigna numărului strofei",
+    "The stanza number's badge"
+  ],
+  "profiles.colour.hex": [
+    "Cod",
+    "Hex"
+  ],
+  "profiles.bg.transparent": [
+    "Fundal transparent",
+    "Transparent background"
+  ],
+  "profiles.bg.transparentHelp": [
+    "Pentru OBS: se vede ce e în spatele textului.",
+    "For OBS: what is behind the text shows through."
+  ],
+  "profiles.bg.opacity": [
+    "Opacitatea culorii de fundal",
+    "Background colour opacity"
+  ],
+  "profiles.bg.image": [
+    "Imagine de fundal",
+    "Background image"
+  ],
+  "profiles.bg.noImage": [
+    "Fără imagine",
+    "No image"
+  ],
+  "profiles.bg.choose": [
+    "Alege…",
+    "Choose…"
+  ],
+  "profiles.bg.remove": [
+    "Scoate imaginea",
+    "Remove the image"
+  ],
+  "profiles.bg.imageHelp": [
+    "Cu o imagine, ea ține locul culorii de fundal.",
+    "With an image, it takes the place of the background colour."
+  ],
+  "profiles.bg.mode": [
+    "Cum se așază",
+    "How it fits"
+  ],
+  "profiles.bg.fill": [
+    "Umple",
+    "Fill"
+  ],
+  "profiles.bg.fit": [
+    "Încape",
+    "Fit"
+  ],
+  "profiles.bg.stretch": [
+    "Întinde",
+    "Stretch"
+  ],
+  "profiles.bg.tile": [
+    "Mozaic",
+    "Tile"
+  ],
+  "profiles.bg.imageOpacity": [
+    "Opacitatea imaginii",
+    "Image opacity"
+  ],
+  "profiles.chorus": [
+    "Refrenul",
+    "The refrain"
+  ],
+  "profiles.chorusHelp": [
+    "Cum se deosebește refrenul de strofe.",
+    "How the refrain differs from the stanzas."
+  ],
+  "profiles.chorus.same": [
+    "Ca strofele",
+    "Like the stanzas"
+  ],
+  "profiles.chorus.indented": [
+    "Retras",
+    "Indented"
+  ],
+  "profiles.chorus.italic": [
+    "Cursiv",
+    "Italic"
+  ],
+  "profiles.chorus.coloured": [
+    "Altă culoare",
+    "Another colour"
+  ],
+  "profiles.chorus.highlight": [
+    "Pe un fundal colorat",
+    "On a coloured band"
+  ],
+  "profiles.chorus.combined": [
+    "Retras, colorat și pe fundal",
+    "Indented, coloured and on a band"
+  ],
+  "profiles.chorus.indent": [
+    "Retragerea",
+    "Indent"
+  ],
+  "profiles.chorus.italicToo": [
+    "Și cursiv",
+    "Italic too"
+  ],
+  "profiles.chorus.colour": [
+    "Culoarea refrenului",
+    "Refrain colour"
+  ],
+  "profiles.chorus.fill": [
+    "Fundalul refrenului",
+    "Refrain band"
+  ],
+  "profiles.transition": [
+    "Trecerea între slide-uri",
+    "Between slides"
+  ],
+  "profiles.transition.none": [
+    "Fără, ca în PowerPoint",
+    "None, as in PowerPoint"
+  ],
+  "profiles.transition.fade": [
+    "Estompare",
+    "Fade"
+  ],
+  "profiles.transition.slide": [
+    "Glisare",
+    "Slide"
+  ],
+  "profiles.transition.dissolve": [
+    "Dizolvare",
+    "Dissolve"
+  ],
+  "profiles.transition.black": [
+    "Prin negru",
+    "Through black"
+  ],
+  "profiles.transitionDuration": [
+    "Durata trecerii",
+    "Transition length"
+  ],
+  "profiles.autoClose": [
+    "Închide singur după slide-ul de sfârșit",
+    "Close by itself after the end slide"
+  ],
+  "profiles.autoCloseHelp": [
+    "Oprit (ca în PowerPoint): așteaptă o apăsare.",
+    "Off (as in PowerPoint): waits for a press."
+  ],
+  "profiles.shadow": [
+    "Umbră sub text",
+    "Text shadow"
+  ],
+  "profiles.shadowHelp": [
+    "Ajută textul să se citească peste o imagine.",
+    "Helps text read over an image."
+  ],
+  "profiles.shadowColour": [
+    "Culoarea umbrei",
+    "Shadow colour"
+  ],
+  "profiles.shadowBlur": [
+    "Estompare",
+    "Blur"
+  ],
+  "profiles.shadowOffset": [
+    "Deplasare (orizontal · vertical)",
+    "Offset (across · down)"
+  ],
+  "profiles.outline": [
+    "Contur",
+    "Outline"
+  ],
+  "profiles.outlineHelp": [
+    "Un chenar în jurul literelor, pentru fundaluri luminoase sau transmisie.",
+    "A rim around the letters, for bright backgrounds or streaming."
+  ],
+  "profiles.outlineColour": [
+    "Culoarea conturului",
+    "Outline colour"
+  ],
+  "profiles.outlineWidth": [
+    "Grosimea conturului",
+    "Outline width"
+  ],
+  "profiles.kindMissing": [
+    "Profilul acesta nu are un astfel de slide.",
+    "This profile has no such slide."
+  ],
+  "profiles.fitSlide": [
+    "Imnul {n}: fiecare slide la mărimea lui.",
+    "Hymn {n}: each slide at its own size."
+  ],
+  "profiles.fitEnd": [
+    "Slide-ul de sfârșit: un rând gri sus, ca în PowerPoint.",
+    "The end slide: one grey line at the top, as in PowerPoint."
+  ],
+  "rec.subOf": [
+    "{n} · {title} · pian, {d}",
+    "{n} · {title} · piano, {d}"
+  ],
+  "rec.tapOf": [
+    "Apasă: începe {slide}",
+    "Tap: {slide} starts"
+  ],
+  "rec.tapNextOf": [
+    "De marcat: slide-ul {n} din {k}",
+    "To time: slide {n} of {k}"
+  ],
+  "rec.allDone": [
+    "Toate slide-urile au timpi",
+    "Every slide is timed"
+  ],
+  "rec.allDoneHelp": [
+    "Salvează-i, sau scoate unul ca să-l marchezi din nou.",
+    "Save them, or remove one to time it again."
+  ],
+  "rec.more.one": [
+    "Mai e 1 slide",
+    "1 more slide to time"
+  ],
+  "rec.more.few": [
+    "Mai sunt {n} slide-uri",
+    "{n} more slides to time"
+  ],
+  "rec.more.many": [
+    "Mai sunt {n} de slide-uri",
+    "{n} more slides to time"
+  ],
+  "rec.cannotPlay": [
+    "Înregistrarea nu poate fi redată: {message}",
+    "The recording can't be played: {message}"
+  ],
+  "rec.playPause": [
+    "Redă / pauză",
+    "Play / pause"
+  ],
+  "rec.stop": [
+    "Oprește",
+    "Stop"
+  ],
+  "rec.remove": [
+    "Scoate timpul",
+    "Remove this timing"
+  ],
+  "settings.audio.defaultDevice": [
+    "Dispozitivul implicit al sistemului",
+    "The system's default device"
+  ],
+  "rec.missing": [
+    "Lipsește {path}. Verifică biblioteca în Setări › Audio.",
+    "{path} is missing. Check the library in Settings › Audio."
+  ],
+  "profiles.size.essentialsPerSlide": [
+    "Setări › Esențiale cere „Per slide” pentru toate profilurile, deci și aici.",
+    "Settings › Essentials asks for “Per slide” in every profile, so here too."
+  ],
+  "profiles.size.essentialsCeiling": [
+    "Setări › Esențiale nu lasă textul să treacă de {n} px în niciun profil.",
+    "Settings › Essentials keeps text at {n} px or less in every profile."
+  ]
+}
