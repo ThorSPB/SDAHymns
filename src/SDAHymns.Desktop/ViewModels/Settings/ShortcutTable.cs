@@ -48,6 +48,7 @@ public static class ShortcutTable
         new("remote", "keys.focus", ["FocusField"], ShortcutScope.Remote),
         new("remote", "keys.clear", [], ShortcutScope.Remote, ["Esc"]),
         new("remote", "keys.collapse", ["CollapseRemote"], ShortcutScope.Remote),
+        new("remote", "keys.queue", ["ToggleQueue"], ShortcutScope.Remote),
 
         new("library", "keys.search", ["FocusSearch"], ShortcutScope.App),
         new("library", "keys.fav", ["ToggleFavorite"], ShortcutScope.App),

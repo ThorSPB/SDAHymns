@@ -30,9 +30,6 @@ public class RemoteWidgetSettings
     /// <summary>Which defaults these preferences have been brought up to; see <see cref="Upgrade"/>.</summary>
     public int PrefsVersion { get; set; }
 
-    /// <summary>Debug: how the queue opens when the number pad is off - "expand" (downwards) or "side" (to the left).</summary>
-    public string QueueLayout { get; set; } = "expand";
-
     /// <summary>
     /// Brings preferences saved by an older version to the current defaults. Version 2 (D13): the
     /// remote locked in its corner and not on top - the first versions defaulted to the opposite.

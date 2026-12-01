@@ -28,11 +28,26 @@ public static class ReorderDrag
     public static readonly AttachedProperty<ICommand?> MoveCommandProperty =
         AvaloniaProperty.RegisterAttached<ItemsControl, ICommand?>("MoveCommand", typeof(ReorderDrag));
 
-    /// <summary>How far the pointer moves before a press becomes a drag (a click stays a click).</summary>
-    public const double Threshold = 5;
+    /// <summary>Delete on a focused row (parameter: the item).</summary>
+    public static readonly AttachedProperty<ICommand?> DeleteCommandProperty =
+        AvaloniaProperty.RegisterAttached<ItemsControl, ICommand?>("DeleteCommand", typeof(ReorderDrag));
 
-    private static readonly TimeSpan Slide = TimeSpan.FromMilliseconds(150);
-    private static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(130);
+    /// <summary>Enter on a focused row (parameter: the item).</summary>
+    public static readonly AttachedProperty<ICommand?> OpenCommandProperty =
+        AvaloniaProperty.RegisterAttached<ItemsControl, ICommand?>("OpenCommand", typeof(ReorderDrag));
+
+    /// <summary>How far the pointer moves before a press becomes a drag (a click stays a click; SPEC §10).</summary>
+    public const double Threshold = 4;
+
+    /// <summary>Rows sliding aside, and the drop settling (motion.base).</summary>
+    private static TimeSpan Slide => SDAHymns.Desktop.Styles.Motion.Base;
+
+    /// <summary>Esc: the row goes back where it started (motion.drawer).</summary>
+    private static TimeSpan Return => SDAHymns.Desktop.Styles.Motion.Drawer;
+
+    /// <summary>Where a dropped row went stays tinted this long, fading out.</summary>
+    private static readonly TimeSpan Landed = TimeSpan.FromMilliseconds(400);
+
     private static readonly ConditionalWeakTable<ItemsControl, Session> Sessions = new();
 
     static ReorderDrag()
@@ -45,6 +60,7 @@ public static class ReorderDrag
                 list.AddHandler(InputElement.PointerMovedEvent, OnMoved, RoutingStrategies.Bubble);
                 list.AddHandler(InputElement.PointerReleasedEvent, OnReleased, RoutingStrategies.Bubble);
                 list.AddHandler(InputElement.PointerCaptureLostEvent, OnCaptureLost, RoutingStrategies.Bubble);
+                list.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Bubble);
             }
         });
     }
@@ -52,6 +68,14 @@ public static class ReorderDrag
     public static ICommand? GetMoveCommand(ItemsControl list) => list.GetValue(MoveCommandProperty);
 
     public static void SetMoveCommand(ItemsControl list, ICommand? value) => list.SetValue(MoveCommandProperty, value);
+
+    public static ICommand? GetDeleteCommand(ItemsControl list) => list.GetValue(DeleteCommandProperty);
+
+    public static void SetDeleteCommand(ItemsControl list, ICommand? value) => list.SetValue(DeleteCommandProperty, value);
+
+    public static ICommand? GetOpenCommand(ItemsControl list) => list.GetValue(OpenCommandProperty);
+
+    public static void SetOpenCommand(ItemsControl list, ICommand? value) => list.SetValue(OpenCommandProperty, value);
 
     /// <summary>
     /// Where the dragged row lands. Going down, it takes the place of every row below whose middle its
@@ -178,6 +202,11 @@ public static class ReorderDrag
             e.Handled = true;
             Finish(s, commit: true);
         }
+        else
+        {
+            // A click: the row takes the keyboard (Alt+↑/↓, Delete, Enter).
+            Root(s.Row).Focus(NavigationMethod.Pointer);
+        }
     }
 
     private static void OnCaptureLost(object? sender, PointerCaptureLostEventArgs e)
@@ -215,7 +244,7 @@ public static class ReorderDrag
             row.RenderTransform = TransformOperations.Parse("translateY(0px)");
             if (row != s.Row)
             {
-                row.Transitions = [new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Slide, Easing = new CubicEaseOut() }];
+                row.Transitions = [new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Slide, Easing = SDAHymns.Desktop.Styles.Motion.EaseOut }];
             }
         }
 
@@ -287,7 +316,8 @@ public static class ReorderDrag
             return;
         }
 
-        const double zone = 28;
+        // Within 32 px of an edge, up to 600 px/s at the edge (10 px a 16-ms tick).
+        const double zone = 32;
         var y = s.LastInViewer.Y;
         var speed = y < zone ? -(zone - y) / zone * 10 : y > viewer.Bounds.Height - zone ? (y - (viewer.Bounds.Height - zone)) / zone * 10 : 0;
         if (Math.Abs(speed) < 0.5)
@@ -323,45 +353,138 @@ public static class ReorderDrag
         }
 
         var target = commit ? s.Target : s.From;
+        var duration = commit ? Slide : Return;
         var slot = target > s.From
             ? s.Tops[target] + s.Heights[target] - s.Heights[s.From]
             : s.Tops[target];
-        s.Row.Transitions = [new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Settle, Easing = new CubicEaseOut() }];
+        s.Row.Transitions = [new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = duration, Easing = SDAHymns.Desktop.Styles.Motion.EaseOut }];
         s.Row.RenderTransform = TransformOperations.Parse($"translateY({slot - s.Tops[s.From]:0.##}px)");
+        Lift(s.Row, false);
         if (!commit)
         {
             foreach (var row in s.Rows.Where(r => r != s.Row))
             {
+                row.Transitions = [new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = duration, Easing = SDAHymns.Desktop.Styles.Motion.EaseOut }];
                 row.RenderTransform = TransformOperations.Parse("translateY(0px)");
             }
         }
 
-        DispatcherTimer.RunOnce(() =>
-        {
-            foreach (var row in s.Rows)
-            {
-                row.Transitions = null;
-                row.RenderTransform = null;
-                row.ZIndex = 0;
-            }
+        DispatcherTimer.RunOnce(() => Commit(s.List, s.Rows, commit && target != s.From ? new ReorderMove(Item(s.List, s.From)!, s.From, target) : null),
+            duration + TimeSpan.FromMilliseconds(10), DispatcherPriority.Render);
+    }
 
-            Lift(s.Row, false);
-            if (commit && target != s.From && s.List.ItemsView.Count > s.From
-                && s.List.ItemsView[s.From] is { } item && GetMoveCommand(s.List) is { } command)
+    private static object? Item(ItemsControl list, int index) => list.ItemsView.Count > index ? list.ItemsView[index] : null;
+
+    /// <summary>
+    /// The rows are put back as laid out and the list reordered in the same frame, so nothing jumps;
+    /// the moved row then shows where it went (a tint fading out) and keeps the keyboard.
+    /// </summary>
+    private static void Commit(ItemsControl list, IEnumerable<Control> rows, ReorderMove? move, bool keyboard = false)
+    {
+        foreach (var row in rows)
+        {
+            row.Transitions = null;
+            row.RenderTransform = null;
+            row.ZIndex = 0;
+        }
+
+        if (move is null || GetMoveCommand(list) is not { } command || !command.CanExecute(move))
+        {
+            return;
+        }
+
+        command.Execute(move);
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (list.ContainerFromItem(move.Item) is { } moved)
             {
-                var move = new ReorderMove(item, s.From, target);
-                if (command.CanExecute(move))
+                // Tinted at once, then the tint fades over 400 ms (longer than a hover's fade, so the
+                // row's own transitions are set aside meanwhile).
+                var root = Root(moved);
+                root.Transitions = null;
+                root.Classes.Set("landed", true);
+                DispatcherTimer.RunOnce(() =>
                 {
-                    command.Execute(move);
+                    root.Transitions = [new SmoothBrushTransition { Property = Border.BackgroundProperty, Duration = Landed }];
+                    root.Classes.Set("landed", false);
+                    DispatcherTimer.RunOnce(() => root.ClearValue(Visual.TransitionsProperty), Landed + TimeSpan.FromMilliseconds(50));
+                }, TimeSpan.FromMilliseconds(40));
+                if (root.Focusable)
+                {
+                    // Moved with the keyboard: it keeps its focus ring; with the mouse: the focus, quietly.
+                    root.Focus(keyboard ? NavigationMethod.Directional : NavigationMethod.Pointer);
                 }
             }
-        }, Settle + TimeSpan.FromMilliseconds(10), DispatcherPriority.Render);
+        }, DispatcherPriority.Loaded);
+    }
+
+    // ------------------------------------------------------------------ the keyboard: Alt+↑/↓, Delete, Enter
+
+    /// <summary>
+    /// Whether a key belongs to a focused queue row (Alt+↑/↓, Delete, Enter): a window's own shortcuts
+    /// (tunnelling first) leave these alone then.
+    /// </summary>
+    public static bool IsRowKey(KeyEventArgs e) =>
+        e.Source is Control { Classes: var classes } && classes.Contains("queue-row")
+        && (e.KeyModifiers == KeyModifiers.Alt && e.Key is Key.Up or Key.Down
+            || e.KeyModifiers == KeyModifiers.None && e.Key is Key.Delete or Key.Enter);
+
+    private static void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not ItemsControl list || list.ItemsPanelRoot is not Panel panel
+            || RowOf(e.Source as Visual, panel) is not { } row)
+        {
+            return;
+        }
+
+        var index = list.IndexFromContainer(row);
+        if (index < 0 || Item(list, index) is not { } item)
+        {
+            return;
+        }
+
+        if (e.KeyModifiers == KeyModifiers.Alt && e.Key is Key.Up or Key.Down)
+        {
+            var to = index + (e.Key == Key.Up ? -1 : 1);
+            if (to >= 0 && to < list.ItemsView.Count && list.ContainerFromIndex(to) is { } neighbour)
+            {
+                Step(list, row, neighbour, new ReorderMove(item, index, to));
+            }
+
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == KeyModifiers.None && e.Key == Key.Delete && GetDeleteCommand(list) is { } delete && delete.CanExecute(item))
+        {
+            delete.Execute(item);
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == KeyModifiers.None && e.Key == Key.Enter && GetOpenCommand(list) is { } open && open.CanExecute(item))
+        {
+            open.Execute(item);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Alt+↑/↓: the row and its neighbour trade places with the same slide as a drag.</summary>
+    private static void Step(ItemsControl list, Control row, Control neighbour, ReorderMove move)
+    {
+        var up = move.To < move.From;
+        var transition = new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = Slide, Easing = SDAHymns.Desktop.Styles.Motion.EaseOut };
+        foreach (var r in new[] { row, neighbour })
+        {
+            r.RenderTransform = TransformOperations.Parse("translateY(0px)");
+            r.Transitions = [transition];
+        }
+
+        row.ZIndex = 1;
+        row.RenderTransform = TransformOperations.Parse($"translateY({(up ? -neighbour.Bounds.Height : neighbour.Bounds.Height):0.##}px)");
+        neighbour.RenderTransform = TransformOperations.Parse($"translateY({(up ? row.Bounds.Height : -row.Bounds.Height):0.##}px)");
+        DispatcherTimer.RunOnce(() => Commit(list, [row, neighbour], move, keyboard: true), Slide + TimeSpan.FromMilliseconds(10), DispatcherPriority.Render);
     }
 
     /// <summary>The lifted look is the row's own style (class <c>lifted</c> on the item's root).</summary>
-    private static void Lift(Control row, bool on)
-    {
-        var root = row is ContentPresenter { Child: Control child } ? child : row;
-        root.Classes.Set("lifted", on);
-    }
+    private static void Lift(Control row, bool on) => Root(row).Classes.Set("lifted", on);
+
+    /// <summary>The item's root inside its container (where the row's styles and focus are).</summary>
+    private static Control Root(Control row) => row is ContentPresenter { Child: Control child } ? child : row;
 }

@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
+using SDAHymns.Desktop.Controls;
 using SDAHymns.Desktop.ViewModels;
 
 namespace SDAHymns.Desktop.Views;
@@ -145,7 +146,7 @@ public partial class AppWindow : Window
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (ViewModel is not { } vm)
+        if (ViewModel is not { } vm || ReorderDrag.IsRowKey(e))
         {
             return;
         }

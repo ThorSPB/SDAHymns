@@ -21,6 +21,7 @@
   <data name="app.filter.titles" xml:space="preserve"><value>Titles</value></data>
   <data name="app.forward" xml:space="preserve"><value>Forward (Alt →)</value></data>
   <data name="app.listToggle" xml:space="preserve"><value>Hide / show the list</value></data>
+  <data name="app.name" xml:space="preserve"><value>SDAHymns</value></data>
   <data name="app.openDisplay" xml:space="preserve"><value>Open display</value></data>
   <data name="app.queue.count" xml:space="preserve"><value>{n} queued</value></data>
   <data name="app.queue.startNext" xml:space="preserve"><value>Start the next one</value></data>
@@ -98,6 +99,7 @@
   <data name="keys.next" xml:space="preserve"><value>Next slide</value></data>
   <data name="keys.nextHymn" xml:space="preserve"><value>Next hymn in the queue</value></data>
   <data name="keys.prev" xml:space="preserve"><value>Previous slide</value></data>
+  <data name="keys.queue" xml:space="preserve"><value>Open / close the queue</value></data>
   <data name="keys.quit" xml:space="preserve"><value>Quit</value></data>
   <data name="keys.recent" xml:space="preserve"><value>Preview recent hymn 1–5</value></data>
   <data name="keys.search" xml:space="preserve"><value>Search</value></data>
@@ -287,12 +289,14 @@
   <data name="queue.autoHelpShort" xml:space="preserve"><value>The end slide names the next hymn</value></data>
   <data name="queue.autoSaved" xml:space="preserve"><value>Saved automatically</value></data>
   <data name="queue.clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="queue.clearAll" xml:space="preserve"><value>Clear the queue</value></data>
   <data name="queue.count" xml:space="preserve"><value>{n} queued</value></data>
   <data name="queue.delete" xml:space="preserve"><value>Delete</value></data>
   <data name="queue.done" xml:space="preserve"><value>Sung</value></data>
-  <data name="queue.drag" xml:space="preserve"><value>Drag to reorder</value></data>
+  <data name="queue.drag" xml:space="preserve"><value>Drag the row to reorder · Alt ↑ ↓</value></data>
   <data name="queue.empty" xml:space="preserve"><value>The queue is empty</value></data>
   <data name="queue.emptyHint" xml:space="preserve"><value>Add hymns with + or Ctrl+Enter, then go through them in order.</value></data>
+  <data name="queue.emptyPanelHint" xml:space="preserve"><value>Add with + next to the number, Ctrl+Enter or + on a result.</value></data>
   <data name="queue.endNext" xml:space="preserve"><value>Next in the queue: {n} · press N</value></data>
   <data name="queue.history" xml:space="preserve"><value>HISTORY</value></data>
   <data name="queue.historyHelp" xml:space="preserve"><value>Every queue is kept by itself, named by day and time.</value></data>
@@ -308,6 +312,11 @@
   <data name="queue.next" xml:space="preserve"><value>Next</value></data>
   <data name="queue.nextTag" xml:space="preserve"><value>NEXT</value></data>
   <data name="queue.now" xml:space="preserve"><value>NOW</value></data>
+  <data name="queue.opener" xml:space="preserve"><value>Queue · {n} waiting</value></data>
+  <data name="queue.openerEmpty" xml:space="preserve"><value>The queue is empty · add with + or Ctrl+Enter</value></data>
+  <data name="queue.openerHere" xml:space="preserve"><value>Opens in the keypad's place</value></data>
+  <data name="queue.openerNext" xml:space="preserve"><value>Next {n} · {t}</value></data>
+  <data name="queue.openerSide" xml:space="preserve"><value>Opens to the left of the remote</value></data>
   <data name="queue.playNow" xml:space="preserve"><value>Show now</value></data>
   <data name="queue.remove" xml:space="preserve"><value>Remove from queue</value></data>
   <data name="queue.rename" xml:space="preserve"><value>Rename…</value></data>
@@ -318,6 +327,7 @@
   <data name="queue.savedShort" xml:space="preserve"><value>named</value></data>
   <data name="queue.start" xml:space="preserve"><value>Start</value></data>
   <data name="queue.startNext" xml:space="preserve"><value>Start {n}</value></data>
+  <data name="queue.startNextTitle" xml:space="preserve"><value>Start {n} · {t}</value></data>
   <data name="queue.title" xml:space="preserve"><value>QUEUE</value></data>
   <data name="rec.allDone" xml:space="preserve"><value>Every slide is timed</value></data>
   <data name="rec.allDoneHelp" xml:space="preserve"><value>Save them, or remove one to time it again.</value></data>
@@ -351,6 +361,7 @@
   <data name="remote.book.exploratori" xml:space="preserve"><value>Exploratori</value></data>
   <data name="remote.book.licurici" xml:space="preserve"><value>Licurici</value></data>
   <data name="remote.book.tineret" xml:space="preserve"><value>Tineret</value></data>
+  <data name="remote.bookHint" xml:space="preserve"><value>← → pick · Enter · Esc</value></data>
   <data name="remote.bookMenu" xml:space="preserve"><value>HYMN BOOK</value></data>
   <data name="remote.card.close" xml:space="preserve"><value>Close</value></data>
   <data name="remote.card.continueNext" xml:space="preserve"><value>{n} · the next press shows it</value></data>
@@ -358,17 +369,16 @@
   <data name="remote.card.endNow" xml:space="preserve"><value>Black, with the end message</value></data>
   <data name="remote.card.endNowNext" xml:space="preserve"><value>Black, naming the next hymn</value></data>
   <data name="remote.card.endThen" xml:space="preserve"><value>End, then {n}</value></data>
+  <data name="remote.card.last" xml:space="preserve"><value>LAST</value></data>
   <data name="remote.card.lastSlide" xml:space="preserve"><value>Last slide</value></data>
   <data name="remote.card.next" xml:space="preserve"><value>NEXT</value></data>
   <data name="remote.card.nothing" xml:space="preserve"><value>Nothing on screen</value></data>
   <data name="remote.card.nothingHint" xml:space="preserve"><value>Type a hymn number and press Enter.</value></data>
+  <data name="remote.card.reshow" xml:space="preserve"><value>Show again</value></data>
   <data name="remote.card.titleNow" xml:space="preserve"><value>Number and title</value></data>
   <data name="remote.closeDisplay" xml:space="preserve"><value>Close display</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continue with {n}</value></data>
   <data name="remote.debug" xml:space="preserve"><value>DEBUG</value></data>
-  <data name="remote.debug.expand" xml:space="preserve"><value>Down</value></data>
-  <data name="remote.debug.queue" xml:space="preserve"><value>Queue without the keypad</value></data>
-  <data name="remote.debug.side" xml:space="preserve"><value>Side</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Number or title</value></data>
   <data name="remote.helper.added" xml:space="preserve"><value>{n} is queued · {m} stays on screen</value></data>
   <data name="remote.helper.addedOnly" xml:space="preserve"><value>{n} is in the queue</value></data>
@@ -407,7 +417,6 @@
   <data name="remote.tile.lock" xml:space="preserve"><value>Locked</value></data>
   <data name="remote.tile.onTop" xml:space="preserve"><value>On top</value></data>
   <data name="remote.tile.pad" xml:space="preserve"><value>Keypad</value></data>
-  <data name="remote.title" xml:space="preserve"><value>SDAHymns</value></data>
   <data name="remote.unblank" xml:space="preserve"><value>Unblank</value></data>
   <data name="settings.about.sub" xml:space="preserve"><value>SDAHymns, for the Romanian Seventh-day Adventist Church.</value></data>
   <data name="settings.advanced" xml:space="preserve"><value>Advanced settings</value></data>
@@ -527,7 +536,7 @@
   <data name="settings.queue.run" xml:space="preserve"><value>DURING THE SERVICE</value></data>
   <data name="settings.queue.showStrip" xml:space="preserve"><value>Show the queue in the remote</value></data>
   <data name="settings.queue.showStripValue" xml:space="preserve"><value>Only when it has hymns</value></data>
-  <data name="settings.queue.sub" xml:space="preserve"><value>How a queue of hymns runs.</value></data>
+  <data name="settings.queue.sub" xml:space="preserve"><value>How a queue of hymns runs and what is kept.</value></data>
   <data name="settings.remote" xml:space="preserve"><value>Remote</value></data>
   <data name="settings.remoteCard" xml:space="preserve"><value>“Now showing” card</value></data>
   <data name="settings.remoteCardHelp" xml:space="preserve"><value>Shows what is on screen and what comes next. On by default.</value></data>
@@ -585,6 +594,7 @@
   <data name="toast.verified" xml:space="preserve"><value>Imnuri creștine verified</value></data>
   <data name="toast.verifiedBody" xml:space="preserve"><value>920 recordings, no problems.</value></data>
   <data name="tooltip.builtin" xml:space="preserve"><value>Built-in style: duplicate it to change it</value></data>
+  <data name="update.dot" xml:space="preserve"><value>An update is ready · open ⋯</value></data>
   <data name="update.help" xml:space="preserve"><value>It installs when you close the app.</value></data>
   <data name="update.ready" xml:space="preserve"><value>SDAHymns {v} is ready</value></data>
   <data name="update.restart" xml:space="preserve"><value>Restart</value></data>

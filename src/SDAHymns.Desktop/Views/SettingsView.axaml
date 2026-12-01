@@ -369,7 +369,7 @@
                 <c:Icon Data="{StaticResource Icon.Music}" Width="20" Height="20" Foreground="{DynamicResource Brush.OnAccent}"/>
               </Border>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock Classes="body-strong" Text="SDAHymns"/>
+                <TextBlock Classes="body-strong" Text="{l:Str app.name}"/>
                 <TextBlock Classes="small" Text="{Binding VersionText}" Foreground="{DynamicResource Brush.Text3}"/>
               </StackPanel>
             </Grid>

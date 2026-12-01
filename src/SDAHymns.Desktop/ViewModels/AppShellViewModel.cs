@@ -76,6 +76,7 @@ public partial class AppShellViewModel : ViewModelBase
         Queue.PropertyChanged += (_, e) =>
         {
             OnPropertyChanged(nameof(QueueNextText));
+            OnPropertyChanged(nameof(StartIsPrimary));
             if (e.PropertyName == nameof(ShowQueue.AutoContinue))
             {
                 // The remote's switch and this one are the same switch (D15).
@@ -997,6 +998,13 @@ public partial class AppShellViewModel : ViewModelBase
 
     public string QueueNextText => Queue.NextItem is { } next ? $"{next.Number} · {next.Title}" : "";
 
+    /// <summary>
+    /// Pornește is the accent when the next queued hymn will not start by itself: the display is closed,
+    /// or the end slide with Continuă off (SPEC §10, as on the remote).
+    /// </summary>
+    public bool StartIsPrimary => Queue.NextItem is not null
+        && (!IsLive || (Live.IsOnEndingSlide && !Queue.CanContinue));
+
     private void OnLiveChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(MainWindowViewModel.SlidePosition) or nameof(MainWindowViewModel.CurrentHymn)
@@ -1010,6 +1018,7 @@ public partial class AppShellViewModel : ViewModelBase
 
     private void RefreshLive()
     {
+        OnPropertyChanged(nameof(StartIsPrimary));
         OnPropertyChanged(nameof(IsLive));
         OnPropertyChanged(nameof(IsBlanked));
         OnPropertyChanged(nameof(IsFourByThree));

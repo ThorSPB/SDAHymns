@@ -41,7 +41,8 @@ public class ReorderDragTests
     [InlineData(0, 21, 1)]     // covers half of the next row: they swap
     [InlineData(0, 80, 2)]     // dropped right on row 2
     [InlineData(0, 120, 3)]    // to the end
-    [InlineData(3, 99, 3)]     // its top (99) is still below row 2's middle (100)
+    [InlineData(3, 101, 3)]    // its top (101) is still below row 2's middle (100)
+    [InlineData(3, 99, 2)]     // its top passed row 2's middle: they swap (as 0 → 1 at 21 px)
     [InlineData(3, 40, 1)]     // dropped right on row 1
     [InlineData(3, 0, 0)]      // to the top
     public void A_row_takes_the_place_of_every_row_it_covers_half_of(int from, double draggedTop, int expected)

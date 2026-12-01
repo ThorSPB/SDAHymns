@@ -42,8 +42,12 @@ public partial class RemoteWidget : Window
         Header.PointerPressed += Drag;
         Bar.PointerPressed += Drag;
         // The side panel is as tall as the remote, never the other way round.
-        Main.SizeChanged += (_, e) => SideQueue.Height = e.NewSize.Height;
-        Frame.SizeChanged += (_, _) => UpdateRegionSoon();
+        Frame.SizeChanged += (_, e) =>
+        {
+            SideFrame.Height = e.NewSize.Height;
+            UpdateRegionSoon();
+        };
+        AddHandler(PointerPressedEvent, OnAnyPress, RoutingStrategies.Tunnel);
         Drawer.Moving += OnDrawerMoving;
         Drawer.Settled += OnDrawerSettled;
         Closed += (_, _) =>
@@ -63,12 +67,27 @@ public partial class RemoteWidget : Window
         if (ViewModel is { } vm)
         {
             vm.FieldReleased += ReleaseField;
+            vm.MenuFits = MenuFits;
+            var waiting = vm.QueueWaiting;
             vm.PropertyChanged += (_, args) =>
             {
-                if (args.PropertyName == nameof(RemoteWidgetViewModel.IsSearching) && vm.IsSearching)
+                switch (args.PropertyName)
                 {
-                    // Search takes the place of the card, transport and pad: same window height.
-                    SearchPanel.Height = Math.Max(Normal.Bounds.Height, 300);
+                    case nameof(RemoteWidgetViewModel.SearchInPlace) when vm.SearchInPlace:
+                        // The results take the card, transport and keypad's place: exactly their height.
+                        SearchPanel.Height = Normal.Bounds.Height;
+                        break;
+                    case nameof(RemoteWidgetViewModel.IsSideOpen):
+                        SideMoved(vm.IsSideOpen);
+                        break;
+                    case nameof(RemoteWidgetViewModel.QueueWaiting):
+                        if (vm.QueueWaiting > waiting)
+                        {
+                            PopBadge();
+                        }
+
+                        waiting = vm.QueueWaiting;
+                        break;
                 }
             };
         }
@@ -148,7 +167,7 @@ public partial class RemoteWidget : Window
     /// </summary>
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (ViewModel is not { } vm)
+        if (ViewModel is not { } vm || ReorderDrag.IsRowKey(e))
         {
             return;
         }
@@ -156,6 +175,22 @@ public partial class RemoteWidget : Window
         if (e.Key == Key.Escape && (vm.IsMenuOpen || vm.IsBookPickerOpen))
         {
             vm.IsMenuOpen = vm.IsBookPickerOpen = false;
+            e.Handled = true;
+            return;
+        }
+
+        // The book overlay has the keys while it is open: ← → choose, Enter picks.
+        if (vm.IsBookPickerOpen && e.KeyModifiers == KeyModifiers.None && e.Key is Key.Left or Key.Right or Key.Enter)
+        {
+            if (e.Key == Key.Enter)
+            {
+                vm.PickHighlightedBook();
+            }
+            else
+            {
+                vm.MoveBookHighlight(e.Key == Key.Left ? -1 : 1);
+            }
+
             e.Handled = true;
             return;
         }
@@ -206,6 +241,7 @@ public partial class RemoteWidget : Window
             "AddToQueue" => Run(vm.AddToQueueCommand),
             "FocusField" => Do(FocusField),
             "CollapseRemote" => Do(() => vm.SetCollapsed(!vm.IsCollapsed)),
+            "ToggleQueue" => Run(vm.ToggleQueueCommand),
             "BookPicker" => Run(vm.ToggleBookPickerCommand),
             "ToggleDisplay" => Run(vm.IsLive ? vm.CloseDisplayCommand : vm.ShowCommand),
             "SwitchWindow" => Do(OpenApp),
@@ -277,6 +313,73 @@ public partial class RemoteWidget : Window
         }
     }
 
+    // ------------------------------------------------------------------ the book overlay, the sheet, the opener
+
+    private void BookTile_PointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (ViewModel is { } vm && (sender as Control)?.DataContext is BookItem book)
+        {
+            vm.BookHighlight = book;
+        }
+    }
+
+    private void BookTile_PointerExited(object? sender, PointerEventArgs e)
+    {
+        if (ViewModel is { } vm && (sender as Control)?.DataContext == vm.BookHighlight)
+        {
+            vm.BookHighlight = null;
+        }
+    }
+
+    /// <summary>A click on the dimmed body closes the menu sheet.</summary>
+    private void Dimmer_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+        {
+            vm.IsMenuOpen = false;
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>A click anywhere outside the book overlay (and its chip) closes it, and still does what it does.</summary>
+    private void OnAnyPress(object? sender, PointerPressedEventArgs e)
+    {
+        if (ViewModel is { IsBookPickerOpen: true } vm && e.Source is Visual source
+            && !BookOverlay.IsVisualAncestorOf(source) && source != BookOverlay
+            && !BookChip.IsVisualAncestorOf(source) && source != BookChip)
+        {
+            vm.IsBookPickerOpen = false;
+        }
+    }
+
+    /// <summary>A hymn was queued: the opener's count pops (160 ms) and stays accent for 1.2 s.</summary>
+    private void PopBadge()
+    {
+        OpenerBadge.Classes.Set("fresh", true);
+        // Keyframes animate a ScaleTransform's scale through the control that wears it.
+        OpenerBadge.RenderTransform = new Avalonia.Media.ScaleTransform(1, 1);
+        Avalonia.Animation.KeyFrame At(double cue, double value) => new()
+        {
+            Cue = new Avalonia.Animation.Cue(cue),
+            Setters =
+            {
+                new Avalonia.Styling.Setter(Avalonia.Media.ScaleTransform.ScaleXProperty, value),
+                new Avalonia.Styling.Setter(Avalonia.Media.ScaleTransform.ScaleYProperty, value),
+            },
+        };
+        var pop = new Avalonia.Animation.Animation
+        {
+            Duration = SDAHymns.Desktop.Styles.Motion.Base,
+            Easing = SDAHymns.Desktop.Styles.Motion.EaseOut,
+            Children = { At(0, 1), At(0.5, 1.15), At(1, 1) },
+        };
+        _ = pop.RunAsync(OpenerBadge);
+        _badgeFresh?.Dispose();
+        _badgeFresh = DispatcherTimer.RunOnce(() => OpenerBadge.Classes.Set("fresh", false), TimeSpan.FromMilliseconds(1200));
+    }
+
+    private IDisposable? _badgeFresh;
+
     private void Result_DoubleTapped(object? sender, TappedEventArgs e)
     {
         if (ViewModel?.ShowCommand.CanExecute(null) == true)
@@ -302,10 +405,13 @@ public partial class RemoteWidget : Window
     // ------------------------------------------------------------------ the envelope (D15)
 
     /// <summary>The transparent room around the frame for its drawn shadow.</summary>
-    public static readonly Thickness ShadowMargin = new(14, 10, 14, 18);
+    public static readonly Thickness ShadowMargin = new(8);
 
-    /// <summary>How far the remote sits from the screen's edge and the taskbar by default.</summary>
-    private const double EdgeGap = 4;
+    /// <summary>How far the remote sits from the screen's edge and the taskbar by default (SPEC §6: 6 px).</summary>
+    private const double EdgeGap = 6;
+
+    /// <summary>Between the remote and its side panel.</summary>
+    private const double SideGap = 6;
 
     /// <summary>Which corner of the remote stays put while it grows (towards the middle of the screen).</summary>
     private bool _anchorBottom = true;
@@ -347,15 +453,26 @@ public partial class RemoteWidget : Window
         var x = _anchorRight ? cx + right - width : cx - left;
         var y = _anchorBottom ? cy + bottom - height : cy - top;
 
-        Frame.HorizontalAlignment = _anchorRight ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-        Frame.VerticalAlignment = _anchorBottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        // The frame sits in the window's anchored corner; the side panel opens towards the middle of
+        // the screen, from behind the remote.
+        Assembly.HorizontalAlignment = _anchorRight ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        Assembly.VerticalAlignment = _anchorBottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        Frame.VerticalAlignment = SideFrame.VerticalAlignment = Assembly.VerticalAlignment;
+        Grid.SetColumn(SideFrame, _anchorRight ? 0 : 2);
+        SideFrame.Margin = _anchorRight ? new Thickness(0, 0, SideGap, 0) : new Thickness(SideGap, 0, 0, 0);
+        Reveal.SetFrom(SideFrame, _anchorRight ? "translateX(24px)" : "translateX(-24px)");
+        if (ViewModel is { } vm)
+        {
+            vm.SideOnLeft = _anchorRight;
+        }
+
         WindowBounds.Set(this, new PixelRect(x, y, width, height));
         Diagnostics.DevDriver.Note($"envelope {x},{y} {width}x{height} corner {cx},{cy}");
         UpdateRegionSoon();
     }
 
-    /// <summary>The widest the remote gets: the side queue beside it.</summary>
-    private double MaxFrameWidth => SideQueue.Width + Main.Width + Frame.BorderThickness.Left + Frame.BorderThickness.Right;
+    /// <summary>The widest the remote gets: its side panel beside it.</summary>
+    private double MaxFrameWidth => SideFrame.Width + SideGap + Main.Width + Frame.BorderThickness.Left + Frame.BorderThickness.Right;
 
     /// <summary>The frame's anchored corner on the screen, as it is now.</summary>
     private PixelPoint FrameCorner()
@@ -367,12 +484,16 @@ public partial class RemoteWidget : Window
     /// <summary>The frame's rectangle in screen pixels.</summary>
     private PixelRect FrameOnScreen()
     {
-        var b = Frame.Bounds;
+        var b = InWindow(Frame);
         var scale = RenderScaling;
         return new PixelRect(
             Position.X + (int)Math.Round(b.X * scale), Position.Y + (int)Math.Round(b.Y * scale),
             (int)Math.Round(b.Width * scale), (int)Math.Round(b.Height * scale));
     }
+
+    /// <summary>A control's rectangle in the window (DIP).</summary>
+    private Rect InWindow(Control control) =>
+        control.TranslatePoint(default, this) is { } at ? new Rect(at, control.Bounds.Size) : control.Bounds;
 
     /// <summary>
     /// After a drag: the remote grows towards the middle of the screen it landed on, so the corner
@@ -464,16 +585,20 @@ public partial class RemoteWidget : Window
             return;
         }
 
-        var now = Frame.Bounds;
+        var now = InWindow(Frame);
         var rect = now;
         if (animating)
         {
-            var measuring = System.Diagnostics.Stopwatch.GetTimestamp();
             var target = FrameTarget().Deflate(Frame.Margin);
-            Diagnostics.DevDriver.Note($"target measured in {System.Diagnostics.Stopwatch.GetElapsedTime(measuring).TotalMilliseconds:0.0} ms");
             var x = _anchorRight ? now.Right - target.Width : now.X;
             var y = _anchorBottom ? now.Bottom - target.Height : now.Y;
             rect = now.Union(new Rect(x, y, target.Width, target.Height));
+        }
+
+        // The side panel, while open and until it has slid back behind the remote.
+        if (ViewModel?.IsSideOpen == true || DateTime.UtcNow < _sideClosingUntil)
+        {
+            rect = rect.Union(InWindow(SideFrame));
         }
 
         var scale = RenderScaling;
@@ -489,10 +614,53 @@ public partial class RemoteWidget : Window
         if (region != _region)
         {
             _region = region;
-            var setting = System.Diagnostics.Stopwatch.GetTimestamp();
             WindowBounds.SetRegion(this, region);
-            Diagnostics.DevDriver.Note($"region {region.X},{region.Y} {region.Width}x{region.Height} set in {System.Diagnostics.Stopwatch.GetElapsedTime(setting).TotalMilliseconds:0.0} ms");
+            Diagnostics.DevDriver.Note($"region {region.X},{region.Y} {region.Width}x{region.Height}");
         }
+    }
+
+    private DateTime _sideClosingUntil;
+
+    /// <summary>The side panel opens: the region takes it in first; it closes: the region lets it go once it has slid away.</summary>
+    private void SideMoved(bool open)
+    {
+        if (open)
+        {
+            UpdateRegionSoon(moving: true);
+            return;
+        }
+
+        var slide = TimeSpan.FromMilliseconds(Reveal.GetCloseMs(SideFrame) + 30);
+        _sideClosingUntil = DateTime.UtcNow + slide;
+        DispatcherTimer.RunOnce(() => UpdateRegionSoon(), slide + TimeSpan.FromMilliseconds(10));
+    }
+
+    /// <summary>
+    /// Whether the remote, grown by the ⋯ menu, still fits its screen (otherwise the menu opens as a
+    /// sheet over the body, SPEC §6 Menu). Asked by the view model just before the menu opens.
+    /// </summary>
+    private bool MenuFits()
+    {
+        var screen = Screens.ScreenFromVisual(this) ?? Screens.Primary;
+        if (screen is null || MenuPush.Child is not Control menu)
+        {
+            return true;
+        }
+
+        var scale = RenderScaling;
+        menu.Measure(new Size(Main.Width, double.PositiveInfinity));
+        var frame = FrameOnScreen();
+        var grown = frame.Height + menu.DesiredSize.Height * scale;
+        var gap = EdgeGap * scale;
+        var area = screen.WorkingArea;
+        var fits = _anchorBottom ? frame.Bottom - grown >= area.Y + gap : frame.Y + grown <= area.Bottom - gap;
+        if (!fits)
+        {
+            // As a sheet the menu covers the body; if the body is shorter, its rows scroll.
+            SheetScroll.MaxHeight = Math.Max(120, BodyFlow.Bounds.Height);
+        }
+
+        return fits;
     }
 
     private PixelRect _region;
@@ -562,6 +730,35 @@ public partial class RemoteWidget : Window
             {
                 child.Opacity = opacity;
                 child.InvalidateArrange();
+            }
+        }
+
+        // The overlays float at opacity 0 until opened (and so does what is inside them): draw them once too.
+        foreach (var overlay in new Control[] { BookOverlay, SideFrame })
+        {
+            var hidden = overlay.GetSelfAndVisualDescendants().OfType<Visual>().Where(v => v.Opacity == 0).ToList();
+            foreach (var v in hidden)
+            {
+                v.Opacity = 1;
+            }
+
+            try
+            {
+                var size = overlay.Bounds.Size;
+                if (size.Width >= 1 && size.Height >= 1)
+                {
+                    using var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(
+                        new PixelSize((int)Math.Ceiling(size.Width * RenderScaling), (int)Math.Ceiling(size.Height * RenderScaling)),
+                        new Vector(96 * RenderScaling, 96 * RenderScaling));
+                    bitmap.Render(overlay);
+                }
+            }
+            finally
+            {
+                foreach (var v in hidden)
+                {
+                    v.Opacity = 0;
+                }
             }
         }
 

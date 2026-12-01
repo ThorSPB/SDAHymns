@@ -24,8 +24,9 @@ public sealed class Drawer : Decorator
     public static readonly StyledProperty<Orientation> OrientationProperty =
         AvaloniaProperty.Register<Drawer, Orientation>(nameof(Orientation), Orientation.Vertical);
 
+    /// <summary>motion.drawer (200 ms): opening eases out, closing is the exact reverse, easing in.</summary>
     public static readonly StyledProperty<TimeSpan> DurationProperty =
-        AvaloniaProperty.Register<Drawer, TimeSpan>(nameof(Duration), TimeSpan.FromMilliseconds(180));
+        AvaloniaProperty.Register<Drawer, TimeSpan>(nameof(Duration), SDAHymns.Desktop.Styles.Motion.Drawer);
 
     /// <summary>
     /// While set, every drawer measures as if its animation had finished: what the window will need
@@ -55,7 +56,7 @@ public sealed class Drawer : Decorator
     {
         Transitions =
         [
-            new DoubleTransition { Property = ProgressProperty, Duration = Duration, Easing = new CubicEaseOut() },
+            new DoubleTransition { Property = ProgressProperty, Duration = Duration, Easing = SDAHymns.Desktop.Styles.Motion.EaseOut },
         ];
     }
 
@@ -88,6 +89,11 @@ public sealed class Drawer : Decorator
         base.OnPropertyChanged(change);
         if (change.Property == IsOpenProperty)
         {
+            if (Transitions?.FirstOrDefault() is DoubleTransition transition)
+            {
+                transition.Easing = IsOpen ? SDAHymns.Desktop.Styles.Motion.EaseOut : SDAHymns.Desktop.Styles.Motion.EaseIn;
+            }
+
             Moving?.Invoke(this);
             Progress = IsOpen ? 1 : 0;
         }

@@ -49,13 +49,13 @@ public sealed class BookIcon : IValueConverter
 {
     public static readonly BookIcon Instance = new();
 
-    /// <summary>Creștine a church, Companioni a tent, Exploratori a compass, Licurici sparks, Tineret a flame.</summary>
+    /// <summary>Creștine a church, Companioni a tent, Exploratori a compass, Licurici sparks, Tineret a guitar (not a flame: it read as Tinder; SPEC §6).</summary>
     public static string KeyFor(string? slug) => slug switch
     {
         "companioni" => "Icon.Tent",
         "exploratori" => "Icon.Compass",
         "licurici" => "Icon.Sparkles",
-        "tineret" => "Icon.Flame",
+        "tineret" => "Icon.Guitar",
         _ => "Icon.Church",
     };
 
@@ -66,3 +66,13 @@ public sealed class BookIcon : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>Whether a book is Creștine (its tile is neutral, not coloured): <c>{x:Static c:IsSlug.Crestine}</c>.</summary>
+public sealed class IsSlug(string slug) : IValueConverter
+{
+    public static readonly IsSlug Crestine = new("crestine");
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value as string == slug;
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

@@ -87,11 +87,12 @@
       </Transitions>
     </Setter>
   </Style>
+  <!-- press: scale 0.97 in 80 ms; release 120 ms ease-out (SPEC hover and press) -->
   <Style Selector=".ds Button">
     <Setter Property="RenderTransform" Value="scale(1)"/>
     <Setter Property="Transitions">
       <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.09"/>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="0.2,0,0,1"/>
       </Transitions>
     </Setter>
   </Style>
@@ -105,12 +106,71 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
   </Style>
   <Style Selector=".ds Button:pressed">
-    <Setter Property="RenderTransform" Value="scale(0.96)"/>
+    <Setter Property="RenderTransform" Value="scale(0.97)"/>
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
+      </Transitions>
+    </Setter>
   </Style>
   <Style Selector=".ds Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
     <Setter Property="Foreground" Value="{DynamicResource Brush.Disabled}"/>
+  </Style>
+
+  <!-- queue rows, the remote's and the main window's alike (SPEC §10): the whole row drags
+       (c:ReorderDrag), hover = one fill + the actions in the state's place, lifted while dragged -->
+  <Style Selector=".ds Border.queue-row">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Focusable" Value="True"/>
+    <Setter Property="FocusAdorner" Value="{x:Null}"/>
+    <Setter Property="RenderTransform" Value="scale(1)"/>
+    <Setter Property="Transitions">
+      <Transitions>
+        <c:SmoothBrushTransition Property="Background" Duration="0:0:0.12"/>
+        <c:SmoothBrushTransition Property="BorderBrush" Duration="0:0:0.12"/>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="0.2,0,0,1"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector=".ds Border.queue-row:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+  </Style>
+  <Style Selector=".ds Border.queue-row:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+  </Style>
+  <Style Selector=".ds Border.queue-row StackPanel.actions">
+    <Setter Property="IsVisible" Value="False"/>
+  </Style>
+  <Style Selector=".ds Border.queue-row:pointerover StackPanel.actions">
+    <Setter Property="IsVisible" Value="True"/>
+  </Style>
+  <Style Selector=".ds Border.queue-row:pointerover StackPanel.state">
+    <Setter Property="IsVisible" Value="False"/>
+  </Style>
+  <Style Selector=".ds Border.queue-row.lifted">
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+    <Setter Property="BoxShadow" Value="{DynamicResource Elevation.ELift}"/>
+    <Setter Property="RenderTransform" Value="scale(1.02)"/>
+  </Style>
+  <Style Selector=".ds Border.queue-row.lifted StackPanel.actions">
+    <Setter Property="IsVisible" Value="False"/>
+  </Style>
+  <Style Selector=".ds Border.queue-row.lifted StackPanel.state">
+    <Setter Property="IsVisible" Value="True"/>
+  </Style>
+  <!-- where a dropped row went: tinted, then the tint fades (ReorderDrag sets the 400-ms fade) -->
+  <Style Selector=".ds Border.queue-row.landed">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+  </Style>
+  <Style Selector=".ds Border.queue-row TextBlock.sung">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
   </Style>
 
   <!-- icon button 28 × 28 (header, rows) -->

@@ -17,7 +17,7 @@ namespace SDAHymns.Desktop.Diagnostics;
 /// One step per line: <c>wait 800</c>, <c>mark label</c> (logged with a timestamp, to find it in the
 /// video), <c>vm Command [argument]</c> (a remote command, e.g. <c>vm ToggleMenu</c>,
 /// <c>vm SetQueueLayout side</c>), <c>type 471</c>, <c>hover Name</c>, <c>click Name</c>,
-/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>drag-row FROM TO</c>, <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>dump</c> (the window's
+/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>dump</c> (the window's
 /// and the frame's bounds), <c>trace on|off</c> (log every change of those, frame by frame), <c>quit</c>.
 /// </remarks>
 public static partial class DevDriver
@@ -36,6 +36,7 @@ public static partial class DevDriver
         var log = Path.ChangeExtension(path, ".log");
         await File.WriteAllTextAsync(log, "");
         _log = log;
+        await Log($"the remote opened {(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds:0} ms after the process started");
         foreach (var raw in await File.ReadAllLinesAsync(path))
         {
             var line = raw.Trim();
@@ -112,8 +113,22 @@ public static partial class DevDriver
             case "hover-row":
                 MoveTo(window, Rows(window)[int.Parse(parts[1])]);
                 break;
+            case "click-row":
+                MoveTo(window, Rows(window)[int.Parse(parts[1])]);
+                await Task.Delay(60);
+                Click();
+                break;
+            case "key":
+                await PressAsync(parts[1]);
+                break;
             case "drag-row":
                 await DragRowAsync(window, int.Parse(parts[1]), int.Parse(parts[2]));
+                break;
+            case "drag-row-hold":
+                await DragRowAsync(window, int.Parse(parts[1]), int.Parse(parts[2]), release: false);
+                break;
+            case "release":
+                mouse_event(LeftUp, 0, 0, 0, 0);
                 break;
             case "order":
                 await Log("queue " + string.Join(" ", vm.Queue.Items.Select(i => i.Number)));
@@ -151,7 +166,7 @@ public static partial class DevDriver
     {
         var frame = window.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "Frame");
         var scale = window.RenderScaling;
-        var f = frame?.Bounds ?? default;
+        var f = frame?.TranslatePoint(default, window) is { } at ? new Rect(at, frame.Bounds.Size) : frame?.Bounds ?? default;
         var size = window.FrameSize ?? window.ClientSize;
         return $"window {window.Position.X},{window.Position.Y} {size.Width * scale:0}x{size.Height * scale:0}"
              + $" frame {f.X * scale:0},{f.Y * scale:0} {f.Width * scale:0}x{f.Height * scale:0}";
@@ -188,7 +203,7 @@ public static partial class DevDriver
             return;
         }
 
-        var b = frame.Bounds;
+        var b = frame.TranslatePoint(default, window) is { } at ? new Rect(at, frame.Bounds.Size) : frame.Bounds;
         string At(string label, Point p) => $"{label}={(Controls.WindowBounds.Hits(window, window.PointToScreen(p)) ? "remote" : "through")}";
         _ = Log(string.Join(" ", At("centre", b.Center), At("above", new Point(b.Center.X, b.Y - 30)),
             At("left", new Point(b.X - 30, b.Center.Y)), At("window-corner", new Point(3, 3))));
@@ -258,7 +273,7 @@ public static partial class DevDriver
     }
 
     /// <summary>Press on a row, move in small steps (as a hand would) to another row, release.</summary>
-    private static async Task DragRowAsync(Window window, int from, int to)
+    private static async Task DragRowAsync(Window window, int from, int to, bool release = true)
     {
         var rows = Rows(window);
         var start = rows[from];
@@ -276,8 +291,46 @@ public static partial class DevDriver
         }
 
         await Task.Delay(150);
-        mouse_event(LeftUp, 0, 0, 0, 0);
+        if (release)
+        {
+            mouse_event(LeftUp, 0, 0, 0, 0);
+        }
     }
+
+    /// <summary>A real key press: "down", "alt+up", "delete", "enter", "esc".</summary>
+    private static async Task PressAsync(string chord)
+    {
+        var keys = chord.ToLowerInvariant().Split('+').Select(k => k switch
+        {
+            "alt" => (byte)0x12,
+            "ctrl" => (byte)0x11,
+            "shift" => (byte)0x10,
+            "up" => (byte)0x26,
+            "down" => (byte)0x28,
+            "left" => (byte)0x25,
+            "right" => (byte)0x27,
+            "delete" => (byte)0x2E,
+            "enter" => (byte)0x0D,
+            "esc" => (byte)0x1B,
+            _ when k.Length == 1 => (byte)char.ToUpperInvariant(k[0]),
+            _ => throw new ArgumentException($"unknown key {k}"),
+        }).ToList();
+        foreach (var key in keys)
+        {
+            keybd_event(key, 0, 0, 0);
+        }
+
+        await Task.Delay(30);
+        foreach (var key in Enumerable.Reverse(keys))
+        {
+            keybd_event(key, 0, KeyUp, 0);
+        }
+    }
+
+    private const uint KeyUp = 0x0002;
+
+    [LibraryImport("user32.dll")]
+    private static partial void keybd_event(byte key, byte scan, uint flags, nint extra);
 
     private static void Click()
     {

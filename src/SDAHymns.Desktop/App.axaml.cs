@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SDAHymns.Core.Data;
 using SDAHymns.Core.Services;
+using SDAHymns.Desktop.Services;
 using SDAHymns.Desktop.ViewModels;
 using SDAHymns.Desktop.Views;
 using Velopack;
@@ -113,6 +114,19 @@ public partial class App : Application
         // Romanian unless the user chose otherwise (docs/DECISIONS.md D4). The choice will be
         // read from settings once the settings screen offers it.
         SDAHymns.Desktop.Localization.Strings.Use(Environment.GetEnvironmentVariable("SDAHYMNS_LANGUAGE"));
+
+        // The show must go on: an error in a click or an animation is written down and the app keeps
+        // running, instead of closing the projector in the middle of a service (D15).
+        Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            ErrorLog.Write("UI", e.Exception);
+            e.Handled = true;
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            ErrorLog.Write("task", e.Exception);
+            e.SetObserved();
+        };
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

@@ -49,9 +49,6 @@ wait 900
 mark pad-off-2
 vm ToggleNumberPad
 wait 900
-mark layout-side
-vm SetQueueLayout side
-wait 300
 mark queue-open-side
 fps 400
 vm ToggleQueue
@@ -67,15 +64,6 @@ vm ToggleQueue
 wait 900
 mark queue-close-side-2
 fps 400
-vm ToggleQueue
-wait 900
-mark layout-expand
-vm SetQueueLayout expand
-mark queue-open-expand
-fps 400
-vm ToggleQueue
-wait 900
-mark queue-close-expand
 vm ToggleQueue
 wait 900
 mark hover-menu
