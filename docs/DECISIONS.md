@@ -199,3 +199,47 @@ Also: every settings page and dialog is now on the design (profiles editor with 
 draft and *Testează pe ecran* — the unsaved draft on the projector until stopped —, shortcuts, audio,
 F1, record timings); the old windows are gone. `DuplicateProfileAsync` now copies every field (copies of
 Clasic lost the gold numbers and got a 10 s end-slide auto-close). `tools/SDAHymns.Render pages` draws them.
+
+## D15 — The remote never resizes while it moves; motion is checked on a real desktop (2026-12-01)
+
+The operator, after v0.15: the remote's size changed with everyday actions and the "side" queue
+stuttered; hover went through two states; the queue's drag-and-drop was "atrocious"; the remote's and the
+main window's queues disagreed. He asked to think before picking the cheapest option.
+
+**Evidence.** The remote was run on ThorSPB's desktop under a script (`tools/real-run`) and recorded at
+60 fps. Frame by frame: every window resize showed the old picture at the new window position for one
+frame (the remote jumped by the size change for 16 ms at the start of each grow and the end of each
+shrink); the "grow" animations rendered no intermediate frames because the target size was measured from
+stale layout caches (the window grew only after the animation, squeezing it); a 1-px resize followed every
+settle (rounding); hover passed through a light grey because a transition from `Transparent`
+(#00FFFFFF) to the hover grey blends straight (non-premultiplied) channels; the menu with the keypad and
+the card was taller than a 1080p screen at 125 %.
+
+**Decisions.**
+- The remote's window is fixed in size (as big as the remote with its side panel and the menu can get),
+  transparent, and shows and takes clicks only in its region (the frames + shadow), set with
+  `SetWindowRgn`; it never resizes while anything moves. The region grows at the start of a motion and
+  fits again when it settles (`WindowBounds`, `RemoteWidget` "the envelope").
+- The height depends only on the keypad and the card (SPEC §6 rule 1, round 4): no queue strip (a queue
+  opener in the header), the card 156 px in every state, the queue in the keypad's place or a side panel,
+  the book picker an overlay, search in place or in the side panel. Only the ⋯ menu may grow it, and it
+  becomes a sheet over the body when the grown remote would not fit the screen.
+- Brush transitions blend premultiplied colours (`SmoothBrushTransition`): one movement to one target.
+- Queue rows reorder live (`ReorderDrag`): the whole row, the hand cursor, the row follows the pointer,
+  the others slide aside, it settles into its gap; Alt+↑/↓, Delete, Enter on a focused row. A row steps
+  aside when the dragged one covers half of it (the platform convention; the spec said centre-to-centre,
+  which waits for a full overlap).
+- One queue switch: `ShowQueue.AutoContinue` is the only state; the remote, the main window and Setări
+  raise it, the remote remembers it. One app per user (a named mutex per data folder): a second start
+  brings the running one forward instead of starting a second app with its own queue.
+- The display window: left click = next, right click = previous, only when it is the active window
+  (a click that activates it does only that).
+- An exception in a click or an animation is written to `errors.log` in the data folder and the app
+  keeps running; closing the projector mid-service is worse than a half-done click.
+- Anything that moves is verified with `tools/real-run` (recording + per-frame edges, frame times,
+  region hit tests), not only with headless renders.
+
+**Verification.** `tools/real-run/scripts/{drawers,round4,reorder,hover}.txt` on ThorSPB (1920×1080,
+125 %): no one-frame jumps in any track; the remote's height constant through queueing, showing, closing
+and the book overlay in each option (726 / 516 / 468 / 258 px); clicks outside the frame reach the
+windows beneath; reorder orders and Esc as expected; hover colours monotonic. Tests: 350 pass.

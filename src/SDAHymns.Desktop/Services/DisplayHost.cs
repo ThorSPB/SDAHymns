@@ -86,7 +86,7 @@ public sealed class DisplayHost : IDisplayHost
                 DataContext = _presentation,
                 Width = 960,
                 Height = 540,
-                Title = "SDAHymns · Proiector",
+                Title = Localization.Strings.Get("app.name") + " · " + Localization.Strings.Get("settings.projectorWindow"),
                 WindowStartupLocation = WindowStartupLocation.CenterScreen,
             };
             Track(window);

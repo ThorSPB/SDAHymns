@@ -1,0 +1,81 @@
+# Round 4: the height depends only on the keypad and the card; only the menu grows it.
+wait 3000
+trace on
+mark start-normal
+dump
+type 1
+vm AddToQueue
+wait 400
+type 5
+vm AddToQueue
+wait 400
+type 24
+vm Show
+wait 1500
+mark live
+dump
+vm CloseDisplay
+wait 1200
+mark closed
+dump
+mark book-overlay
+vm ToggleBookPicker
+wait 500
+key right
+wait 300
+key right
+wait 400
+dump
+key esc
+wait 500
+mark menu-sheet
+fps 400
+vm ToggleMenu
+wait 900
+dump
+vm ToggleMenu
+wait 900
+mark card-off
+vm ToggleCard
+wait 900
+dump
+mark menu-push
+fps 400
+vm ToggleMenu
+wait 900
+dump
+vm ToggleMenu
+wait 900
+vm ToggleCard
+wait 900
+mark compact
+vm ToggleNumberPad
+wait 900
+dump
+mark side-open
+fps 400
+vm ToggleQueue
+wait 900
+hits
+dump
+mark side-close
+fps 400
+vm ToggleQueue
+wait 900
+mark search-side
+type ce
+wait 1500
+dump
+type
+wait 900
+mark compact-card-off
+vm ToggleCard
+wait 900
+dump
+vm ToggleCard
+wait 900
+vm ToggleNumberPad
+wait 900
+mark end
+dump
+quit

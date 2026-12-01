@@ -1,37 +1,50 @@
 <!--
   The remote widget: 99 % of use. Design: the design repo's SPEC §6 and §9, boards exports/remote-*.png.
-  320 wide; the height follows the content (card on/off, number pad on/off, collapsed bar).
+  320 wide; the height depends only on the keypad and the card options (578 / 410 / 372 / 204), the
+  collapsed bar is 52; only the ⋯ menu may grow it while open (SPEC §6 rule 1, round 4).
 -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SDAHymns.Desktop.ViewModels"
         xmlns:c="using:SDAHymns.Desktop.Controls"
         xmlns:l="using:SDAHymns.Desktop.Localization"
+        xmlns:v="using:SDAHymns.Desktop.Views"
         x:Class="SDAHymns.Desktop.Views.RemoteWidget"
         x:DataType="vm:RemoteWidgetViewModel"
-        Title="SDAHymns"
-        SizeToContent="WidthAndHeight"
+        Title="{l:Str app.name}"
+        SizeToContent="Manual"
+        Width="352" Height="600"
         CanResize="False"
-        ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaChromeHints="NoChrome"
-        ExtendClientAreaTitleBarHeightHint="-1"
-        Background="{DynamicResource Brush.Panel}"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        ShowInTaskbar="True"
         Topmost="{Binding IsAlwaysOnTop}"
         Classes="ds">
 
   <Window.Resources>
-    <!-- the queue's list: in the pad's place, opened downwards, or on the side -->
     <DataTemplate x:Key="QueuePanel" x:DataType="vm:RemoteWidgetViewModel">
       <Border Classes="card" ClipToBounds="True">
         <DockPanel>
-          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*,Auto,Auto" Height="38" Margin="12,0,6,0">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" Height="38" Margin="12,0,6,0">
             <TextBlock Classes="label" Text="{l:Str queue.title}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
-            <TextBlock Grid.Column="1" Classes="small" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}">
+            <TextBlock Grid.Column="1" Classes="small" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"
+                       IsVisible="{Binding Queue.HasItems}">
               <Run Text="·"/>
               <Run Text="{Binding QueueCount}"/>
             </TextBlock>
+            <!-- ▶ Pornește 471 (N): primary when the next hymn will not start by itself -->
+            <Button Grid.Column="3" Height="28" Padding="8,0" CornerRadius="6" FontSize="12" Margin="0,0,4,0"
+                    Classes.secondary="{Binding !StartNextOffered}" Classes.primary="{Binding StartNextOffered}"
+                    IsVisible="{Binding Queue.NextItem, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Command="{Binding ShowNextQueuedCommand}" ToolTip.Tip="{Binding StartNextText}">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+                <TextBlock Text="{Binding QueueStartText}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
             <!-- Continuă cu următorul imn: a toggle, off by default -->
-            <Button Grid.Column="3" Classes="icon" Classes.lit="{Binding Queue.AutoContinue}" Command="{Binding ToggleAutoContinueCommand}">
+            <Button Grid.Column="4" Classes="icon" Classes.lit="{Binding Queue.AutoContinue}" Command="{Binding ToggleAutoContinueCommand}">
               <ToolTip.Tip>
                 <StackPanel Spacing="2" MaxWidth="240">
                   <TextBlock Classes="small-strong" Text="{l:Str queue.auto}"/>
@@ -40,53 +53,204 @@
               </ToolTip.Tip>
               <c:Icon Data="{StaticResource Icon.SkipForward}"/>
             </Button>
-            <Button Grid.Column="4" Height="28" Padding="8,0" FontSize="12" Margin="4,0,0,0" Content="{l:Str queue.clear}"
-                    Command="{Binding ClearQueueCommand}"/>
+            <Button Grid.Column="5" Classes="icon" ToolTip.Tip="{l:Str queue.clearAll}" Command="{Binding ClearQueueCommand}"
+                    IsVisible="{Binding Queue.HasItems}">
+              <c:Icon Data="{StaticResource Icon.ListX}"/>
+            </Button>
           </Grid>
           <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
+          <!-- empty: how to add -->
+          <StackPanel DockPanel.Dock="Top" Margin="14,14,14,0" Spacing="6" IsVisible="{Binding !Queue.HasItems}">
+            <TextBlock Classes="body-strong" Text="{l:Str queue.empty}"/>
+            <TextBlock Classes="small" Text="{l:Str queue.emptyPanelHint}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"/>
+          </StackPanel>
           <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Queue.Items}" Margin="4,2">
+            <ItemsControl ItemsSource="{Binding Queue.Items}" Margin="4,2" c:ReorderDrag.MoveCommand="{Binding MoveQueuedToCommand}"
+                          c:ReorderDrag.DeleteCommand="{Binding RemoveQueuedCommand}" c:ReorderDrag.OpenCommand="{Binding ShowQueuedCommand}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:QueueItem">
-                  <Grid Classes="queue-row" Height="40" ColumnDefinitions="24,40,*,Auto" Background="Transparent" DragDrop.AllowDrop="True">
-                    <Border Width="3" Margin="0,8" HorizontalAlignment="Left" CornerRadius="2"
-                            Background="{DynamicResource Brush.Live}" IsVisible="{Binding IsNow}"/>
-                    <Border Classes="grip" Background="Transparent" Cursor="SizeNorthSouth" ToolTip.Tip="{l:Str queue.drag}">
-                      <c:Icon Classes="sm" Data="{StaticResource Icon.GripVertical}" Foreground="{DynamicResource Brush.Text3}"/>
-                    </Border>
-                    <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center"
-                               Foreground="{DynamicResource Brush.Text2}"/>
-                    <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                               Classes.body-strong="{Binding IsNow}" Classes.sung="{Binding IsSung}"/>
-                    <Panel Grid.Column="3" Margin="6,0">
-                      <StackPanel Classes="state" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Classes="chip live" IsVisible="{Binding IsNow}">
-                          <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Live}"/>
-                            <TextBlock Text="{l:Str queue.now}"/>
-                          </StackPanel>
-                        </Border>
-                        <Border Classes="tag" IsVisible="{Binding IsNext}"><TextBlock Text="{l:Str queue.nextTag}"/></Border>
-                        <c:Icon Classes="sm" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsSung}"/>
-                      </StackPanel>
-                      <StackPanel Classes="actions" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                        <Button Classes="primary" Width="28" Height="28" CornerRadius="6" ToolTip.Tip="{l:Str queue.playNow}"
-                                Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).ShowQueuedCommand}" CommandParameter="{Binding}">
-                          <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
-                        </Button>
-                        <Button Classes="icon" ToolTip.Tip="{l:Str queue.remove}"
-                                Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).RemoveQueuedCommand}" CommandParameter="{Binding}">
-                          <c:Icon Data="{StaticResource Icon.X}"/>
-                        </Button>
-                      </StackPanel>
-                    </Panel>
-                  </Grid>
+                  <Border Classes="queue-row" Height="40">
+                    <Grid ColumnDefinitions="24,40,*,Auto">
+                      <Border Width="3" Margin="0,8" HorizontalAlignment="Left" CornerRadius="2"
+                              Background="{DynamicResource Brush.Live}" IsVisible="{Binding IsNow}"/>
+                      <c:Icon Classes="sm grip" Data="{StaticResource Icon.GripVertical}" Foreground="{DynamicResource Brush.Text3}"/>
+                      <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource Brush.Text2}"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                 Classes.body-strong="{Binding IsNow}" Classes.sung="{Binding IsSung}"/>
+                      <Panel Grid.Column="3" Margin="6,0">
+                        <StackPanel Classes="state" Orientation="Horizontal" VerticalAlignment="Center">
+                          <Border Classes="chip live" IsVisible="{Binding IsNow}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Live}"/>
+                              <TextBlock Text="{l:Str queue.now}"/>
+                            </StackPanel>
+                          </Border>
+                          <Border Classes="tag" IsVisible="{Binding IsNext}"><TextBlock Text="{l:Str queue.nextTag}"/></Border>
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsSung}"/>
+                        </StackPanel>
+                        <StackPanel Classes="actions" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                          <Button Classes="primary" Width="28" Height="28" CornerRadius="6" ToolTip.Tip="{l:Str queue.playNow}"
+                                  Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).ShowQueuedCommand}" CommandParameter="{Binding}">
+                            <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+                          </Button>
+                          <Button Classes="icon" ToolTip.Tip="{l:Str queue.remove}"
+                                  Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).RemoveQueuedCommand}" CommandParameter="{Binding}">
+                            <c:Icon Data="{StaticResource Icon.X}"/>
+                          </Button>
+                        </StackPanel>
+                      </Panel>
+                    </Grid>
+                  </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
         </DockPanel>
       </Border>
+    </DataTemplate>
+
+    <!-- the ⋯ menu: pushed under the header, or as a sheet over the body (decided when it opens) -->
+    <DataTemplate x:Key="MenuContent" x:DataType="vm:RemoteWidgetViewModel">
+      <Border Padding="12,10,12,10">
+        <StackPanel Spacing="2">
+          <!-- a downloaded update: the first row, installs on close or now -->
+          <Grid ColumnDefinitions="26,*,Auto" Height="40" Margin="8,0,0,6" IsVisible="{Binding Update.IsReady, FallbackValue=False}">
+            <c:Icon Data="{StaticResource Icon.Download}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.AccentText}"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Classes="small-strong" Text="{Binding Update.Text, FallbackValue=''}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Classes="small" Text="{l:Str update.help}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text3}"/>
+            </StackPanel>
+            <Button Grid.Column="2" Classes="primary" Height="28" Padding="10,0" FontSize="12" VerticalAlignment="Center"
+                    Content="{l:Str update.restart}" Command="{Binding Update.RestartNowCommand, FallbackValue={x:Null}}"/>
+          </Grid>
+          <TextBlock Classes="label" Text="{l:Str remote.menu.window}" Margin="2,0,0,6" Foreground="{DynamicResource Brush.Text3}"/>
+          <UniformGrid Columns="5" Margin="0,0,0,6">
+            <Button Classes="tile" Classes.on="{Binding IsPositionLocked}" Command="{Binding ToggleLockPositionCommand}" ToolTip.Tip="{l:Str remote.menu.lock}">
+              <StackPanel Spacing="4">
+                <Panel HorizontalAlignment="Center">
+                  <c:Icon Classes="lg" Data="{StaticResource Icon.Pin}" IsVisible="{Binding IsPositionLocked}"/>
+                  <c:Icon Classes="lg" Data="{StaticResource Icon.PinOff}" IsVisible="{Binding !IsPositionLocked}"/>
+                </Panel>
+                <TextBlock Classes="micro" Text="{l:Str remote.tile.lock}" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="tile" Classes.on="{Binding IsAlwaysOnTop}" Command="{Binding ToggleAlwaysOnTopCommand}" ToolTip.Tip="{l:Str remote.menu.onTop}">
+              <StackPanel Spacing="4">
+                <c:Icon Classes="lg" Data="{StaticResource Icon.Layers}" HorizontalAlignment="Center"/>
+                <TextBlock Classes="micro" Text="{l:Str remote.tile.onTop}" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="tile" Classes.on="{Binding ShowNumberPad}" Command="{Binding ToggleNumberPadCommand}" ToolTip.Tip="{l:Str remote.menu.pad}">
+              <StackPanel Spacing="4">
+                <c:Icon Classes="lg" Data="{StaticResource Icon.Grid3x3}" HorizontalAlignment="Center"/>
+                <TextBlock Classes="micro" Text="{l:Str remote.tile.pad}" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="tile" Classes.on="{Binding ShowCard}" Command="{Binding ToggleCardCommand}" ToolTip.Tip="{l:Str remote.menu.card}">
+              <StackPanel Spacing="4">
+                <c:Icon Classes="lg" Data="{StaticResource Icon.LayoutTemplate}" HorizontalAlignment="Center"/>
+                <TextBlock Classes="micro" Text="{l:Str remote.tile.card}" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="tile" Command="{Binding ToggleCollapsedCommand}">
+              <ToolTip.Tip>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{l:Str remote.menu.collapse}" VerticalAlignment="Center"/>
+                  <Border Classes="kbd"><TextBlock Text="Ctrl ↓"/></Border>
+                </StackPanel>
+              </ToolTip.Tip>
+              <StackPanel Spacing="4">
+                <c:Icon Classes="lg" Data="{StaticResource Icon.Minimize2}" HorizontalAlignment="Center"/>
+                <TextBlock Classes="micro" Text="{l:Str remote.tile.bar}" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+          </UniformGrid>
+          <Border Height="1" Margin="-12,4" Background="{DynamicResource Brush.BorderSubtle}"/>
+          <Grid ColumnDefinitions="26,*,Auto" Height="34" Margin="8,0,0,0">
+            <c:Icon Data="{StaticResource Icon.Ratio}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+            <TextBlock Grid.Column="1" Text="{l:Str remote.menu.aspect}" VerticalAlignment="Center"/>
+            <Border Grid.Column="2" Classes="segmented">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button Content="16:9" Classes.on="{Binding !Presentation.IsAspectRatio43}" Command="{Binding SetAspectCommand}" CommandParameter="16:9"/>
+                <Button Content="4:3" Classes.on="{Binding Presentation.IsAspectRatio43}" Command="{Binding SetAspectCommand}" CommandParameter="4:3"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+          <Button Classes="menu-item" Command="{Binding CloseDisplayCommand}">
+            <Grid ColumnDefinitions="26,*,Auto">
+              <c:Icon Data="{StaticResource Icon.MonitorX}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+              <TextBlock Grid.Column="1" Text="{l:Str remote.menu.close}" VerticalAlignment="Center"/>
+              <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Esc"/></Border>
+            </Grid>
+          </Button>
+          <Button Classes="menu-item" Click="OpenApp_Click">
+            <Grid ColumnDefinitions="26,*,Auto">
+              <c:Icon Data="{StaticResource Icon.AppWindow}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+              <TextBlock Grid.Column="1" Text="{l:Str remote.menu.openApp}" VerticalAlignment="Center"/>
+              <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Ctrl M"/></Border>
+            </Grid>
+          </Button>
+          <Button Classes="menu-item" Click="Shortcuts_Click">
+            <Grid ColumnDefinitions="26,*,Auto">
+              <c:Icon Data="{StaticResource Icon.Keyboard}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+              <TextBlock Grid.Column="1" Text="{l:Str remote.menu.keys}" VerticalAlignment="Center"/>
+              <Border Grid.Column="2" Classes="kbd"><TextBlock Text="F1"/></Border>
+            </Grid>
+          </Button>
+          <Button Classes="menu-item" Click="Quit_Click">
+            <Grid ColumnDefinitions="26,*,Auto">
+              <c:Icon Data="{StaticResource Icon.Power}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+              <TextBlock Grid.Column="1" Text="{l:Str remote.menu.quit}" VerticalAlignment="Center"/>
+              <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Ctrl Q"/></Border>
+            </Grid>
+          </Button>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <!-- the search results: in the card + keypad's place, or in the side panel without the keypad -->
+    <DataTemplate x:Key="SearchResults" x:DataType="vm:RemoteWidgetViewModel">
+    <ScrollViewer Margin="-4,0" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding Results}">
+        <ItemsControl.DataTemplates>
+          <DataTemplate DataType="vm:ResultHeader">
+            <StackPanel Orientation="Horizontal" Spacing="6" Height="26" Margin="12,4,0,2">
+              <TextBlock Classes="label" Text="{Binding Label}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+              <TextBlock Classes="small" Text="{Binding Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+            </StackPanel>
+          </DataTemplate>
+          <DataTemplate DataType="vm:ResultRow">
+            <Button Classes="result" Classes.selected="{Binding IsSelected}" Padding="12,0"
+                    Height="{Binding IsLyrics, Converter={x:Static c:RowHeight.Instance}}"
+                    Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).SelectResultCommand}"
+                    CommandParameter="{Binding}" DoubleTapped="Result_DoubleTapped">
+              <Grid ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
+                <Button Grid.Column="2" Grid.RowSpan="2" Classes="icon" Margin="6,0,-4,0" IsVisible="{Binding IsSelected}"
+                        Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).AddToQueueCommand}">
+                  <ToolTip.Tip>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{l:Str remote.addToQueue}" VerticalAlignment="Center"/>
+                      <Border Classes="kbd"><TextBlock Text="Ctrl+Enter"/></Border>
+                    </StackPanel>
+                  </ToolTip.Tip>
+                  <c:Icon Data="{StaticResource Icon.Plus}"/>
+                </Button>
+                <TextBlock Classes="num number" Text="{Binding Number}" VerticalAlignment="Center"/>
+                <c:HighlightedText Grid.Column="1" Classes="title" Parts="{Binding TitleParts}" FontSize="14" LineHeight="20"
+                                   TextTrimming="CharacterEllipsis" MatchBrush="{DynamicResource Brush.AccentText}"/>
+                <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="Auto,*" Margin="0,2,0,0" IsVisible="{Binding IsLyrics}">
+                  <TextBlock Classes="small" Text="{Binding Caption}" Margin="0,0,6,0" Foreground="{DynamicResource Brush.Text3}"/>
+                  <c:HighlightedText Grid.Column="1" Classes="small" Parts="{Binding LineParts}"
+                                     TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text2}"
+                                     MatchBrush="{DynamicResource Brush.AccentText}" BoldMatches="True"/>
+                </Grid>
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.DataTemplates>
+      </ItemsControl>
+    </ScrollViewer>
     </DataTemplate>
   </Window.Resources>
 
@@ -142,8 +306,9 @@
     </Style>
 
     <!-- quick toggles (the ⋯ menu) and the book picker -->
+    <!-- the menu's quick tiles: OFF raised, ON accent; hover one step, an ON tile brighter, never grey -->
     <Style Selector="Button.tile">
-      <Setter Property="Height" Value="58"/>
+      <Setter Property="Height" Value="52"/>
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
       <Setter Property="Margin" Value="2,0"/>
       <Setter Property="CornerRadius" Value="8"/>
@@ -157,11 +322,19 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
       <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
     </Style>
+    <Style Selector="Button.tile.on:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.tile.on:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoftHover}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderHover}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
     <Style Selector="Button.menu-item.on">
       <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style Selector="Button.icon.lit">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="Button.icon.lit:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
     </Style>
     <Style Selector="Button.icon.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -238,60 +411,12 @@
       <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
     </Style>
 
-    <!-- the queue strip -->
-    <Style Selector="Button.strip">
-      <Setter Property="HorizontalAlignment" Value="Stretch"/>
-      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-      <Setter Property="Padding" Value="12,0,12,0"/>
-      <Setter Property="CornerRadius" Value="10"/>
-      <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
-      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
-    </Style>
-    <Style Selector="Button.strip TextBlock.label">
-      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
-    </Style>
-    <Style Selector="Button.strip.lit">
-      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
-      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
-    </Style>
-    <Style Selector="Button.strip.lit TextBlock.label">
-      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
-    </Style>
-    <Style Selector="Button.strip.lit:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#242850"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
-    </Style>
-    <Style Selector="Border.tag.count">
-      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
-    </Style>
-    <Style Selector="Border.tag.count TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
-    </Style>
     <Style Selector="Border.kbd.on-accent">
       <Setter Property="Background" Value="#29FFFFFF"/>
       <Setter Property="BorderThickness" Value="0"/>
     </Style>
     <Style Selector="Border.kbd.on-accent TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
-    </Style>
-
-    <!-- queue rows: the state, or on hover the actions -->
-    <Style Selector="Grid.queue-row StackPanel.actions">
-      <Setter Property="IsVisible" Value="False"/>
-    </Style>
-    <Style Selector="Grid.queue-row:pointerover StackPanel.actions">
-      <Setter Property="IsVisible" Value="True"/>
-    </Style>
-    <Style Selector="Grid.queue-row:pointerover StackPanel.state">
-      <Setter Property="IsVisible" Value="False"/>
-    </Style>
-    <Style Selector="Grid.queue-row:pointerover">
-      <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
-    </Style>
-    <Style Selector="Grid.queue-row TextBlock.sung">
-      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
     </Style>
 
     <!-- result rows -->
@@ -308,7 +433,7 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
     </Style>
     <Style Selector="Button.result.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#242850"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoftHover}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
     </Style>
     <Style Selector="Button.result TextBlock.number">
@@ -320,42 +445,216 @@
     <Style Selector="Button.result.selected c|HighlightedText.title">
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
+
+    <!-- the frames: the remote and its side panel draw their own (the window is transparent) -->
+    <Style Selector="Border.frame">
+      <Setter Property="Background" Value="{DynamicResource Brush.Panel}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="BoxShadow" Value="{DynamicResource Elevation.EWindow}"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+
+    <!-- the queue opener: icon, the hymns waiting, an arrow for where it opens -->
+    <Style Selector="Button.opener">
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Padding" Value="6,0"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    </Style>
+    <Style Selector="Button.opener.empty">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+    </Style>
+    <Style Selector="Button.opener.open">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="Button.opener.open:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoftHover}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderHover}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="MinWidth" Value="16"/>
+      <Setter Property="Height" Value="16"/>
+      <Setter Property="Padding" Value="4,0"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <c:SmoothBrushTransition Property="Background" Duration="0:0:0.16"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.badge TextBlock">
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+    </Style>
+    <!-- just added: accent-filled for a moment, after a 160-ms pop (RemoteWidget.axaml.cs) -->
+    <Style Selector="Border.badge.fresh">
+      <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+    </Style>
+    <Style Selector="Border.badge.fresh TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+    </Style>
+
+    <!-- the menu as a sheet over the body (when the grown remote would not fit), the body dimmed under it -->
+    <Style Selector="Border.sheet">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Setter Property="BoxShadow" Value="{DynamicResource Elevation.E2}"/>
+    </Style>
+    <Style Selector="Border.dim">
+      <Setter Property="Background" Value="#73000000"/>
+    </Style>
+
+    <!-- the book overlay: five icon tiles over the card -->
+    <Style Selector="Border.books">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="BoxShadow" Value="{DynamicResource Elevation.E2}"/>
+      <Setter Property="Padding" Value="9,8,9,6"/>
+    </Style>
+    <Style Selector="Button.booktile">
+      <Setter Property="Width" Value="52"/>
+      <Setter Property="Height" Value="48"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    </Style>
+    <Style Selector="Button.booktile.highlighted /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    </Style>
+    <Style Selector="Button.booktile.current" x:DataType="vm:BookItem">
+      <Setter Property="Background" Value="{Binding Slug, Converter={x:Static c:BookTone.Fill}}"/>
+      <Setter Property="BorderBrush" Value="{Binding Slug, Converter={x:Static c:BookTone.Border}}"/>
+      <Setter Property="Foreground" Value="{Binding Slug, Converter={x:Static c:BookTone.Text}}"/>
+    </Style>
+    <Style Selector="Button.booktile.current.crestine">
+      <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+    </Style>
+    <Style Selector="Button.booktile.current:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.booktile.current.highlighted /template/ ContentPresenter#PART_ContentPresenter" x:DataType="vm:BookItem">
+      <Setter Property="Background" Value="{Binding Slug, Converter={x:Static c:BookTone.Fill}}"/>
+      <Setter Property="BorderBrush" Value="{Binding Slug, Converter={x:Static c:BookTone.Text}}"/>
+      <Setter Property="Foreground" Value="{Binding Slug, Converter={x:Static c:BookTone.Text}}"/>
+    </Style>
   </Window.Styles>
 
-  <Border Name="Root" Focusable="True" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-    <Grid ColumnDefinitions="Auto,Auto">
-    <!-- debug layout: the queue slides open to the left of the remote -->
-    <c:Drawer Orientation="Horizontal" IsOpen="{Binding SideQueue}" VerticalAlignment="Top">
-      <Border Name="SideQueue" Width="300" Padding="12,12,0,12" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0">
-        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}" Margin="0,0,12,0"/>
-      </Border>
-    </c:Drawer>
-    <Panel Grid.Column="1" Width="318">
+  <!--
+    The window is transparent, fixed in size and as big as the remote can get (with its side panel and
+    the menu); it never resizes while something moves (Windows showed the old picture at the new place
+    for a frame after every resize). Its region - the frames and their shadow - is what shows and takes
+    clicks (RemoteWidget.axaml.cs, "the envelope", D15).
+  -->
+  <Panel Name="Envelope">
+  <Grid Name="Assembly" Margin="{x:Static v:RemoteWidget.ShadowMargin}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+        ColumnDefinitions="Auto,Auto,Auto">
+    <!-- the side panel (keypad off): the queue, or the search results; its own frame, 6 px from the remote,
+         sliding out from behind it; it never moves or resizes the remote -->
+    <Border Name="SideFrame" Classes="frame" Grid.Column="0" Width="300" Margin="0,0,6,0" VerticalAlignment="Bottom"
+            c:Reveal.IsOpen="{Binding IsSideOpen}" c:Reveal.From="translateX(24px)" c:Reveal.OpenMs="220" c:Reveal.CloseMs="220">
+      <Panel Margin="10">
+        <!-- both are always laid out (only faded), so the first opening has nothing to build -->
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}"
+                        c:Reveal.IsOpen="{Binding SideQueue}" c:Reveal.OpenMs="120" c:Reveal.CloseMs="120"/>
+        <DockPanel c:Reveal.IsOpen="{Binding SideSearch}" c:Reveal.OpenMs="120" c:Reveal.CloseMs="120">
+          <Border DockPanel.Dock="Bottom" MinHeight="40" Margin="-10,6,-10,-10" Padding="12,6" BorderThickness="0,1,0,0"
+                  BorderBrush="{DynamicResource Brush.BorderSubtle}">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,12,2">
+                <Border Classes="kbd"><TextBlock Text="Enter"/></Border>
+                <TextBlock Classes="small" Text="{l:Str remote.hint.show}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,12,2">
+                <Border Classes="kbd"><TextBlock Text="Ctrl+Enter"/></Border>
+                <TextBlock Classes="small" Text="{l:Str remote.hint.queue}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,12,2">
+                <Border Classes="kbd"><TextBlock Text="Esc"/></Border>
+                <TextBlock Classes="small" Text="{l:Str remote.hint.back}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+            </WrapPanel>
+          </Border>
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SearchResults}"/>
+        </DockPanel>
+      </Panel>
+    </Border>
+
+  <Border Name="Frame" Grid.Column="1" Classes="frame" Opacity="0" VerticalAlignment="Bottom">
+  <Border Name="Root" Focusable="True" CornerRadius="11" ClipToBounds="True">
+    <Panel Name="Main" Width="318" VerticalAlignment="Top">
 
       <!-- ============================================================ expanded -->
       <StackPanel Name="Expanded" IsVisible="{Binding !IsCollapsed}">
 
-        <!-- header 40: app mark, or the live line when the card is off -->
-        <Grid Name="Header" Height="40" ColumnDefinitions="*,Auto" Background="Transparent">
-          <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center"
-                      IsVisible="{Binding !ShowLiveInHeader}" IsHitTestVisible="False">
-            <Border Width="18" Height="18" CornerRadius="5" Background="{DynamicResource Brush.Accent}">
-              <c:Icon Data="{StaticResource Icon.Music}" Width="11" Height="11" StrokeWidth="1.75"
-                      Foreground="{DynamicResource Brush.OnAccent}"/>
-            </Border>
-            <TextBlock Classes="small-strong" Text="{l:Str remote.title}" VerticalAlignment="Center"
-                       Foreground="{DynamicResource Brush.Text2}"/>
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="6" Margin="14,0,0,0" VerticalAlignment="Center"
+        <!-- header 40: [queue opener] Imnuri Creștine … [pin] [⋯] [—] [×] -->
+        <Grid Name="Header" Height="40" ColumnDefinitions="Auto,*,Auto" Background="Transparent">
+          <Button Name="QueueOpener" Classes="opener" Classes.open="{Binding IsQueueOpen}" Classes.empty="{Binding !HasWaiting}"
+                  Margin="6,0,0,0" VerticalAlignment="Center" Command="{Binding ToggleQueueCommand}">
+            <ToolTip.Tip>
+              <StackPanel Spacing="4" MaxWidth="260">
+                <TextBlock Classes="small-strong" Text="{Binding OpenerTooltip}" TextWrapping="Wrap"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="small" Text="{Binding OpenerWhere}" VerticalAlignment="Center"/>
+                  <Border Classes="kbd"><TextBlock Text="Q"/></Border>
+                </StackPanel>
+              </StackPanel>
+            </ToolTip.Tip>
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Panel IsVisible="{Binding OpenerArrowOnLeft}">
+                <c:Icon Classes="sm" Data="{StaticResource Icon.ChevronLeft}" IsVisible="{Binding ArrowLeft}"/>
+                <c:Icon Classes="sm" Data="{StaticResource Icon.ChevronRight}" IsVisible="{Binding ArrowRight}"/>
+              </Panel>
+              <c:Icon Data="{StaticResource Icon.ListMusic}"/>
+              <Border Name="OpenerBadge" Classes="badge" IsVisible="{Binding HasWaiting}">
+                <TextBlock Text="{Binding QueueWaiting}"/>
+              </Border>
+              <Panel IsVisible="{Binding !OpenerArrowOnLeft}">
+                <c:Icon Classes="sm" Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding ArrowDown}"/>
+                <c:Icon Classes="sm" Data="{StaticResource Icon.ChevronUp}" IsVisible="{Binding ArrowUp}"/>
+                <c:Icon Classes="sm" Data="{StaticResource Icon.ChevronLeft}" IsVisible="{Binding ArrowLeft}"/>
+                <c:Icon Classes="sm" Data="{StaticResource Icon.ChevronRight}" IsVisible="{Binding ArrowRight}"/>
+              </Panel>
+            </StackPanel>
+          </Button>
+
+          <!-- the app's name; card off: the live line, or ▶ Pornește 471 when nothing is on screen -->
+          <TextBlock Grid.Column="1" Classes="small-strong" Text="{l:Str app.name}" Margin="8,0,0,0" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text2}" IsVisible="{Binding HeaderShowsName}"
+                     IsHitTestVisible="False"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0" VerticalAlignment="Center"
                       IsVisible="{Binding ShowLiveInHeader}" IsHitTestVisible="False">
             <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Live}" IsVisible="{Binding IsShowing}"/>
             <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Warn}" IsVisible="{Binding IsBlanked}"/>
             <Ellipse Width="8" Height="8" Fill="{DynamicResource Brush.Text2}" IsVisible="{Binding IsAtEnd}"/>
-            <TextBlock Classes="small-strong" Text="{Binding LiveLine}" VerticalAlignment="Center"/>
+            <TextBlock Classes="small-strong" Text="{Binding LiveLine}" VerticalAlignment="Center" MaxWidth="120" TextTrimming="CharacterEllipsis"/>
             <TextBlock Classes="small" Text="{Binding LivePosition}" VerticalAlignment="Center"
                        Foreground="{DynamicResource Brush.Text3}"/>
           </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
+          <Button Grid.Column="1" Classes="primary" Height="26" Padding="8,0" Margin="8,0,0,0" CornerRadius="6" HorizontalAlignment="Left"
+                  VerticalAlignment="Center" IsVisible="{Binding HeaderStartsNext}" Command="{Binding ShowNextQueuedCommand}"
+                  ToolTip.Tip="{Binding StartNextText}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+              <TextBlock Classes="small-strong" Text="{Binding QueueStartText}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
             <!-- the position lock: a pin, as the remote is pinned to its corner -->
             <Button Classes="icon" Classes.lit="{Binding IsPositionLocked}" Command="{Binding ToggleLockPositionCommand}"
                     ToolTip.Tip="{Binding LockTooltip}">
@@ -366,10 +665,13 @@
             </Button>
             <Button Name="MenuButton" Classes="icon" Classes.lit="{Binding IsMenuOpen}" Command="{Binding ToggleMenuCommand}"
                     ToolTip.Tip="{l:Str remote.menu.window}">
-              <c:Icon Data="{StaticResource Icon.Ellipsis}"/>
-            </Button>
-            <Button Classes="icon" Command="{Binding ToggleCollapsedCommand}" ToolTip.Tip="{l:Str remote.menu.collapse}">
-              <c:Icon Data="{StaticResource Icon.Minimize2}"/>
+              <Panel>
+                <c:Icon Data="{StaticResource Icon.Ellipsis}"/>
+                <!-- an update is ready: a dot, the message is in the menu -->
+                <Ellipse Width="9" Height="9" Margin="0,-4,-4,0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                         Fill="{DynamicResource Brush.Accent}" Stroke="{DynamicResource Brush.Panel}" StrokeThickness="1.5"
+                         IsVisible="{Binding Update.IsReady, FallbackValue=False}" ToolTip.Tip="{l:Str update.dot}"/>
+              </Panel>
             </Button>
             <Button Classes="icon" Click="Minimize_Click">
               <c:Icon Data="{StaticResource Icon.Minus}"/>
@@ -381,126 +683,16 @@
         </Grid>
         <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
 
-        <!-- the ⋯ menu: a drawer that opens under the header and pushes the remote down -->
-        <c:Drawer IsOpen="{Binding IsMenuOpen}">
-          <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,0,1" Padding="12,10,12,10">
-            <StackPanel Spacing="2">
-              <TextBlock Classes="label" Text="{l:Str remote.menu.window}" Margin="2,0,0,6" Foreground="{DynamicResource Brush.Text3}"/>
-              <UniformGrid Columns="5" Margin="0,0,0,6">
-                <Button Classes="tile" Classes.on="{Binding IsPositionLocked}" Command="{Binding ToggleLockPositionCommand}" ToolTip.Tip="{l:Str remote.menu.lock}">
-                  <StackPanel Spacing="4">
-                    <Panel HorizontalAlignment="Center">
-                      <c:Icon Classes="lg" Data="{StaticResource Icon.Pin}" IsVisible="{Binding IsPositionLocked}"/>
-                      <c:Icon Classes="lg" Data="{StaticResource Icon.PinOff}" IsVisible="{Binding !IsPositionLocked}"/>
-                    </Panel>
-                    <TextBlock Classes="micro" Text="{l:Str remote.tile.lock}" HorizontalAlignment="Center"/>
-                  </StackPanel>
-                </Button>
-                <Button Classes="tile" Classes.on="{Binding IsAlwaysOnTop}" Command="{Binding ToggleAlwaysOnTopCommand}" ToolTip.Tip="{l:Str remote.menu.onTop}">
-                  <StackPanel Spacing="4">
-                    <c:Icon Classes="lg" Data="{StaticResource Icon.Layers}" HorizontalAlignment="Center"/>
-                    <TextBlock Classes="micro" Text="{l:Str remote.tile.onTop}" HorizontalAlignment="Center"/>
-                  </StackPanel>
-                </Button>
-                <Button Classes="tile" Classes.on="{Binding ShowNumberPad}" Command="{Binding ToggleNumberPadCommand}" ToolTip.Tip="{l:Str remote.menu.pad}">
-                  <StackPanel Spacing="4">
-                    <c:Icon Classes="lg" Data="{StaticResource Icon.Grid3x3}" HorizontalAlignment="Center"/>
-                    <TextBlock Classes="micro" Text="{l:Str remote.tile.pad}" HorizontalAlignment="Center"/>
-                  </StackPanel>
-                </Button>
-                <Button Classes="tile" Classes.on="{Binding ShowCard}" Command="{Binding ToggleCardCommand}" ToolTip.Tip="{l:Str remote.menu.card}">
-                  <StackPanel Spacing="4">
-                    <c:Icon Classes="lg" Data="{StaticResource Icon.LayoutTemplate}" HorizontalAlignment="Center"/>
-                    <TextBlock Classes="micro" Text="{l:Str remote.tile.card}" HorizontalAlignment="Center"/>
-                  </StackPanel>
-                </Button>
-                <Button Classes="tile" Command="{Binding ToggleCollapsedCommand}">
-                  <ToolTip.Tip>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                      <TextBlock Text="{l:Str remote.menu.collapse}" VerticalAlignment="Center"/>
-                      <Border Classes="kbd"><TextBlock Text="Ctrl ↓"/></Border>
-                    </StackPanel>
-                  </ToolTip.Tip>
-                  <StackPanel Spacing="4">
-                    <c:Icon Classes="lg" Data="{StaticResource Icon.Minimize2}" HorizontalAlignment="Center"/>
-                    <TextBlock Classes="micro" Text="{l:Str remote.tile.bar}" HorizontalAlignment="Center"/>
-                  </StackPanel>
-                </Button>
-              </UniformGrid>
-              <Border Height="1" Margin="-12,4" Background="{DynamicResource Brush.BorderSubtle}"/>
-              <Grid ColumnDefinitions="26,*,Auto" Height="34" Margin="8,0,0,0">
-                <c:Icon Data="{StaticResource Icon.Ratio}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
-                <TextBlock Grid.Column="1" Text="{l:Str remote.menu.aspect}" VerticalAlignment="Center"/>
-                <Border Grid.Column="2" Classes="segmented">
-                  <StackPanel Orientation="Horizontal" Spacing="2">
-                    <Button Content="16:9" Classes.on="{Binding !Presentation.IsAspectRatio43}" Command="{Binding SetAspectCommand}" CommandParameter="16:9"/>
-                    <Button Content="4:3" Classes.on="{Binding Presentation.IsAspectRatio43}" Command="{Binding SetAspectCommand}" CommandParameter="4:3"/>
-                  </StackPanel>
-                </Border>
-              </Grid>
-              <Button Classes="menu-item" Command="{Binding CloseDisplayCommand}">
-                <Grid ColumnDefinitions="26,*,Auto">
-                  <c:Icon Data="{StaticResource Icon.MonitorX}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
-                  <TextBlock Grid.Column="1" Text="{l:Str remote.menu.close}" VerticalAlignment="Center"/>
-                  <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Esc"/></Border>
-                </Grid>
-              </Button>
-              <Button Classes="menu-item" Click="OpenApp_Click">
-                <Grid ColumnDefinitions="26,*,Auto">
-                  <c:Icon Data="{StaticResource Icon.AppWindow}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
-                  <TextBlock Grid.Column="1" Text="{l:Str remote.menu.openApp}" VerticalAlignment="Center"/>
-                  <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Ctrl M"/></Border>
-                </Grid>
-              </Button>
-              <Button Classes="menu-item" Click="Shortcuts_Click">
-                <Grid ColumnDefinitions="26,*,Auto">
-                  <c:Icon Data="{StaticResource Icon.Keyboard}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
-                  <TextBlock Grid.Column="1" Text="{l:Str remote.menu.keys}" VerticalAlignment="Center"/>
-                  <Border Grid.Column="2" Classes="kbd"><TextBlock Text="F1"/></Border>
-                </Grid>
-              </Button>
-              <Button Classes="menu-item" Click="Quit_Click">
-                <Grid ColumnDefinitions="26,*,Auto">
-                  <c:Icon Data="{StaticResource Icon.Power}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
-                  <TextBlock Grid.Column="1" Text="{l:Str remote.menu.quit}" VerticalAlignment="Center"/>
-                  <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Ctrl Q"/></Border>
-                </Grid>
-              </Button>
-              <!-- debug: try both ways the queue opens without the number pad -->
-              <Border Height="1" Margin="-12,4" Background="{DynamicResource Brush.BorderSubtle}"/>
-              <Grid ColumnDefinitions="26,*,Auto" Height="34" Margin="8,0,0,0">
-                <c:Icon Data="{StaticResource Icon.Bug}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
-                <TextBlock Grid.Column="1" Classes="small" Text="{l:Str remote.debug.queue}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
-                <Border Grid.Column="2" Classes="segmented">
-                  <StackPanel Orientation="Horizontal" Spacing="2">
-                    <Button Content="{l:Str remote.debug.expand}" Classes.on="{Binding IsExpandLayout}" Command="{Binding SetQueueLayoutCommand}" CommandParameter="expand"/>
-                    <Button Content="{l:Str remote.debug.side}" Classes.on="{Binding IsSideLayout}" Command="{Binding SetQueueLayoutCommand}" CommandParameter="side"/>
-                  </StackPanel>
-                </Border>
-              </Grid>
-            </StackPanel>
+        <!-- the ⋯ menu pushing the body down (the one thing that may grow the remote) -->
+        <c:Drawer Name="MenuPush" IsOpen="{Binding MenuPushOpen}" Duration="0:0:0.2">
+          <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,0,1">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MenuContent}"/>
           </Border>
         </c:Drawer>
-        <!-- a downloaded update: installs on close, or now -->
-        <c:Drawer IsOpen="{Binding Update.IsReady, FallbackValue=False}">
-        <Border Margin="12,10,12,0" Padding="10,8" CornerRadius="8" Background="{DynamicResource Brush.AccentSoft}"
-                BorderBrush="{DynamicResource Brush.AccentBorder}" BorderThickness="1">
-          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-            <c:Icon Data="{StaticResource Icon.Download}" Margin="0,0,8,0" VerticalAlignment="Top" Foreground="{DynamicResource Brush.AccentText}"/>
-            <StackPanel Grid.Column="1">
-              <TextBlock Classes="small-strong" Text="{Binding Update.Text, FallbackValue=''}"/>
-              <TextBlock Classes="small" Text="{l:Str update.help}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text2}"/>
-            </StackPanel>
-            <Button Grid.Column="2" Classes="primary" Height="28" Padding="10,0" FontSize="12" Margin="8,0,4,0" VerticalAlignment="Center"
-                    Content="{l:Str update.restart}" Command="{Binding Update.RestartNowCommand, FallbackValue={x:Null}}"/>
-            <Button Grid.Column="3" Classes="icon" VerticalAlignment="Center" Command="{Binding Update.LaterCommand, FallbackValue={x:Null}}">
-              <c:Icon Classes="sm" Data="{StaticResource Icon.X}"/>
-            </Button>
-          </Grid>
-        </Border>
-        </c:Drawer>
 
-        <StackPanel Margin="12,11,12,12">
+        <!-- the body; over it: the book overlay, and the menu as a sheet when the grown remote would not fit -->
+        <Panel Name="Body">
+        <StackPanel Name="BodyFlow" Margin="12,11,12,12">
 
           <!-- the field: book chip, then a number or a search -->
           <Border Name="Field" Height="56"
@@ -570,29 +762,6 @@
             </Grid>
           </Border>
 
-          <!-- the book picker: the books with their icons, opening under the field -->
-          <c:Drawer IsOpen="{Binding IsBookPickerOpen}">
-            <Border Classes="card" Margin="0,8,0,0" Padding="4">
-              <ItemsControl ItemsSource="{Binding Books}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:BookItem">
-                    <Button Classes="menu-item" Classes.on="{Binding IsCurrent}" Height="34"
-                            Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).SelectBookCommand}" CommandParameter="{Binding}">
-                      <Grid ColumnDefinitions="28,*,Auto,22">
-                        <c:Icon HorizontalAlignment="Left" Data="{Binding Slug, Converter={x:Static c:BookIcon.Instance}}"
-                                Foreground="{Binding Slug, Converter={x:Static c:BookTone.Text}}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="2" Classes="small" Text="{Binding Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
-                        <c:Icon Grid.Column="3" Classes="sm" HorizontalAlignment="Right" Data="{StaticResource Icon.Check}"
-                                Foreground="{DynamicResource Brush.AccentText}" IsVisible="{Binding IsCurrent}"/>
-                      </Grid>
-                    </Button>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </Border>
-          </c:Drawer>
-
           <!-- the helper line -->
           <StackPanel Orientation="Horizontal" Height="20" Margin="2,8,0,0" Spacing="6">
             <TextBlock Classes="small" Text="{Binding HelperText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
@@ -616,25 +785,48 @@
             </StackPanel>
           </StackPanel>
 
-          <!-- ======================================================== normal: card, transport, pad -->
-          <StackPanel Name="Normal" Margin="0,8,0,0" IsVisible="{Binding !IsSearching}">
+          <!-- ======================================================== normal: card, transport, the keypad's slot -->
+          <StackPanel Name="Normal" Margin="0,8,0,0" IsVisible="{Binding ShowsNormal}">
 
-            <!-- "Acum pe ecran" (optional): slides open and shut -->
-            <c:Drawer IsOpen="{Binding ShowCard}">
+            <!-- "Acum pe ecran" (optional): 156 px in every state -->
+            <c:Drawer IsOpen="{Binding ShowCard}" Duration="0:0:0.2">
             <Panel Margin="0,0,0,12">
-            <!-- nothing on screen -->
-            <Border Classes="card" Height="104" Padding="12" IsVisible="{Binding IsOff}">
-              <StackPanel>
-                <Border Classes="chip" HorizontalAlignment="Left">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Ellipse Width="7" Height="7" Stroke="{DynamicResource Brush.Text3}" StrokeThickness="1.5"/>
-                    <TextBlock Text="{Binding StatusText}"/>
-                  </StackPanel>
-                </Border>
-                <TextBlock Classes="body-strong" Text="{l:Str remote.card.nothing}" Margin="0,12,0,0"/>
-                <TextBlock Classes="small" Text="{l:Str remote.card.nothingHint}" Margin="0,6,0,0"
-                           Foreground="{DynamicResource Brush.Text3}"/>
-              </StackPanel>
+            <!-- nothing on screen: the same 156 px; the bottom row starts the next hymn, or offers the last again -->
+            <Border Classes="card" Height="156" Padding="12" IsVisible="{Binding IsOff}">
+              <DockPanel>
+                <Panel DockPanel.Dock="Bottom">
+                  <Button Classes="primary" Height="28" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,0"
+                          IsVisible="{Binding StartNextOffered}" Command="{Binding ShowNextQueuedCommand}">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <c:Icon Classes="sm" Data="{StaticResource Icon.Play}" Margin="0,0,6,0"/>
+                      <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding StartNextText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                      <Border Grid.Column="2" Classes="kbd on-accent" Margin="6,0,0,0"><TextBlock Text="N"/></Border>
+                    </Grid>
+                  </Button>
+                  <Grid ColumnDefinitions="Auto,*,Auto" Height="28" IsVisible="{Binding OffersLast}">
+                    <TextBlock Classes="label" Text="{l:Str remote.card.last}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding LastText}" Margin="8,0" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text2}"/>
+                    <Button Grid.Column="2" Height="28" Padding="8,0" Margin="0,0,-6,0" FontSize="12" Command="{Binding ReshowCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Classes="sm" Data="{StaticResource Icon.RotateCcw}"/>
+                        <TextBlock Text="{l:Str remote.card.reshow}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </Panel>
+                <StackPanel>
+                  <Border Classes="chip" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Ellipse Width="7" Height="7" Stroke="{DynamicResource Brush.Text3}" StrokeThickness="1.5"/>
+                      <TextBlock Text="{Binding StatusText}"/>
+                    </StackPanel>
+                  </Border>
+                  <TextBlock Classes="body-strong" Text="{l:Str remote.card.nothing}" Margin="0,12,0,0"/>
+                  <TextBlock Classes="small" Text="{l:Str remote.card.nothingHint}" Margin="0,6,0,0" TextWrapping="Wrap"
+                             Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+              </DockPanel>
             </Border>
 
             <!-- "Acum pe ecran": live -->
@@ -694,58 +886,36 @@
                   </Border>
                   <TextBlock Grid.Column="1" Text="{Binding NowText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                 </Grid>
-                <Grid ColumnDefinitions="Auto,*" Margin="0,8,0,0">
-                  <TextBlock Classes="label" Text="{l:Str remote.card.next}" Foreground="{DynamicResource Brush.Text3}"/>
-                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
-                             Foreground="{DynamicResource Brush.Text3}">
-                    <TextBlock.IsVisible>
-                      <MultiBinding Converter="{x:Static BoolConverters.And}">
-                        <Binding Path="!NextIsWarning"/>
-                        <Binding Path="!NextLineIsAccent"/>
-                      </MultiBinding>
-                    </TextBlock.IsVisible>
-                  </TextBlock>
-                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
-                             Foreground="{DynamicResource Brush.AccentText}" IsVisible="{Binding NextLineIsAccent}"/>
-                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
-                             Foreground="{DynamicResource Brush.WarnText}" IsVisible="{Binding NextIsWarning}"/>
-                </Grid>
+                <Panel Margin="0,8,0,0">
+                  <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !OffersNext}">
+                    <TextBlock Classes="label" Text="{l:Str remote.card.next}" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource Brush.Text3}">
+                      <TextBlock.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                          <Binding Path="!NextIsWarning"/>
+                          <Binding Path="!NextLineIsAccent"/>
+                        </MultiBinding>
+                      </TextBlock.IsVisible>
+                    </TextBlock>
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource Brush.AccentText}" IsVisible="{Binding NextLineIsAccent}"/>
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource Brush.WarnText}" IsVisible="{Binding NextIsWarning}"/>
+                  </Grid>
+                  <Button Classes="primary" Height="28" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,0"
+                          IsVisible="{Binding OffersNext}" Command="{Binding ShowNextQueuedCommand}" Margin="0,-6,0,0">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <c:Icon Classes="sm" Data="{StaticResource Icon.Play}" Margin="0,0,6,0"/>
+                      <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding StartNextText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                      <Border Grid.Column="2" Classes="kbd on-accent" Margin="6,0,0,0"><TextBlock Text="N"/></Border>
+                    </Grid>
+                  </Button>
+                </Panel>
               </StackPanel>
             </Border>
 
             </Panel>
-            </c:Drawer>
-
-            <!-- the queue strip: only when the queue holds something -->
-            <c:Drawer IsOpen="{Binding Queue.HasItems}">
-            <Button Name="QueueStrip" Classes="strip" Classes.lit="{Binding QueueStripIsAccent}" Height="44" Margin="0,0,0,12"
-                    Command="{Binding ToggleQueueCommand}">
-              <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-                <c:Icon Data="{StaticResource Icon.ListMusic}" Margin="0,0,10,0"/>
-                <TextBlock Grid.Column="1" Classes="label" Text="{l:Str remote.card.next}" Margin="0,0,8,0" VerticalAlignment="Center"
-                           IsVisible="{Binding !OffersNext}"/>
-                <TextBlock Grid.Column="2" Classes="small-strong" Text="{Binding QueueNextText}" VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text}"/>
-                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <Border Classes="kbd" IsVisible="{Binding WillContinue}"><TextBlock Text="→"/></Border>
-                  <Button Classes="primary" Height="32" Padding="10,0" CornerRadius="6" IsVisible="{Binding OffersNext}"
-                          Command="{Binding ShowNextQueuedCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
-                      <TextBlock Classes="small-strong" Text="{Binding QueueStartText}" VerticalAlignment="Center"/>
-                      <Border Classes="kbd on-accent"><TextBlock Text="N"/></Border>
-                    </StackPanel>
-                  </Button>
-                  <Border Classes="tag count" IsVisible="{Binding !QueueStripIsAccent}">
-                    <TextBlock Text="{Binding QueueCount}"/>
-                  </Border>
-                  <Panel IsVisible="{Binding !QueueStripIsAccent}">
-                    <c:Icon Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding !IsQueueOpen}"/>
-                    <c:Icon Data="{StaticResource Icon.ChevronUp}" IsVisible="{Binding IsQueueOpen}"/>
-                  </Panel>
-                </StackPanel>
-              </Grid>
-            </Button>
             </c:Drawer>
 
             <!-- transport: on the pad's three columns, icons only -->
@@ -789,44 +959,38 @@
               </Button>
             </Grid>
 
-            <!-- the queue in the pad's place, at the pad's height: the remote keeps its size -->
-            <c:Drawer IsOpen="{Binding PadQueue}">
-              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}" Height="194" Margin="0,12,0,0"/>
-            </c:Drawer>
-
-            <!-- number pad 3 × 4 -->
-            <c:Drawer IsOpen="{Binding PadVisible}">
-            <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44" Margin="0,12,0,0">
-              <Button Grid.Row="0" Grid.Column="0" Classes="key" Content="7" Command="{Binding PadDigitCommand}" CommandParameter="7"/>
-              <Button Grid.Row="0" Grid.Column="2" Classes="key" Content="8" Command="{Binding PadDigitCommand}" CommandParameter="8"/>
-              <Button Grid.Row="0" Grid.Column="4" Classes="key" Content="9" Command="{Binding PadDigitCommand}" CommandParameter="9"/>
-              <Button Grid.Row="2" Grid.Column="0" Classes="key" Content="4" Command="{Binding PadDigitCommand}" CommandParameter="4"/>
-              <Button Grid.Row="2" Grid.Column="2" Classes="key" Content="5" Command="{Binding PadDigitCommand}" CommandParameter="5"/>
-              <Button Grid.Row="2" Grid.Column="4" Classes="key" Content="6" Command="{Binding PadDigitCommand}" CommandParameter="6"/>
-              <Button Grid.Row="4" Grid.Column="0" Classes="key" Content="1" Command="{Binding PadDigitCommand}" CommandParameter="1"/>
-              <Button Grid.Row="4" Grid.Column="2" Classes="key" Content="2" Command="{Binding PadDigitCommand}" CommandParameter="2"/>
-              <Button Grid.Row="4" Grid.Column="4" Classes="key" Content="3" Command="{Binding PadDigitCommand}" CommandParameter="3"/>
-              <Button Grid.Row="6" Grid.Column="0" Classes="key back" Command="{Binding PadBackspaceCommand}">
-                <c:Icon Classes="lg" Data="{StaticResource Icon.Delete}"/>
-              </Button>
-              <Button Grid.Row="6" Grid.Column="2" Classes="key" Content="0" Command="{Binding PadDigitCommand}" CommandParameter="0"/>
-              <Button Grid.Row="6" Grid.Column="4" Classes="key primary" Command="{Binding ShowCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <c:Icon Data="{StaticResource Icon.CornerDownLeft}"/>
-                  <TextBlock Text="{l:Str remote.show}" VerticalAlignment="Center"/>
-                </StackPanel>
-              </Button>
-            </Grid>
-            </c:Drawer>
-
-            <!-- without the pad, the queue opens downwards (debug: or to the side) -->
-            <c:Drawer IsOpen="{Binding ExpandQueue}">
-              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}" Height="194" Margin="0,12,0,0"/>
+            <!-- the keypad's slot: the keypad, or the queue in its place at exactly its height, crossfading,
+                 so opening the queue never changes the remote's size; only turning the keypad off does -->
+            <c:Drawer IsOpen="{Binding ShowNumberPad}" Duration="0:0:0.2">
+              <Panel Height="194" Margin="0,12,0,0">
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}"
+                                c:Reveal.IsOpen="{Binding PadQueue}" c:Reveal.From="translateY(8px)" c:Reveal.OpenMs="200" c:Reveal.CloseMs="200"/>
+                <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44" c:Reveal.IsOpen="{Binding PadVisible}" c:Reveal.OpenMs="100" c:Reveal.CloseMs="100">
+                  <Button Grid.Row="0" Grid.Column="0" Classes="key" Content="7" Command="{Binding PadDigitCommand}" CommandParameter="7"/>
+                  <Button Grid.Row="0" Grid.Column="2" Classes="key" Content="8" Command="{Binding PadDigitCommand}" CommandParameter="8"/>
+                  <Button Grid.Row="0" Grid.Column="4" Classes="key" Content="9" Command="{Binding PadDigitCommand}" CommandParameter="9"/>
+                  <Button Grid.Row="2" Grid.Column="0" Classes="key" Content="4" Command="{Binding PadDigitCommand}" CommandParameter="4"/>
+                  <Button Grid.Row="2" Grid.Column="2" Classes="key" Content="5" Command="{Binding PadDigitCommand}" CommandParameter="5"/>
+                  <Button Grid.Row="2" Grid.Column="4" Classes="key" Content="6" Command="{Binding PadDigitCommand}" CommandParameter="6"/>
+                  <Button Grid.Row="4" Grid.Column="0" Classes="key" Content="1" Command="{Binding PadDigitCommand}" CommandParameter="1"/>
+                  <Button Grid.Row="4" Grid.Column="2" Classes="key" Content="2" Command="{Binding PadDigitCommand}" CommandParameter="2"/>
+                  <Button Grid.Row="4" Grid.Column="4" Classes="key" Content="3" Command="{Binding PadDigitCommand}" CommandParameter="3"/>
+                  <Button Grid.Row="6" Grid.Column="0" Classes="key back" Command="{Binding PadBackspaceCommand}">
+                    <c:Icon Classes="lg" Data="{StaticResource Icon.Delete}"/>
+                  </Button>
+                  <Button Grid.Row="6" Grid.Column="2" Classes="key" Content="0" Command="{Binding PadDigitCommand}" CommandParameter="0"/>
+                  <Button Grid.Row="6" Grid.Column="4" Classes="key primary" Command="{Binding ShowCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Data="{StaticResource Icon.CornerDownLeft}"/>
+                      <TextBlock Text="{l:Str remote.show}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </Panel>
             </c:Drawer>
           </StackPanel>
 
-          <!-- ======================================================== search: titles, then lyrics -->
-          <DockPanel Name="SearchPanel" Classes="fade" Margin="0,8,0,0" IsVisible="{Binding IsSearching}">
+          <DockPanel Name="SearchPanel" Classes="fade" Margin="0,8,0,0" IsVisible="{Binding SearchInPlace}">
             <!-- what keeps the screen visible while searching -->
             <Border DockPanel.Dock="Bottom" Classes="card" Classes.live="{Binding IsShowing}" Classes.blank="{Binding IsBlanked}" Height="40" CornerRadius="8" Padding="12,0,6,0"
                     Margin="0,0,0,0" IsVisible="{Binding IsLive}">
@@ -856,48 +1020,50 @@
                 <TextBlock Classes="small" Text="{l:Str remote.hint.back}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
               </StackPanel>
             </Border>
-            <ScrollViewer Name="ResultsScroll" Margin="-4,0" HorizontalScrollBarVisibility="Disabled">
-              <ItemsControl ItemsSource="{Binding Results}">
-                <ItemsControl.DataTemplates>
-                  <DataTemplate DataType="vm:ResultHeader">
-                    <StackPanel Orientation="Horizontal" Spacing="6" Height="26" Margin="12,4,0,2">
-                      <TextBlock Classes="label" Text="{Binding Label}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
-                      <TextBlock Classes="small" Text="{Binding Count}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
-                    </StackPanel>
-                  </DataTemplate>
-                  <DataTemplate DataType="vm:ResultRow">
-                    <Button Classes="result" Classes.selected="{Binding IsSelected}" Padding="12,0"
-                            Height="{Binding IsLyrics, Converter={x:Static c:RowHeight.Instance}}"
-                            Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).SelectResultCommand}"
-                            CommandParameter="{Binding}" DoubleTapped="Result_DoubleTapped">
-                      <Grid ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
-                        <Button Grid.Column="2" Grid.RowSpan="2" Classes="icon" Margin="6,0,-4,0" IsVisible="{Binding IsSelected}"
-                                Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).AddToQueueCommand}">
-                          <ToolTip.Tip>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                              <TextBlock Text="{l:Str remote.addToQueue}" VerticalAlignment="Center"/>
-                              <Border Classes="kbd"><TextBlock Text="Ctrl+Enter"/></Border>
-                            </StackPanel>
-                          </ToolTip.Tip>
-                          <c:Icon Data="{StaticResource Icon.Plus}"/>
-                        </Button>
-                        <TextBlock Classes="num number" Text="{Binding Number}" VerticalAlignment="Center"/>
-                        <c:HighlightedText Grid.Column="1" Classes="title" Parts="{Binding TitleParts}" FontSize="14" LineHeight="20"
-                                           TextTrimming="CharacterEllipsis" MatchBrush="{DynamicResource Brush.AccentText}"/>
-                        <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="Auto,*" Margin="0,2,0,0" IsVisible="{Binding IsLyrics}">
-                          <TextBlock Classes="small" Text="{Binding Caption}" Margin="0,0,6,0" Foreground="{DynamicResource Brush.Text3}"/>
-                          <c:HighlightedText Grid.Column="1" Classes="small" Parts="{Binding LineParts}"
-                                             TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text2}"
-                                             MatchBrush="{DynamicResource Brush.AccentText}" BoldMatches="True"/>
-                        </Grid>
-                      </Grid>
-                    </Button>
-                  </DataTemplate>
-                </ItemsControl.DataTemplates>
-              </ItemsControl>
-            </ScrollViewer>
+            <ContentControl Margin="-4,0" Content="{Binding}" ContentTemplate="{StaticResource SearchResults}"/>
           </DockPanel>
         </StackPanel>
+
+        <!-- the book picker: an overlay under the field, over the card; never changes the remote's size -->
+        <Border Name="BookOverlay" Classes="books" Margin="11,71,11,0" VerticalAlignment="Top"
+                c:Reveal.IsOpen="{Binding IsBookPickerOpen}" c:Reveal.From="translateY(4px) scale(0.98)" c:Reveal.OpenMs="140" c:Reveal.CloseMs="120">
+          <StackPanel Spacing="4">
+            <ItemsControl ItemsSource="{Binding Books}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="4"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BookItem">
+                  <Button Classes="booktile" Classes.current="{Binding IsCurrent}" Classes.highlighted="{Binding IsHighlighted}"
+                          Classes.crestine="{Binding Slug, Converter={x:Static c:IsSlug.Crestine}}"
+                          PointerEntered="BookTile_PointerEntered" PointerExited="BookTile_PointerExited"
+                          Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).SelectBookCommand}" CommandParameter="{Binding}">
+                    <c:Icon Classes="lg" Data="{Binding Slug, Converter={x:Static c:BookIcon.Instance}}"/>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="*,Auto" Height="18" Margin="2,0">
+              <TextBlock Classes="small-strong" Text="{Binding BookCaption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="1" Classes="micro" Text="{l:Str remote.bookHint}" VerticalAlignment="Center" Margin="8,0,0,0"
+                         Foreground="{DynamicResource Brush.Text3}"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- the menu as a sheet over the body: the body dims, a click on it closes the menu -->
+        <Border Name="Dimmer" Classes="dim" PointerPressed="Dimmer_PointerPressed"
+                c:Reveal.IsOpen="{Binding MenuSheetOpen}" c:Reveal.OpenMs="200" c:Reveal.CloseMs="200"/>
+        <c:Drawer Name="MenuSheet" IsOpen="{Binding MenuSheetOpen}" Duration="0:0:0.2" VerticalAlignment="Top">
+          <Border Classes="sheet">
+            <ScrollViewer Name="SheetScroll" HorizontalScrollBarVisibility="Disabled">
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MenuContent}"/>
+            </ScrollViewer>
+          </Border>
+        </c:Drawer>
+        </Panel>
       </StackPanel>
 
       <!-- ============================================================ collapsed bar 320 × 52 -->
@@ -952,6 +1118,8 @@
         </Button>
       </Grid>
     </Panel>
-    </Grid>
   </Border>
+  </Border>
+  </Grid>
+  </Panel>
 </Window>

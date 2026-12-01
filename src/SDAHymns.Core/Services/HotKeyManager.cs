@@ -16,10 +16,8 @@ public class HotKeyManager : IHotKeyManager
 
     public HotKeyManager()
     {
-        var appDataPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "SDAHymns"
-        );
+        // Beside the user's database (honours SDAHYMNS_DATA, so a test run never touches real data).
+        var appDataPath = Data.UserDatabase.DefaultDirectory();
         Directory.CreateDirectory(appDataPath);
         _defaultConfigPath = Path.Combine(appDataPath, "keyboard-shortcuts.json");
 
@@ -52,6 +50,7 @@ public class HotKeyManager : IHotKeyManager
         // The remote's field.
         Register("FocusField", "Go to the field", "remote", "F", "Ctrl", "Put the keyboard in the remote's field");
         Register("CollapseRemote", "Collapse to bar", "remote", "Down", "Ctrl", "Collapse the remote to its bar");
+        Register("ToggleQueue", "Open / close the queue", "remote", "Q", "", "Open or close the remote's queue");
 
         // The main window's library.
         Register("FocusSearch", "Search", "library", "F", "Ctrl", "Focus the search box");

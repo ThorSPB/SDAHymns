@@ -108,12 +108,8 @@
     "PROFILURILE MELE",
     "MY PROFILES"
   ],
-  "settings.queue.sub": [
-    "Cum merge o coadă de imnuri.",
-    "How a queue of hymns runs."
-  ],
   "settings.about.sub": [
-    "SDAHymns, pentru Biserica Adventistă de Ziua a Șaptea din România.",
+    "Imnuri Creștine, pentru Biserica Adventistă de Ziua a Șaptea din România.",
     "SDAHymns, for the Romanian Seventh-day Adventist Church."
   ],
   "settings.versionNow": [
@@ -128,61 +124,9 @@
     "Fiecare slide cu cel mai mare text care încape pe el.",
     "Each slide with the biggest text that fits it."
   ],
-  "update.ready": [
-    "SDAHymns {v} e gata",
-    "SDAHymns {v} is ready"
-  ],
-  "update.help": [
-    "Se instalează când închizi aplicația.",
-    "It installs when you close the app."
-  ],
-  "update.restart": [
-    "Repornește",
-    "Restart"
-  ],
-  "remote.lock.on": [
-    "Poziție fixată · apasă ca s-o poți muta",
-    "Position locked · click to move it"
-  ],
-  "remote.lock.off": [
-    "Poziție liberă · trage de bara de sus",
-    "Position free · drag the top bar"
-  ],
-  "remote.tile.lock": [
-    "Fixată",
-    "Locked"
-  ],
-  "remote.tile.onTop": [
-    "Deasupra",
-    "On top"
-  ],
-  "remote.tile.pad": [
-    "Tastatură",
-    "Keypad"
-  ],
-  "remote.tile.card": [
-    "Card",
-    "Card"
-  ],
-  "remote.tile.bar": [
-    "Bară",
-    "Bar"
-  ],
   "remote.debug": [
     "DEPANARE",
     "DEBUG"
-  ],
-  "remote.debug.queue": [
-    "Coada fără tastatură",
-    "Queue without the keypad"
-  ],
-  "remote.debug.expand": [
-    "În jos",
-    "Down"
-  ],
-  "remote.debug.side": [
-    "Lateral",
-    "Side"
   ],
   "settings.mirrored": [
     "Aceeași imagine pe {n} ecrane, ca proiectoarele din OBS.",
@@ -223,5 +167,9 @@
   "profiles.testing": [
     "Se testează pe ecran · oprește",
     "Testing on the display · stop"
+  ],
+  "keys.queue": [
+    "Deschide / închide coada",
+    "Open / close the queue"
   ]
 }

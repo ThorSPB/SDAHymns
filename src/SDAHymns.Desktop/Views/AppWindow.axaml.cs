@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
+using SDAHymns.Desktop.Controls;
 using SDAHymns.Desktop.ViewModels;
 
 namespace SDAHymns.Desktop.Views;
@@ -25,9 +26,6 @@ public partial class AppWindow : Window
 #endif
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(PointerPressedEvent, OnSideButton, RoutingStrategies.Tunnel);
-        AddHandler(PointerPressedEvent, OnGripPressed, RoutingStrategies.Tunnel);
-        AddHandler(DragDrop.DragOverEvent, OnQueueDragOver);
-        AddHandler(DragDrop.DropEvent, OnQueueDrop);
         TitleBar.PointerPressed += OnTitleBarPressed;
         TitleBar.DoubleTapped += (_, e) =>
         {
@@ -109,40 +107,6 @@ public partial class AppWindow : Window
         }
     }
 
-    // ------------------------------------------------------------------ the queue: drag to reorder
-
-    private const string QueueItemFormat = "sdahymns/queue-item";
-
-    private async void OnGripPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (e.Source is not Visual source || source.FindAncestorOfType<Border>(includeSelf: true) is not { } grip
-            || !grip.Classes.Contains("grip") || grip.DataContext is not QueueItem item
-            || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-        {
-            return;
-        }
-
-        var data = new DataObject();
-        data.Set(QueueItemFormat, item);
-        await DragDrop.DoDragDrop(e, data, DragDropEffects.Move);
-    }
-
-    private static QueueItem? RowUnder(DragEventArgs e) =>
-        (e.Source as Visual)?.FindAncestorOfType<Grid>(includeSelf: true) is { } row && row.Classes.Contains("queue-row")
-            ? row.DataContext as QueueItem
-            : null;
-
-    private void OnQueueDragOver(object? sender, DragEventArgs e) =>
-        e.DragEffects = e.Data.Contains(QueueItemFormat) && RowUnder(e) is not null ? DragDropEffects.Move : DragDropEffects.None;
-
-    private void OnQueueDrop(object? sender, DragEventArgs e)
-    {
-        if (ViewModel is { } vm && e.Data.Get(QueueItemFormat) is QueueItem dragged && RowUnder(e) is { } target && target != dragged)
-        {
-            vm.Queue.Move(dragged, vm.Queue.Items.IndexOf(target) - vm.Queue.Items.IndexOf(dragged));
-        }
-    }
-
     private void HymnList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (HymnList.SelectedItem is HymnRow row && ViewModel is { } vm)
@@ -182,7 +146,7 @@ public partial class AppWindow : Window
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (ViewModel is not { } vm)
+        if (ViewModel is not { } vm || ReorderDrag.IsRowKey(e))
         {
             return;
         }

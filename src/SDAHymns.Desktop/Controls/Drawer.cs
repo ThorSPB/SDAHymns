@@ -24,8 +24,27 @@ public sealed class Drawer : Decorator
     public static readonly StyledProperty<Orientation> OrientationProperty =
         AvaloniaProperty.Register<Drawer, Orientation>(nameof(Orientation), Orientation.Vertical);
 
+    /// <summary>motion.drawer (200 ms): opening eases out, closing is the exact reverse, easing in.</summary>
     public static readonly StyledProperty<TimeSpan> DurationProperty =
-        AvaloniaProperty.Register<Drawer, TimeSpan>(nameof(Duration), TimeSpan.FromMilliseconds(180));
+        AvaloniaProperty.Register<Drawer, TimeSpan>(nameof(Duration), SDAHymns.Desktop.Styles.Motion.Drawer);
+
+    /// <summary>
+    /// While set, every drawer measures as if its animation had finished: what the window will need
+    /// once it settles (the remote sizes its window from that before an animation starts).
+    /// </summary>
+    public static bool MeasureAtTarget { get; set; }
+
+    /// <summary>While set, every drawer measures as if open (the remote's warm-up at start).</summary>
+    public static bool MeasureAllOpen { get; set; }
+
+    /// <summary>A drawer started opening or closing.</summary>
+    public static event Action<Drawer>? Moving;
+
+    /// <summary>A drawer finished opening or closing.</summary>
+    public static event Action<Drawer>? Settled;
+
+    /// <summary>Somewhere between closed and open.</summary>
+    public bool IsAnimating => Math.Abs(Progress - (IsOpen ? 1 : 0)) > 0.0001;
 
     static Drawer()
     {
@@ -37,7 +56,7 @@ public sealed class Drawer : Decorator
     {
         Transitions =
         [
-            new DoubleTransition { Property = ProgressProperty, Duration = Duration, Easing = new CubicEaseOut() },
+            new DoubleTransition { Property = ProgressProperty, Duration = Duration, Easing = SDAHymns.Desktop.Styles.Motion.EaseOut },
         ];
     }
 
@@ -70,6 +89,12 @@ public sealed class Drawer : Decorator
         base.OnPropertyChanged(change);
         if (change.Property == IsOpenProperty)
         {
+            if (Transitions?.FirstOrDefault() is DoubleTransition transition)
+            {
+                transition.Easing = IsOpen ? SDAHymns.Desktop.Styles.Motion.EaseOut : SDAHymns.Desktop.Styles.Motion.EaseIn;
+            }
+
+            Moving?.Invoke(this);
             Progress = IsOpen ? 1 : 0;
         }
         else if (change.Property == DurationProperty && Transitions?.FirstOrDefault() is DoubleTransition transition)
@@ -80,6 +105,10 @@ public sealed class Drawer : Decorator
         {
             child.Opacity = Math.Clamp(Progress * 1.4 - 0.2, 0, 1);
             child.IsHitTestVisible = Progress > 0.5;
+            if (!IsAnimating)
+            {
+                Settled?.Invoke(this);
+            }
         }
     }
 
@@ -106,9 +135,18 @@ public sealed class Drawer : Decorator
             ? new Size(availableSize.Width, double.PositiveInfinity)
             : new Size(double.PositiveInfinity, availableSize.Height));
         var full = Child.DesiredSize;
+        var progress = MeasureAllOpen ? 1 : MeasureAtTarget ? (IsOpen ? 1 : 0) : Progress;
+
+        // A closed drawer takes no room in either direction: a side panel that is shut must not
+        // make the remote taller than its own content.
+        if (progress <= 0)
+        {
+            return default;
+        }
+
         return vertical
-            ? new Size(full.Width, full.Height * Progress)
-            : new Size(full.Width * Progress, full.Height);
+            ? new Size(full.Width, full.Height * progress)
+            : new Size(full.Width * progress, full.Height);
     }
 
     protected override Size ArrangeOverride(Size finalSize)

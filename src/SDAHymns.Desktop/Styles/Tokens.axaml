@@ -58,6 +58,12 @@
     <!-- Border of accent-soft elements -->
     <Color x:Key="Color.AccentBorder">#3C40A0</Color>
     <SolidColorBrush x:Key="Brush.AccentBorder" Color="#3C40A0"/>
+    <!-- Hover on an accent-soft element (an ON tile, the selected row): brighter, never grey -->
+    <Color x:Key="Color.AccentSoftHover">#242850</Color>
+    <SolidColorBrush x:Key="Brush.AccentSoftHover" Color="#242850"/>
+    <!-- Border of a hovered accent-soft element -->
+    <Color x:Key="Color.AccentBorderHover">#4C51C4</Color>
+    <SolidColorBrush x:Key="Brush.AccentBorderHover" Color="#4C51C4"/>
     <!-- Text and icons on accent fills -->
     <Color x:Key="Color.OnAccent">#FFFFFF</Color>
     <SolidColorBrush x:Key="Brush.OnAccent" Color="#FFFFFF"/>
@@ -172,4 +178,14 @@
     <x:Double x:Key="Size.IconLg">20</x:Double>
     <x:Double x:Key="Size.StrokeIcon">1.75</x:Double>
     <x:Double x:Key="Size.FocusRing">2</x:Double>
+    <!-- Cards on hover, raised segment thumb -->
+    <BoxShadows x:Key="Elevation.E1">0 1 2 0 #66000000</BoxShadows>
+    <!-- Menus, popovers, tooltips, dropdowns (+ 1 px border-strong) -->
+    <BoxShadows x:Key="Elevation.E2">0 8 24 0 #73000000</BoxShadows>
+    <!-- Dialogs and the remote window (+ 1 px border) -->
+    <BoxShadows x:Key="Elevation.E3">0 16 48 0 #8C000000</BoxShadows>
+    <!-- The remote's own frame (transparent window, 8 px margin, + 1 px border) -->
+    <BoxShadows x:Key="Elevation.EWindow">0 2 6 0 #80000000</BoxShadows>
+    <!-- A queue row lifted while dragged (+ 1 px accent-border) -->
+    <BoxShadows x:Key="Elevation.ELift">0 8 20 0 #8C000000</BoxShadows>
 </ResourceDictionary>

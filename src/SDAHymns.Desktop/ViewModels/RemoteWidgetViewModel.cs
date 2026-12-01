@@ -131,7 +131,6 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
             SaveSettings();
         }
 
-        QueueLayout = Settings.QueueLayout;
         IsAlwaysOnTop = Settings.AlwaysOnTop;
         IsPositionLocked = Settings.IsLocked;
         ShowNumberPad = Settings.ShowNumberPad;
@@ -211,6 +210,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(IsNumber));
         OnPropertyChanged(nameof(IsSearching));
+        RaiseLayout();
         RaiseLayout();
         OnPropertyChanged(nameof(CanShow));
         ShowCommand.NotifyCanExecuteChanged();
@@ -407,54 +407,89 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     // ------------------------------------------------------------------ queue
 
-    /// <summary>The queue's list is open, in place of the number pad.</summary>
+    /// <summary>The queue is open: in the keypad's place, or in the side panel without the keypad.</summary>
     [ObservableProperty]
     private bool _isQueueOpen;
 
+    /// <summary>The opener (header, Q) opens the queue whatever it holds; empty, it says how to add.</summary>
     [RelayCommand]
-    private void ToggleQueue() => IsQueueOpen = !IsQueueOpen && Queue.HasItems;
+    private void ToggleQueue()
+    {
+        IsBookPickerOpen = false;
+        IsQueueOpen = !IsQueueOpen;
+    }
 
     partial void OnIsQueueOpenChanged(bool value) => RaiseLayout();
 
     /// <summary>
-    /// Where the open queue sits. With the number pad it takes the pad's place, at the pad's
-    /// height, so the remote keeps its size and the list scrolls. Without the pad there is no place
-    /// to take: it opens downwards or to the left, animated (a debug choice for now, D13).
+    /// Where the open queue sits (SPEC §6, round 4): with the keypad it takes the keypad's place, at
+    /// its height, so the remote keeps its size; without, a side panel slides out beside the remote.
     /// </summary>
-    [ObservableProperty]
-    private string _queueLayout = "expand";
-
     public bool PadQueue => IsQueueOpen && ShowNumberPad && !IsSearching;
 
-    public bool ExpandQueue => IsQueueOpen && !ShowNumberPad && QueueLayout != "side" && !IsSearching;
+    /// <summary>The side panel holds the queue (keypad off).</summary>
+    public bool SideQueue => IsQueueOpen && !ShowNumberPad && !IsSearching;
 
-    public bool SideQueue => IsQueueOpen && !ShowNumberPad && QueueLayout == "side" && !IsSearching;
+    /// <summary>The side panel holds the search results (keypad off: the compact remote has no room for them).</summary>
+    public bool SideSearch => IsSearching && !ShowNumberPad;
+
+    public bool IsSideOpen => SideQueue || SideSearch;
+
+    /// <summary>With the keypad the results take the card, transport and keypad's place (the same height).</summary>
+    public bool SearchInPlace => IsSearching && ShowNumberPad;
+
+    /// <summary>The card, the transport and the keypad's slot show (not replaced by the results).</summary>
+    public bool ShowsNormal => !SearchInPlace;
 
     /// <summary>The number pad shows: on, and the queue is not in its place.</summary>
     public bool PadVisible => ShowNumberPad && !IsQueueOpen;
 
-    public bool IsExpandLayout => QueueLayout != "side";
+    /// <summary>The side panel comes out towards the middle of the screen; the window tells which way.</summary>
+    [ObservableProperty]
+    private bool _sideOnLeft = true;
 
-    public bool IsSideLayout => QueueLayout == "side";
+    partial void OnSideOnLeftChanged(bool value) => RaiseLayout();
 
-    partial void OnQueueLayoutChanged(string value) => RaiseLayout();
+    // The opener's arrow says where the queue opens, and points back once it is open.
+    public bool OpenerArrowOnLeft => !ShowNumberPad && SideOnLeft;
 
-    [RelayCommand]
-    private void SetQueueLayout(string layout)
-    {
-        QueueLayout = layout;
-        Settings.QueueLayout = layout;
-        SaveSettings();
-    }
+    public bool ArrowDown => ShowNumberPad && !IsQueueOpen;
+
+    public bool ArrowUp => ShowNumberPad && IsQueueOpen;
+
+    public bool ArrowLeft => !ShowNumberPad && SideOnLeft != IsQueueOpen;
+
+    public bool ArrowRight => !ShowNumberPad && SideOnLeft == IsQueueOpen;
+
+    /// <summary>The hymns still waiting (not the live one, not those sung): the opener's badge.</summary>
+    public int QueueWaiting => Queue.Items.Count(i => i.State is QueueState.Queued or QueueState.Next);
+
+    public bool HasWaiting => QueueWaiting > 0;
+
+    /// <summary>"Coada · 3 în așteptare / Urmează 471 · …", or how to add when it is empty.</summary>
+    public string OpenerTooltip => HasWaiting && Queue.NextItem is { } next
+        ? Strings.Format("queue.opener", ("n", QueueWaiting)) + Environment.NewLine
+          + Strings.Format("queue.openerNext", ("n", next.Number), ("t", next.Title))
+        : Strings.Get("queue.openerEmpty");
+
+    /// <summary>Where it will open: "Se deschide în locul tastaturii" / "… în stânga telecomenzii".</summary>
+    public string OpenerWhere => Strings.Get(ShowNumberPad ? "queue.openerHere" : "queue.openerSide");
 
     private void RaiseLayout()
     {
         OnPropertyChanged(nameof(PadQueue));
-        OnPropertyChanged(nameof(ExpandQueue));
         OnPropertyChanged(nameof(SideQueue));
+        OnPropertyChanged(nameof(SideSearch));
+        OnPropertyChanged(nameof(IsSideOpen));
+        OnPropertyChanged(nameof(SearchInPlace));
+        OnPropertyChanged(nameof(ShowsNormal));
         OnPropertyChanged(nameof(PadVisible));
-        OnPropertyChanged(nameof(IsExpandLayout));
-        OnPropertyChanged(nameof(IsSideLayout));
+        OnPropertyChanged(nameof(OpenerArrowOnLeft));
+        OnPropertyChanged(nameof(ArrowDown));
+        OnPropertyChanged(nameof(ArrowUp));
+        OnPropertyChanged(nameof(ArrowLeft));
+        OnPropertyChanged(nameof(ArrowRight));
+        OnPropertyChanged(nameof(OpenerWhere));
     }
 
     // ------------------------------------------------------------------ the drawers (⋯ menu, book picker)
@@ -467,10 +502,38 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _isBookPickerOpen;
 
+    /// <summary>
+    /// The menu covers the body as a sheet instead of pushing it: decided when it opens, by whether the
+    /// grown remote still fits the screen (SPEC §6 Menu; the window answers through <see cref="MenuFits"/>).
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MenuPushOpen), nameof(MenuSheetOpen))]
+    private bool _isMenuSheet;
+
+    /// <summary>Would the remote, grown by the menu, fit on its screen? Set by the window.</summary>
+    public Func<bool>? MenuFits { get; set; }
+
+    /// <summary>The menu pushes the body down (the remote grows).</summary>
+    public bool MenuPushOpen => IsMenuOpen && !IsMenuSheet;
+
+    /// <summary>The menu covers the body (the remote keeps its height).</summary>
+    public bool MenuSheetOpen => IsMenuOpen && IsMenuSheet;
+
+    partial void OnIsMenuOpenChanged(bool value)
+    {
+        OnPropertyChanged(nameof(MenuPushOpen));
+        OnPropertyChanged(nameof(MenuSheetOpen));
+    }
+
     [RelayCommand]
     private void ToggleMenu()
     {
         IsBookPickerOpen = false;
+        if (!IsMenuOpen)
+        {
+            IsMenuSheet = MenuFits?.Invoke() == false;
+        }
+
         IsMenuOpen = !IsMenuOpen;
     }
 
@@ -478,7 +541,49 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     private void ToggleBookPicker()
     {
         IsMenuOpen = false;
+        BookHighlight = null;
         IsBookPickerOpen = !IsBookPickerOpen;
+    }
+
+    /// <summary>The book the pointer or the arrow keys are on in the book overlay; null = the current one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BookCaption))]
+    private BookItem? _bookHighlight;
+
+    partial void OnBookHighlightChanged(BookItem? value)
+    {
+        foreach (var book in Books)
+        {
+            book.IsHighlighted = book == value;
+        }
+    }
+
+    /// <summary>"Exploratori · 120 imnuri": the hovered book, else the current one (short: it shares a 296-px line with the keys).</summary>
+    public string BookCaption => (BookHighlight ?? Book) is { } b ? $"{b.ShortName} · {Strings.Format("hymn.count", ("n", b.Count))}" : "";
+
+    /// <summary>← → in the book overlay.</summary>
+    public void MoveBookHighlight(int delta)
+    {
+        if (Books.Count == 0)
+        {
+            return;
+        }
+
+        var from = Books.IndexOf(BookHighlight ?? Book ?? Books[0]);
+        BookHighlight = Books[(from + delta + Books.Count) % Books.Count];
+    }
+
+    /// <summary>Enter in the book overlay: the highlighted book, else it just closes.</summary>
+    public void PickHighlightedBook()
+    {
+        if (BookHighlight is { } book)
+        {
+            SelectBook(book);
+        }
+        else
+        {
+            IsBookPickerOpen = false;
+        }
     }
 
     /// <summary>The strip: "471 · Eu sunt un sol trimis".</summary>
@@ -488,6 +593,63 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     /// <summary>"Pornește 471".</summary>
     public string QueueStartText => Queue.NextItem is { } next ? Strings.Format("queue.startNext", ("n", next.Number)) : "";
+
+    /// <summary>
+    /// The next queued hymn will not start by itself - the display is closed, or the end slide with
+    /// Continuă off - so the place that says what comes next becomes its button (SPEC §10).
+    /// </summary>
+    public bool StartNextOffered => Queue.NextItem is not null && (IsOff || OffersNext);
+
+    /// <summary>"Pornește 471 · Eu sunt un sol trimis".</summary>
+    public string StartNextText => Queue.NextItem is { } next
+        ? Strings.Format("queue.startNextTitle", ("n", next.Number), ("t", next.Title))
+        : "";
+
+    /// <summary>Card off, nothing on screen, a hymn queued: the header's name slot is ▶ Pornește 471.</summary>
+    public bool HeaderStartsNext => !ShowCard && IsOff && Queue.NextItem is not null;
+
+    /// <summary>Card off, nothing on screen, nothing waiting: the header shows the app's name.</summary>
+    public bool HeaderShowsName => !ShowLiveInHeader && !HeaderStartsNext;
+
+    /// <summary>The hymn shown last, and its last slide on screen (for Reafișează after an accidental Esc).</summary>
+    private Hymn? _lastHymn;
+    private int _lastSlide;
+
+    /// <summary>Nothing on screen and nothing waiting: the card offers the last hymn again.</summary>
+    public bool OffersLast => IsOff && !StartNextOffered && _lastHymn is not null;
+
+    /// <summary>"24 · Măriți pe Isus prin cântare".</summary>
+    public string LastText => _lastHymn is { } h ? $"{h.Number} · {h.Title}" : "";
+
+    /// <summary>Reafișează: the last hymn again, on the slide it was on.</summary>
+    [RelayCommand]
+    private async Task ReshowAsync()
+    {
+        if (_lastHymn is not { } hymn)
+        {
+            return;
+        }
+
+        var slide = _lastSlide;
+        await Queue.ShowAsync(hymn);
+        _display?.Open();
+        Presentation.GoToSlide(Math.Min(slide, Math.Max(0, Presentation.Slides.Count(s => s.Kind != SlideKind.End) - 1)));
+        FieldReleased?.Invoke();
+        RefreshLive();
+    }
+
+    private void RaiseNextOffers()
+    {
+        OnPropertyChanged(nameof(StartNextOffered));
+        OnPropertyChanged(nameof(StartNextText));
+        OnPropertyChanged(nameof(HeaderStartsNext));
+        OnPropertyChanged(nameof(HeaderShowsName));
+        OnPropertyChanged(nameof(OffersLast));
+        OnPropertyChanged(nameof(LastText));
+        OnPropertyChanged(nameof(QueueWaiting));
+        OnPropertyChanged(nameof(HasWaiting));
+        OnPropertyChanged(nameof(OpenerTooltip));
+    }
 
     /// <summary>At the end slide the show goes on by itself: Next is the accent and says where it goes.</summary>
     public bool WillContinue => IsAtEnd && Queue.CanContinue;
@@ -543,6 +705,16 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void MoveQueuedDown(QueueItem item) => Queue.Move(item, 1);
 
+    /// <summary>A row dragged to another place in the queue.</summary>
+    [RelayCommand]
+    private void MoveQueuedTo(Controls.ReorderMove move)
+    {
+        if (move.Item is QueueItem item && Queue.Items.IndexOf(item) is var from and >= 0)
+        {
+            Queue.Move(item, move.To - from);
+        }
+    }
+
     [RelayCommand]
     private void RemoveQueued(QueueItem item)
     {
@@ -560,19 +732,23 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         IsQueueOpen = false;
     }
 
+    /// <summary>One switch for the whole app: the queue holds it, the remote remembers it (OnQueueChanged).</summary>
     [RelayCommand]
-    private void ToggleAutoContinue()
-    {
-        Queue.AutoContinue = !Queue.AutoContinue;
-        Settings.QueueGoesOn = Queue.AutoContinue;
-        SaveSettings();
-    }
+    private void ToggleAutoContinue() => Queue.AutoContinue = !Queue.AutoContinue;
 
     private void OnQueueChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // Whichever window flipped it (the remote, the main window's queue, Setări), it is remembered.
+        if (e.PropertyName == nameof(ShowQueue.AutoContinue) && Settings.QueueGoesOn != Queue.AutoContinue)
+        {
+            Settings.QueueGoesOn = Queue.AutoContinue;
+            SaveSettings();
+        }
+
         OnPropertyChanged(nameof(QueueNextText));
         OnPropertyChanged(nameof(QueueCount));
         OnPropertyChanged(nameof(QueueStartText));
+        RaiseNextOffers();
         RefreshLive();
     }
 
@@ -776,12 +952,14 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     partial void OnStatusChanged(RemoteStatus value)
     {
+        RaiseNextOffers();
         OnPropertyChanged(nameof(IsLive));
         OnPropertyChanged(nameof(IsShowing));
         OnPropertyChanged(nameof(IsOff));
         OnPropertyChanged(nameof(IsBlanked));
         OnPropertyChanged(nameof(IsAtEnd));
         OnPropertyChanged(nameof(ShowLiveInHeader));
+        OnPropertyChanged(nameof(HeaderShowsName));
     }
 
     private void OnPresentationChanged(object? sender, PropertyChangedEventArgs e)
@@ -807,6 +985,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         if (hymn is null || slides.Count == 0 || !DisplayIsOpen)
         {
             Status = RemoteStatus.Off;
+            RaiseNextOffers();
             StatusText = Strings.Get("status.off");
             Segments = [];
             LiveLine = LivePosition = PositionText = "";
@@ -816,6 +995,14 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
         var position = Math.Clamp(Presentation.SlidePosition, 0, slides.Count - 1);
         var stop = slides[position];
+
+        // Remembered for Reafișează: the hymn, and the last slide of it that was not the end slide.
+        _lastHymn = hymn;
+        if (stop.Kind != SlideKind.End)
+        {
+            _lastSlide = position;
+        }
+
         Status = Presentation.IsBlanked ? RemoteStatus.Blank
             : stop.Kind == SlideKind.End ? RemoteStatus.End
             : RemoteStatus.Live;
@@ -1049,11 +1236,12 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     private bool _isPositionLocked = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PadQueue), nameof(ExpandQueue), nameof(SideQueue), nameof(PadVisible))]
     private bool _showNumberPad = true;
 
+    partial void OnShowNumberPadChanged(bool value) => RaiseLayout();
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowLiveInHeader))]
+    [NotifyPropertyChangedFor(nameof(ShowLiveInHeader), nameof(HeaderStartsNext), nameof(HeaderShowsName))]
     private bool _showCard = true;
 
     [ObservableProperty]
@@ -1154,12 +1342,15 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         SaveSettings();
     }
 
-    public void UpdatePosition(double x, double y)
+    /// <summary>Where the remote was moved to: its anchored corner (screen pixels) and which corner that is.</summary>
+    public void UpdatePosition(double x, double y, bool anchorRight = true, bool anchorBottom = true)
     {
         if (!Settings.IsLocked)
         {
             Settings.PositionX = x;
             Settings.PositionY = y;
+            Settings.AnchorRight = anchorRight;
+            Settings.AnchorBottom = anchorBottom;
             SaveSettings();
         }
     }
@@ -1193,6 +1384,10 @@ public sealed partial class BookItem : ObservableObject
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(ShortName));
     }
+
+    /// <summary>Under the pointer or the arrow keys in the book overlay.</summary>
+    [ObservableProperty]
+    private bool _isHighlighted;
 
     public int Count { get; }
 

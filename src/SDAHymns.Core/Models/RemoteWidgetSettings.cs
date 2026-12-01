@@ -6,10 +6,20 @@ namespace SDAHymns.Core.Models;
 /// </summary>
 public class RemoteWidgetSettings
 {
-    /// <summary>Where the widget was moved to; null = the default corner (bottom right, above the taskbar).</summary>
+    /// <summary>
+    /// Where the remote was moved to: the screen position (pixels) of its anchored corner, the one
+    /// that stays put while it grows (see <see cref="AnchorRight"/>, <see cref="AnchorBottom"/>).
+    /// Null = the default corner (bottom right, above the taskbar).
+    /// </summary>
     public double? PositionX { get; set; }
 
     public double? PositionY { get; set; }
+
+    /// <summary>The remote grows to the left (its right edge stays put); false = to the right.</summary>
+    public bool AnchorRight { get; set; } = true;
+
+    /// <summary>The remote grows upwards (its bottom edge stays put); false = downwards.</summary>
+    public bool AnchorBottom { get; set; } = true;
 
     /// <summary>The widget stays where it is: in the bottom-right corner by default (D13).</summary>
     public bool IsLocked { get; set; } = true;
@@ -20,24 +30,28 @@ public class RemoteWidgetSettings
     /// <summary>Which defaults these preferences have been brought up to; see <see cref="Upgrade"/>.</summary>
     public int PrefsVersion { get; set; }
 
-    /// <summary>Debug: how the queue opens when the number pad is off - "expand" (downwards) or "side" (to the left).</summary>
-    public string QueueLayout { get; set; } = "expand";
-
     /// <summary>
     /// Brings preferences saved by an older version to the current defaults. Version 2 (D13): the
     /// remote locked in its corner and not on top - the first versions defaulted to the opposite.
+    /// Version 3 (D15): the position is the remote's anchored corner, no longer its window's corner,
+    /// so an older position is dropped (back to the default corner).
     /// </summary>
     public bool Upgrade()
     {
-        if (PrefsVersion >= 2)
+        if (PrefsVersion >= 3)
         {
             return false;
         }
 
-        IsLocked = true;
-        AlwaysOnTop = false;
+        if (PrefsVersion < 2)
+        {
+            IsLocked = true;
+            AlwaysOnTop = false;
+        }
+
         PositionX = PositionY = null;
-        PrefsVersion = 2;
+        AnchorRight = AnchorBottom = true;
+        PrefsVersion = 3;
         return true;
     }
 

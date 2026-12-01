@@ -18,6 +18,46 @@ public partial class DisplayWindow : Window
 
         // Subscribe to DataContext changes to hook up close event
         DataContextChanged += DisplayWindow_DataContextChanged;
+
+        // Clicks drive the show like PowerPoint's (D15): left = next, right = back.
+        Activated += (_, _) => _activatedAt = System.Diagnostics.Stopwatch.GetTimestamp();
+        PointerPressed += OnPointerPressed;
+    }
+
+    private long _activatedAt;
+
+    /// <summary>
+    /// Left click: the next slide; right click: the previous one. Only in the window you are in: a
+    /// click that brings the window to the front (it had been in the background) only does that, and
+    /// the next click acts. Windows activates the window just before passing on the click that did
+    /// it, so a press within a moment of activation is that click.
+    /// </summary>
+    private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        var justActivated = System.Diagnostics.Stopwatch.GetElapsedTime(_activatedAt) < TimeSpan.FromMilliseconds(150);
+        if (!IsActive || justActivated)
+        {
+            return;
+        }
+
+        var kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
+        var command = kind switch
+        {
+            PointerUpdateKind.LeftButtonPressed => viewModel.NextVerseCommand,
+            PointerUpdateKind.RightButtonPressed => viewModel.PreviousVerseCommand,
+            _ => null,
+        };
+
+        if (command?.CanExecute(null) == true)
+        {
+            command.Execute(null);
+            e.Handled = true;
+        }
     }
 
     private void DisplayWindow_DataContextChanged(object? sender, EventArgs e)

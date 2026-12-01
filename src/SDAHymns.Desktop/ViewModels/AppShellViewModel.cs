@@ -76,6 +76,13 @@ public partial class AppShellViewModel : ViewModelBase
         Queue.PropertyChanged += (_, e) =>
         {
             OnPropertyChanged(nameof(QueueNextText));
+            OnPropertyChanged(nameof(StartIsPrimary));
+            if (e.PropertyName == nameof(ShowQueue.AutoContinue))
+            {
+                // The remote's switch and this one are the same switch (D15).
+                OnPropertyChanged(nameof(AutoContinue));
+            }
+
             if (e.PropertyName == nameof(ShowQueue.HasItems))
             {
                 _ = LoadKeptQueuesAsync();
@@ -921,6 +928,16 @@ public partial class AppShellViewModel : ViewModelBase
         await LoadKeptQueuesAsync();
     }
 
+    /// <summary>A row dragged to another place in the queue.</summary>
+    [RelayCommand]
+    private void MoveQueuedTo(Controls.ReorderMove move)
+    {
+        if (move.Item is QueueItem item && Queue.Items.IndexOf(item) is var from and >= 0)
+        {
+            Queue.Move(item, move.To - from);
+        }
+    }
+
     [RelayCommand]
     private void RemoveQueued(QueueItem item) => Queue.Remove(item);
 
@@ -937,22 +954,11 @@ public partial class AppShellViewModel : ViewModelBase
         await LoadKeptQueuesAsync();
     }
 
+    /// <summary>Continuă cu următorul imn: the queue's one switch, shared with the remote and Setări.</summary>
     public bool AutoContinue
     {
         get => Queue.AutoContinue;
-        set
-        {
-            if (_settingsPage is not null)
-            {
-                _settingsPage.AutoContinue = value;
-            }
-            else
-            {
-                Queue.AutoContinue = value;
-            }
-
-            OnPropertyChanged();
-        }
+        set => Queue.AutoContinue = value;
     }
 
     // ------------------------------------------------------------------ the language changed: re-word what was computed
@@ -992,6 +998,13 @@ public partial class AppShellViewModel : ViewModelBase
 
     public string QueueNextText => Queue.NextItem is { } next ? $"{next.Number} · {next.Title}" : "";
 
+    /// <summary>
+    /// Pornește is the accent when the next queued hymn will not start by itself: the display is closed,
+    /// or the end slide with Continuă off (SPEC §10, as on the remote).
+    /// </summary>
+    public bool StartIsPrimary => Queue.NextItem is not null
+        && (!IsLive || (Live.IsOnEndingSlide && !Queue.CanContinue));
+
     private void OnLiveChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(MainWindowViewModel.SlidePosition) or nameof(MainWindowViewModel.CurrentHymn)
@@ -1005,6 +1018,7 @@ public partial class AppShellViewModel : ViewModelBase
 
     private void RefreshLive()
     {
+        OnPropertyChanged(nameof(StartIsPrimary));
         OnPropertyChanged(nameof(IsLive));
         OnPropertyChanged(nameof(IsBlanked));
         OnPropertyChanged(nameof(IsFourByThree));

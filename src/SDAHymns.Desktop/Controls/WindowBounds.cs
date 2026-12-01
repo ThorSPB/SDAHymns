@@ -1,0 +1,84 @@
+using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Controls;
+
+namespace SDAHymns.Desktop.Controls;
+
+/// <summary>
+/// Places a window in one step, and limits the part of it that is shown and takes clicks.
+/// </summary>
+/// <remarks>
+/// The remote's window never resizes while something in it moves: Windows shows the old picture at
+/// the new position for a frame after every resize (recorded at 60 fps: the remote jumped by the
+/// size change for 16 ms at the start of each grow and the end of each shrink). Instead the window
+/// is as big as the remote can get, mostly transparent, and its region - the frame plus its shadow -
+/// is what shows and what the mouse hits; everywhere else clicks go to the windows beneath (D15).
+/// </remarks>
+public static partial class WindowBounds
+{
+    /// <param name="bounds">The window's new rectangle in screen pixels (physical).</param>
+    public static void Set(Window window, PixelRect bounds)
+    {
+        if (Handle(window) is { } hwnd)
+        {
+            SetWindowPos(hwnd, IntPtr.Zero, bounds.X, bounds.Y, bounds.Width, bounds.Height,
+                NoZOrder | NoActivate | NoOwnerZOrder);
+            return;
+        }
+
+        window.Position = bounds.Position;
+        window.Width = bounds.Width / window.RenderScaling;
+        window.Height = bounds.Height / window.RenderScaling;
+    }
+
+    /// <summary>
+    /// Shows and hit-tests only this rectangle of the window (window pixels); null = all of it.
+    /// Windows only; elsewhere the whole window stays.
+    /// </summary>
+    public static void SetRegion(Window window, PixelRect? region)
+    {
+        if (Handle(window) is not { } hwnd)
+        {
+            return;
+        }
+
+        // The system owns the region once it is set; it frees the previous one itself.
+        var rgn = region is { } r ? CreateRectRgn(r.X, r.Y, r.Right, r.Bottom) : IntPtr.Zero;
+        SetWindowRgn(hwnd, rgn, true);
+    }
+
+    /// <summary>Whether the window under this screen point is this window (tests: clicks outside the region pass through).</summary>
+    public static bool Hits(Window window, PixelPoint point) =>
+        Handle(window) is { } hwnd && GetAncestor(WindowFromPoint(new Point32 { X = point.X, Y = point.Y }), GetRoot) == hwnd;
+
+    private static IntPtr? Handle(Window window) =>
+        OperatingSystem.IsWindows() && window.TryGetPlatformHandle()?.Handle is { } hwnd && hwnd != IntPtr.Zero ? hwnd : null;
+
+    private const uint NoZOrder = 0x0004;
+    private const uint NoActivate = 0x0010;
+    private const uint NoOwnerZOrder = 0x0200;
+    private const uint GetRoot = 2;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Point32
+    {
+        public int X;
+        public int Y;
+    }
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
+
+    [LibraryImport("gdi32.dll")]
+    private static partial IntPtr CreateRectRgn(int left, int top, int right, int bottom);
+
+    [LibraryImport("user32.dll")]
+    private static partial int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, [MarshalAs(UnmanagedType.Bool)] bool redraw);
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr WindowFromPoint(Point32 point);
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetAncestor(IntPtr hwnd, uint flags);
+}
