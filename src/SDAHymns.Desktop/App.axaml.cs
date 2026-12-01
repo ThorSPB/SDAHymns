@@ -115,6 +115,13 @@ public partial class App : Application
         // read from settings once the settings screen offers it.
         SDAHymns.Desktop.Localization.Strings.Use(Environment.GetEnvironmentVariable("SDAHYMNS_LANGUAGE"));
 
+        // Velopack is set up in Program.Main (before the single-instance check); the headless renderer
+        // and other tools start the app without Main, and the update service still needs it.
+        if (!Program.VelopackStarted)
+        {
+            VelopackApp.Build().Run();
+        }
+
         // The show must go on: an error in a click or an animation is written down and the app keeps
         // running, instead of closing the projector in the middle of a service (D15).
         Dispatcher.UIThread.UnhandledException += (_, e) =>

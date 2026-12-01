@@ -270,7 +270,7 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
 
         ok &= Capture(remote, "remote-20-end-offers-next");
 
-        // The drawers: the ⋯ menu, the book picker; the queue without the pad, both ways.
+        // The drawers: the ⋯ menu, the book picker (an overlay); the queue without the pad (the side panel).
         vm.ToggleMenuCommand.Execute(null);
         ok &= Capture(remote, "remote-21-menu");
         vm.ToggleMenuCommand.Execute(null);
@@ -284,11 +284,8 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         vm.ToggleNumberPadCommand.Execute(null);
         ok &= Capture(remote, "remote-24-compact");
         vm.ToggleQueueCommand.Execute(null);
-        ok &= Capture(remote, "remote-25-compact-queue-down");
-        vm.SetQueueLayoutCommand.Execute("side");
         ok &= Capture(remote, "remote-26-compact-queue-side");
         vm.ToggleQueueCommand.Execute(null);
-        vm.SetQueueLayoutCommand.Execute("expand");
         vm.ToggleNumberPadCommand.Execute(null);
         vm.ToggleQueueCommand.Execute(null);
         ok &= Capture(remote, "remote-27-queue-in-pad-place");

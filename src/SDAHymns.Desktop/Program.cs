@@ -14,6 +14,7 @@ sealed class Program
     {
         // Velopack's install and update hooks come first: they run with their own arguments and exit.
         VelopackApp.Build().Run();
+        VelopackStarted = true;
 
         // One app at a time (D15): a second start brings the running one forward. If the running one
         // cannot be reached, this one starts anyway - a stuck app must never keep the hymns off screen.
@@ -26,6 +27,9 @@ sealed class Program
         App.InstanceKey = key;
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
+
+    /// <summary>Velopack was set up by Main (tools that start the app without Main leave it to App).</summary>
+    public static bool VelopackStarted { get; private set; }
 
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()
