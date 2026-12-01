@@ -63,6 +63,21 @@
       <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
+    <Style Selector="Button.screen">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    </Style>
+    <Style Selector="Button.screen.on">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    </Style>
     <Style Selector="Button.style">
       <Setter Property="Padding" Value="0"/>
       <Setter Property="BorderThickness" Value="2"/>
@@ -133,7 +148,7 @@
       <Panel Margin="40,32,40,32" MaxWidth="760" HorizontalAlignment="Left">
 
         <!-- ============================================================ Esențiale -->
-        <StackPanel IsVisible="{Binding IsEssentials}">
+        <StackPanel Classes="reveal" IsVisible="{Binding IsEssentials}">
           <TextBlock Classes="title" Text="{l:Str settings.nav.essentials}"/>
           <TextBlock Classes="body" Text="{l:Str settings.essentials.sub}" Margin="0,4,0,24" Foreground="{DynamicResource Brush.Text2}"/>
 
@@ -224,18 +239,54 @@
           <TextBlock Classes="heading2" Text="{l:Str settings.display}"/>
           <Border Classes="group">
             <StackPanel>
+              <!-- the screens, drawn where they sit; click to project there (several = mirrored) -->
+              <StackPanel Margin="16,12,16,12" Spacing="10">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{l:Str settings.projector}"/>
+                  <TextBlock Classes="small" Text="{Binding MirrorCount}" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <Border Background="{DynamicResource Brush.Panel}" CornerRadius="8" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="1"
+                        Width="{x:Static vm:SettingsViewModel.MapWidth}" Height="{x:Static vm:SettingsViewModel.MapHeight}" HorizontalAlignment="Left">
+                  <ItemsControl Name="ScreenMap" ItemsSource="{Binding Projectors}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <Canvas/>
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.Styles>
+                      <Style Selector="ItemsControl#ScreenMap > ContentPresenter" x:DataType="vm:ProjectorChoice">
+                        <Setter Property="Canvas.Left" Value="{Binding Left}"/>
+                        <Setter Property="Canvas.Top" Value="{Binding Top}"/>
+                      </Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ProjectorChoice">
+                        <Button Classes="screen" Classes.on="{Binding IsSelected}" Width="{Binding Width}" Height="{Binding Height}"
+                                Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ToggleProjectorCommand}" CommandParameter="{Binding}">
+                          <Panel>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                              <TextBlock Classes="heading" Text="{Binding Number}" HorizontalAlignment="Center"/>
+                              <TextBlock Classes="micro" Text="{Binding Resolution}" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                            </StackPanel>
+                            <c:Icon Classes="sm" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Top" Data="{StaticResource Icon.Check}"
+                                    Foreground="{DynamicResource Brush.AccentText}" IsVisible="{Binding IsSelected}"/>
+                            <TextBlock Classes="micro" Margin="6,4" HorizontalAlignment="Left" VerticalAlignment="Top" Text="{l:Str settings.primary}"
+                                       Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsPrimary}"/>
+                          </Panel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+                <TextBlock Classes="small" Text="{l:Str settings.projectorsHelp}" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+              <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
-                  <TextBlock Text="{l:Str settings.projector}"/>
-                  <TextBlock Classes="small" Text="{l:Str settings.projectorHelp}" Foreground="{DynamicResource Brush.Text3}"/>
+                  <TextBlock Text="{l:Str settings.projectorWindow}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.projectorWindowHelp}" Foreground="{DynamicResource Brush.Text3}"/>
                 </StackPanel>
-                <ComboBox Grid.Column="1" ItemsSource="{Binding Projectors}" SelectedItem="{Binding Projector}" VerticalAlignment="Center">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ProjectorChoice">
-                      <TextBlock Text="{Binding Label}"/>
-                    </DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding ProjectorWindow}" VerticalAlignment="Center"/>
               </Grid>
               <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
@@ -282,7 +333,6 @@
             <Grid Classes="setting" ColumnDefinitions="*,Auto">
               <StackPanel VerticalAlignment="Center" Spacing="2">
                 <TextBlock Text="{l:Str settings.language}"/>
-                <TextBlock Classes="small" Text="{l:Str settings.languageRestart}" Foreground="{DynamicResource Brush.WarnText}" IsVisible="{Binding LanguageChanged}"/>
               </StackPanel>
               <Border Grid.Column="1" Classes="segmented">
                 <StackPanel Orientation="Horizontal" Spacing="2">
@@ -295,7 +345,7 @@
         </StackPanel>
 
         <!-- ============================================================ Coadă -->
-        <StackPanel IsVisible="{Binding IsQueuePage}">
+        <StackPanel Classes="reveal" IsVisible="{Binding IsQueuePage}">
           <TextBlock Classes="title" Text="{l:Str settings.nav.queue}"/>
           <TextBlock Classes="body" Text="{l:Str settings.queue.sub}" Margin="0,4,0,24" Foreground="{DynamicResource Brush.Text2}"/>
           <Border Classes="group">
@@ -313,7 +363,7 @@
         <ContentControl Name="PageHost" IsVisible="{Binding IsHostedPage}"/>
 
         <!-- ============================================================ Despre -->
-        <StackPanel IsVisible="{Binding IsAboutPage}">
+        <StackPanel Classes="reveal" IsVisible="{Binding IsAboutPage}">
           <TextBlock Classes="title" Text="{l:Str settings.nav.about}"/>
           <TextBlock Classes="body" Text="{l:Str settings.about.sub}" Margin="0,4,0,24" Foreground="{DynamicResource Brush.Text2}"/>
           <Border Classes="group">

@@ -76,6 +76,9 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
     private readonly List<Hymn> _trail = [];
     private int _at = -1;
     private int? _planId;
+
+    /// <summary>The kept queue (ServicePlan) this queue is saved as; null until something is added.</summary>
+    public int? PlanId => _planId;
     private readonly SemaphoreSlim _saving = new(1, 1);   // one store call at a time: it holds one context
 
     public ShowQueue(MainWindowViewModel presentation, IQueueStore? store = null)
@@ -95,7 +98,7 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
     /// default; off, the end slide closes the display as D3 and N starts the next hymn.
     /// </summary>
     [ObservableProperty]
-    private bool _autoContinue = true;
+    private bool _autoContinue;
 
     partial void OnAutoContinueChanged(bool value) => Refresh();
 
@@ -284,10 +287,24 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
         _ = LoadAsync(_trail[_at], toEnd: true);
     }
 
+    /// <summary>
+    /// The display closed: the trail is dropped, the hymn that was on screen counts as sung, and a
+    /// queue with nothing left waiting is done - it empties itself, kept in the history (D13).
+    /// </summary>
     public void ShowEnded()
     {
         _trail.Clear();
         _at = -1;
+        foreach (var item in Items.Where(i => i.State == QueueState.Now))
+        {
+            item.State = QueueState.Sung;
+        }
+
+        if (Items.Count > 0 && Items.All(i => i.State == QueueState.Sung))
+        {
+            _ = ClearAsync();
+        }
+
         Refresh();
     }
 

@@ -1,0 +1,131 @@
+using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
+using Avalonia.Controls;
+using Avalonia.Layout;
+
+namespace SDAHymns.Desktop.Controls;
+
+/// <summary>
+/// Shows and hides its content by sliding it open: its height (or width) follows the content's
+/// size times <see cref="Progress"/>, which eases between 0 and 1 when <see cref="IsOpen"/> changes.
+/// Because it changes the layout size, a window sized to its content grows and shrinks smoothly
+/// with it instead of snapping (the operator: "an animation instead of this snap").
+/// </summary>
+public sealed class Drawer : Decorator
+{
+    public static readonly StyledProperty<bool> IsOpenProperty =
+        AvaloniaProperty.Register<Drawer, bool>(nameof(IsOpen));
+
+    /// <summary>0 = closed, 1 = open; animated.</summary>
+    public static readonly StyledProperty<double> ProgressProperty =
+        AvaloniaProperty.Register<Drawer, double>(nameof(Progress));
+
+    public static readonly StyledProperty<Orientation> OrientationProperty =
+        AvaloniaProperty.Register<Drawer, Orientation>(nameof(Orientation), Orientation.Vertical);
+
+    public static readonly StyledProperty<TimeSpan> DurationProperty =
+        AvaloniaProperty.Register<Drawer, TimeSpan>(nameof(Duration), TimeSpan.FromMilliseconds(180));
+
+    static Drawer()
+    {
+        ClipToBoundsProperty.OverrideDefaultValue<Drawer>(true);
+        AffectsMeasure<Drawer>(ProgressProperty, OrientationProperty);
+    }
+
+    public Drawer()
+    {
+        Transitions =
+        [
+            new DoubleTransition { Property = ProgressProperty, Duration = Duration, Easing = new CubicEaseOut() },
+        ];
+    }
+
+    public bool IsOpen
+    {
+        get => GetValue(IsOpenProperty);
+        set => SetValue(IsOpenProperty, value);
+    }
+
+    public double Progress
+    {
+        get => GetValue(ProgressProperty);
+        set => SetValue(ProgressProperty, value);
+    }
+
+    public Orientation Orientation
+    {
+        get => GetValue(OrientationProperty);
+        set => SetValue(OrientationProperty, value);
+    }
+
+    public TimeSpan Duration
+    {
+        get => GetValue(DurationProperty);
+        set => SetValue(DurationProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsOpenProperty)
+        {
+            Progress = IsOpen ? 1 : 0;
+        }
+        else if (change.Property == DurationProperty && Transitions?.FirstOrDefault() is DoubleTransition transition)
+        {
+            transition.Duration = Duration;
+        }
+        else if (change.Property == ProgressProperty && Child is { } child)
+        {
+            child.Opacity = Math.Clamp(Progress * 1.4 - 0.2, 0, 1);
+            child.IsHitTestVisible = Progress > 0.5;
+        }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        // Start where IsOpen says, without animating the first layout.
+        var transitions = Transitions;
+        Transitions = null;
+        Progress = IsOpen ? 1 : 0;
+        Transitions = transitions;
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (Child is null)
+        {
+            return default;
+        }
+
+        var vertical = Orientation == Orientation.Vertical;
+        Child.Measure(vertical
+            ? new Size(availableSize.Width, double.PositiveInfinity)
+            : new Size(double.PositiveInfinity, availableSize.Height));
+        var full = Child.DesiredSize;
+        return vertical
+            ? new Size(full.Width, full.Height * Progress)
+            : new Size(full.Width * Progress, full.Height);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        if (Child is null)
+        {
+            return finalSize;
+        }
+
+        var full = Child.DesiredSize;
+        var vertical = Orientation == Orientation.Vertical;
+
+        // The content keeps its full size and is revealed from its top (or its right edge, for a
+        // panel opening to the left) as the drawer grows.
+        Child.Arrange(vertical
+            ? new Rect(0, 0, finalSize.Width, full.Height)
+            : new Rect(finalSize.Width - full.Width, 0, full.Width, finalSize.Height));
+        return finalSize;
+    }
+}

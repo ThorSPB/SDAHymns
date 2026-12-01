@@ -5,8 +5,9 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="EndOfShow" xml:space="preserve"><value>Sfârșitul expunerii de diapozitive. Apăsați orice tastă pentru a ieși.</value></data>
+  <data name="EndOfShow" xml:space="preserve"><value>Sfârșitul prezentării. Apăsați orice tastă pentru a ieși.</value></data>
   <data name="RefrainLabel" xml:space="preserve"><value>Refren</value></data>
+  <data name="app.back" xml:space="preserve"><value>Înapoi (Alt ←, butonul lateral al mouse-ului)</value></data>
   <data name="app.blank" xml:space="preserve"><value>Ecran negru</value></data>
   <data name="app.blankNote" xml:space="preserve"><value>Proiectorul e negru · apasă B ca să reafișezi slide-ul</value></data>
   <data name="app.book.companioni" xml:space="preserve"><value>Imnuri companioni</value></data>
@@ -18,6 +19,8 @@
   <data name="app.filter.all" xml:space="preserve"><value>Toate</value></data>
   <data name="app.filter.lyrics" xml:space="preserve"><value>Versuri</value></data>
   <data name="app.filter.titles" xml:space="preserve"><value>Titluri</value></data>
+  <data name="app.forward" xml:space="preserve"><value>Înainte (Alt →)</value></data>
+  <data name="app.listToggle" xml:space="preserve"><value>Ascunde / arată lista</value></data>
   <data name="app.openDisplay" xml:space="preserve"><value>Deschide ecranul</value></data>
   <data name="app.queue.count" xml:space="preserve"><value>{n} în coadă</value></data>
   <data name="app.queue.startNext" xml:space="preserve"><value>Pornește următorul</value></data>
@@ -30,6 +33,7 @@
   <data name="app.side.history" xml:space="preserve"><value>Istoric</value></data>
   <data name="app.side.queue" xml:space="preserve"><value>Coadă</value></data>
   <data name="app.side.recent" xml:space="preserve"><value>RECENTE</value></data>
+  <data name="app.sidebar" xml:space="preserve"><value>Restrânge / extinde bara laterală</value></data>
   <data name="app.stage.empty" xml:space="preserve"><value>Alege un imn din listă ca să-l previzualizezi.</value></data>
   <data name="app.stage.emptyHint" xml:space="preserve"><value>Previzualizarea nu schimbă ce e pe ecran; Enter îl afișează.</value></data>
   <data name="app.stage.next" xml:space="preserve"><value>Următorul</value></data>
@@ -58,9 +62,9 @@
   <data name="count.results.few" xml:space="preserve"><value>{n} rezultate</value></data>
   <data name="count.results.many" xml:space="preserve"><value>{n} de rezultate</value></data>
   <data name="count.results.one" xml:space="preserve"><value>1 rezultat</value></data>
-  <data name="count.slides.few" xml:space="preserve"><value>{n} diapozitive</value></data>
-  <data name="count.slides.many" xml:space="preserve"><value>{n} de diapozitive</value></data>
-  <data name="count.slides.one" xml:space="preserve"><value>1 diapozitiv</value></data>
+  <data name="count.slides.few" xml:space="preserve"><value>{n} slide-uri</value></data>
+  <data name="count.slides.many" xml:space="preserve"><value>{n} de slide-uri</value></data>
+  <data name="count.slides.one" xml:space="preserve"><value>1 slide</value></data>
   <data name="empty.fav" xml:space="preserve"><value>Niciun favorit încă</value></data>
   <data name="empty.favHint" xml:space="preserve"><value>Marchează un imn cu steaua din antet sau cu Ctrl+D.</value></data>
   <data name="field.nameExists" xml:space="preserve"><value>Există deja un profil cu acest nume</value></data>
@@ -253,6 +257,10 @@
   <data name="remote.card.titleNow" xml:space="preserve"><value>Numărul și titlul</value></data>
   <data name="remote.closeDisplay" xml:space="preserve"><value>Închide ecranul</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continuă cu {n}</value></data>
+  <data name="remote.debug" xml:space="preserve"><value>DEPANARE</value></data>
+  <data name="remote.debug.expand" xml:space="preserve"><value>În jos</value></data>
+  <data name="remote.debug.queue" xml:space="preserve"><value>Coada fără tastatură</value></data>
+  <data name="remote.debug.side" xml:space="preserve"><value>Lateral</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Număr sau titlu</value></data>
   <data name="remote.helper.added" xml:space="preserve"><value>{n} e în coadă · {m} rămâne pe ecran</value></data>
   <data name="remote.helper.addedOnly" xml:space="preserve"><value>{n} e în coadă</value></data>
@@ -262,6 +270,8 @@
   <data name="remote.hint.queue" xml:space="preserve"><value>în coadă</value></data>
   <data name="remote.hint.select" xml:space="preserve"><value>alege</value></data>
   <data name="remote.hint.show" xml:space="preserve"><value>afișează</value></data>
+  <data name="remote.lock.off" xml:space="preserve"><value>Poziție liberă · trage de bara de sus</value></data>
+  <data name="remote.lock.on" xml:space="preserve"><value>Poziție fixată · apasă ca s-o poți muta</value></data>
   <data name="remote.menu.aspect" xml:space="preserve"><value>Format</value></data>
   <data name="remote.menu.card" xml:space="preserve"><value>Cardul „Acum pe ecran”</value></data>
   <data name="remote.menu.close" xml:space="preserve"><value>Închide ecranul</value></data>
@@ -284,6 +294,11 @@
   <data name="remote.show" xml:space="preserve"><value>Afișează</value></data>
   <data name="remote.strip.refrain" xml:space="preserve"><value>R</value></data>
   <data name="remote.strip.title" xml:space="preserve"><value>T</value></data>
+  <data name="remote.tile.bar" xml:space="preserve"><value>Bară</value></data>
+  <data name="remote.tile.card" xml:space="preserve"><value>Card</value></data>
+  <data name="remote.tile.lock" xml:space="preserve"><value>Fixată</value></data>
+  <data name="remote.tile.onTop" xml:space="preserve"><value>Deasupra</value></data>
+  <data name="remote.tile.pad" xml:space="preserve"><value>Tastatură</value></data>
   <data name="remote.title" xml:space="preserve"><value>SDAHymns</value></data>
   <data name="remote.unblank" xml:space="preserve"><value>Reafișează</value></data>
   <data name="settings.about.sub" xml:space="preserve"><value>SDAHymns, pentru Biserica Adventistă de Ziua a Șaptea din România.</value></data>
@@ -342,6 +357,7 @@
   <data name="settings.language" xml:space="preserve"><value>Limba interfeței</value></data>
   <data name="settings.languageRestart" xml:space="preserve"><value>Limba se schimbă la următoarea pornire.</value></data>
   <data name="settings.mine" xml:space="preserve"><value>PROFILURILE MELE</value></data>
+  <data name="settings.mirrored" xml:space="preserve"><value>Aceeași imagine pe {n} ecrane, ca proiectoarele din OBS.</value></data>
   <data name="settings.nav.about" xml:space="preserve"><value>Despre</value></data>
   <data name="settings.nav.advancedGroup" xml:space="preserve"><value>AVANSAT</value></data>
   <data name="settings.nav.audio" xml:space="preserve"><value>Audio</value></data>
@@ -356,8 +372,12 @@
   <data name="settings.openDisplayOnStart" xml:space="preserve"><value>Deschide ecranul la pornire</value></data>
   <data name="settings.openOnStart" xml:space="preserve"><value>La pornire deschide</value></data>
   <data name="settings.openOnStartHelp" xml:space="preserve"><value>Telecomanda e controlul de zi cu zi; aplicația e la un clic.</value></data>
+  <data name="settings.primary" xml:space="preserve"><value>principal</value></data>
   <data name="settings.projector" xml:space="preserve"><value>Proiector</value></data>
   <data name="settings.projectorHelp" xml:space="preserve"><value>Fereastra de afișare se deschide pe tot ecranul acesta.</value></data>
+  <data name="settings.projectorWindow" xml:space="preserve"><value>Fereastră de proiecție</value></data>
+  <data name="settings.projectorWindowHelp" xml:space="preserve"><value>Și o fereastră separată, de capturat în OBS sau într-o transmisie.</value></data>
+  <data name="settings.projectorsHelp" xml:space="preserve"><value>Alege unul sau mai multe ecrane; pe fiecare apare aceeași imagine.</value></data>
   <data name="settings.queue.clearHelp" xml:space="preserve"><value>Cozile salvate (cu nume) rămân.</value></data>
   <data name="settings.queue.clearHistory" xml:space="preserve"><value>Golește istoricul</value></data>
   <data name="settings.queue.endNames" xml:space="preserve"><value>Ecranul de sfârșit anunță imnul următor</value></data>
@@ -389,7 +409,7 @@
   <data name="settings.textSize.hymn" xml:space="preserve"><value>Per imn</value></data>
   <data name="settings.textSize.mode" xml:space="preserve"><value>Mărimea</value></data>
   <data name="settings.textSize.slide" xml:space="preserve"><value>Per slide</value></data>
-  <data name="settings.textSize.slideHelp" xml:space="preserve"><value>Fiecare diapozitiv cu cel mai mare text care încape pe el.</value></data>
+  <data name="settings.textSize.slideHelp" xml:space="preserve"><value>Fiecare slide cu cel mai mare text care încape pe el.</value></data>
   <data name="settings.title" xml:space="preserve"><value>Setări</value></data>
   <data name="settings.version" xml:space="preserve"><value>Versiunea 0.3.0 · la zi</value></data>
   <data name="settings.versionHelp" xml:space="preserve"><value>Verificat azi la 09:12. Actualizările se descarcă în fundal.</value></data>

@@ -43,3 +43,26 @@ public sealed class BookTone : IValueConverter
     private static IBrush Faded(IBrush brush, double opacity) =>
         brush is ISolidColorBrush solid ? new SolidColorBrush(solid.Color, opacity) : brush;
 }
+
+/// <summary>A hymn book's icon: <c>{Binding Slug, Converter={x:Static c:BookIcon.Instance}}</c>.</summary>
+public sealed class BookIcon : IValueConverter
+{
+    public static readonly BookIcon Instance = new();
+
+    /// <summary>Creștine a church, Companioni a tent, Exploratori a compass, Licurici sparks, Tineret a flame.</summary>
+    public static string KeyFor(string? slug) => slug switch
+    {
+        "companioni" => "Icon.Tent",
+        "exploratori" => "Icon.Compass",
+        "licurici" => "Icon.Sparkles",
+        "tineret" => "Icon.Flame",
+        _ => "Icon.Church",
+    };
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Application.Current?.TryFindResource(KeyFor(value as string), out var found) == true ? found : null;
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+

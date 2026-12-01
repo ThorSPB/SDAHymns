@@ -27,9 +27,7 @@ public partial class SettingsView : UserControl
             if (TopLevel.GetTopLevel(this) is Window window)
             {
                 vm.SetScreens(window.Screens.All.Select((s, i) => new ProjectorChoice(
-                    $"{s.Bounds.X},{s.Bounds.Y},{s.Bounds.Width},{s.Bounds.Height}",
-                    $"{i + 1} · {s.DisplayName ?? "Display"} · {s.Bounds.Width} × {s.Bounds.Height}{(s.IsPrimary ? " ★" : "")}",
-                    s.Bounds.Width / (double)Math.Max(1, s.Bounds.Height))));
+                    i + 1, s.DisplayName ?? "", s.Bounds.X, s.Bounds.Y, s.Bounds.Width, s.Bounds.Height, s.IsPrimary)).ToList());
             }
         };
     }

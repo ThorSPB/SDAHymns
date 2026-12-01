@@ -1,7 +1,7 @@
 {
   "_about": "Strings the app needs that the design repo's strings.json doesn't carry: key -> [Română, English].",
   "EndOfShow": [
-    "Sfârșitul expunerii de diapozitive. Apăsați orice tastă pentru a ieși.",
+    "Sfârșitul prezentării. Apăsați orice tastă pentru a ieși.",
     "End of slide show, press any key to exit."
   ],
   "RefrainLabel": [
@@ -57,15 +57,15 @@
     "{n} hymns"
   ],
   "count.slides.one": [
-    "1 diapozitiv",
+    "1 slide",
     "1 slide"
   ],
   "count.slides.few": [
-    "{n} diapozitive",
+    "{n} slide-uri",
     "{n} slides"
   ],
   "count.slides.many": [
-    "{n} de diapozitive",
+    "{n} de slide-uri",
     "{n} slides"
   ],
   "count.results.one": [
@@ -125,7 +125,7 @@
     "Off: the text grows as far as it fits."
   ],
   "settings.textSize.slideHelp": [
-    "Fiecare diapozitiv cu cel mai mare text care încape pe el.",
+    "Fiecare slide cu cel mai mare text care încape pe el.",
     "Each slide with the biggest text that fits it."
   ],
   "update.ready": [
@@ -139,5 +139,85 @@
   "update.restart": [
     "Repornește",
     "Restart"
+  ],
+  "remote.lock.on": [
+    "Poziție fixată · apasă ca s-o poți muta",
+    "Position locked · click to move it"
+  ],
+  "remote.lock.off": [
+    "Poziție liberă · trage de bara de sus",
+    "Position free · drag the top bar"
+  ],
+  "remote.tile.lock": [
+    "Fixată",
+    "Locked"
+  ],
+  "remote.tile.onTop": [
+    "Deasupra",
+    "On top"
+  ],
+  "remote.tile.pad": [
+    "Tastatură",
+    "Keypad"
+  ],
+  "remote.tile.card": [
+    "Card",
+    "Card"
+  ],
+  "remote.tile.bar": [
+    "Bară",
+    "Bar"
+  ],
+  "remote.debug": [
+    "DEPANARE",
+    "DEBUG"
+  ],
+  "remote.debug.queue": [
+    "Coada fără tastatură",
+    "Queue without the keypad"
+  ],
+  "remote.debug.expand": [
+    "În jos",
+    "Down"
+  ],
+  "remote.debug.side": [
+    "Lateral",
+    "Side"
+  ],
+  "settings.mirrored": [
+    "Aceeași imagine pe {n} ecrane, ca proiectoarele din OBS.",
+    "The same picture on {n} screens, like OBS's projectors."
+  ],
+  "settings.projectorsHelp": [
+    "Alege unul sau mai multe ecrane; pe fiecare apare aceeași imagine.",
+    "Pick one or more screens; each shows the same picture."
+  ],
+  "settings.projectorWindow": [
+    "Fereastră de proiecție",
+    "Projector window"
+  ],
+  "settings.projectorWindowHelp": [
+    "Și o fereastră separată, de capturat în OBS sau într-o transmisie.",
+    "Also a separate window, to capture in OBS or a stream."
+  ],
+  "settings.primary": [
+    "principal",
+    "main"
+  ],
+  "app.sidebar": [
+    "Restrânge / extinde bara laterală",
+    "Fold / unfold the sidebar"
+  ],
+  "app.back": [
+    "Înapoi (Alt ←, butonul lateral al mouse-ului)",
+    "Back (Alt ←, the mouse's side button)"
+  ],
+  "app.forward": [
+    "Înainte (Alt →)",
+    "Forward (Alt →)"
+  ],
+  "app.listToggle": [
+    "Ascunde / arată lista",
+    "Hide / show the list"
   ]
 }

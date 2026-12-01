@@ -7,6 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="EndOfShow" xml:space="preserve"><value>End of slide show, press any key to exit.</value></data>
   <data name="RefrainLabel" xml:space="preserve"><value>Refren</value></data>
+  <data name="app.back" xml:space="preserve"><value>Back (Alt ←, the mouse's side button)</value></data>
   <data name="app.blank" xml:space="preserve"><value>Blank</value></data>
   <data name="app.blankNote" xml:space="preserve"><value>The projector is black · press B to show this slide</value></data>
   <data name="app.book.companioni" xml:space="preserve"><value>Imnuri companioni</value></data>
@@ -18,6 +19,8 @@
   <data name="app.filter.all" xml:space="preserve"><value>All</value></data>
   <data name="app.filter.lyrics" xml:space="preserve"><value>Lyrics</value></data>
   <data name="app.filter.titles" xml:space="preserve"><value>Titles</value></data>
+  <data name="app.forward" xml:space="preserve"><value>Forward (Alt →)</value></data>
+  <data name="app.listToggle" xml:space="preserve"><value>Hide / show the list</value></data>
   <data name="app.openDisplay" xml:space="preserve"><value>Open display</value></data>
   <data name="app.queue.count" xml:space="preserve"><value>{n} queued</value></data>
   <data name="app.queue.startNext" xml:space="preserve"><value>Start the next one</value></data>
@@ -30,6 +33,7 @@
   <data name="app.side.history" xml:space="preserve"><value>History</value></data>
   <data name="app.side.queue" xml:space="preserve"><value>Queue</value></data>
   <data name="app.side.recent" xml:space="preserve"><value>RECENT</value></data>
+  <data name="app.sidebar" xml:space="preserve"><value>Fold / unfold the sidebar</value></data>
   <data name="app.stage.empty" xml:space="preserve"><value>Pick a hymn from the list to preview it.</value></data>
   <data name="app.stage.emptyHint" xml:space="preserve"><value>Previewing never changes the screen; Enter shows it.</value></data>
   <data name="app.stage.next" xml:space="preserve"><value>Next</value></data>
@@ -253,6 +257,10 @@
   <data name="remote.card.titleNow" xml:space="preserve"><value>Number and title</value></data>
   <data name="remote.closeDisplay" xml:space="preserve"><value>Close display</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continue with {n}</value></data>
+  <data name="remote.debug" xml:space="preserve"><value>DEBUG</value></data>
+  <data name="remote.debug.expand" xml:space="preserve"><value>Down</value></data>
+  <data name="remote.debug.queue" xml:space="preserve"><value>Queue without the keypad</value></data>
+  <data name="remote.debug.side" xml:space="preserve"><value>Side</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Number or title</value></data>
   <data name="remote.helper.added" xml:space="preserve"><value>{n} is queued · {m} stays on screen</value></data>
   <data name="remote.helper.addedOnly" xml:space="preserve"><value>{n} is in the queue</value></data>
@@ -262,6 +270,8 @@
   <data name="remote.hint.queue" xml:space="preserve"><value>queue</value></data>
   <data name="remote.hint.select" xml:space="preserve"><value>select</value></data>
   <data name="remote.hint.show" xml:space="preserve"><value>show</value></data>
+  <data name="remote.lock.off" xml:space="preserve"><value>Position free · drag the top bar</value></data>
+  <data name="remote.lock.on" xml:space="preserve"><value>Position locked · click to move it</value></data>
   <data name="remote.menu.aspect" xml:space="preserve"><value>Aspect ratio</value></data>
   <data name="remote.menu.card" xml:space="preserve"><value>“Now showing” card</value></data>
   <data name="remote.menu.close" xml:space="preserve"><value>Close display</value></data>
@@ -284,6 +294,11 @@
   <data name="remote.show" xml:space="preserve"><value>Show</value></data>
   <data name="remote.strip.refrain" xml:space="preserve"><value>R</value></data>
   <data name="remote.strip.title" xml:space="preserve"><value>T</value></data>
+  <data name="remote.tile.bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="remote.tile.card" xml:space="preserve"><value>Card</value></data>
+  <data name="remote.tile.lock" xml:space="preserve"><value>Locked</value></data>
+  <data name="remote.tile.onTop" xml:space="preserve"><value>On top</value></data>
+  <data name="remote.tile.pad" xml:space="preserve"><value>Keypad</value></data>
   <data name="remote.title" xml:space="preserve"><value>SDAHymns</value></data>
   <data name="remote.unblank" xml:space="preserve"><value>Unblank</value></data>
   <data name="settings.about.sub" xml:space="preserve"><value>SDAHymns, for the Romanian Seventh-day Adventist Church.</value></data>
@@ -342,6 +357,7 @@
   <data name="settings.language" xml:space="preserve"><value>Interface language</value></data>
   <data name="settings.languageRestart" xml:space="preserve"><value>The language changes on the next start.</value></data>
   <data name="settings.mine" xml:space="preserve"><value>MY PROFILES</value></data>
+  <data name="settings.mirrored" xml:space="preserve"><value>The same picture on {n} screens, like OBS's projectors.</value></data>
   <data name="settings.nav.about" xml:space="preserve"><value>About</value></data>
   <data name="settings.nav.advancedGroup" xml:space="preserve"><value>ADVANCED</value></data>
   <data name="settings.nav.audio" xml:space="preserve"><value>Audio</value></data>
@@ -356,8 +372,12 @@
   <data name="settings.openDisplayOnStart" xml:space="preserve"><value>Open the display on start</value></data>
   <data name="settings.openOnStart" xml:space="preserve"><value>Open on start</value></data>
   <data name="settings.openOnStartHelp" xml:space="preserve"><value>The remote is the everyday control; the app is one click away.</value></data>
+  <data name="settings.primary" xml:space="preserve"><value>main</value></data>
   <data name="settings.projector" xml:space="preserve"><value>Projector screen</value></data>
   <data name="settings.projectorHelp" xml:space="preserve"><value>The display window opens full screen here.</value></data>
+  <data name="settings.projectorWindow" xml:space="preserve"><value>Projector window</value></data>
+  <data name="settings.projectorWindowHelp" xml:space="preserve"><value>Also a separate window, to capture in OBS or a stream.</value></data>
+  <data name="settings.projectorsHelp" xml:space="preserve"><value>Pick one or more screens; each shows the same picture.</value></data>
   <data name="settings.queue.clearHelp" xml:space="preserve"><value>Saved (named) queues stay.</value></data>
   <data name="settings.queue.clearHistory" xml:space="preserve"><value>Clear history</value></data>
   <data name="settings.queue.endNames" xml:space="preserve"><value>The end slide names the next hymn</value></data>

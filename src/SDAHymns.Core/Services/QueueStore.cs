@@ -36,9 +36,6 @@ public interface IQueueStore
 
 public sealed class QueueStore(HymnsContext context) : IQueueStore
 {
-    /// <summary>The history keeps this many automatic queues; saved ones are kept until deleted.</summary>
-    public const int HistoryLength = 50;
-
     public async Task<(int? Id, List<Hymn> Hymns)> LoadCurrentAsync()
     {
         var current = await context.ServicePlans
@@ -73,7 +70,6 @@ public sealed class QueueStore(HymnsContext context) : IQueueStore
         plan.Items = hymnIds.Select((hymnId, order) => new ServicePlanItem { HymnId = hymnId, DisplayOrder = order, CreatedAt = now }).ToList();
         plan.UpdatedAt = now;
         await context.SaveChangesAsync();
-        await TrimHistoryAsync();
         return plan.Id;
     }
 
@@ -133,20 +129,6 @@ public sealed class QueueStore(HymnsContext context) : IQueueStore
         if (plan is not null)
         {
             context.ServicePlans.Remove(plan);
-            await context.SaveChangesAsync();
-        }
-    }
-
-    private async Task TrimHistoryAsync()
-    {
-        var old = await context.ServicePlans
-            .Where(p => p.IsAutomatic && !p.IsActive)
-            .OrderByDescending(p => p.UpdatedAt)
-            .Skip(HistoryLength)
-            .ToListAsync();
-        if (old.Count > 0)
-        {
-            context.ServicePlans.RemoveRange(old);
             await context.SaveChangesAsync();
         }
     }

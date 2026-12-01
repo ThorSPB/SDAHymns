@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using SDAHymns.Desktop.ViewModels;
 
@@ -23,6 +24,26 @@ public partial class AppWindow : Window
         this.AttachDevTools();
 #endif
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, OnSideButton, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, OnGripPressed, RoutingStrategies.Tunnel);
+        AddHandler(DragDrop.DragOverEvent, OnQueueDragOver);
+        AddHandler(DragDrop.DropEvent, OnQueueDrop);
+        TitleBar.PointerPressed += OnTitleBarPressed;
+        TitleBar.DoubleTapped += (_, e) =>
+        {
+            if (!IsOnButton(e.Source))
+            {
+                ToggleMaximized();
+            }
+        };
+        PropertyChanged += (_, e) =>
+        {
+            if (e.Property == WindowStateProperty)
+            {
+                MaximizeIcon.IsVisible = WindowState != WindowState.Maximized;
+                RestoreIcon.IsVisible = WindowState == WindowState.Maximized;
+            }
+        };
         Opened += async (_, _) =>
         {
             if (DataContext is AppShellViewModel vm)
@@ -42,6 +63,83 @@ public partial class AppWindow : Window
         if (services.GetService<SettingsViewModel>() is { } settings)
         {
             SettingsHost.Content = new SettingsView { DataContext = settings };
+        }
+    }
+
+    // ------------------------------------------------------------------ the window: drag, buttons
+
+    private static bool IsOnButton(object? source) =>
+        source is Button || (source as Visual)?.FindAncestorOfType<Button>() is not null || source is TextBox;
+
+    private void OnTitleBarPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!IsOnButton(e.Source) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && e.ClickCount == 1)
+        {
+            BeginMoveDrag(e);
+        }
+    }
+
+    private void ToggleMaximized() =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void Minimize_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void Maximize_Click(object? sender, RoutedEventArgs e) => ToggleMaximized();
+
+    private void Close_Click(object? sender, RoutedEventArgs e) => Close();
+
+    /// <summary>The mouse's side buttons go back and forward, as in a browser or Explorer.</summary>
+    private void OnSideButton(object? sender, PointerPressedEventArgs e)
+    {
+        var point = e.GetCurrentPoint(this).Properties;
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        if (point.IsXButton1Pressed)
+        {
+            vm.GoBack();
+            e.Handled = true;
+        }
+        else if (point.IsXButton2Pressed)
+        {
+            vm.GoForward();
+            e.Handled = true;
+        }
+    }
+
+    // ------------------------------------------------------------------ the queue: drag to reorder
+
+    private const string QueueItemFormat = "sdahymns/queue-item";
+
+    private async void OnGripPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Source is not Visual source || source.FindAncestorOfType<Border>(includeSelf: true) is not { } grip
+            || !grip.Classes.Contains("grip") || grip.DataContext is not QueueItem item
+            || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        var data = new DataObject();
+        data.Set(QueueItemFormat, item);
+        await DragDrop.DoDragDrop(e, data, DragDropEffects.Move);
+    }
+
+    private static QueueItem? RowUnder(DragEventArgs e) =>
+        (e.Source as Visual)?.FindAncestorOfType<Grid>(includeSelf: true) is { } row && row.Classes.Contains("queue-row")
+            ? row.DataContext as QueueItem
+            : null;
+
+    private void OnQueueDragOver(object? sender, DragEventArgs e) =>
+        e.DragEffects = e.Data.Contains(QueueItemFormat) && RowUnder(e) is not null ? DragDropEffects.Move : DragDropEffects.None;
+
+    private void OnQueueDrop(object? sender, DragEventArgs e)
+    {
+        if (ViewModel is { } vm && e.Data.Get(QueueItemFormat) is QueueItem dragged && RowUnder(e) is { } target && target != dragged)
+        {
+            vm.Queue.Move(dragged, vm.Queue.Items.IndexOf(target) - vm.Queue.Items.IndexOf(dragged));
         }
     }
 
@@ -84,13 +182,64 @@ public partial class AppWindow : Window
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (ViewModel is not { } vm || !vm.IsLibrary)
+        if (ViewModel is not { } vm)
         {
+            return;
+        }
+
+        if (!vm.IsLibrary)
+        {
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key is Key.Left or Key.Right)
+            {
+                if (e.Key == Key.Left)
+                {
+                    vm.GoBack();
+                }
+                else
+                {
+                    vm.GoForward();
+                }
+
+                e.Handled = true;
+            }
+
             return;
         }
 
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         var inSearch = Search.IsFocused;
+
+        // Alt ← → : back and forward.
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key is Key.Left or Key.Right)
+        {
+            if (e.Key == Key.Left)
+            {
+                vm.GoBack();
+            }
+            else
+            {
+                vm.GoForward();
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        // Renaming a kept queue: Enter keeps the name, Esc lets it go.
+        if (e.Source is TextBox { DataContext: KeptQueue kept } && e.Key is Key.Enter or Key.Escape)
+        {
+            if (e.Key == Key.Enter)
+            {
+                vm.CommitRenameCommand.Execute(kept);
+            }
+            else
+            {
+                vm.CancelRenameCommand.Execute(kept);
+            }
+
+            e.Handled = true;
+            return;
+        }
 
         if (ctrl)
         {

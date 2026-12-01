@@ -44,6 +44,7 @@ public partial class AppShellViewModel : ViewModelBase
     private readonly ISearchService _search;
     private readonly IDisplayHost? _display;
     private readonly SettingsViewModel? _settingsPage;
+    private readonly IQueueStore? _queues;
     private readonly SemaphoreSlim _data = new(1, 1);
     private CancellationTokenSource? _pendingSearch;
     private int _ticket;
@@ -55,8 +56,15 @@ public partial class AppShellViewModel : ViewModelBase
         ShowQueue queue,
         IDisplayHost? display = null,
         SettingsViewModel? settings = null,
-        UpdateNotice? update = null)
+        UpdateNotice? update = null,
+        IQueueStore? queues = null)
     {
+        _queues = queues;
+        Strings.LanguageChanged += OnLanguageChanged;
+        if (settings is not null)
+        {
+            settings.PageChanging += Remember;
+        }
         Update = update;
         _settingsPage = settings;
         _hymns = hymns;
@@ -65,7 +73,14 @@ public partial class AppShellViewModel : ViewModelBase
         Live = live;
         Queue = queue;
         Live.PropertyChanged += OnLiveChanged;
-        Queue.PropertyChanged += (_, _) => OnPropertyChanged(nameof(QueueNextText));
+        Queue.PropertyChanged += (_, e) =>
+        {
+            OnPropertyChanged(nameof(QueueNextText));
+            if (e.PropertyName == nameof(ShowQueue.HasItems))
+            {
+                _ = LoadKeptQueuesAsync();
+            }
+        };
         if (_display is not null)
         {
             _display.IsOpenChanged += RefreshLive;
@@ -93,6 +108,14 @@ public partial class AppShellViewModel : ViewModelBase
 
         await RefreshRecentAsync();
         Book = Books.FirstOrDefault();
+        if (_settingsPage is not null)
+        {
+            await _settingsPage.InitializeAsync();
+            IsSidebarCollapsed = _settingsPage.Prefs.SidebarCollapsed;
+            IsListCollapsed = _settingsPage.Prefs.ListCollapsed;
+        }
+
+        await LoadKeptQueuesAsync();
     }
 
     private async Task<T> Data<T>(Func<Task<T>> query)
@@ -119,10 +142,144 @@ public partial class AppShellViewModel : ViewModelBase
     public bool IsSettings => Tab == ShellTab.Settings;
 
     [RelayCommand]
-    private void ShowLibrary() => Tab = ShellTab.Library;
+    private void ShowLibrary()
+    {
+        Remember();
+        Tab = ShellTab.Library;
+    }
+
+    /// <summary>The gear: opens the settings, or goes back to where you were.</summary>
+    [RelayCommand]
+    private void ShowSettings()
+    {
+        if (IsSettings)
+        {
+            GoBack();
+            return;
+        }
+
+        Remember();
+        Tab = ShellTab.Settings;
+    }
+
+    // ------------------------------------------------------------------ back / forward (mouse side buttons, Alt ← →)
+
+    /// <summary>Where the window was: the tab, the list's view and book, the settings page.</summary>
+    private sealed record Place(ShellTab Tab, LibraryView View, string? Book, string? Page);
+
+    private readonly List<Place> _back = [];
+    private readonly List<Place> _forward = [];
+    private bool _travelling;
+
+    private Place Here() => new(Tab, View, Book?.Slug, _settingsPage?.Page);
+
+    /// <summary>Called before every move: the place we leave goes on the back stack.</summary>
+    private void Remember()
+    {
+        if (_travelling)
+        {
+            return;
+        }
+
+        var here = Here();
+        if (_back.Count == 0 || _back[^1] != here)
+        {
+            _back.Add(here);
+        }
+
+        _forward.Clear();
+        OnPropertyChanged(nameof(CanGoBack));
+        OnPropertyChanged(nameof(CanGoForward));
+    }
+
+    public bool CanGoBack => _back.Count > 0;
+
+    public bool CanGoForward => _forward.Count > 0;
 
     [RelayCommand]
-    private void ShowSettings() => Tab = ShellTab.Settings;
+    public void GoBack() => Travel(_back, _forward);
+
+    [RelayCommand]
+    public void GoForward() => Travel(_forward, _back);
+
+    private void Travel(List<Place> from, List<Place> to)
+    {
+        if (from.Count == 0)
+        {
+            return;
+        }
+
+        var place = from[^1];
+        from.RemoveAt(from.Count - 1);
+        to.Add(Here());
+        _travelling = true;
+        try
+        {
+            Tab = place.Tab;
+            if (_settingsPage is not null && place.Page is not null)
+            {
+                _settingsPage.Page = place.Page;
+            }
+
+            if (place.View == LibraryView.Book && Books.FirstOrDefault(b => b.Slug == place.Book) is { } book)
+            {
+                ShowBook(book);
+            }
+            else if (place.View != View)
+            {
+                View = place.View;
+                _ = LoadListAsync();
+            }
+        }
+        finally
+        {
+            _travelling = false;
+        }
+
+        OnPropertyChanged(nameof(CanGoBack));
+        OnPropertyChanged(nameof(CanGoForward));
+    }
+
+    /// <summary>The settings page is about to change: a step Back can return from.</summary>
+    public void SettingsPageChanging() => Remember();
+
+    // ------------------------------------------------------------------ collapsible panels
+
+    /// <summary>The sidebar folds to a rail of icons.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SidebarWidth))]
+    private bool _isSidebarCollapsed;
+
+    public double SidebarWidth => IsSidebarCollapsed ? 60 : 232;
+
+    /// <summary>The list folds away, and the stage takes the room.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ListWidth))]
+    private bool _isListCollapsed;
+
+    public double ListWidth => IsListCollapsed ? 0 : 368;
+
+    [RelayCommand]
+    private void ToggleSidebar()
+    {
+        IsSidebarCollapsed = !IsSidebarCollapsed;
+        if (_settingsPage is not null)
+        {
+            _settingsPage.Prefs.SidebarCollapsed = IsSidebarCollapsed;
+            _settingsPage.SavePrefs();
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleList()
+    {
+        IsListCollapsed = !IsListCollapsed;
+        if (_settingsPage is not null)
+        {
+            _settingsPage.Prefs.ListCollapsed = IsListCollapsed;
+            _settingsPage.SavePrefs();
+        }
+    }
 
     // ------------------------------------------------------------------ sidebar
 
@@ -153,24 +310,54 @@ public partial class AppShellViewModel : ViewModelBase
 
     partial void OnBookChanged(BookItem? value)
     {
-        foreach (var book in Books)
-        {
-            book.IsCurrent = book == value;
-        }
-
         if (value is not null)
         {
-            View = LibraryView.Book;
+            ShowBook(value);
+        }
+    }
+
+    partial void OnViewChanged(LibraryView value) => MarkBooks();
+
+    /// <summary>A book is highlighted only while its hymns are the list.</summary>
+    private void MarkBooks()
+    {
+        foreach (var book in Books)
+        {
+            book.IsCurrent = View == LibraryView.Book && book == Book;
+        }
+    }
+
+    private void ShowBook(BookItem book)
+    {
+        if (Book != book)
+        {
+            Book = book;   // comes back here through OnBookChanged
+            return;
+        }
+
+        var changed = View != LibraryView.Book;
+        View = LibraryView.Book;
+        MarkBooks();
+        if (changed || Hymns.Count == 0 || Hymns[0].CategorySlug != book.Slug)
+        {
+            Query = "";
             _ = LoadListAsync();
         }
     }
 
     [RelayCommand]
-    private void SelectBook(BookItem book) => Book = book;
+    private void SelectBook(BookItem book)
+    {
+        Remember();
+        Tab = ShellTab.Library;
+        ShowBook(book);
+    }
 
     [RelayCommand]
     private async Task ShowFavoritesAsync()
     {
+        Remember();
+        Tab = ShellTab.Library;
         View = LibraryView.Favorites;
         Query = "";
         await LoadListAsync();
@@ -179,6 +366,8 @@ public partial class AppShellViewModel : ViewModelBase
     [RelayCommand]
     private async Task ShowHistoryAsync()
     {
+        Remember();
+        Tab = ShellTab.Library;
         View = LibraryView.History;
         Query = "";
         await LoadListAsync();
@@ -187,7 +376,10 @@ public partial class AppShellViewModel : ViewModelBase
     [RelayCommand]
     private void ShowQueueView()
     {
+        Remember();
+        Tab = ShellTab.Library;
         View = LibraryView.Queue;
+        _ = LoadKeptQueuesAsync();
         Query = "";
         OnPropertyChanged(nameof(ListTitle));
         OnPropertyChanged(nameof(ListCount));
@@ -412,7 +604,7 @@ public partial class AppShellViewModel : ViewModelBase
     /// <summary>"3 din 7".</summary>
     public string StageCounter => StageCount == 0 ? "" : Strings.Format("slide.position", ("i", StagePosition + 1), ("n", StageCount));
 
-    /// <summary>"Imnuri creștine · 5 strofe + refren · 5 diapozitive".</summary>
+    /// <summary>"Imnuri creștine · 5 strofe + refren · 5 slide-uri".</summary>
     [ObservableProperty]
     private string _stageMeta = "";
 
@@ -628,6 +820,160 @@ public partial class AppShellViewModel : ViewModelBase
 
     partial void OnStageHymnChanged(Hymn? value) => OnPropertyChanged(nameof(StageIsFavorite));
 
+    // ------------------------------------------------------------------ the queue and the kept queues (D7)
+
+    /// <summary>ISTORIC: every queue, kept by itself and named by its day and time.</summary>
+    public ObservableCollection<KeptQueue> History { get; } = [];
+
+    /// <summary>SALVATE: the queues given a name.</summary>
+    public ObservableCollection<KeptQueue> Saved { get; } = [];
+
+    public bool HasHistory => History.Count > 0;
+
+    public bool HasSaved => Saved.Count > 0;
+
+    private async Task LoadKeptQueuesAsync()
+    {
+        if (_queues is null)
+        {
+            return;
+        }
+
+        var history = await Data(() => _queues.ListAsync(automatic: true));
+        var saved = await Data(() => _queues.ListAsync(automatic: false));
+        Fill(History, history.Where(q => q.Id != Queue.PlanId));
+        Fill(Saved, saved);
+        OnPropertyChanged(nameof(HasHistory));
+        OnPropertyChanged(nameof(HasSaved));
+
+        static void Fill(ObservableCollection<KeptQueue> list, IEnumerable<QueueSummary> rows)
+        {
+            list.Clear();
+            foreach (var row in rows)
+            {
+                list.Add(new KeptQueue(row));
+            }
+        }
+    }
+
+    /// <summary>Încarcă: the kept queue becomes the queue (the current one is already in ISTORIC).</summary>
+    [RelayCommand]
+    private async Task LoadKeptAsync(KeptQueue kept)
+    {
+        await Queue.LoadAsync(kept.Id, append: false);
+        await LoadKeptQueuesAsync();
+    }
+
+    /// <summary>Adaugă la coada de acum.</summary>
+    [RelayCommand]
+    private async Task AppendKeptAsync(KeptQueue kept)
+    {
+        await Queue.LoadAsync(kept.Id, append: true);
+        await LoadKeptQueuesAsync();
+    }
+
+    /// <summary>Redenumește…: typed in place; a name moves the queue to SALVATE.</summary>
+    [RelayCommand]
+    private void StartRename(KeptQueue kept)
+    {
+        foreach (var other in History.Concat(Saved))
+        {
+            other.IsRenaming = false;
+        }
+
+        kept.EditName = kept.Name;
+        kept.IsRenaming = true;
+    }
+
+    [RelayCommand]
+    private async Task CommitRenameAsync(KeptQueue kept)
+    {
+        kept.IsRenaming = false;
+        if (_queues is null || string.IsNullOrWhiteSpace(kept.EditName) || kept.EditName.Trim() == kept.Name)
+        {
+            return;
+        }
+
+        await Data(async () =>
+        {
+            await _queues.RenameAsync(kept.Id, kept.EditName);
+            return true;
+        });
+        await LoadKeptQueuesAsync();
+    }
+
+    [RelayCommand]
+    private void CancelRename(KeptQueue kept) => kept.IsRenaming = false;
+
+    [RelayCommand]
+    private async Task DeleteKeptAsync(KeptQueue kept)
+    {
+        if (_queues is null)
+        {
+            return;
+        }
+
+        await Data(async () =>
+        {
+            await _queues.DeleteAsync(kept.Id);
+            return true;
+        });
+        await LoadKeptQueuesAsync();
+    }
+
+    [RelayCommand]
+    private void RemoveQueued(QueueItem item) => Queue.Remove(item);
+
+    [RelayCommand]
+    private void MoveQueuedUp(QueueItem item) => Queue.Move(item, -1);
+
+    [RelayCommand]
+    private void MoveQueuedDown(QueueItem item) => Queue.Move(item, 1);
+
+    [RelayCommand]
+    private async Task ClearQueueAsync()
+    {
+        await Queue.ClearAsync();
+        await LoadKeptQueuesAsync();
+    }
+
+    public bool AutoContinue
+    {
+        get => Queue.AutoContinue;
+        set
+        {
+            if (_settingsPage is not null)
+            {
+                _settingsPage.AutoContinue = value;
+            }
+            else
+            {
+                Queue.AutoContinue = value;
+            }
+
+            OnPropertyChanged();
+        }
+    }
+
+    // ------------------------------------------------------------------ the language changed: re-word what was computed
+
+    private void OnLanguageChanged()
+    {
+        RefreshLive();
+        OnPropertyChanged(nameof(ListTitle));
+        OnPropertyChanged(nameof(ListCount));
+        FillResults();
+        if (StageHymn is { } hymn)
+        {
+            _ = StageAsync(hymn.Id, hymn.Number, hymn.Category?.Slug ?? Book?.Slug ?? "crestine", null);
+        }
+
+        foreach (var book in Books)
+        {
+            book.Reword();
+        }
+    }
+
     // ------------------------------------------------------------------ the live cluster
 
     public bool IsLive => (_display?.IsOpen ?? Live.IsDisplayWindowOpen) && Live.CurrentHymn is not null;
@@ -746,6 +1092,25 @@ public partial class AppShellViewModel : ViewModelBase
         _display?.Open();
         RefreshLive();
     }
+}
+
+/// <summary>A kept queue in ISTORIC or SALVATE.</summary>
+public sealed partial class KeptQueue(QueueSummary summary) : ObservableObject
+{
+    public int Id { get; } = summary.Id;
+
+    public string Name { get; } = summary.Name;
+
+    public bool IsAutomatic { get; } = summary.IsAutomatic;
+
+    /// <summary>"5 imnuri".</summary>
+    public string CountText { get; } = Strings.Count("count.hymns", summary.Count);
+
+    [ObservableProperty]
+    private bool _isRenaming;
+
+    [ObservableProperty]
+    private string _editName = "";
 }
 
 /// <summary>A hymn in the library's list or in RECENTE.</summary>

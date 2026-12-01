@@ -20,6 +20,9 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
   titles before lyrics (D5).
 - Lyrics always fit; per hymn by default, per slide optional, with an optional user ceiling (D6).
 - Enter shows a hymn now; queueing is explicit; a queue runs as one show, history cleared when the display closes (D7).
+- The remote opens locked in the bottom-right corner, not on top; everyday actions never resize it (D13).
+- A hymn's lyrics slides share one box: the text's left/top never move between slides (D13).
+- The UI says "slide", never "diapozitiv" (D13).
 - Settings are layered: everyday choices up front, everything else advanced (D8).
 
 ## Spec-Driven Development

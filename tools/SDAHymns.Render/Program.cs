@@ -246,6 +246,7 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         ok &= Capture(remote, "remote-17-queue-open");
         vm.ToggleQueueCommand.Execute(null);
 
+        vm.Queue.AutoContinue = true;   // off by default (D13); on, the end slide names the next hymn
         for (var i = 0; i < 60 && !vm.IsAtEnd; i++)
         {
             vm.NextCommand.Execute(null);
@@ -265,6 +266,29 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         }
 
         ok &= Capture(remote, "remote-20-end-offers-next");
+
+        // The drawers: the ⋯ menu, the book picker; the queue without the pad, both ways.
+        vm.ToggleMenuCommand.Execute(null);
+        ok &= Capture(remote, "remote-21-menu");
+        vm.ToggleMenuCommand.Execute(null);
+        vm.ToggleBookPickerCommand.Execute(null);
+        ok &= Capture(remote, "remote-22-book-picker");
+        vm.SelectBookCommand.Execute(vm.Books.First(b => b.Slug == "exploratori"));
+        Type(vm, "12");
+        ok &= Capture(remote, "remote-23-book-picked");
+        vm.SelectBookCommand.Execute(vm.Books.First(b => b.Slug == "crestine"));
+        Type(vm, "");
+        vm.ToggleNumberPadCommand.Execute(null);
+        ok &= Capture(remote, "remote-24-compact");
+        vm.ToggleQueueCommand.Execute(null);
+        ok &= Capture(remote, "remote-25-compact-queue-down");
+        vm.SetQueueLayoutCommand.Execute("side");
+        ok &= Capture(remote, "remote-26-compact-queue-side");
+        vm.ToggleQueueCommand.Execute(null);
+        vm.SetQueueLayoutCommand.Execute("expand");
+        vm.ToggleNumberPadCommand.Execute(null);
+        vm.ToggleQueueCommand.Execute(null);
+        ok &= Capture(remote, "remote-27-queue-in-pad-place");
         return ok ? 0 : 2;
     }
 
@@ -304,8 +328,21 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
 
         shell.Query = "";
         shell.Queue.Add(shell.StageHymn!);
+        var second = Wait2(provider.GetRequiredService<IHymnDisplayService>().GetHymnByNumberAsync(471, "crestine"));
+        shell.Queue.Add(second!);
         shell.ShowQueueViewCommand.Execute(null);
+        WaitFor(() => shell.Queue.PlanId is not null);
+        Wait(shell.ClearQueueCommand.ExecuteAsync(null));        // the first queue goes to ISTORIC
+        shell.Queue.Add(shell.StageHymn!);
+        WaitFor(() => shell.HasHistory);
         ok &= Capture(window, "main-05-queue");
+
+        shell.ToggleSidebarCommand.Execute(null);
+        ok &= Capture(window, "main-05b-sidebar-rail");
+        shell.ToggleListCommand.Execute(null);
+        ok &= Capture(window, "main-05c-list-folded");
+        shell.ToggleListCommand.Execute(null);
+        shell.ToggleSidebarCommand.Execute(null);
 
         shell.ShowSettingsCommand.Execute(null);
         var settings = provider.GetRequiredService<SettingsViewModel>();
@@ -342,13 +379,20 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         return true;
     }
 
+    /// <summary>Runs the UI loop and enough frames for the 180 ms drawers and transitions to finish.</summary>
     private static void Settle()
     {
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < 24; i++)
         {
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         }
+    }
+
+    private static T Wait2<T>(Task<T> task)
+    {
+        Wait(task);
+        return task.Result;
     }
 
     /// <summary>Runs the UI loop until a task finishes, so its continuations can land.</summary>

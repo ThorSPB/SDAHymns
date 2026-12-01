@@ -41,6 +41,10 @@ public partial class RemoteWidget : Window
         Header.PointerPressed += Drag;
         Bar.PointerPressed += Drag;
         Root.SizeChanged += OnRootSizeChanged;
+        Expanded.SizeChanged += (_, e) => SideQueue.Height = e.NewSize.Height;
+        AddHandler(PointerPressedEvent, OnGripPressed, RoutingStrategies.Tunnel);
+        AddHandler(DragDrop.DragOverEvent, OnQueueDragOver);
+        AddHandler(DragDrop.DropEvent, OnQueueDrop);
     }
 
     private RemoteWidgetViewModel? ViewModel => DataContext as RemoteWidgetViewModel;
@@ -73,9 +77,14 @@ public partial class RemoteWidget : Window
 
         await vm.InitializeAsync();
 
-        Position = !double.IsNaN(vm.Settings.PositionX) && !double.IsNaN(vm.Settings.PositionY)
-            ? new PixelPoint((int)vm.Settings.PositionX, (int)vm.Settings.PositionY)
+        // The bottom-right corner, right above the taskbar, unless the remote was moved (D13).
+        Position = vm.Settings.PositionX is { } x && vm.Settings.PositionY is { } y
+            ? new PixelPoint((int)x, (int)y)
             : DefaultPosition();
+        if (DisplayHost.FourByThree(vm.Settings.AspectMode, Screens) is { } fourByThree)
+        {
+            vm.Presentation.IsAspectRatio43 = fourByThree;
+        }
 
         // Idle: the field has the keyboard (SPEC board 01).
         FocusField();
@@ -132,7 +141,7 @@ public partial class RemoteWidget : Window
             {
                 Key.Enter => Run(vm.AddToQueueCommand),
                 Key.F => Do(FocusField),
-                Key.B => Do(() => BookChip.Flyout?.ShowAt(BookChip)),
+                Key.B => Run(vm.ToggleBookPickerCommand),
                 Key.Down => Do(() => vm.SetCollapsed(true)),
                 Key.Up => Do(() => vm.SetCollapsed(false)),
                 Key.M => Do(OpenApp),
@@ -145,6 +154,13 @@ public partial class RemoteWidget : Window
         if (e.Key == Key.F1)
         {
             e.Handled = Do(OpenShortcuts);
+            return;
+        }
+
+        if (e.Key == Key.Escape && (vm.IsMenuOpen || vm.IsBookPickerOpen))
+        {
+            vm.IsMenuOpen = vm.IsBookPickerOpen = false;
+            e.Handled = true;
             return;
         }
 
@@ -235,10 +251,38 @@ public partial class RemoteWidget : Window
         }
     }
 
-    private void Book_Click(object? sender, RoutedEventArgs e)
+    // ------------------------------------------------------------------ queue: drag to reorder
+
+    private const string QueueItemFormat = "sdahymns/queue-item";
+
+    private async void OnGripPressed(object? sender, PointerPressedEventArgs e)
     {
-        BookChip.Flyout?.Hide();
-        FocusField();
+        if (e.Source is not Visual source || source.FindAncestorOfType<Border>(includeSelf: true) is not { } grip
+            || !grip.Classes.Contains("grip") || grip.DataContext is not QueueItem item
+            || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        var data = new DataObject();
+        data.Set(QueueItemFormat, item);
+        await DragDrop.DoDragDrop(e, data, DragDropEffects.Move);
+    }
+
+    private static QueueItem? RowUnder(DragEventArgs e) =>
+        (e.Source as Visual)?.FindAncestorOfType<Grid>(includeSelf: true) is { } row && row.Classes.Contains("queue-row")
+            ? row.DataContext as QueueItem
+            : null;
+
+    private void OnQueueDragOver(object? sender, DragEventArgs e) =>
+        e.DragEffects = e.Data.Contains(QueueItemFormat) && RowUnder(e) is not null ? DragDropEffects.Move : DragDropEffects.None;
+
+    private void OnQueueDrop(object? sender, DragEventArgs e)
+    {
+        if (ViewModel is { } vm && e.Data.Get(QueueItemFormat) is QueueItem dragged && RowUnder(e) is { } target && target != dragged)
+        {
+            vm.Queue.Move(dragged, vm.Queue.Items.IndexOf(target) - vm.Queue.Items.IndexOf(dragged));
+        }
     }
 
     // ------------------------------------------------------------------ window
@@ -252,24 +296,49 @@ public partial class RemoteWidget : Window
         }
     }
 
-    private void OnPositionChanged(object? sender, PixelPointEventArgs e) =>
-        ViewModel?.UpdatePosition(e.Point.X, e.Point.Y);
+    private void OnPositionChanged(object? sender, PixelPointEventArgs e)
+    {
+        if (!_moving)
+        {
+            ViewModel?.UpdatePosition(e.Point.X, e.Point.Y);
+        }
+    }
 
-    /// <summary>In the lower half of the screen the window grows upwards, so it never runs off the bottom.</summary>
+    /// <summary>
+    /// The remote grows towards the middle of the screen: in the lower half upwards, in the right
+    /// half to the left, so it never runs off an edge and, in its corner, its bottom-right stays put
+    /// while drawers open and close.
+    /// </summary>
     private void OnRootSizeChanged(object? sender, SizeChangedEventArgs e)
     {
-        if (!e.HeightChanged || e.PreviousSize.Height <= 0 || Screens.ScreenFromWindow(this) is not { } screen)
+        if (e.PreviousSize.Height <= 0 || Screens.ScreenFromWindow(this) is not { } screen)
         {
             return;
         }
 
         var area = screen.WorkingArea;
-        if (Position.Y + e.PreviousSize.Height * RenderScaling / 2 > area.Y + area.Height / 2)
+        var x = Position.X;
+        var y = Position.Y;
+        if (e.HeightChanged && Position.Y + e.PreviousSize.Height * RenderScaling / 2 > area.Y + area.Height / 2)
         {
-            var delta = (int)Math.Round((e.NewSize.Height - e.PreviousSize.Height) * RenderScaling);
-            Position = new PixelPoint(Position.X, Math.Max(area.Y, Position.Y - delta));
+            y = Math.Max(area.Y, y - (int)Math.Round((e.NewSize.Height - e.PreviousSize.Height) * RenderScaling));
+        }
+
+        if (e.WidthChanged && Position.X + e.PreviousSize.Width * RenderScaling / 2 > area.X + area.Width / 2)
+        {
+            x = Math.Max(area.X, x - (int)Math.Round((e.NewSize.Width - e.PreviousSize.Width) * RenderScaling));
+        }
+
+        if (x != Position.X || y != Position.Y)
+        {
+            _moving = true;
+            Position = new PixelPoint(x, y);
+            _moving = false;
         }
     }
+
+    /// <summary>The window is being moved to follow a size change, not by the user.</summary>
+    private bool _moving;
 
     private PixelPoint DefaultPosition()
     {
@@ -279,9 +348,10 @@ public partial class RemoteWidget : Window
         }
 
         var area = screen.WorkingArea;
-        var width = (int)(Width * RenderScaling);
+        var width = (int)(Bounds.Width * RenderScaling);
         var height = (int)(Bounds.Height * RenderScaling);
-        return new PixelPoint(area.X + area.Width - width - 20, area.Y + area.Height - height - 20);
+        var gap = (int)(12 * RenderScaling);
+        return new PixelPoint(area.X + area.Width - width - gap, area.Y + area.Height - height - gap);
     }
 
     private void Minimize_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

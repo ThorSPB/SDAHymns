@@ -6,13 +6,14 @@ using SDAHymns.Desktop.Views;
 namespace SDAHymns.Desktop.Services;
 
 /// <summary>
-/// Owns the one display window. It renders the shared presentation, so whichever window
-/// moves a slide, the projector follows.
+/// Owns the display windows. One show, projected on every screen chosen in Setări (full screen,
+/// all mirroring the same slide, as OBS's full-screen projectors do) and, when asked, in a window
+/// of its own for OBS or a stream (D13). Whichever window moves a slide, every projector follows.
 /// </summary>
 public sealed class DisplayHost : IDisplayHost
 {
     private readonly MainWindowViewModel _presentation;
-    private DisplayWindow? _window;
+    private readonly List<Window> _windows = [];
 
     public DisplayHost(MainWindowViewModel presentation)
     {
@@ -22,50 +23,97 @@ public sealed class DisplayHost : IDisplayHost
         _presentation.DisplayWindowCloseRequested += Close;
     }
 
-    public bool IsOpen => _window is not null;
+    public bool IsOpen => _windows.Count > 0;
 
     public event Action? IsOpenChanged;
 
+    /// <summary>The screens chosen ("x,y,w,h" each); empty = the first screen that is not the primary one.</summary>
+    public static IReadOnlyList<string> PreferredScreens { get; set; } = [];
+
+    /// <summary>Also a windowed projector.</summary>
+    public static bool WindowedProjector { get; set; }
+
+    /// <summary>Kept for the first chosen screen (older callers).</summary>
+    public static string? PreferredScreen
+    {
+        get => PreferredScreens.FirstOrDefault();
+        set => PreferredScreens = value is null ? [] : [value];
+    }
+
+    public static string Bounds(Avalonia.Platform.Screen screen) =>
+        $"{screen.Bounds.X},{screen.Bounds.Y},{screen.Bounds.Width},{screen.Bounds.Height}";
+
     public void Open()
     {
-        if (_window is not null)
+        if (_windows.Count > 0)
         {
             return;
         }
 
-        var window = new DisplayWindow
+        var probe = new DisplayWindow();
+        var screens = probe.Screens.All;
+        var targets = screens.Where(s => PreferredScreens.Contains(Bounds(s))).ToList();
+        if (targets.Count == 0)
         {
-            DataContext = _presentation,
-            Width = _presentation.DisplayWidth,
-            Height = _presentation.DisplayHeight,
-            WindowStartupLocation = WindowStartupLocation.Manual,
-        };
-
-        // The projector: the screen chosen in Setări › Esențiale, else the one that is not the primary.
-        var projector = window.Screens.All.FirstOrDefault(s => Bounds(s) == PreferredScreen)
-            ?? window.Screens.All.FirstOrDefault(s => !s.IsPrimary);
-        if (projector is not null)
-        {
-            window.Position = projector.Bounds.Position;
+            // Nothing chosen (or the chosen screen is gone): the screen that is not the primary,
+            // else the primary - a laptop alone still shows the slide.
+            targets = [screens.FirstOrDefault(s => !s.IsPrimary) ?? screens.FirstOrDefault()!];
+            targets.RemoveAll(s => s is null);
         }
 
-        window.Closed += (_, _) =>
+        foreach (var screen in targets)
         {
-            _window = null;
-            _presentation.IsDisplayWindowOpen = false;
-            IsOpenChanged?.Invoke();
-        };
+            var window = screen == targets[0] ? probe : new DisplayWindow();
+            window.DataContext = _presentation;
+            window.WindowStartupLocation = WindowStartupLocation.Manual;
+            window.Position = screen.Bounds.Position;
+            Track(window);
+            window.Show();
+            window.WindowState = WindowState.FullScreen;
+        }
 
-        _window = window;
-        window.Show();
-        window.WindowState = WindowState.FullScreen;
+        if (targets.Count == 0)
+        {
+            Track(probe);
+            probe.DataContext = _presentation;
+            probe.Show();
+        }
+
+        if (WindowedProjector)
+        {
+            var window = new DisplayWindow
+            {
+                DataContext = _presentation,
+                Width = 960,
+                Height = 540,
+                Title = "SDAHymns · Proiector",
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            };
+            Track(window);
+            window.Show();
+        }
+
         _presentation.IsDisplayWindowOpen = true;
         IsOpenChanged?.Invoke();
     }
 
+    private void Track(Window window)
+    {
+        _windows.Add(window);
+        window.Closed += (_, _) =>
+        {
+            _windows.Remove(window);
+            if (_windows.Count == 0)
+            {
+                _presentation.IsDisplayWindowOpen = false;
+                IsOpenChanged?.Invoke();
+            }
+        };
+    }
+
     public void Close()
     {
-        if (_window is { } window)
+        foreach (var window in _windows.ToList())
         {
             Dispatcher.UIThread.Post(() =>
             {
@@ -76,12 +124,6 @@ public sealed class DisplayHost : IDisplayHost
             });
         }
     }
-
-    /// <summary>The screen the user picked ("x,y,w,h"); set from their preferences.</summary>
-    public static string? PreferredScreen { get; set; }
-
-    public static string Bounds(Avalonia.Platform.Screen screen) =>
-        $"{screen.Bounds.X},{screen.Bounds.Y},{screen.Bounds.Width},{screen.Bounds.Height}";
 
     /// <summary>
     /// The format to project in: the user's choice, or with "auto" the projector's own shape
@@ -94,7 +136,7 @@ public sealed class DisplayHost : IDisplayHost
             return aspectMode == "4:3";
         }
 
-        var projector = screens.All.FirstOrDefault(s => Bounds(s) == PreferredScreen) ?? screens.All.FirstOrDefault(s => !s.IsPrimary);
+        var projector = screens.All.FirstOrDefault(s => PreferredScreens.Contains(Bounds(s))) ?? screens.All.FirstOrDefault(s => !s.IsPrimary);
         if (projector is null)
         {
             return null;
@@ -104,6 +146,6 @@ public sealed class DisplayHost : IDisplayHost
         return Math.Abs(aspect - 4.0 / 3) < Math.Abs(aspect - 16.0 / 9);
     }
 
-    /// <summary>The window, for tools that capture it (the headless renderer).</summary>
-    public Window? Window => _window;
+    /// <summary>The first projector, for tools that capture it (the headless renderer).</summary>
+    public Window? Window => _windows.FirstOrDefault();
 }

@@ -388,6 +388,7 @@ public class RemoteWidgetNavigationTests
     public async Task The_end_slide_names_the_next_hymn_and_the_press_shows_its_title()
     {
         var (remote, display, screen, _) = await Create();
+        remote.Queue.AutoContinue = true;
         await Show(remote);
         await Queue(remote, "471");
 
@@ -411,6 +412,7 @@ public class RemoteWidgetNavigationTests
     public async Task Back_on_a_title_slide_returns_to_the_last_screen_of_the_hymn_before()
     {
         var (remote, display, _, _) = await Create();
+        remote.Queue.AutoContinue = true;
         await Show(remote);
         await Queue(remote, "471");
         PressUntilEnd(remote);
@@ -437,7 +439,7 @@ public class RemoteWidgetNavigationTests
         var (remote, display, screen, _) = await Create();
         await Show(remote);
         await Queue(remote, "471");
-        remote.ToggleAutoContinueCommand.Execute(null);
+        remote.Queue.AutoContinue.Should().BeFalse("going on by itself is off by default (D13)");
 
         PressUntilEnd(remote);
 
@@ -456,6 +458,7 @@ public class RemoteWidgetNavigationTests
     public async Task Closing_the_display_drops_the_trail_but_keeps_the_queue()
     {
         var (remote, _, _, _) = await Create();
+        remote.Queue.AutoContinue = true;
         await Show(remote);
         await Queue(remote, "471");
         await Queue(remote, "583");
@@ -466,7 +469,24 @@ public class RemoteWidgetNavigationTests
         remote.CloseDisplayCommand.Execute(null);
 
         remote.Queue.CanGoBack.Should().BeFalse();
-        remote.Queue.Items.Select(i => i.State).Should().Equal(QueueState.Now, QueueState.Next);
+        remote.Queue.Items.Select(i => i.State).Should().Equal([QueueState.Sung, QueueState.Next], "471 was sung; 583 still waits");
+    }
+
+    [Fact]
+    public async Task A_queue_with_nothing_left_empties_itself_when_the_display_closes()
+    {
+        var (remote, _, _, _) = await Create();
+        remote.Queue.AutoContinue = true;
+        await Show(remote);
+        await Queue(remote, "471");
+        PressUntilEnd(remote);
+        remote.NextCommand.Execute(null);
+        await Task.Yield();
+
+        remote.CloseDisplayCommand.Execute(null);
+        await Task.Yield();
+
+        remote.Queue.HasItems.Should().BeFalse("a finished queue is kept in the history, not on screen");
     }
 
     [Fact]
