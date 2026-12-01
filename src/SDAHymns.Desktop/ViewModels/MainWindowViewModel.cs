@@ -157,6 +157,9 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable, ISlideSou
 
             // Load display profiles
             await LoadProfilesAsync();
+
+            // The player starts at the saved "Volum implicit"; the slider shows the same.
+            AudioVolume = Math.Clamp(await _settingsService.GetGlobalVolumeAsync() * 100, 0, 100);
         }
         catch (Exception ex)
         {
@@ -178,9 +181,28 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable, ISlideSou
         }
     }
 
+    private bool _unsavedProfile;
+
+    /// <summary>
+    /// Shows a profile on the display without making it the saved active one: "Testează pe ecran"
+    /// in the profile editor puts the unsaved draft up while the operator looks at the projector.
+    /// </summary>
+    public void ShowUnsavedProfile(DisplayProfile profile)
+    {
+        _unsavedProfile = true;
+        try
+        {
+            ActiveProfile = profile;
+        }
+        finally
+        {
+            _unsavedProfile = false;
+        }
+    }
+
     partial void OnActiveProfileChanged(DisplayProfile? value)
     {
-        if (value != null)
+        if (value != null && !_unsavedProfile)
         {
             _ = SetActiveProfileAsync(value);
         }
@@ -878,15 +900,16 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable, ISlideSou
         }
     }
 
-    private void OnSynchronizerVerseChangeRequested(object? sender, int verseNumber)
+    /// <summary>
+    /// The recording reached a timing: go to that screen. Timings are saved one per screen (title
+    /// "0", then the screen holding section k - 1, Record timings), so they fit any profile's slides.
+    /// </summary>
+    private void OnSynchronizerVerseChangeRequested(object? sender, int key)
     {
-        // Find the verse index (verseNumber is 1-based, index is 0-based)
-        var index = Verses.FindIndex(v => v.VerseNumber == verseNumber);
-        if (index >= 0)
+        var stop = Settings.RecordTimingsViewModel.StopFor(Slides, key);
+        if (stop >= 0)
         {
-            CurrentVerseIndex = ScreenStartOf(index);
-            IsTitleSlide = false;
-            StatusMessage = $"Auto-advanced to verse {verseNumber}";
+            GoToSlide(stop);
         }
     }
 

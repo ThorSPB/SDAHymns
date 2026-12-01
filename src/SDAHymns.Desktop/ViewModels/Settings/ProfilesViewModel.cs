@@ -1067,6 +1067,10 @@ public sealed partial class ProfilesViewModel : ObservableObject
         var stop = StopOf(sample, Kind);
         KindMissing = stop < 0;
         Preview = new SlidePreview(sample.Hymn, sample.Verses, Clone(Draft), PreviewFourByThree, Math.Max(0, stop));
+        if (IsTesting)
+        {
+            Live.ShowUnsavedProfile(Clone(Draft));   // the projector follows the edits while testing
+        }
         OnPropertyChanged(nameof(SafeArea));
         OnPropertyChanged(nameof(ScreenCount));
     }
@@ -1224,6 +1228,64 @@ public sealed partial class ProfilesViewModel : ObservableObject
         catch (Exception ex)
         {
             Toast = Strings.Format("profiles.error", ("message", ex.Message));
+        }
+    }
+
+    // ------------------------------------------------------------------ Testează pe ecran
+
+    /// <summary>The projector, to try the draft on it.</summary>
+    public Services.IDisplayHost? Display { get; set; }
+
+    /// <summary>The draft is on the projector, unsaved, until the test stops.</summary>
+    [ObservableProperty]
+    private bool _isTesting;
+
+    private DisplayProfile? _beforeTest;
+    private bool _openedForTest;
+
+    /// <summary>
+    /// Testează pe ecran: the draft goes on the projector as it is, without saving; edits follow it
+    /// there. With nothing on screen, the sample hymn is shown on the previewed slide. Again stops it:
+    /// the saved profile comes back (and a display opened for the test closes).
+    /// </summary>
+    [RelayCommand]
+    private async Task TestOnDisplayAsync()
+    {
+        if (IsTesting)
+        {
+            StopTest();
+            return;
+        }
+
+        _beforeTest = Live.ActiveProfile;
+        _openedForTest = Display is { IsOpen: false };
+        IsTesting = true;
+        Live.ShowUnsavedProfile(Clone(Draft));
+        if (_openedForTest && _sample is { } sample)
+        {
+            await Live.LoadHymnDirectlyAsync(sample.Hymn);
+            Live.GoToSlide(Preview?.Position ?? 0);
+            Display?.Open();
+        }
+    }
+
+    public void StopTest()
+    {
+        if (!IsTesting)
+        {
+            return;
+        }
+
+        IsTesting = false;
+        if (_beforeTest is not null)
+        {
+            Live.ShowUnsavedProfile(_beforeTest);
+        }
+
+        if (_openedForTest)
+        {
+            Live.CloseDisplay();
+            Display?.Close();
         }
     }
 

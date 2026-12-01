@@ -20,6 +20,9 @@ public partial class SettingsView : UserControl
             vm.EditProfilesRequested += OpenProfiles;
             vm.PropertyChanged -= OnPageChanged;
             vm.PropertyChanged += OnPageChanged;
+
+            // Opened straight onto a page (F1's "Schimbă scurtăturile", Personalizează…): host it now.
+            OnPageChanged(vm, new System.ComponentModel.PropertyChangedEventArgs(nameof(SettingsViewModel.Page)));
             await vm.InitializeAsync();
             if (TopLevel.GetTopLevel(this) is Window window)
             {

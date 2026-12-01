@@ -173,8 +173,10 @@ public partial class SlideView : UserControl
         BuildTitle(profile, family);
         if (!string.IsNullOrEmpty(title))
         {
+            // Measured bold: the number is drawn bold, and a title measured lighter than it is drawn
+            // runs past the safe area.
             var titleFit = LyricsFitter.FitTitle(title, safeWidth, TitleMaxSize, TitleMinOneLine,
-                new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, ParseFontWeight(profile.FontWeight))));
+                new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, FontWeight.Bold)));
             HymnTitleText.FontSize = titleFit.FontSize;
             HymnTitleText.MaxWidth = safeWidth;
         }

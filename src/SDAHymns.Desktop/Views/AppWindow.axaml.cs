@@ -241,66 +241,90 @@ public partial class AppWindow : Window
             return;
         }
 
-        if (ctrl)
-        {
-            e.Handled = e.Key switch
-            {
-                Key.F => Do(() =>
-                {
-                    Search.Focus();
-                    Search.SelectAll();
-                }),
-                Key.Enter => Run(vm.AddToQueueCommand),
-                Key.D => Run(vm.ToggleFavoriteCommand),
-                >= Key.D1 and <= Key.D5 => Do(() => _ = vm.PreviewRecentAsync(e.Key - Key.D1)),
-                _ => false,
-            };
-            return;
-        }
-
-        switch (e.Key)
-        {
-            case Key.F5:
-                e.Handled = Run(vm.ToggleDisplayCommand);
-                return;
-            case Key.Enter:
-                // Enter shows the preview; on the live hymn it is the next slide.
-                e.Handled = vm.ShowOnScreenCommand.CanExecute(null) ? Run(vm.ShowOnScreenCommand) : Do(vm.Live.NextVerse);
-                return;
-            case Key.Escape when inSearch:
-                vm.Query = "";
-                HymnList.Focus();
-                e.Handled = true;
-                return;
-            case Key.Down when inSearch:
-                // From the search field the arrows walk the results.
-                var list = vm.IsSearching ? ResultList : HymnList;
-                list.Focus();
-                list.SelectedIndex = Math.Max(0, list.SelectedIndex);
-                e.Handled = true;
-                return;
-        }
-
+        // Typing in the search field: Esc clears, ↓ walks into the results, other plain keys type.
         if (inSearch)
         {
-            return;
+            switch (e.Key)
+            {
+                case Key.Escape:
+                    vm.Query = "";
+                    HymnList.Focus();
+                    e.Handled = true;
+                    return;
+                case Key.Down:
+                    var list = vm.IsSearching ? ResultList : HymnList;
+                    list.Focus();
+                    list.SelectedIndex = Math.Max(0, list.SelectedIndex);
+                    e.Handled = true;
+                    return;
+                case Key.Enter when !ctrl:
+                    e.Handled = Run(vm.ShowOnScreenCommand);
+                    return;
+            }
+
+            if (e.KeyModifiers == KeyModifiers.None && e.Key is not (>= Key.F1 and <= Key.F24))
+            {
+                return;
+            }
         }
 
-        e.Handled = e.Key switch
+        // The one shortcut table (Setări › Scurtături) for everything else.
+        var action = Services?.GetService<SDAHymns.Core.Services.IHotKeyManager>() is { } keys
+            ? Settings.ShortcutKeys.Action(keys, e, ViewModels.Settings.ShortcutScope.App)
+            : null;
+        e.Handled = action switch
         {
-            Key.Right or Key.PageDown or Key.Space => Do(vm.Live.NextVerse),
-            Key.Left or Key.PageUp or Key.Back => Do(vm.Live.PreviousVerse),
-            Key.B => Run(vm.ToggleBlankCommand),
-            Key.N => Run(vm.StartNextQueuedCommand),
-            Key.Escape => Do(() =>
+            "NextVerse" or "NextVerseArrow" or "NextVersePage" => Do(vm.Live.NextVerse),
+            "PreviousVerse" or "PreviousVerseArrow" or "PreviousVersePage" => Do(vm.Live.PreviousVerse),
+            "FirstVerse" => Do(() => vm.Live.GoToSlide(0)),
+            "LastVerse" => Do(() => vm.Live.GoToSlide(vm.Live.Slides.Count(st => st.Kind != SlideKind.End) - 1)),
+            "BlankDisplay" => Run(vm.ToggleBlankCommand),
+            "CloseDisplay" => Do(() =>
             {
                 if (vm.IsLive)
                 {
                     vm.ToggleDisplayCommand.Execute(null);
                 }
             }),
-            _ => false,
+            // Enter shows the preview; on the live hymn it is the next slide.
+            "ShowHymn" => vm.ShowOnScreenCommand.CanExecute(null) ? Run(vm.ShowOnScreenCommand) : Do(vm.Live.NextVerse),
+            "NextQueued" => Run(vm.StartNextQueuedCommand),
+            "AddToQueue" => Run(vm.AddToQueueCommand),
+            "FocusSearch" => Do(() =>
+            {
+                Search.Focus();
+                Search.SelectAll();
+            }),
+            "ToggleFavorite" => Run(vm.ToggleFavoriteCommand),
+            "LoadRecent1" => Do(() => _ = vm.PreviewRecentAsync(0)),
+            "LoadRecent2" => Do(() => _ = vm.PreviewRecentAsync(1)),
+            "LoadRecent3" => Do(() => _ = vm.PreviewRecentAsync(2)),
+            "LoadRecent4" => Do(() => _ = vm.PreviewRecentAsync(3)),
+            "LoadRecent5" => Do(() => _ = vm.PreviewRecentAsync(4)),
+            "BookPicker" => Do(() => vm.IsSidebarCollapsed = false),
+            "ToggleDisplay" => Run(vm.ToggleDisplayCommand),
+            "SwitchWindow" => Do(FocusRemote),
+            "OpenSettings" => Run(vm.ShowSettingsCommand),
+            "ShowHelpOverlay" => Do(() =>
+            {
+                if (Services is { } services)
+                {
+                    Settings.SettingsPages.ShowKeyboardHelp(this, services);
+                }
+            }),
+            "QuitApp" => Do(() => (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown()),
+            _ => e.KeyModifiers == KeyModifiers.None && e.Key == Key.Back ? Do(vm.Live.PreviousVerse) : false,
         };
+    }
+
+    /// <summary>Ctrl M: back to the remote.</summary>
+    private void FocusRemote()
+    {
+        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
+            && desktop.Windows.OfType<RemoteWidget>().FirstOrDefault() is { } remote)
+        {
+            remote.Activate();
+        }
     }
 
     private static bool Do(Action action)

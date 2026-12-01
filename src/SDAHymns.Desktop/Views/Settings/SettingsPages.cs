@@ -51,7 +51,10 @@ public static class SettingsPages
         services.AddSingleton(provider => new ProfilesViewModel(
             () => provider.GetRequiredService<IDisplayProfileService>(),
             () => provider.GetRequiredService<IHymnDisplayService>(),
-            provider.GetRequiredService<MainWindowViewModel>()));
+            provider.GetRequiredService<MainWindowViewModel>())
+        {
+            Display = provider.GetService<Services.IDisplayHost>(),
+        });
         services.AddSingleton<AudioSettingsViewModel>();
     }
 

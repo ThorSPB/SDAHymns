@@ -181,3 +181,21 @@ After using v0.14 the operator asked for, among others:
 Verification: tests for the remote's preferences upgrade, the queue emptying, the main window's navigation
 (302 total); headless renders of every state (remote drawers both ways, queue in the pad's place, the rail,
 the folded list, the screen map) and the slide edges measured on hymn 463 (left 149–152 px on every slide).
+
+## D14 — One shortcut table for both windows; timings recorded per screen (2026-12-01)
+
+Keys were hard-coded in the remote and the main window, so the shortcuts page edited a table nothing read.
+Now `IHotKeyManager` holds the design's actions (SPEC §9), each with the windows it acts in
+(`ShortcutTable`, scope Remote / App / Both), and both windows ask `ShortcutKeys.Action(...)`. Fixed,
+not editable: typing digits and letters into the remote's field, Esc clearing it, Ctrl 1–5, and the
+remote-clicker aliases ↓ ↑ Backspace. Bare digits are refused as shortcuts (they type the hymn number).
+
+Record timings saves one timing per screen, keyed by the screen's first section ("0" = the title,
+"k" = the screen holding section k − 1), so the same recording drives any profile's slides; the live
+show maps a key back with `RecordTimingsViewModel.StopFor`. The old key was the stanza number, which
+could not address refrains or continuations.
+
+Also: every settings page and dialog is now on the design (profiles editor with a live preview of the
+draft and *Testează pe ecran* — the unsaved draft on the projector until stopped —, shortcuts, audio,
+F1, record timings); the old windows are gone. `DuplicateProfileAsync` now copies every field (copies of
+Clasic lost the gold numbers and got a 10 s end-slide auto-close). `tools/SDAHymns.Render pages` draws them.

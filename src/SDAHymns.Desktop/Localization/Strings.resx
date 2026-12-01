@@ -259,6 +259,7 @@
   <data name="profiles.tab.slides" xml:space="preserve"><value>Slide-uri</value></data>
   <data name="profiles.tab.text" xml:space="preserve"><value>Text</value></data>
   <data name="profiles.test" xml:space="preserve"><value>Testează pe ecran</value></data>
+  <data name="profiles.testing" xml:space="preserve"><value>Se testează pe ecran · oprește</value></data>
   <data name="profiles.title" xml:space="preserve"><value>Profiluri de afișare</value></data>
   <data name="profiles.titleNumberAbove" xml:space="preserve"><value>Numărul imnului deasupra titlului</value></data>
   <data name="profiles.titleSlide" xml:space="preserve"><value>Începe fiecare imn cu slide-ul de titlu</value></data>

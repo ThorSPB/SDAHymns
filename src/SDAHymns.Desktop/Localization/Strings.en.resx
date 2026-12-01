@@ -259,6 +259,7 @@
   <data name="profiles.tab.slides" xml:space="preserve"><value>Slides</value></data>
   <data name="profiles.tab.text" xml:space="preserve"><value>Text</value></data>
   <data name="profiles.test" xml:space="preserve"><value>Test on display</value></data>
+  <data name="profiles.testing" xml:space="preserve"><value>Testing on the display · stop</value></data>
   <data name="profiles.title" xml:space="preserve"><value>Display profiles</value></data>
   <data name="profiles.titleNumberAbove" xml:space="preserve"><value>Hymn number above the title</value></data>
   <data name="profiles.titleSlide" xml:space="preserve"><value>Open each hymn on its title slide</value></data>

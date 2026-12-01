@@ -146,6 +146,20 @@ public partial class App : Application
                 desktop.MainWindow = remoteWidget;
             }
 
+            // F1's "Schimbă scurtăturile": the main window, on the shortcuts page.
+            var provider = _serviceProvider;
+            SDAHymns.Desktop.Views.Settings.SettingsPages.ShortcutsPageRequested += _ =>
+            {
+                OpenAppWindow(provider);
+                var shell = provider.GetRequiredService<AppShellViewModel>();
+                if (!shell.IsSettings)
+                {
+                    shell.ShowSettingsCommand.Execute(null);
+                }
+
+                provider.GetRequiredService<SettingsViewModel>().ShowPageCommand.Execute("shortcuts");
+            };
+
             // A new version downloads in the background and installs when the app closes.
             var notice = _serviceProvider.GetRequiredService<UpdateNotice>();
             _ = Task.Run(async () =>

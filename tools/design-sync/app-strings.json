@@ -219,5 +219,9 @@
   "app.listToggle": [
     "Ascunde / arată lista",
     "Hide / show the list"
+  ],
+  "profiles.testing": [
+    "Se testează pe ecran · oprește",
+    "Testing on the display · stop"
   ]
 }
