@@ -348,8 +348,11 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         var settings = provider.GetRequiredService<SettingsViewModel>();
         WaitFor(() => settings.Styles.Count > 0);
         ok &= Capture(window, "main-06-settings");
-        settings.Advanced = true;
-        ok &= Capture(window, "main-07-settings-advanced");
+        settings.SetLanguageCommand.Execute("en");
+        ok &= Capture(window, "main-07-settings-english");
+        shell.ShowLibraryCommand.Execute(null);
+        ok &= Capture(window, "main-08-library-english");
+        settings.SetLanguageCommand.Execute("ro");
         return ok ? 0 : 2;
     }
 

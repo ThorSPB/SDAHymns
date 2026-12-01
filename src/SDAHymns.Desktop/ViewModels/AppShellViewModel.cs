@@ -972,6 +972,8 @@ public partial class AppShellViewModel : ViewModelBase
         {
             book.Reword();
         }
+
+        _ = LoadKeptQueuesAsync();
     }
 
     // ------------------------------------------------------------------ the live cluster

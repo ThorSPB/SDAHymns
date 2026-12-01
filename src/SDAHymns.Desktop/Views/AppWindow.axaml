@@ -587,7 +587,7 @@
                 <StackPanel IsVisible="{Binding HasHistory}">
                   <StackPanel Orientation="Horizontal" Spacing="8" Margin="10,12,0,4">
                     <TextBlock Classes="label" Text="{l:Str queue.history}" Foreground="{DynamicResource Brush.Text3}"/>
-                    <TextBlock Classes="small" Text="{l:Str queue.historyHelp}" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Classes="small" Text="{l:Str queue.historyHelp}" MaxWidth="250" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text3}"/>
                   </StackPanel>
                   <ItemsControl ItemsSource="{Binding History}" ItemTemplate="{StaticResource KeptQueueRow}"/>
                 </StackPanel>
@@ -596,7 +596,7 @@
                 <StackPanel IsVisible="{Binding HasSaved}">
                   <StackPanel Orientation="Horizontal" Spacing="8" Margin="10,12,0,4">
                     <TextBlock Classes="label" Text="{l:Str queue.saved}" Foreground="{DynamicResource Brush.Text3}"/>
-                    <TextBlock Classes="small" Text="{l:Str queue.savedHelp}" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Classes="small" Text="{l:Str queue.savedHelp}" MaxWidth="250" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text3}"/>
                   </StackPanel>
                   <ItemsControl ItemsSource="{Binding Saved}" ItemTemplate="{StaticResource KeptQueueRow}"/>
                 </StackPanel>
