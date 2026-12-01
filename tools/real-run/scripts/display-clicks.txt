@@ -1,0 +1,38 @@
+# The projector window: left = next, right = back, only when it is the active window.
+wait 2500
+type 24
+vm Show
+wait 1500
+slide
+mark first-click-activates
+click-screen 600 400
+wait 600
+slide
+mark second-click-next
+click-screen 600 400
+wait 600
+slide
+mark third-click-next
+click-screen 600 400
+wait 600
+slide
+mark right-click-back
+click-screen 600 400 right
+wait 600
+slide
+mark remote-takes-focus
+activate
+wait 600
+slide
+mark click-display-again-activates
+click-screen 600 400
+wait 600
+slide
+mark then-next
+click-screen 600 400
+wait 600
+slide
+key esc
+wait 800
+slide
+quit

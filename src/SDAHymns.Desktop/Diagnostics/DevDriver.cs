@@ -17,7 +17,7 @@ namespace SDAHymns.Desktop.Diagnostics;
 /// One step per line: <c>wait 800</c>, <c>mark label</c> (logged with a timestamp, to find it in the
 /// video), <c>vm Command [argument]</c> (a remote command, e.g. <c>vm ToggleMenu</c>,
 /// <c>vm SetQueueLayout side</c>), <c>type 471</c>, <c>hover Name</c>, <c>click Name</c>,
-/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>dump</c> (the window's
+/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>click-screen X Y [right]</c> (screen pixels), <c>dump</c> (the window's
 /// and the frame's bounds), <c>trace on|off</c> (log every change of those, frame by frame), <c>quit</c>.
 /// </remarks>
 public static partial class DevDriver
@@ -129,6 +129,26 @@ public static partial class DevDriver
                 break;
             case "release":
                 mouse_event(LeftUp, 0, 0, 0, 0);
+                break;
+            case "activate":
+                window.Activate();
+                break;
+            case "slide":
+                await Log($"slide {vm.Presentation.SlidePosition} of hymn {vm.Presentation.CurrentHymn?.Number.ToString() ?? "-"}, display {(vm.Presentation.IsDisplayWindowOpen ? "open" : "closed")}, remote {(window.IsActive ? "active" : "inactive")}");
+                break;
+            case "click-screen":
+                MoveCursor(new PixelPoint(int.Parse(parts[1]), int.Parse(parts[2])));
+                await Task.Delay(60);
+                if (parts.Length > 3 && parts[3] == "right")
+                {
+                    mouse_event(RightDown, 0, 0, 0, 0);
+                    mouse_event(RightUp, 0, 0, 0, 0);
+                }
+                else
+                {
+                    Click();
+                }
+
                 break;
             case "order":
                 await Log("queue " + string.Join(" ", vm.Queue.Items.Select(i => i.Number)));
@@ -348,6 +368,8 @@ public static partial class DevDriver
 
     private const uint LeftDown = 0x0002;
     private const uint LeftUp = 0x0004;
+    private const uint RightDown = 0x0008;
+    private const uint RightUp = 0x0010;
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
