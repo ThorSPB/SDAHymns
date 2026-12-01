@@ -1,0 +1,144 @@
+<!--
+  Înregistrează timpii slide-urilor (design board main-13): play the recording, tap Space as each screen begins.
+  Own chrome like F1: the header drags, Esc cancels.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SDAHymns.Desktop.ViewModels.Settings"
+        xmlns:c="using:SDAHymns.Desktop.Controls"
+        xmlns:l="using:SDAHymns.Desktop.Localization"
+        x:Class="SDAHymns.Desktop.Views.Settings.RecordTimingsWindow"
+        x:DataType="vm:RecordTimingsViewModel"
+        Title="{l:Str rec.title}"
+        Width="560"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        Background="{DynamicResource Brush.Panel}"
+        Classes="ds">
+
+  <Window.Styles>
+    <StyleInclude Source="/Views/Settings/PageStyles.axaml"/>
+    <Style Selector="Button.play">
+      <Setter Property="Width" Value="40"/>
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="CornerRadius" Value="20"/>
+    </Style>
+    <Style Selector="Button.tapcard">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="20,12,14,12"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+    </Style>
+    <Style Selector="Button.tapcard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#232750"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+    </Style>
+    <Style Selector="Button.tapcard:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A2F66"/>
+    </Style>
+    <Style Selector="Button.tapcard:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+    </Style>
+    <Style Selector="Border.timing">
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="8,0,4,0"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Border.timing.latest">
+      <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    </Style>
+  </Window.Styles>
+
+  <Border Classes="pop" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1">
+    <DockPanel>
+      <Grid Name="Header" DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Background="Transparent" Margin="24,18,18,14">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="title" Text="{l:Str rec.title}"/>
+          <TextBlock Classes="small" Text="{Binding Subtitle}" Foreground="{DynamicResource Brush.Text2}"/>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" Margin="0,4,0,0" Click="Close_Click" ToolTip.Tip="{l:Str common.close}">
+          <c:Icon Data="{StaticResource Icon.X}"/>
+        </Button>
+      </Grid>
+      <Border DockPanel.Dock="Top" Classes="divider"/>
+
+      <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="16,14,16,14">
+          <Button Classes="md" Content="{l:Str rec.clear}" Command="{Binding ClearAllCommand}" Foreground="{DynamicResource Brush.Text}"/>
+          <Button Grid.Column="2" Classes="secondary md" Content="{l:Str common.cancel}" Click="Close_Click"/>
+          <Button Grid.Column="3" Classes="primary md" Margin="8,0,0,0" Content="{l:Str rec.save}" Click="Save_Click" IsEnabled="{Binding CanSave}"/>
+        </Grid>
+      </Border>
+
+      <StackPanel Margin="24,16,24,12" Spacing="14">
+        <TextBlock Classes="body" Text="{l:Str rec.help}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text2}"/>
+
+        <Border Classes="banner error appear" MinHeight="36" IsVisible="{Binding HasError}">
+          <Grid ColumnDefinitions="Auto,*">
+            <c:Icon Data="{StaticResource Icon.CircleAlert}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Classes="small" Text="{Binding Error}" Margin="8,6" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          </Grid>
+        </Border>
+
+        <Grid ColumnDefinitions="Auto,Auto,Auto,*">
+          <Button Classes="primary play" Command="{Binding PlayPauseCommand}" ToolTip.Tip="{l:Str rec.playPause}">
+            <Panel>
+              <c:Icon Data="{StaticResource Icon.Play}" IsVisible="{Binding !IsPlaying}"/>
+              <c:Icon Data="{StaticResource Icon.Pause}" IsVisible="{Binding IsPlaying}"/>
+            </Panel>
+          </Button>
+          <Button Grid.Column="1" Classes="icon" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding StopCommand}" ToolTip.Tip="{l:Str rec.stop}">
+            <c:Icon Data="{StaticResource Icon.Square}"/>
+          </Button>
+          <TextBlock Grid.Column="2" Classes="body-strong" Text="{Binding TimeText}" Margin="12,0,20,0" VerticalAlignment="Center" FontFeatures="+tnum"/>
+          <Panel Grid.Column="3" VerticalAlignment="Center">
+            <Canvas Name="Marks" Height="20" IsHitTestVisible="False"/>
+            <Slider Minimum="0" Maximum="{Binding Duration}" Value="{Binding Position}"/>
+          </Panel>
+        </Grid>
+
+        <Button Classes="tapcard" Command="{Binding TapCommand}" IsEnabled="{Binding CanTap}">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="body-strong" Text="{Binding TapText}" Foreground="{DynamicResource Brush.AccentText}"/>
+              <TextBlock Classes="small" Text="{Binding TapDetail}" Foreground="{DynamicResource Brush.Text2}"/>
+            </StackPanel>
+            <Border Grid.Column="1" Classes="kbd" IsVisible="{Binding HasNext}"><TextBlock Text="Space"/></Border>
+          </Grid>
+        </Button>
+
+        <StackPanel Spacing="4">
+          <TextBlock Classes="heading2" Text="{l:Str rec.recorded}" Margin="0,4,0,4"/>
+          <ItemsControl ItemsSource="{Binding Recorded}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:TimingRow">
+                <Border Classes="timing appear" Classes.latest="{Binding IsLatest}">
+                  <Grid ColumnDefinitions="24,*,Auto,32">
+                    <TextBlock Classes="small" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Classes="body-strong" Text="{Binding Time}" VerticalAlignment="Center" FontFeatures="+tnum" Margin="0,0,8,0"/>
+                    <Button Grid.Column="3" Classes="icon" IsVisible="{Binding !IsTitle}" ToolTip.Tip="{l:Str rec.remove}"
+                            Command="{Binding $parent[Window].((vm:RecordTimingsViewModel)DataContext).RemoveCommand}" CommandParameter="{Binding}">
+                      <c:Icon Classes="sm" Data="{StaticResource Icon.X}"/>
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="small" Text="{Binding Remaining}" Margin="8,4,0,0" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding HasNext}"/>
+        </StackPanel>
+      </StackPanel>
+    </DockPanel>
+  </Border>
+</Window>

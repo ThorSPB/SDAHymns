@@ -60,7 +60,6 @@ public partial class App : Application
         services.AddSingleton<SDAHymns.Desktop.Services.IDisplayHost, SDAHymns.Desktop.Services.DisplayHost>();
         services.AddTransient<IQueueStore, QueueStore>();
         services.AddSingleton<ShowQueue>();
-        services.AddTransient<SettingsWindowViewModel>();
         services.AddSingleton<RemoteWidgetViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<AppShellViewModel>();

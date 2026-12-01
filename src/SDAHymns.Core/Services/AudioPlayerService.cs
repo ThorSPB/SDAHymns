@@ -17,6 +17,9 @@ public class AudioPlayerService : IAudioPlayerService
     private bool _disposed;
     private float _volumeOffset = 0.0f;
 
+    /// <summary>The chosen output (-1 = the system's default); kept for every recording loaded after.</summary>
+    private int _deviceNumber = -1;
+
     // Properties
     public TimeSpan CurrentTime => _audioFileReader?.CurrentTime ?? TimeSpan.Zero;
     public TimeSpan TotalDuration => _audioFileReader?.TotalTime ?? TimeSpan.Zero;
@@ -69,6 +72,7 @@ public class AudioPlayerService : IAudioPlayerService
             // Initialize playback device with combined volume (global + offset)
             _waveOut = new WaveOutEvent
             {
+                DeviceNumber = _deviceNumber,
                 Volume = Math.Clamp(_volume + _volumeOffset, 0.0f, 1.0f)
             };
 
@@ -158,6 +162,7 @@ public class AudioPlayerService : IAudioPlayerService
 
     public void SetOutputDevice(int deviceNumber)
     {
+        _deviceNumber = deviceNumber;
         if (_waveOut != null)
         {
             // Need to recreate WaveOut with new device
@@ -189,12 +194,59 @@ public class AudioPlayerService : IAudioPlayerService
         }
     }
 
+    /// <summary>
+    /// The system's default output (-1) and, on Windows, every WinMM output device by name
+    /// (the numbers <see cref="WaveOutEvent.DeviceNumber"/> takes). Elsewhere only the default.
+    /// </summary>
     public IEnumerable<AudioDeviceInfo> GetOutputDevices()
     {
-        // WaveOutEvent uses the default output device and doesn't provide device enumeration
-        // For more advanced device selection, would need to use DirectSoundOut or WASAPI
-        // For now, just return the default device
-        yield return new AudioDeviceInfo(-1, "Default Output Device");
+        var devices = new List<AudioDeviceInfo> { new(-1, "Default Output Device") };
+        if (!OperatingSystem.IsWindows())
+        {
+            return devices;
+        }
+
+        try
+        {
+            var count = NativeMethods.waveOutGetNumDevs();
+            for (var n = 0; n < count; n++)
+            {
+                var caps = default(NativeMethods.WaveOutCaps);
+                if (NativeMethods.waveOutGetDevCaps((nuint)n, ref caps, (uint)System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.WaveOutCaps>()) == 0)
+                {
+                    devices.Add(new AudioDeviceInfo(n, caps.ProductName));
+                }
+            }
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+        {
+            // No WinMM: the default device only.
+        }
+
+        return devices;
+    }
+
+    private static class NativeMethods
+    {
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        internal struct WaveOutCaps
+        {
+            public ushort Manufacturer;
+            public ushort ProductId;
+            public uint DriverVersion;
+            [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 32)]
+            public string ProductName;
+            public uint Formats;
+            public ushort Channels;
+            public ushort Reserved;
+            public uint Support;
+        }
+
+        [System.Runtime.InteropServices.DllImport("winmm.dll")]
+        internal static extern int waveOutGetNumDevs();
+
+        [System.Runtime.InteropServices.DllImport("winmm.dll", EntryPoint = "waveOutGetDevCapsW", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        internal static extern int waveOutGetDevCaps(nuint deviceId, ref WaveOutCaps caps, uint size);
     }
 
     private void OnPlaybackStopped(object? sender, StoppedEventArgs e)

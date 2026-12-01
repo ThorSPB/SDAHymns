@@ -1,0 +1,223 @@
+<!--
+  Setări › Audio (design boards main-09, main-12): the library folder, the piano recordings per book, and how
+  they play. No recordings are published yet: every part says what is there and what is not.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SDAHymns.Desktop.ViewModels.Settings"
+             xmlns:c="using:SDAHymns.Desktop.Controls"
+             xmlns:l="using:SDAHymns.Desktop.Localization"
+             x:Class="SDAHymns.Desktop.Views.Settings.AudioPage"
+             x:DataType="vm:AudioSettingsViewModel"
+             Classes="ds">
+
+  <UserControl.Styles>
+    <StyleInclude Source="/Views/Settings/PageStyles.axaml"/>
+    <Style Selector="ItemsControl.packs > ContentPresenter:not(:nth-child(1)) Border.packtop">
+      <Setter Property="BorderThickness" Value="0,1,0,0"/>
+    </Style>
+    <Style Selector="Border.packtop">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+    </Style>
+    <Style Selector="TextBlock.meta.error">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}"/>
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <Grid Margin="40,32,40,40">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MaxWidth="760"/>
+    </Grid.ColumnDefinitions>
+    <StackPanel Classes="enter">
+      <TextBlock Classes="title" Text="{l:Str settings.nav.audio}"/>
+      <TextBlock Classes="sub" Text="{l:Str settings.audio.sub}" Margin="0,4,0,20"/>
+
+      <!-- ============================================================ BIBLIOTECĂ -->
+      <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,8">
+        <TextBlock Classes="heading2" Text="{l:Str settings.audio.library}" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Classes="sm" Command="{Binding ScanCommand}" IsEnabled="{Binding IsIdle}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Classes="sm" Data="{StaticResource Icon.ShieldCheck}"/>
+            <TextBlock Text="{l:Str settings.audio.scan}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="2" Classes="sm" Margin="8,0,0,0" Click="Move_Click" IsEnabled="{Binding IsIdle}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Classes="sm" Data="{StaticResource Icon.FolderOpen}"/>
+            <TextBlock Text="{l:Str settings.audio.move}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto">
+        <Panel>
+          <TextBox Classes="input icon-left" Text="{Binding LibraryPath}" IsReadOnly="True"/>
+          <c:Icon Data="{StaticResource Icon.FolderOpen}" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
+        </Panel>
+        <Button Grid.Column="1" Classes="secondary md" Margin="8,0,0,0" Content="{l:Str settings.audio.browse}" Click="Browse_Click" IsEnabled="{Binding IsIdle}"/>
+      </Grid>
+      <TextBlock Classes="help" Text="{Binding LibrarySummary}" Margin="0,8,0,0"/>
+
+      <Border Classes="banner appear" Margin="0,12,0,0" MinHeight="36" Classes.error="{Binding LibraryNoteIsError}" IsVisible="{Binding HasLibraryNote}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Data="{StaticResource Icon.Info}" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Classes="small" Text="{Binding LibraryNote}" Margin="8,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          <ProgressBar Grid.Column="2" Classes="thin" Width="160" Value="{Binding WorkProgress}" IsVisible="{Binding IsWorking}" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+
+      <Border Classes="banner warn appear" Margin="0,12,0,0" MinHeight="44" Padding="12,0,8,0" IsVisible="{Binding ManifestUnavailable}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Data="{StaticResource Icon.TriangleAlert}" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Classes="small" Text="{l:Str settings.audio.offline}" Margin="10,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          <Button Grid.Column="2" Classes="secondary sm" Command="{Binding RefreshManifestCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.RefreshCw}"/>
+              <TextBlock Text="{l:Str settings.audio.retry}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+      <Border Classes="banner appear" Margin="0,12,0,0" MinHeight="36" IsVisible="{Binding NonePublished}">
+        <Grid ColumnDefinitions="Auto,*">
+          <c:Icon Data="{StaticResource Icon.Info}" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Classes="small" Text="{l:Str settings.audio.nonePublished}" Margin="8,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+        </Grid>
+      </Border>
+
+      <Border Classes="group" Margin="0,12,0,0">
+        <ItemsControl Classes="packs" ItemsSource="{Binding Packs}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:AudioPack">
+              <Border Classes="packtop">
+                <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="54" Margin="16,0,12,0">
+                  <StackPanel VerticalAlignment="Center" Spacing="1" Margin="0,8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Classes="body-strong" Text="{Binding Name}"/>
+                      <Border Classes="tag ok" VerticalAlignment="Center" IsVisible="{Binding IsCurrent}">
+                        <StackPanel Orientation="Horizontal" Spacing="3">
+                          <c:Icon Width="10" Height="10" StrokeWidth="1.75" Data="{StaticResource Icon.Check}"/>
+                          <TextBlock Text="{l:Str settings.audio.installed}"/>
+                        </StackPanel>
+                      </Border>
+                      <Border Classes="tag warn" VerticalAlignment="Center" IsVisible="{Binding HasUpdate}">
+                        <TextBlock Text="{l:Str settings.audio.update}"/>
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="small meta" Classes.error="{Binding NoteIsError}" Text="{Binding Meta}"
+                               Foreground="{DynamicResource Brush.Text3}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+
+                  <ProgressBar Grid.Column="1" Classes="thin" Width="200" Margin="16,0" VerticalAlignment="Center"
+                               Value="{Binding Progress}" IsVisible="{Binding IsBusy}"/>
+
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <!-- installed -->
+                    <Button Classes="secondary sm" IsVisible="{Binding CanUpdate}"
+                            Command="{Binding $parent[UserControl].((vm:AudioSettingsViewModel)DataContext).UpdateCommand}" CommandParameter="{Binding}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Classes="sm" Data="{StaticResource Icon.Download}"/>
+                        <TextBlock Text="{l:Str settings.audio.doUpdate}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding ShowInstalledActions}">
+                      <Button Classes="sm" IsVisible="{Binding !HasUpdate}" Command="{Binding $parent[UserControl].((vm:AudioSettingsViewModel)DataContext).VerifyCommand}" CommandParameter="{Binding}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.ShieldCheck}"/>
+                          <TextBlock Text="{l:Str settings.audio.verify}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="sm" Command="{Binding $parent[UserControl].((vm:AudioSettingsViewModel)DataContext).AskRemoveCommand}" CommandParameter="{Binding}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.Trash2}"/>
+                          <TextBlock Text="{l:Str settings.audio.remove}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                    <!-- Șterge asks once more -->
+                    <StackPanel Classes="appear" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ConfirmingRemove}">
+                      <TextBlock Classes="small" Text="{l:Str settings.audio.confirmRemove}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+                      <Button Classes="danger sm" Command="{Binding $parent[UserControl].((vm:AudioSettingsViewModel)DataContext).RemoveCommand}" CommandParameter="{Binding}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.Trash2}"/>
+                          <TextBlock Text="{l:Str settings.audio.remove}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="sm" Content="{l:Str common.cancel}"
+                              Command="{Binding $parent[UserControl].((vm:AudioSettingsViewModel)DataContext).KeepPackCommand}" CommandParameter="{Binding}"/>
+                    </StackPanel>
+                    <!-- not installed -->
+                    <Button Classes="secondary sm" IsVisible="{Binding CanDownload}"
+                            Command="{Binding $parent[UserControl].((vm:AudioSettingsViewModel)DataContext).DownloadCommand}" CommandParameter="{Binding}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Classes="sm" Data="{StaticResource Icon.Download}"/>
+                        <TextBlock Text="{l:Str settings.audio.download}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <!-- downloading -->
+                    <Button Classes="sm" IsVisible="{Binding IsBusy}"
+                            Command="{Binding $parent[UserControl].((vm:AudioSettingsViewModel)DataContext).CancelDownloadCommand}" CommandParameter="{Binding}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Classes="sm" Data="{StaticResource Icon.X}"/>
+                        <TextBlock Text="{l:Str settings.audio.cancel}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <!-- ============================================================ REDARE -->
+      <TextBlock Classes="heading2" Text="{l:Str settings.audio.playback}" Margin="0,28,0,8"/>
+      <Border Classes="group">
+        <StackPanel>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{l:Str settings.audio.device}" VerticalAlignment="Center"/>
+            <ComboBox Grid.Column="1" Classes="select" Width="300" ItemsSource="{Binding Devices}" SelectedItem="{Binding Device}"
+                      VerticalAlignment="Center" IsVisible="{Binding HasDevices}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:DeviceChoice">
+                  <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Grid.Column="1" Classes="small" Text="{l:Str settings.audio.noDevice}" VerticalAlignment="Center"
+                       Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !HasDevices}"/>
+          </Grid>
+          <Border Classes="divider"/>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto,48">
+            <TextBlock Text="{l:Str settings.audio.volume}" VerticalAlignment="Center"/>
+            <Slider Grid.Column="1" Width="250" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="2" Classes="small-strong" Text="{Binding VolumeText}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+          </Grid>
+          <Border Classes="divider"/>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{l:Str settings.audio.countdown}"/>
+              <TextBlock Classes="help" Text="{l:Str audio.countdownHelp}"/>
+            </StackPanel>
+            <ComboBox Grid.Column="1" Classes="select" Width="300" ItemsSource="{Binding Countdowns}" SelectedItem="{Binding Countdown}" VerticalAlignment="Center">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:CountdownChoice">
+                  <TextBlock Text="{Binding Label}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Border Classes="divider"/>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{l:Str settings.audio.follow}"/>
+              <TextBlock Classes="help" Text="{l:Str settings.audio.followHelp}"/>
+            </StackPanel>
+            <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding FollowByDefault}" VerticalAlignment="Center"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

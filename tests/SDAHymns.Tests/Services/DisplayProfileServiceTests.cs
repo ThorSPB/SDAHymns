@@ -229,6 +229,34 @@ public class DisplayProfileServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task DuplicateProfileAsync_CopiesEverySetting()
+    {
+        // A built-in style's copy must look like it: the fit, captions, refrains and end slide too.
+        var original = await _context.DisplayProfiles.FirstAsync();
+        original.MinFontSize = 44;
+        original.MaxFontSize = 120;
+        original.UniformSizePerHymn = false;
+        original.CaptionScale = 0.8;
+        original.FollowDeckSlides = false;
+        original.RefrainLabelItalic = true;
+        original.VerseNumberColor = "#FFDD4B";
+        original.VerseNumberSeparateLine = true;
+        original.ChorusStyle = "Italic";
+        original.EnableBlackEndingSlide = true;
+        original.EndingSlideAutoCloseDuration = 0;
+        original.VerseTransition = "Fade";
+        await _context.SaveChangesAsync();
+
+        var duplicate = await _service.DuplicateProfileAsync(original.Id, "Copy of everything");
+
+        foreach (var property in typeof(SDAHymns.Core.Data.Models.DisplayProfile).GetProperties()
+                     .Where(p => p.Name is not ("Id" or "Name" or "IsDefault" or "IsSystemProfile" or "CreatedAt" or "UpdatedAt")))
+        {
+            property.GetValue(duplicate).Should().Be(property.GetValue(original), property.Name);
+        }
+    }
+
+    [Fact]
     public async Task DuplicateProfileAsync_NonExistentProfile_ThrowsException()
     {
         // Act & Assert

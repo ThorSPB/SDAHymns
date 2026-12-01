@@ -1,0 +1,477 @@
+<!--
+  The settings pages and dialogs drawn on the design (SPEC §5, §7, §7a; boards main-05, 06, 08, 09, 10, 13):
+  setting groups and rows, fields, selects, segmented controls, sliders, tabs, and their motion.
+  Included by every view in Views/Settings; the root of each has Classes="ds".
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:SDAHymns.Desktop.Controls">
+
+  <Styles.Resources>
+    <SplineEasing x:Key="Ease.Out" X1="0.2" Y1="0" X2="0" Y2="1"/>
+
+    <!-- Slider: 4-px track, 14-px thumb (components board 3) -->
+    <ControlTheme x:Key="Ds.SliderPart" TargetType="RepeatButton">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent">
+            <Border Height="4" CornerRadius="2" VerticalAlignment="Center" Background="{TemplateBinding Background}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="Ds.Slider" TargetType="Slider">
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid>
+            <Border Height="4" CornerRadius="2" VerticalAlignment="Center" Background="{DynamicResource Brush.Pressed}"/>
+            <Track Name="PART_Track" Orientation="Horizontal"
+                   Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+              <Track.DecreaseButton>
+                <RepeatButton Name="PART_DecreaseButton" Theme="{StaticResource Ds.SliderPart}" Background="{DynamicResource Brush.Accent}"/>
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton Name="PART_IncreaseButton" Theme="{StaticResource Ds.SliderPart}"/>
+              </Track.IncreaseButton>
+              <Thumb Name="thumb" Width="14" Height="14">
+                <Thumb.Template>
+                  <ControlTemplate>
+                    <Ellipse Fill="{DynamicResource Brush.OnAccent}" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="2"/>
+                  </ControlTemplate>
+                </Thumb.Template>
+              </Thumb>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:disabled">
+        <Setter Property="Opacity" Value="0.45"/>
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <!-- ===================================================================== motion -->
+  <!-- a page or a dialog's content arrives: fade and rise, 160 ms ease-out -->
+  <Style Selector=":is(Control).enter">
+    <Style.Animations>
+      <Animation Duration="0:0:0.16" Easing="0.2,0,0,1" FillMode="Forward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="TranslateTransform.Y" Value="8"/>
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="TranslateTransform.Y" Value="0"/>
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <!-- a dialog's content arrives: fade and grow from 97 %, 180 ms ease-out -->
+  <Style Selector=":is(Control).pop">
+    <Style.Animations>
+      <Animation Duration="0:0:0.18" Easing="0.2,0,0,1" FillMode="Forward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="ScaleTransform.ScaleX" Value="0.97"/>
+          <Setter Property="ScaleTransform.ScaleY" Value="0.97"/>
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="ScaleTransform.ScaleX" Value="1"/>
+          <Setter Property="ScaleTransform.ScaleY" Value="1"/>
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <!-- the caret of a field waiting for keys blinks -->
+  <Style Selector="Border.caret">
+    <Style.Animations>
+      <Animation Duration="0:0:1.06" IterationCount="Infinite">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+        <KeyFrame Cue="49%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+        <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0"/></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <!-- a tab's panel when it shows: a quicker fade and a short slide in -->
+  <Style Selector=":is(Control).tabpanel[IsVisible=True]">
+    <Style.Animations>
+      <Animation Duration="0:0:0.15" Easing="0.2,0,0,1" FillMode="Forward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="TranslateTransform.X" Value="10"/>
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="TranslateTransform.X" Value="0"/>
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <!-- a banner or a line that appears in place -->
+  <Style Selector=":is(Control).appear[IsVisible=True]">
+    <Style.Animations>
+      <Animation Duration="0:0:0.14" Easing="0.2,0,0,1" FillMode="Forward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="TranslateTransform.Y" Value="-4"/>
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="TranslateTransform.Y" Value="0"/>
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- hovers and selections change colour over 120 ms instead of jumping -->
+  <Style Selector=".ds Button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12"/>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12"/>
+        <BrushTransition Property="Foreground" Duration="0:0:0.12"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.row, Border.group, Border.banner, Border.field">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12"/>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12"/>
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- the toggle's knob slides and its track fades to accent -->
+  <Style Selector="ToggleButton /template/ Border#track">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.14"/>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.14"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleButton /template/ Ellipse#knob">
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="RenderTransform" Value="translateX(0px)"/>
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="0.2,0,0,1"/>
+        <BrushTransition Property="Fill" Duration="0:0:0.14"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleButton:checked /template/ Ellipse#knob">
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="RenderTransform" Value="translateX(14px)"/>
+  </Style>
+
+  <!-- ===================================================================== page text -->
+  <Style Selector="TextBlock.heading2">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="LineHeight" Value="16"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="LetterSpacing" Value="0.66"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+  </Style>
+  <!-- a field's name above it ("Nume", "Font", "Grosime") -->
+  <Style Selector="TextBlock.flabel">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="LineHeight" Value="16"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    <Setter Property="Margin" Value="0,0,0,6"/>
+  </Style>
+  <Style Selector="TextBlock.help">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="LineHeight" Value="16"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style Selector="TextBlock.sub">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="LineHeight" Value="20"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+
+  <!-- ===================================================================== groups and rows -->
+  <Style Selector="Border.group">
+    <Setter Property="Margin" Value="0"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="ClipToBounds" Value="True"/>
+  </Style>
+  <Style Selector="Border.divider">
+    <Setter Property="Height" Value="1"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.BorderSubtle}"/>
+  </Style>
+  <Style Selector="Grid.setting">
+    <Setter Property="MinHeight" Value="52"/>
+    <Setter Property="Margin" Value="16,0"/>
+  </Style>
+  <Style Selector="Grid.setting > StackPanel">
+    <Setter Property="Margin" Value="0,8,16,8"/>
+  </Style>
+
+  <!-- ===================================================================== segmented -->
+  <Style Selector="Border.segmented">
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Padding" Value="3"/>
+  </Style>
+  <Style Selector="Border.segmented Button">
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="Padding" Value="10,0"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+  </Style>
+  <Style Selector="Border.segmented Button.on">
+    <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+  </Style>
+  <Style Selector="Border.segmented Button.on /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="0 1 2 0 #66000000"/>
+  </Style>
+  <Style Selector="Border.segmented UniformGrid > Button">
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+  </Style>
+
+  <!-- the editor's tab strip (Text · Aranjare · Culori · Fundal · Slide-uri · Efecte) -->
+  <Style Selector="Border.tabs">
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Padding" Value="3"/>
+  </Style>
+  <Style Selector="Border.tabs Button">
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="Padding" Value="8,0"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+  </Style>
+  <Style Selector="Border.tabs Button.on">
+    <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+  </Style>
+
+  <!-- ===================================================================== fields -->
+  <Style Selector="TextBox.input">
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="FontFamily" Value="fonts:Inter#Inter"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Brush.AccentText}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource Brush.OnAccent}"/>
+  </Style>
+  <Style Selector="TextBox.input /template/ Border#PART_BorderElement">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="TextBox.input:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+  </Style>
+  <Style Selector="TextBox.input:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BoxShadow" Value="0 0 0 3 #385458E8"/>
+  </Style>
+  <Style Selector="TextBox.input:pointerover, TextBox.input:focus">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+  </Style>
+  <Style Selector="TextBox.input:disabled /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}"/>
+  </Style>
+  <Style Selector="TextBox.input:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Disabled}"/>
+  </Style>
+  <Style Selector="TextBox.input /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+    <Setter Property="Opacity" Value="1"/>
+  </Style>
+  <Style Selector="TextBox.input:disabled /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Disabled}"/>
+  </Style>
+  <Style Selector="TextBox.input.icon-left">
+    <Setter Property="Padding" Value="34,0,12,0"/>
+  </Style>
+  <Style Selector="TextBlock.suffix">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Margin" Value="0,0,10,0"/>
+  </Style>
+
+  <!-- select (ComboBox) 36 high -->
+  <Style Selector="ComboBox.select">
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding" Value="12,0,8,0"/>
+    <Setter Property="FontFamily" Value="fonts:Inter#Inter"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="ComboBox.select:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+  </Style>
+  <Style Selector="ComboBox.select:pressed /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+  </Style>
+  <Style Selector="ComboBox.select:dropdownopen /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+  </Style>
+  <Style Selector="ComboBox.select /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+  </Style>
+  <Style Selector="ComboBox.select /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Padding" Value="4"/>
+  </Style>
+  <Style Selector="ComboBox.select ComboBoxItem">
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="Padding" Value="10,6"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="FontFamily" Value="fonts:Inter#Inter"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+  </Style>
+  <Style Selector="ComboBox.select ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+  </Style>
+  <Style Selector="ComboBox.select ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+  </Style>
+
+  <Style Selector="Slider">
+    <Setter Property="Theme" Value="{StaticResource Ds.Slider}"/>
+  </Style>
+
+  <!-- ===================================================================== banners -->
+  <!-- read-only lock banner (board 05), conflict (board 08) -->
+  <Style Selector="Border.banner">
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="10,0"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+  </Style>
+  <Style Selector="Border.banner TextBlock, Border.banner c|Icon">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.AccentText}"/>
+  </Style>
+  <Style Selector="Border.banner.warn">
+    <Setter Property="Background" Value="{DynamicResource Brush.WarnSoft}"/>
+    <Setter Property="BorderBrush" Value="#5A4519"/>
+  </Style>
+  <Style Selector="Border.banner.warn TextBlock, Border.banner.warn c|Icon">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.WarnText}"/>
+  </Style>
+  <Style Selector="Border.banner.error">
+    <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}"/>
+    <Setter Property="BorderBrush" Value="#5C2229"/>
+  </Style>
+  <Style Selector="Border.banner.error TextBlock, Border.banner.error c|Icon">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.DangerText}"/>
+  </Style>
+
+  <!-- ===================================================================== small buttons -->
+  <Style Selector=".ds Button.sm">
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="Padding" Value="10,0"/>
+    <Setter Property="FontSize" Value="12"/>
+  </Style>
+  <Style Selector=".ds Button.md">
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="Padding" Value="14,0"/>
+  </Style>
+  <Style Selector=".ds Button.danger">
+    <Setter Property="Background" Value="{DynamicResource Brush.Danger}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+  </Style>
+  <Style Selector=".ds Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#E0485A"/>
+    <Setter Property="BorderBrush" Value="#E0485A"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+  </Style>
+  <Style Selector=".ds Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#C2303E"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+  </Style>
+  <Style Selector=".ds Border.tag.ok">
+    <Setter Property="Background" Value="{DynamicResource Brush.OkSoft}"/>
+  </Style>
+  <Style Selector=".ds Border.tag.ok TextBlock, .ds Border.tag.ok c|Icon">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.OkText}"/>
+  </Style>
+  <Style Selector=".ds Border.tag.warn">
+    <Setter Property="Background" Value="{DynamicResource Brush.WarnSoft}"/>
+  </Style>
+  <Style Selector=".ds Border.tag.warn TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.WarnText}"/>
+  </Style>
+  <Style Selector=".ds Border.tag.live">
+    <Setter Property="Background" Value="{DynamicResource Brush.LiveSoft}"/>
+  </Style>
+  <Style Selector=".ds Border.tag.live TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.LiveText}"/>
+  </Style>
+  <Style Selector="ProgressBar.thin">
+    <Setter Property="Height" Value="4"/>
+    <Setter Property="MinHeight" Value="4"/>
+    <Setter Property="CornerRadius" Value="2"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
+  </Style>
+  <Style Selector=".ds Button.danger-text">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}"/>
+  </Style>
+  <Style Selector="Border.kbd.on-accent">
+    <Setter Property="Background" Value="#33FFFFFF"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+  </Style>
+  <Style Selector="Border.kbd.on-accent TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+  </Style>
+</Styles>

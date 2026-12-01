@@ -1,0 +1,784 @@
+<!--
+  Setări › Profiluri de afișare (design boards main-05, main-06; SPEC §7, §7a): the built-in styles first (read-only),
+  then PROFILURILE MELE; six tabs edit the profile; the preview is the real SlideView drawing the draft.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SDAHymns.Desktop.ViewModels.Settings"
+             xmlns:v="using:SDAHymns.Desktop.Views"
+             xmlns:s="using:SDAHymns.Desktop.Views.Settings"
+             xmlns:c="using:SDAHymns.Desktop.Controls"
+             xmlns:l="using:SDAHymns.Desktop.Localization"
+             x:Class="SDAHymns.Desktop.Views.Settings.ProfilesPage"
+             x:DataType="vm:ProfilesViewModel"
+             Classes="ds">
+
+  <UserControl.Styles>
+    <StyleInclude Source="/Views/Settings/PageStyles.axaml"/>
+
+    <!-- a profile in the left column -->
+    <Style Selector="Button.prow">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+      <Setter Property="Margin" Value="0,0,0,2"/>
+    </Style>
+    <Style Selector="Button.prow.selected">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+    </Style>
+    <Style Selector="Button.prow.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#232750"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+    </Style>
+    <Style Selector="Button.prow:pointerover TextBlock.pdesc">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    </Style>
+
+    <!-- a row of a tab: a label, its help, a control on the right -->
+    <Style Selector="Grid.frow">
+      <Setter Property="MinHeight" Value="36"/>
+    </Style>
+    <Style Selector="Grid.frow > StackPanel">
+      <Setter Property="Margin" Value="0,0,12,0"/>
+    </Style>
+    <Style Selector="StackPanel#Editor">
+      <Setter Property="Margin" Value="24,18,24,24"/>
+    </Style>
+    <Style Selector="Border#Aspect">
+      <Setter Property="Grid.Column" Value="1"/>
+      <Setter Property="Margin" Value="8,0,0,0"/>
+    </Style>
+    <Style Selector="Grid.narrow Border.tabs Button">
+      <Setter Property="Padding" Value="4,0"/>
+    </Style>
+    <Style Selector="Grid.narrow StackPanel#Editor">
+      <Setter Property="Margin" Value="16,18,16,24"/>
+    </Style>
+    <Style Selector="Grid.narrow Border.thumb">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Grid.narrow Border#Aspect">
+      <Setter Property="Grid.Row" Value="1"/>
+      <Setter Property="Grid.Column" Value="0"/>
+      <Setter Property="Margin" Value="0,8,0,0"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="Grid.narrow Panel#SamplePicker">
+      <Setter Property="Grid.ColumnSpan" Value="2"/>
+    </Style>
+    <Style Selector="Border.segmented WrapPanel > Button">
+      <Setter Property="Margin" Value="0,0,2,0"/>
+    </Style>
+    <Style Selector="Border.sample">
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+      <Setter Property="Height" Value="52"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="Border.frame">
+      <Setter Property="Background" Value="Black"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="Border.footer Button">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Padding" Value="14,0"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Name="Root" RowDefinitions="*,56" ColumnDefinitions="248,412,*">
+
+    <!-- ============================================================ the profiles -->
+    <Border Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="20,18,12,4">
+          <TextBlock Classes="heading" FontSize="18" Text="{l:Str profiles.title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <Button Grid.Column="1" Classes="icon" Command="{Binding NewCommand}" ToolTip.Tip="{l:Str profiles.new}">
+            <c:Icon Data="{StaticResource Icon.Plus}"/>
+          </Button>
+        </Grid>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="16,12,16,16">
+          <Button Classes="secondary sm" Click="Import_Click">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Import}"/>
+              <TextBlock Text="{l:Str profiles.import}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="secondary sm" Click="Export_Click">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Upload}"/>
+              <TextBlock Text="{l:Str profiles.export}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="10,8,10,8">
+            <TextBlock Classes="heading2" Text="{l:Str profiles.styles}" Margin="10,6,10,2"/>
+            <TextBlock Classes="help" Text="{l:Str profiles.styleHelp}" Margin="10,0,10,10"/>
+            <ItemsControl ItemsSource="{Binding Styles}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:ProfileItem">
+                  <Button Classes="prow" Classes.selected="{Binding IsSelected}"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                      <Border Classes="thumb" Width="72" Height="40" CornerRadius="4" ClipToBounds="True" BorderThickness="1" BorderBrush="{DynamicResource Brush.BorderSubtle}">
+                        <Viewbox Stretch="UniformToFill">
+                          <v:SlideView DataContext="{Binding Thumb}"/>
+                        </Viewbox>
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock Classes="body-strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                          <Border Classes="tag live" VerticalAlignment="Center" IsVisible="{Binding IsActive}">
+                            <TextBlock Text="{l:Str profiles.inUse}"/>
+                          </Border>
+                        </StackPanel>
+                        <TextBlock Classes="small pdesc" Text="{Binding Description}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text3}"/>
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Classes="heading2" Text="{l:Str profiles.mine}" Margin="10,16,10,8" IsVisible="{Binding HasMine}"/>
+            <ItemsControl ItemsSource="{Binding Mine}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:ProfileItem">
+                  <Button Classes="prow" Padding="12,7" Classes.selected="{Binding IsSelected}"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
+                    <StackPanel Spacing="1">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="body-strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource Brush.Warn}" VerticalAlignment="Center" IsVisible="{Binding IsDirty}"
+                                 ToolTip.Tip="{l:Str profiles.unsavedShort}"/>
+                        <Border Classes="tag live" VerticalAlignment="Center" IsVisible="{Binding IsActive}">
+                          <TextBlock Text="{l:Str profiles.inUse}"/>
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Classes="small pdesc" Text="{Binding Description}" TextTrimming="CharacterEllipsis"
+                                 Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding HasDescription}"/>
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- ============================================================ the editor -->
+    <Border Grid.Column="1" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Name="Editor">
+          <TextBlock Classes="flabel" Text="{l:Str profiles.name}"/>
+          <Panel>
+            <TextBox Classes="input" Classes.icon-left="{Binding IsReadOnly}" Text="{Binding NameText}" IsEnabled="{Binding IsEditable}" MaxLength="100"/>
+            <c:Icon Data="{StaticResource Icon.Lock}" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Disabled}"
+                    IsVisible="{Binding IsReadOnly}"/>
+          </Panel>
+          <TextBlock Classes="small" Text="{Binding NameError}" Foreground="{DynamicResource Brush.DangerText}" Margin="0,6,0,0" IsVisible="{Binding HasNameError}"/>
+          <Border Classes="banner appear" Margin="0,8,0,0" IsVisible="{Binding IsReadOnly}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Lock}" VerticalAlignment="Center"/>
+              <TextBlock Classes="small" Text="{l:Str profiles.readOnly}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="tabs" Margin="0,14,0,0" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+              <Button Content="{l:Str profiles.tab.text}" Classes.on="{Binding IsTextTab}" Command="{Binding ShowTabCommand}" CommandParameter="text"/>
+              <Button Content="{l:Str profiles.tab.layout}" Classes.on="{Binding IsLayoutTab}" Command="{Binding ShowTabCommand}" CommandParameter="layout"/>
+              <Button Content="{l:Str profiles.tab.colours}" Classes.on="{Binding IsColoursTab}" Command="{Binding ShowTabCommand}" CommandParameter="colours"/>
+              <Button Content="{l:Str profiles.tab.background}" Classes.on="{Binding IsBackgroundTab}" Command="{Binding ShowTabCommand}" CommandParameter="background"/>
+              <Button Content="{l:Str profiles.tab.slides}" Classes.on="{Binding IsSlidesTab}" Command="{Binding ShowTabCommand}" CommandParameter="slides"/>
+              <Button Content="{l:Str profiles.tab.effects}" Classes.on="{Binding IsEffectsTab}" Command="{Binding ShowTabCommand}" CommandParameter="effects"/>
+            </StackPanel>
+          </Border>
+
+          <!-- a built-in style reads like any profile but cannot be changed -->
+          <Panel Margin="0,18,0,0" IsHitTestVisible="{Binding IsEditable}" Focusable="False">
+
+            <!-- ======================================================== Text -->
+            <StackPanel Classes="tabpanel" Spacing="16" IsVisible="{Binding IsTextTab}">
+              <StackPanel>
+                <TextBlock Classes="flabel" Text="{l:Str profiles.font}"/>
+                <ComboBox Classes="select" ItemsSource="{Binding Fonts}" SelectedItem="{Binding FontFamily}" MaxDropDownHeight="360">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Text="{Binding}" FontFamily="{Binding Converter={x:Static s:ProjectionFont.Instance}}" FontSize="15"/>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="help" Text="{Binding FontHelp}" Margin="0,6,0,8"/>
+                <Border Classes="sample" Background="{Binding BackgroundColor, Converter={x:Static s:HexToBrush.Instance}}">
+                  <TextBlock VerticalAlignment="Center" FontSize="24" TextTrimming="CharacterEllipsis"
+                             FontFamily="{Binding FontFamily, Converter={x:Static s:ProjectionFont.Instance}}"
+                             FontWeight="{Binding Weight, Converter={x:Static s:WeightOf.Instance}}">
+                    <Run Text="1. " Foreground="{Binding NumberColor, Converter={x:Static s:HexToBrush.Instance}}"/>
+                    <Run Text="{l:Str profiles.fontSample}" Foreground="{Binding TextColor, Converter={x:Static s:HexToBrush.Instance}}"/>
+                  </TextBlock>
+                </Border>
+              </StackPanel>
+
+              <StackPanel>
+                <TextBlock Classes="flabel" Text="{l:Str profiles.weight}"/>
+                <Border Classes="segmented">
+                  <UniformGrid Columns="4">
+                    <Button Content="{l:Str profiles.weight.regular}" Classes.on="{Binding Weight, Converter={x:Static s:IsEqual.To}, ConverterParameter=Normal}"
+                            Command="{Binding SetWeightCommand}" CommandParameter="Normal"/>
+                    <Button Content="{l:Str profiles.weight.medium}" Classes.on="{Binding Weight, Converter={x:Static s:IsEqual.To}, ConverterParameter=Medium}"
+                            Command="{Binding SetWeightCommand}" CommandParameter="Medium"/>
+                    <Button Content="{l:Str profiles.weight.semibold}" Classes.on="{Binding Weight, Converter={x:Static s:IsEqual.To}, ConverterParameter=SemiBold}"
+                            Command="{Binding SetWeightCommand}" CommandParameter="SemiBold"/>
+                    <Button Content="{l:Str profiles.weight.bold}" Classes.on="{Binding Weight, Converter={x:Static s:IsEqual.To}, ConverterParameter=Bold}"
+                            Command="{Binding SetWeightCommand}" CommandParameter="Bold"/>
+                  </UniformGrid>
+                </Border>
+              </StackPanel>
+
+              <StackPanel>
+                <TextBlock Classes="flabel" Text="{l:Str profiles.size}"/>
+                <Border Classes="segmented">
+                  <UniformGrid Columns="2">
+                    <Button Classes.on="{Binding PerHymn}" Command="{Binding SetSizeModeCommand}" CommandParameter="hymn">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Classes="sm" Data="{StaticResource Icon.Scaling}"/>
+                        <TextBlock Text="{l:Str profiles.size.perHymn}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Content="{l:Str profiles.size.perSlide}" Classes.on="{Binding !PerHymn}" Command="{Binding SetSizeModeCommand}" CommandParameter="slide"/>
+                  </UniformGrid>
+                </Border>
+                <TextBlock Classes="help" Text="{l:Str profiles.size.perHymnHelp}" Margin="0,6,0,0" IsVisible="{Binding PerHymn}"/>
+                <TextBlock Classes="help" Text="{l:Str profiles.size.perSlideHelp}" Margin="0,6,0,0" IsVisible="{Binding !PerHymn}"/>
+              </StackPanel>
+
+              <Grid ColumnDefinitions="*,12,*">
+                <StackPanel>
+                  <TextBlock Classes="flabel" Text="{l:Str profiles.smallest}"/>
+                  <TextBox Classes="input" Text="{Binding MinSizeText}">
+                    <TextBox.InnerRightContent>
+                      <TextBlock Classes="suffix" Text="{l:Str profiles.px1080}"/>
+                    </TextBox.InnerRightContent>
+                  </TextBox>
+                  <TextBlock Classes="help" Text="{l:Str profiles.smallestHelp}" Margin="0,6,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                  <TextBlock Classes="flabel" Text="{l:Str profiles.ceiling}"/>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Classes="input" Text="{Binding CeilingText}" IsEnabled="{Binding CeilingOn}" Watermark="—">
+                      <TextBox.InnerRightContent>
+                        <TextBlock Classes="suffix" Text="px"/>
+                      </TextBox.InnerRightContent>
+                    </TextBox>
+                    <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" Margin="10,0,0,0" IsChecked="{Binding CeilingOn}" VerticalAlignment="Center"/>
+                  </Grid>
+                  <TextBlock Classes="help" Text="{l:Str profiles.ceilingOff}" Margin="0,6,0,0" IsVisible="{Binding !CeilingOn}"/>
+                  <TextBlock Classes="help" Text="{l:Str profiles.ceilingOn}" Margin="0,6,0,0" IsVisible="{Binding CeilingOn}"/>
+                </StackPanel>
+              </Grid>
+
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="flabel" Margin="0" Text="{l:Str profiles.lineSpacing}"/>
+                  <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding LineHeightText}"/>
+                </Grid>
+                <Slider Minimum="1" Maximum="2" SmallChange="0.05" LargeChange="0.1" Value="{Binding LineHeight}"/>
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="flabel" Margin="0" Text="{l:Str profiles.letterSpacing}"/>
+                  <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding LetterSpacingText}"/>
+                </Grid>
+                <Slider Minimum="-2" Maximum="8" SmallChange="0.5" LargeChange="1" Value="{Binding LetterSpacing}"/>
+              </StackPanel>
+            </StackPanel>
+
+            <!-- ======================================================== Aranjare -->
+            <StackPanel Classes="tabpanel" Spacing="16" IsVisible="{Binding IsLayoutTab}">
+              <Grid ColumnDefinitions="*,16,*">
+                <StackPanel>
+                  <TextBlock Classes="flabel" Text="{l:Str profiles.align}"/>
+                  <Border Classes="segmented">
+                    <UniformGrid Columns="3">
+                      <Button Classes.on="{Binding Alignment, Converter={x:Static s:IsEqual.To}, ConverterParameter=Left}" Command="{Binding SetAlignmentCommand}" CommandParameter="Left"
+                              ToolTip.Tip="{l:Str profiles.align.left}">
+                        <c:Icon Data="{StaticResource Icon.TextAlignStart}"/>
+                      </Button>
+                      <Button Classes.on="{Binding Alignment, Converter={x:Static s:IsEqual.To}, ConverterParameter=Center}" Command="{Binding SetAlignmentCommand}" CommandParameter="Center"
+                              ToolTip.Tip="{l:Str profiles.align.center}">
+                        <c:Icon Data="{StaticResource Icon.TextAlignCenter}"/>
+                      </Button>
+                      <Button Classes.on="{Binding Alignment, Converter={x:Static s:IsEqual.To}, ConverterParameter=Right}" Command="{Binding SetAlignmentCommand}" CommandParameter="Right"
+                              ToolTip.Tip="{l:Str profiles.align.right}">
+                        <c:Icon Data="{StaticResource Icon.TextAlignEnd}"/>
+                      </Button>
+                    </UniformGrid>
+                  </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                  <TextBlock Classes="flabel" Text="{l:Str profiles.vertical}"/>
+                  <Border Classes="segmented">
+                    <UniformGrid Columns="3">
+                      <Button Classes.on="{Binding Vertical, Converter={x:Static s:IsEqual.To}, ConverterParameter=Top}" Command="{Binding SetVerticalCommand}" CommandParameter="Top"
+                              ToolTip.Tip="{l:Str profiles.vertical.top}">
+                        <c:Icon Data="{StaticResource Icon.AlignVerticalJustifyStart}"/>
+                      </Button>
+                      <Button Classes.on="{Binding Vertical, Converter={x:Static s:IsEqual.To}, ConverterParameter=Center}" Command="{Binding SetVerticalCommand}" CommandParameter="Center"
+                              ToolTip.Tip="{l:Str profiles.vertical.center}">
+                        <c:Icon Data="{StaticResource Icon.AlignVerticalJustifyCenter}"/>
+                      </Button>
+                      <Button Classes.on="{Binding Vertical, Converter={x:Static s:IsEqual.To}, ConverterParameter=Bottom}" Command="{Binding SetVerticalCommand}" CommandParameter="Bottom"
+                              ToolTip.Tip="{l:Str profiles.vertical.bottom}">
+                        <c:Icon Data="{StaticResource Icon.AlignVerticalJustifyEnd}"/>
+                      </Button>
+                    </UniformGrid>
+                  </Border>
+                </StackPanel>
+              </Grid>
+
+              <StackPanel>
+                <TextBlock Classes="flabel" Text="{l:Str profiles.safe}"/>
+                <Grid ColumnDefinitions="*,8,*,8,*,8,*">
+                  <StackPanel Grid.Column="0" Spacing="4">
+                    <TextBlock Classes="small" Text="{l:Str profiles.safe.top}" Foreground="{DynamicResource Brush.Text2}"/>
+                    <TextBox Classes="input" Text="{Binding SafeTop}"><TextBox.InnerRightContent><TextBlock Classes="suffix" Text="%"/></TextBox.InnerRightContent></TextBox>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="4">
+                    <TextBlock Classes="small" Text="{l:Str profiles.safe.bottom}" Foreground="{DynamicResource Brush.Text2}"/>
+                    <TextBox Classes="input" Text="{Binding SafeBottom}"><TextBox.InnerRightContent><TextBlock Classes="suffix" Text="%"/></TextBox.InnerRightContent></TextBox>
+                  </StackPanel>
+                  <StackPanel Grid.Column="4" Spacing="4">
+                    <TextBlock Classes="small" Text="{l:Str profiles.safe.left}" Foreground="{DynamicResource Brush.Text2}"/>
+                    <TextBox Classes="input" Text="{Binding SafeLeft}"><TextBox.InnerRightContent><TextBlock Classes="suffix" Text="%"/></TextBox.InnerRightContent></TextBox>
+                  </StackPanel>
+                  <StackPanel Grid.Column="6" Spacing="4">
+                    <TextBlock Classes="small" Text="{l:Str profiles.safe.right}" Foreground="{DynamicResource Brush.Text2}"/>
+                    <TextBox Classes="input" Text="{Binding SafeRight}"><TextBox.InnerRightContent><TextBlock Classes="suffix" Text="%"/></TextBox.InnerRightContent></TextBox>
+                  </StackPanel>
+                </Grid>
+                <TextBlock Classes="help" Text="{l:Str profiles.safeHelp}" Margin="0,6,0,10"/>
+                <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{l:Str profiles.showSafe}" VerticalAlignment="Center"/>
+                  <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding ShowSafeArea}" VerticalAlignment="Center"/>
+                </Grid>
+              </StackPanel>
+
+              <Border Classes="divider"/>
+
+              <StackPanel>
+                <TextBlock Classes="flabel" Text="{l:Str profiles.number}"/>
+                <ComboBox Classes="select" ItemsSource="{Binding NumberChoices}" SelectedItem="{Binding NumberStyle}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate DataType="vm:Choice"><TextBlock Text="{Binding Label}"/></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="help" Text="{Binding NumberHelp}" Margin="0,6,0,0" IsVisible="{Binding NumberHelp, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="flabel" Text="{l:Str profiles.refrainLabel}"/>
+                <ComboBox Classes="select" ItemsSource="{Binding RefrainLabels}" SelectedItem="{Binding RefrainLabel}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate DataType="vm:Choice"><TextBlock Text="{Binding Label}"/></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="flabel" Margin="0" Text="{l:Str profiles.captionScale}"/>
+                  <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding CaptionScaleText}"/>
+                </Grid>
+                <Slider Minimum="30" Maximum="100" SmallChange="5" LargeChange="10" Value="{Binding CaptionScale}"/>
+                <TextBlock Classes="help" Text="{l:Str profiles.captionScaleHelp}"/>
+              </StackPanel>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str profiles.followDeck}"/>
+                  <TextBlock Classes="help" Text="{l:Str profiles.followDeckHelp}"/>
+                </StackPanel>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding FollowDeckSlides}" VerticalAlignment="Center"/>
+              </Grid>
+
+              <Border Classes="divider"/>
+
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:Str profiles.titleSlide}" VerticalAlignment="Center"/>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding TitleSlide}" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:Str profiles.titleNumberAbove}" VerticalAlignment="Center"/>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding TitleNumberAbove}" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:Str profiles.endSlide}" VerticalAlignment="Center"/>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding EndSlide}" VerticalAlignment="Center"/>
+              </Grid>
+            </StackPanel>
+
+            <!-- ======================================================== Culori -->
+            <StackPanel Classes="tabpanel" Spacing="12" IsVisible="{Binding IsColoursTab}">
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:Str profiles.colour.background}" VerticalAlignment="Center"/>
+                <s:ColorField Grid.Column="1" Value="{Binding BackgroundColor}"/>
+              </Grid>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:Str profiles.colour.text}" VerticalAlignment="Center"/>
+                <s:ColorField Grid.Column="1" Value="{Binding TextColor}"/>
+              </Grid>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str profiles.colour.title}"/>
+                  <TextBlock Classes="help" Text="{l:Str profiles.colour.titleHelp}"/>
+                </StackPanel>
+                <s:ColorField Grid.Column="1" Value="{Binding TitleColor}"/>
+              </Grid>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str profiles.colour.numbers}"/>
+                  <TextBlock Classes="help" Text="{l:Str profiles.colour.numbersHelp}"/>
+                </StackPanel>
+                <s:ColorField Grid.Column="1" Value="{Binding NumberColor}"/>
+              </Grid>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:Str profiles.colour.continuation}" VerticalAlignment="Center"/>
+                <s:ColorField Grid.Column="1" Value="{Binding ContinuationColor}"/>
+              </Grid>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str profiles.colour.accent}"/>
+                  <TextBlock Classes="help" Text="{l:Str profiles.colour.accentHelp}"/>
+                </StackPanel>
+                <s:ColorField Grid.Column="1" Value="{Binding AccentColor}"/>
+              </Grid>
+            </StackPanel>
+
+            <!-- ======================================================== Fundal -->
+            <StackPanel Classes="tabpanel" Spacing="16" IsVisible="{Binding IsBackgroundTab}">
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str profiles.bg.transparent}"/>
+                  <TextBlock Classes="help" Text="{l:Str profiles.bg.transparentHelp}"/>
+                </StackPanel>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding Transparent}" VerticalAlignment="Center"/>
+              </Grid>
+              <StackPanel Spacing="4" IsEnabled="{Binding !Transparent}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="flabel" Margin="0" Text="{l:Str profiles.bg.opacity}"/>
+                  <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding BackgroundOpacityText}"/>
+                </Grid>
+                <Slider Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" Value="{Binding BackgroundOpacity}"/>
+              </StackPanel>
+
+              <Border Classes="divider"/>
+
+              <StackPanel IsEnabled="{Binding !Transparent}">
+                <TextBlock Classes="flabel" Text="{l:Str profiles.bg.image}"/>
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <Panel>
+                    <TextBox Classes="input icon-left" Text="{Binding ImageName, Mode=OneWay}" IsReadOnly="True"/>
+                    <c:Icon Data="{StaticResource Icon.Image}" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
+                  </Panel>
+                  <Button Grid.Column="1" Classes="secondary md" Margin="8,0,0,0" Content="{l:Str profiles.bg.choose}" Click="ChooseImage_Click"/>
+                  <Button Grid.Column="2" Classes="icon" Width="36" Height="36" Margin="4,0,0,0" Command="{Binding ClearImageCommand}"
+                          IsVisible="{Binding HasImage}" ToolTip.Tip="{l:Str profiles.bg.remove}">
+                    <c:Icon Data="{StaticResource Icon.X}"/>
+                  </Button>
+                </Grid>
+                <TextBlock Classes="help" Text="{l:Str profiles.bg.imageHelp}" Margin="0,6,0,0"/>
+              </StackPanel>
+              <StackPanel IsEnabled="{Binding HasImage}">
+                <TextBlock Classes="flabel" Text="{l:Str profiles.bg.mode}"/>
+                <Border Classes="segmented">
+                  <UniformGrid Columns="4">
+                    <Button Content="{l:Str profiles.bg.fill}" Classes.on="{Binding ImageMode, Converter={x:Static s:IsEqual.To}, ConverterParameter=Fill}" Command="{Binding SetImageModeCommand}" CommandParameter="Fill"/>
+                    <Button Content="{l:Str profiles.bg.fit}" Classes.on="{Binding ImageMode, Converter={x:Static s:IsEqual.To}, ConverterParameter=Fit}" Command="{Binding SetImageModeCommand}" CommandParameter="Fit"/>
+                    <Button Content="{l:Str profiles.bg.stretch}" Classes.on="{Binding ImageMode, Converter={x:Static s:IsEqual.To}, ConverterParameter=Stretch}" Command="{Binding SetImageModeCommand}" CommandParameter="Stretch"/>
+                    <Button Content="{l:Str profiles.bg.tile}" Classes.on="{Binding ImageMode, Converter={x:Static s:IsEqual.To}, ConverterParameter=Tile}" Command="{Binding SetImageModeCommand}" CommandParameter="Tile"/>
+                  </UniformGrid>
+                </Border>
+              </StackPanel>
+              <StackPanel Spacing="4" IsEnabled="{Binding HasImage}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="flabel" Margin="0" Text="{l:Str profiles.bg.imageOpacity}"/>
+                  <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding ImageOpacityText}"/>
+                </Grid>
+                <Slider Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" Value="{Binding ImageOpacity}"/>
+              </StackPanel>
+            </StackPanel>
+
+            <!-- ======================================================== Slide-uri -->
+            <StackPanel Classes="tabpanel" Spacing="16" IsVisible="{Binding IsSlidesTab}">
+              <StackPanel>
+                <TextBlock Classes="flabel" Text="{l:Str profiles.chorus}"/>
+                <ComboBox Classes="select" ItemsSource="{Binding ChorusStyles}" SelectedItem="{Binding ChorusStyle}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate DataType="vm:Choice"><TextBlock Text="{Binding Label}"/></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="help" Text="{l:Str profiles.chorusHelp}" Margin="0,6,0,0"/>
+              </StackPanel>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto" IsVisible="{Binding ChorusIndents}">
+                <TextBlock Text="{l:Str profiles.chorus.indent}" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="1" Classes="input" Width="132" Text="{Binding ChorusIndentText}">
+                  <TextBox.InnerRightContent><TextBlock Classes="suffix" Text="px"/></TextBox.InnerRightContent>
+                </TextBox>
+              </Grid>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto" IsVisible="{Binding IsCombined}">
+                <TextBlock Text="{l:Str profiles.chorus.italicToo}" VerticalAlignment="Center"/>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding ChorusItalic}" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto" IsVisible="{Binding ChorusColours}">
+                <TextBlock Text="{l:Str profiles.chorus.colour}" VerticalAlignment="Center"/>
+                <s:ColorField Grid.Column="1" Value="{Binding ChorusTextColor}"/>
+              </Grid>
+              <Grid Classes="frow" ColumnDefinitions="*,Auto" IsVisible="{Binding ChorusFills}">
+                <TextBlock Text="{l:Str profiles.chorus.fill}" VerticalAlignment="Center"/>
+                <s:ColorField Grid.Column="1" Value="{Binding ChorusBackgroundColor}"/>
+              </Grid>
+
+              <Border Classes="divider"/>
+
+              <StackPanel>
+                <TextBlock Classes="flabel" Text="{l:Str profiles.transition}"/>
+                <ComboBox Classes="select" ItemsSource="{Binding Transitions}" SelectedItem="{Binding Transition}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate DataType="vm:Choice"><TextBlock Text="{Binding Label}"/></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Classes="appear" Spacing="4" IsVisible="{Binding HasTransition}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="flabel" Margin="0" Text="{l:Str profiles.transitionDuration}"/>
+                  <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding TransitionDurationText}"/>
+                </Grid>
+                <Slider Minimum="100" Maximum="1000" SmallChange="50" LargeChange="100" Value="{Binding TransitionDuration}"/>
+              </StackPanel>
+
+              <Border Classes="divider"/>
+
+              <Grid Classes="frow" ColumnDefinitions="*,Auto,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str profiles.autoClose}" TextWrapping="Wrap"/>
+                  <TextBlock Classes="help" Text="{l:Str profiles.autoCloseHelp}"/>
+                </StackPanel>
+                <TextBox Grid.Column="1" Classes="input" Width="84" Margin="10,0" Text="{Binding AutoCloseText}" IsEnabled="{Binding AutoClose}" Watermark="—"
+                         VerticalAlignment="Center">
+                  <TextBox.InnerRightContent><TextBlock Classes="suffix" Text="s"/></TextBox.InnerRightContent>
+                </TextBox>
+                <ToggleButton Grid.Column="2" Theme="{StaticResource Switch}" IsChecked="{Binding AutoClose}" VerticalAlignment="Center"/>
+              </Grid>
+            </StackPanel>
+
+            <!-- ======================================================== Efecte -->
+            <StackPanel Classes="tabpanel" Spacing="16" IsVisible="{Binding IsEffectsTab}">
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str profiles.shadow}"/>
+                  <TextBlock Classes="help" Text="{l:Str profiles.shadowHelp}"/>
+                </StackPanel>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding Shadow}" VerticalAlignment="Center"/>
+              </Grid>
+              <StackPanel Classes="appear" Spacing="14" IsVisible="{Binding Shadow}">
+                <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{l:Str profiles.shadowColour}" VerticalAlignment="Center"/>
+                  <s:ColorField Grid.Column="1" Value="{Binding ShadowColor}"/>
+                </Grid>
+                <StackPanel Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="flabel" Margin="0" Text="{l:Str profiles.shadowBlur}"/>
+                    <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding ShadowBlurText}"/>
+                  </Grid>
+                  <Slider Minimum="0" Maximum="40" SmallChange="1" LargeChange="5" Value="{Binding ShadowBlur}"/>
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="flabel" Margin="0" Text="{l:Str profiles.shadowOffset}"/>
+                    <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding ShadowOffsetText}"/>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,16,*">
+                    <Slider Minimum="-20" Maximum="20" SmallChange="1" LargeChange="2" Value="{Binding ShadowX}" ToolTip.Tip="X"/>
+                    <Slider Grid.Column="2" Minimum="-20" Maximum="20" SmallChange="1" LargeChange="2" Value="{Binding ShadowY}" ToolTip.Tip="Y"/>
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+
+              <Border Classes="divider"/>
+
+              <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str profiles.outline}"/>
+                  <TextBlock Classes="help" Text="{l:Str profiles.outlineHelp}"/>
+                </StackPanel>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding Outline}" VerticalAlignment="Center"/>
+              </Grid>
+              <StackPanel Classes="appear" Spacing="14" IsVisible="{Binding Outline}">
+                <Grid Classes="frow" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{l:Str profiles.outlineColour}" VerticalAlignment="Center"/>
+                  <s:ColorField Grid.Column="1" Value="{Binding OutlineColor}"/>
+                </Grid>
+                <StackPanel Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="flabel" Margin="0" Text="{l:Str profiles.outlineWidth}"/>
+                    <TextBlock Grid.Column="1" Classes="small-strong" Text="{Binding OutlineThicknessText}"/>
+                  </Grid>
+                  <Slider Minimum="1" Maximum="12" SmallChange="1" LargeChange="2" Value="{Binding OutlineThickness}"/>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </Panel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- ============================================================ the preview -->
+    <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Name="PreviewColumn" Margin="16,18,20,20" Spacing="12">
+        <Border Classes="segmented" HorizontalAlignment="Left">
+          <WrapPanel>
+            <Button Content="{l:Str profiles.kind.title}" Classes.on="{Binding IsTitleKind}" Command="{Binding ShowKindCommand}" CommandParameter="title"/>
+            <Button Content="{l:Str profiles.kind.stanza}" Classes.on="{Binding IsStanzaKind}" Command="{Binding ShowKindCommand}" CommandParameter="stanza"/>
+            <Button Content="{l:Str profiles.kind.refrain}" Classes.on="{Binding IsRefrainKind}" Command="{Binding ShowKindCommand}" CommandParameter="refrain"/>
+            <Button Content="{l:Str profiles.kind.cont}" Classes.on="{Binding IsContKind}" Command="{Binding ShowKindCommand}" CommandParameter="cont"/>
+            <Button Content="{l:Str profiles.kind.end}" Classes.on="{Binding IsEndKind}" Command="{Binding ShowKindCommand}" CommandParameter="end"/>
+          </WrapPanel>
+        </Border>
+
+        <Border Classes="frame" HorizontalAlignment="Left" Name="Frame">
+          <Panel>
+            <Viewbox Stretch="Uniform">
+              <Panel Width="{Binding Preview.DisplayWidth, FallbackValue=1920}" Height="1080">
+                <v:SlideView Name="PreviewSlide" DataContext="{Binding Preview}"/>
+                <Rectangle Margin="{Binding SafeArea}" Stroke="#7E84FF" StrokeThickness="3" StrokeDashArray="6,5"
+                           IsVisible="{Binding SafeAreaVisible}" IsHitTestVisible="False"/>
+              </Panel>
+            </Viewbox>
+            <Border Classes="appear" Background="#CC0D0F13" IsVisible="{Binding KindMissing}">
+              <TextBlock Classes="small" Text="{l:Str profiles.kindMissing}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Foreground="{DynamicResource Brush.Text2}" TextWrapping="Wrap" Margin="24"/>
+            </Border>
+          </Panel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+          <Panel Name="SamplePicker">
+            <ComboBox Classes="select" ItemsSource="{Binding Samples}" SelectedItem="{Binding Sample}" Padding="36,0,8,0">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="vm:SampleHymn">
+                  <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <c:Icon Data="{StaticResource Icon.Music}" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
+          </Panel>
+          <Border Name="Aspect" Classes="segmented" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <Button Content="16:9" Classes.on="{Binding !PreviewFourByThree}" Command="{Binding SetPreviewAspectCommand}" CommandParameter="16:9"/>
+              <Button Content="4:3" Classes.on="{Binding PreviewFourByThree}" Command="{Binding SetPreviewAspectCommand}" CommandParameter="4:3"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <Border Classes="group" Padding="14,12">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="heading2" Text="{l:Str profiles.fitter}"/>
+            <TextBlock Classes="small-strong" Text="{Binding FitLine}" TextWrapping="Wrap"/>
+            <TextBlock Classes="help" Text="{Binding FitHelp}"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ============================================================ footer -->
+    <Border Grid.Row="1" Grid.ColumnSpan="3" Classes="footer" Background="{DynamicResource Brush.Panel}"
+            BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto" Margin="20,0,16,0">
+        <Grid ColumnDefinitions="Auto,*,Auto" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,16,0">
+          <Panel Margin="0,0,8,0" VerticalAlignment="Center">
+            <c:Icon Classes="sm" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.Ok}" IsVisible="{Binding !IsDirty}"/>
+            <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Warn}" IsVisible="{Binding IsDirty}"/>
+          </Panel>
+          <Panel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Classes="small" Text="{Binding Status}" Foreground="{DynamicResource Brush.Text2}"
+                       TextTrimming="CharacterEllipsis" IsVisible="{Binding !HasToast}"/>
+            <TextBlock Classes="small appear" Text="{Binding Toast}" Foreground="{DynamicResource Brush.Text}"
+                       TextTrimming="CharacterEllipsis" IsVisible="{Binding HasToast}"/>
+          </Panel>
+          <Button Grid.Column="2" Classes="sm" Margin="12,0,0,0" Command="{Binding UseCommand}" IsVisible="{Binding !IsActive}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.MonitorCheck}"/>
+              <TextBlock Text="{l:Str profiles.use}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- a built-in style: one action -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsReadOnly}">
+          <Button IsEnabled="False">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Data="{StaticResource Icon.Trash2}"/>
+              <TextBlock Text="{l:Str profiles.delete}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Border Width="1" Height="24" Background="{DynamicResource Brush.Border}" Margin="4,0"/>
+          <Button Classes="primary" Command="{Binding DuplicateCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Data="{StaticResource Icon.Copy}"/>
+              <TextBlock Text="{l:Str profiles.duplicateToEdit}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- one of mine -->
+        <Panel Grid.Column="1" VerticalAlignment="Center" IsVisible="{Binding IsEditable}">
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !ConfirmingDelete}">
+            <Button Command="{Binding AskDeleteCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Data="{StaticResource Icon.Trash2}"/>
+                <TextBlock Text="{l:Str profiles.delete}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="secondary" Command="{Binding DuplicateCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Data="{StaticResource Icon.Copy}"/>
+                <TextBlock Text="{l:Str profiles.duplicate}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Border Width="1" Height="24" Background="{DynamicResource Brush.Border}" Margin="4,0"/>
+            <Button Command="{Binding RevertCommand}" IsEnabled="{Binding IsDirty}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Data="{StaticResource Icon.RotateCcw}"/>
+                <TextBlock Text="{l:Str profiles.revert}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="primary" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{l:Str profiles.save}" VerticalAlignment="Center"/>
+                <Border Classes="kbd on-accent"><TextBlock Text="Ctrl S"/></Border>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <StackPanel Classes="appear" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingDelete}">
+            <TextBlock Classes="small" Text="{Binding DeleteQuestion}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+            <Button Classes="danger" Command="{Binding DeleteCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Data="{StaticResource Icon.Trash2}"/>
+                <TextBlock Text="{l:Str profiles.delete}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Content="{l:Str common.cancel}" Command="{Binding KeepProfileCommand}"/>
+          </StackPanel>
+        </Panel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

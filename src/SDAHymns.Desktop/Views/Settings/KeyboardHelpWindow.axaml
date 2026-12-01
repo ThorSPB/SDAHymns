@@ -1,0 +1,103 @@
+<!--
+  F1 (design board main-10): the shortcuts at a glance, read-only. Esc closes; "Schimbă scurtăturile" opens
+  Setări › Scurtături. Own chrome: the header drags the window, the close button sits centred in it.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SDAHymns.Desktop.ViewModels.Settings"
+        xmlns:s="using:SDAHymns.Desktop.Views.Settings"
+        xmlns:c="using:SDAHymns.Desktop.Controls"
+        xmlns:l="using:SDAHymns.Desktop.Localization"
+        x:Class="SDAHymns.Desktop.Views.Settings.KeyboardHelpWindow"
+        x:DataType="vm:ShortcutsViewModel"
+        Title="{l:Str keys.f1.title}"
+        Width="800"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        Background="{DynamicResource Brush.Panel}"
+        Classes="ds">
+
+  <Window.Styles>
+    <StyleInclude Source="/Views/Settings/PageStyles.axaml"/>
+    <Style Selector="Border.kbd c|Icon">
+      <Setter Property="Width" Value="12"/>
+      <Setter Property="Height" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
+    </Style>
+  </Window.Styles>
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:KeyChip">
+      <Border Classes="kbd">
+        <StackPanel Orientation="Horizontal" Spacing="3">
+          <TextBlock Text="{Binding Text}" IsVisible="{Binding HasText}"/>
+          <c:Icon Data="{Binding Icon, Converter={x:Static s:IconByKey.Instance}}" IsVisible="{Binding HasIcon}"/>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <DataTemplate DataType="vm:ShortcutGroup">
+      <StackPanel Margin="0,0,0,20">
+        <TextBlock Classes="heading2" Text="{Binding Title}" Margin="0,0,0,6"/>
+        <ItemsControl ItemsSource="{Binding Lines}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ShortcutLine">
+              <Grid ColumnDefinitions="*,Auto" Height="28">
+                <TextBlock Classes="small" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" VerticalAlignment="Center">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="4"/>
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Border Classes="pop" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1">
+    <DockPanel>
+      <!-- header: drags the window -->
+      <Grid Name="Header" DockPanel.Dock="Top" Height="64" ColumnDefinitions="*,Auto" Background="Transparent">
+        <TextBlock Classes="title" Text="{l:Str keys.f1.title}" Margin="24,0,0,0" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Classes="icon" Margin="0,0,18,0" VerticalAlignment="Center" Click="Close_Click"
+                ToolTip.Tip="{l:Str common.close}">
+          <c:Icon Data="{StaticResource Icon.X}"/>
+        </Button>
+      </Grid>
+      <Border DockPanel.Dock="Top" Classes="divider"/>
+
+      <!-- footer -->
+      <Border DockPanel.Dock="Bottom" Height="52" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="*,Auto" Margin="24,0,16,0">
+          <TextBlock Classes="small" Text="{l:Str keys.f1.footer}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+          <Button Grid.Column="1" Classes="sm" Click="Change_Click" Foreground="{DynamicResource Brush.Text}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="small-strong" Text="{l:Str keys.f1.change}" VerticalAlignment="Center"/>
+              <c:Icon Classes="sm" Data="{StaticResource Icon.ChevronRight}"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+
+      <Grid ColumnDefinitions="*,24,*" Margin="24,20,24,12">
+        <StackPanel>
+          <ContentControl Content="{Binding Presentation}"/>
+          <ContentControl Content="{Binding Library}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <ContentControl Content="{Binding Remote}"/>
+          <ContentControl Content="{Binding Windows}"/>
+        </StackPanel>
+      </Grid>
+    </DockPanel>
+  </Border>
+</Window>

@@ -21,13 +21,15 @@ using SDAHymns.Desktop.Views;
 //           bar, compact, another book) and the display at the key steps
 //   windows [--hymn crestine:24] --out DIR
 //           the main window and the remote widget at their designed sizes
+//   pages   --out DIR
+//           the settings pages and dialogs (profiles, shortcuts, audio, F1, record timings): Pages.cs
 //
 // Exit code 0 = every frame written; 1 = bad arguments; 2 = a frame failed to render.
 
 var options = Options.Parse(args);
 if (options is null)
 {
-    Console.Error.WriteLine("usage: render slides|remote|windows --hymn <category:number> --out <dir> [--profile NAME] [--size WxH] [--presses N]");
+    Console.Error.WriteLine("usage: render slides|remote|windows|pages --hymn <category:number> --out <dir> [--profile NAME] [--size WxH] [--presses N]");
     return 1;
 }
 
@@ -54,6 +56,7 @@ try
         "slides" => renderer.Slides(),
         "remote" => renderer.Remote(),
         "windows" => renderer.Windows(),
+        "pages" => new PagesRenderer(provider, options.Out).Run(),
         _ => 1,
     };
 }
