@@ -261,6 +261,7 @@
                 </Border>
                 <TextBlock Classes="help" Text="{l:Str profiles.size.perHymnHelp}" Margin="0,6,0,0" IsVisible="{Binding PerHymn}"/>
                 <TextBlock Classes="help" Text="{l:Str profiles.size.perSlideHelp}" Margin="0,6,0,0" IsVisible="{Binding !PerHymn}"/>
+                <TextBlock Classes="help" Text="{Binding SizeNote}" Margin="0,4,0,0" Foreground="{DynamicResource Brush.WarnText}" IsVisible="{Binding HasSizeNote}"/>
               </StackPanel>
 
               <Grid ColumnDefinitions="*,12,*">

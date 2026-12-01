@@ -539,5 +539,13 @@
   "rec.missing": [
     "Lipsește {path}. Verifică biblioteca în Setări › Audio.",
     "{path} is missing. Check the library in Settings › Audio."
+  ],
+  "profiles.size.essentialsPerSlide": [
+    "Setări › Esențiale cere „Per slide” pentru toate profilurile, deci și aici.",
+    "Settings › Essentials asks for “Per slide” in every profile, so here too."
+  ],
+  "profiles.size.essentialsCeiling": [
+    "Setări › Esențiale nu lasă textul să treacă de {n} px în niciun profil.",
+    "Settings › Essentials keeps text at {n} px or less in every profile."
   ]
 }

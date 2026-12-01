@@ -42,6 +42,7 @@ internal sealed class PagesRenderer(IServiceProvider provider, string outDir)
         Audio();
         KeyboardHelp();
         RecordTimings();
+        English();
         return _ok ? 0 : 2;
     }
 
@@ -225,6 +226,26 @@ internal sealed class PagesRenderer(IServiceProvider provider, string outDir)
         Capture(dialog, "pages-43-record-timings-missing-file");
         dialog.Close();
         vm.Dispose();
+    }
+
+    /// <summary>The same pages in English: the words are longer and must still fit.</summary>
+    private void English()
+    {
+        SDAHymns.Desktop.Localization.Strings.Use("en");
+        var profiles = provider.GetRequiredService<ProfilesViewModel>();
+        _settings!.ShowPageCommand.Execute("profiles");
+        WaitFor(() => profiles.Preview is not null);
+        profiles.ShowTabCommand.Execute("layout");
+        Capture("pages-50-en-profiles-layout");
+        _settings.ShowPageCommand.Execute("shortcuts");
+        Capture("pages-51-en-shortcuts");
+        _settings.ShowPageCommand.Execute("audio");
+        Capture("pages-52-en-audio");
+        var help = new KeyboardHelpWindow { DataContext = new ShortcutsViewModel(provider.GetRequiredService<IHotKeyManager>()) };
+        help.Show(_window!);
+        Capture(help, "pages-53-en-keyboard-help");
+        help.Close();
+        SDAHymns.Desktop.Localization.Strings.Use("ro");
     }
 
     // ------------------------------------------------------------------ helpers

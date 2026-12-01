@@ -84,8 +84,6 @@ public sealed partial class ProfilesViewModel : ObservableObject
     /// <summary>The preview's samples: a stanza with its refrain, a refrain on its own, a continuation, a long stanza, a short one.</summary>
     public static readonly int[] SampleNumbers = [24, 471, 463, 583, 381];
 
-    public static readonly IReadOnlyList<string> Kinds = ["title", "stanza", "refrain", "cont", "end"];
-
     private readonly Func<IDisplayProfileService> _profiles;
     private readonly Func<IHymnDisplayService> _hymns;
     private readonly Dictionary<int, DisplayProfile> _drafts = [];
@@ -99,6 +97,20 @@ public sealed partial class ProfilesViewModel : ObservableObject
         Live = live;
         PreviewFourByThree = live.IsAspectRatio43;
         Strings.LanguageChanged += Reword;
+
+        // A style picked in Esențiale (or by the remote) moves PE ECRAN here too.
+        live.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainWindowViewModel.ActiveProfile))
+            {
+                MarkActive();
+            }
+        };
+        Rendering.TextSize.Changed += () =>
+        {
+            OnPropertyChanged(nameof(SizeNote));
+            OnPropertyChanged(nameof(HasSizeNote));
+        };
     }
 
     public MainWindowViewModel Live { get; }
@@ -379,11 +391,23 @@ public sealed partial class ProfilesViewModel : ObservableObject
     public bool PerHymn
     {
         get => Draft.UniformSizePerHymn;
-        set => Edit(Draft.UniformSizePerHymn, value, v => Draft.UniformSizePerHymn = v);
+        set
+        {
+            Edit(Draft.UniformSizePerHymn, value, v => Draft.UniformSizePerHymn = v);
+            OnPropertyChanged(nameof(SizeNote));
+            OnPropertyChanged(nameof(HasSizeNote));
+        }
     }
 
     [RelayCommand]
     private void SetSizeMode(string mode) => PerHymn = mode == "hymn";
+
+    /// <summary>Esențiale's text size applies over every profile (D6): say so where it overrides this one.</summary>
+    public string SizeNote => Rendering.TextSize.PerSlide && Draft.UniformSizePerHymn
+        ? Strings.Get("profiles.size.essentialsPerSlide")
+        : Rendering.TextSize.Ceiling > 0 ? Strings.Format("profiles.size.essentialsCeiling", ("n", Rendering.TextSize.Ceiling)) : "";
+
+    public bool HasSizeNote => SizeNote.Length > 0;
 
     /// <summary>Cel mai mic: below it the lines wrap.</summary>
     public string MinSizeText

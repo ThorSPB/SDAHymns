@@ -237,6 +237,8 @@
   <data name="profiles.shadowOffset" xml:space="preserve"><value>Deplasare (orizontal · vertical)</value></data>
   <data name="profiles.showSafe" xml:space="preserve"><value>Arată zona sigură pe previzualizare</value></data>
   <data name="profiles.size" xml:space="preserve"><value>Mărimea textului</value></data>
+  <data name="profiles.size.essentialsCeiling" xml:space="preserve"><value>Setări › Esențiale nu lasă textul să treacă de {n} px în niciun profil.</value></data>
+  <data name="profiles.size.essentialsPerSlide" xml:space="preserve"><value>Setări › Esențiale cere „Per slide” pentru toate profilurile, deci și aici.</value></data>
   <data name="profiles.size.mode" xml:space="preserve"><value>Mărimea textului</value></data>
   <data name="profiles.size.perHymn" xml:space="preserve"><value>Per imn</value></data>
   <data name="profiles.size.perHymnHelp" xml:space="preserve"><value>Cel mai mare text care încape pe toate slide-urile imnului; nu sare între slide-uri.</value></data>

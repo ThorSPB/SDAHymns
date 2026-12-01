@@ -237,6 +237,8 @@
   <data name="profiles.shadowOffset" xml:space="preserve"><value>Offset (across · down)</value></data>
   <data name="profiles.showSafe" xml:space="preserve"><value>Show the safe area on the preview</value></data>
   <data name="profiles.size" xml:space="preserve"><value>Text size</value></data>
+  <data name="profiles.size.essentialsCeiling" xml:space="preserve"><value>Settings › Essentials keeps text at {n} px or less in every profile.</value></data>
+  <data name="profiles.size.essentialsPerSlide" xml:space="preserve"><value>Settings › Essentials asks for “Per slide” in every profile, so here too.</value></data>
   <data name="profiles.size.mode" xml:space="preserve"><value>Text size</value></data>
   <data name="profiles.size.perHymn" xml:space="preserve"><value>Per hymn</value></data>
   <data name="profiles.size.perHymnHelp" xml:space="preserve"><value>The biggest text that fits every slide of the hymn; it does not jump between slides.</value></data>
