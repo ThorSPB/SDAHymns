@@ -359,9 +359,6 @@
           </Border>
         </StackPanel>
 
-        <!-- ============================================================ the redrawn advanced pages -->
-        <ContentControl Name="PageHost" IsVisible="{Binding IsHostedPage}"/>
-
         <!-- ============================================================ Despre -->
         <StackPanel Classes="reveal" IsVisible="{Binding IsAboutPage}">
           <TextBlock Classes="title" Text="{l:Str settings.nav.about}"/>
@@ -380,5 +377,8 @@
         </StackPanel>
       </Panel>
     </ScrollViewer>
+
+    <!-- ============================================================ the redrawn advanced pages (their own scrolling and margins) -->
+    <ContentControl Grid.Column="1" Name="PageHost" IsVisible="{Binding IsHostedPage}"/>
   </Grid>
 </UserControl>

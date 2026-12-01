@@ -118,14 +118,14 @@ public class HotKeyManagerTests
     public void GetShortcutsByCategory_ReturnsCorrectShortcuts()
     {
         // Act
-        var globalShortcuts = _hotKeyManager.GetShortcutsByCategory("Global");
-        var navigationShortcuts = _hotKeyManager.GetShortcutsByCategory("Navigation");
+        var library = _hotKeyManager.GetShortcutsByCategory("library");
+        var presentation = _hotKeyManager.GetShortcutsByCategory("presentation");
 
         // Assert
-        Assert.NotEmpty(globalShortcuts);
-        Assert.NotEmpty(navigationShortcuts);
-        Assert.Contains(globalShortcuts, s => s.Action == "FocusSearch");
-        Assert.Contains(navigationShortcuts, s => s.Action == "NextVerse");
+        Assert.NotEmpty(library);
+        Assert.NotEmpty(presentation);
+        Assert.Contains(library, s => s.Action == "FocusSearch");
+        Assert.Contains(presentation, s => s.Action == "NextVerse");
     }
 
     [Fact]
@@ -135,24 +135,22 @@ public class HotKeyManagerTests
         var categories = _hotKeyManager.GetAllCategories();
 
         // Assert
-        Assert.NotEmpty(categories);
-        Assert.Contains("Global", categories);
-        Assert.Contains("Navigation", categories);
-        Assert.Contains("Search", categories);
+        // The design's groups (Setări › Scurtături)
+        Assert.Equal(new[] { "library", "presentation", "remote", "windows" }, categories);
     }
 
     [Fact]
     public void HasConflict_DetectsConflictingGesture()
     {
         // Arrange
-        var existingGesture = new KeyGesture("F", "Ctrl"); // FocusSearch uses this
+        var existingGesture = new KeyGesture("D", "Ctrl"); // ToggleFavorite uses this
 
         // Act
         var hasConflict = _hotKeyManager.HasConflict(existingGesture, out var conflictingAction);
 
         // Assert
         Assert.True(hasConflict);
-        Assert.Equal("FocusSearch", conflictingAction);
+        Assert.Equal("ToggleFavorite", conflictingAction);
     }
 
     [Fact]

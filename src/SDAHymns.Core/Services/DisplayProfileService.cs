@@ -141,54 +141,18 @@ public class DisplayProfileService : IDisplayProfileService
         if (source == null)
             throw new InvalidOperationException($"Profile with ID {id} not found");
 
-        var duplicate = new DisplayProfile
+        // Every setting, including the ones added after this method was first written (fit,
+        // captions, refrains, end slide...): a copy that drops them does not look like its source.
+        var duplicate = new DisplayProfile();
+        foreach (var property in typeof(DisplayProfile).GetProperties().Where(p => p.CanRead && p.CanWrite))
         {
-            Name = newName,
-            Description = source.Description,
-            IsDefault = false,
-            IsSystemProfile = false,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
-            // Typography
-            FontFamily = source.FontFamily,
-            TitleFontSize = source.TitleFontSize,
-            VerseFontSize = source.VerseFontSize,
-            LabelFontSize = source.LabelFontSize,
-            FontWeight = source.FontWeight,
-            LineHeight = source.LineHeight,
-            LetterSpacing = source.LetterSpacing,
-            // Colors
-            BackgroundColor = source.BackgroundColor,
-            TextColor = source.TextColor,
-            TitleColor = source.TitleColor,
-            LabelColor = source.LabelColor,
-            AccentColor = source.AccentColor,
-            // Background
-            BackgroundOpacity = source.BackgroundOpacity,
-            BackgroundImagePath = source.BackgroundImagePath,
-            BackgroundImageMode = source.BackgroundImageMode,
-            BackgroundImageOpacity = source.BackgroundImageOpacity,
-            // Layout
-            TextAlignment = source.TextAlignment,
-            VerticalAlignment = source.VerticalAlignment,
-            MarginLeft = source.MarginLeft,
-            MarginRight = source.MarginRight,
-            MarginTop = source.MarginTop,
-            MarginBottom = source.MarginBottom,
-            // Effects
-            EnableTextShadow = source.EnableTextShadow,
-            ShadowColor = source.ShadowColor,
-            ShadowBlurRadius = source.ShadowBlurRadius,
-            ShadowOffsetX = source.ShadowOffsetX,
-            ShadowOffsetY = source.ShadowOffsetY,
-            EnableTextOutline = source.EnableTextOutline,
-            OutlineColor = source.OutlineColor,
-            OutlineThickness = source.OutlineThickness,
-            // Advanced
-            TransparentBackground = source.TransparentBackground,
-            ShowVerseNumbers = source.ShowVerseNumbers,
-            ShowHymnTitle = source.ShowHymnTitle
-        };
+            property.SetValue(duplicate, property.GetValue(source));
+        }
+
+        duplicate.Id = 0;
+        duplicate.Name = newName;
+        duplicate.IsDefault = false;
+        duplicate.IsSystemProfile = false;
 
         return await CreateProfileAsync(duplicate);
     }
