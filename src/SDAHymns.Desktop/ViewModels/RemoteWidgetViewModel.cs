@@ -195,6 +195,10 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     public bool IsPlainHelper => Helper is HelperKind.Idle or HelperKind.Results;
 
+    /// <summary>"10 rezultate în Creștine": the side panel's heading while searching without the keypad.</summary>
+    [ObservableProperty]
+    private string _resultsText = "";
+
     public bool IsAdded => Helper == HelperKind.Added;
 
     partial void OnHelperChanged(HelperKind value)
@@ -466,14 +470,15 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     public bool HasWaiting => QueueWaiting > 0;
 
-    /// <summary>"Coada · 3 în așteptare / Urmează 471 · …", or how to add when it is empty.</summary>
-    public string OpenerTooltip => HasWaiting && Queue.NextItem is { } next
-        ? Strings.Format("queue.opener", ("n", QueueWaiting)) + Environment.NewLine
-          + Strings.Format("queue.openerNext", ("n", next.Number), ("t", next.Title))
+    /// <summary>The opener's tooltip, first line: "Coada · 3 în așteptare", or how to add when nothing waits.</summary>
+    public string OpenerTitle => HasWaiting
+        ? Strings.Format("queue.opener", ("n", QueueWaiting))
         : Strings.Get("queue.openerEmpty");
 
-    /// <summary>Where it will open: "Se deschide în locul tastaturii" / "… în stânga telecomenzii".</summary>
-    public string OpenerWhere => Strings.Get(ShowNumberPad ? "queue.openerHere" : "queue.openerSide");
+    /// <summary>The second line: "Urmează 471 · Eu sunt un sol trimis".</summary>
+    public string OpenerNext => HasWaiting && Queue.NextItem is { } next
+        ? Strings.Format("queue.openerNext", ("n", next.Number), ("t", next.Title))
+        : "";
 
     private void RaiseLayout()
     {
@@ -489,7 +494,6 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(ArrowUp));
         OnPropertyChanged(nameof(ArrowLeft));
         OnPropertyChanged(nameof(ArrowRight));
-        OnPropertyChanged(nameof(OpenerWhere));
     }
 
     // ------------------------------------------------------------------ the drawers (⋯ menu, book picker)
@@ -547,7 +551,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     /// <summary>The book the pointer or the arrow keys are on in the book overlay; null = the current one.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BookCaption))]
+    [NotifyPropertyChangedFor(nameof(BookCaption), nameof(BookCaptionCount))]
     private BookItem? _bookHighlight;
 
     partial void OnBookHighlightChanged(BookItem? value)
@@ -558,8 +562,11 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         }
     }
 
-    /// <summary>"Exploratori · 120 imnuri": the hovered book, else the current one (short: it shares a 296-px line with the keys).</summary>
-    public string BookCaption => (BookHighlight ?? Book) is { } b ? $"{b.ShortName} · {Strings.Format("hymn.count", ("n", b.Count))}" : "";
+    /// <summary>The book the overlay's caption names: the hovered one, else the current one.</summary>
+    public BookItem? BookCaption => BookHighlight ?? Book;
+
+    /// <summary>"83 de imnuri".</summary>
+    public string BookCaptionCount => BookCaption is { } b ? Strings.Count("count.hymns", b.Count) : "";
 
     /// <summary>← → in the book overlay.</summary>
     public void MoveBookHighlight(int delta)
@@ -605,8 +612,14 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         ? Strings.Format("queue.startNextTitle", ("n", next.Number), ("t", next.Title))
         : "";
 
-    /// <summary>Card off, nothing on screen, a hymn queued: the header's name slot is ▶ Pornește 471.</summary>
-    public bool HeaderStartsNext => !ShowCard && IsOff && Queue.NextItem is not null;
+    /// <summary>
+    /// Card off and the next queued hymn will not start by itself: the header's name slot is the
+    /// ▶ Pornește 471 button (it shortens to fit), after the status dot when something is on screen.
+    /// </summary>
+    public bool HeaderStartsNext => !ShowCard && StartNextOffered;
+
+    /// <summary>"471": the shortest form of the header's start button.</summary>
+    public string QueueNextNumber => Queue.NextItem?.Number.ToString(CultureInfo.InvariantCulture) ?? "";
 
     /// <summary>Card off, nothing on screen, nothing waiting: the header shows the app's name.</summary>
     public bool HeaderShowsName => !ShowLiveInHeader && !HeaderStartsNext;
@@ -644,11 +657,14 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(StartNextText));
         OnPropertyChanged(nameof(HeaderStartsNext));
         OnPropertyChanged(nameof(HeaderShowsName));
+        OnPropertyChanged(nameof(ShowLiveInHeader));
+        OnPropertyChanged(nameof(QueueNextNumber));
+        OnPropertyChanged(nameof(OpenerTitle));
+        OnPropertyChanged(nameof(OpenerNext));
         OnPropertyChanged(nameof(OffersLast));
         OnPropertyChanged(nameof(LastText));
         OnPropertyChanged(nameof(QueueWaiting));
         OnPropertyChanged(nameof(HasWaiting));
-        OnPropertyChanged(nameof(OpenerTooltip));
     }
 
     /// <summary>At the end slide the show goes on by itself: Next is the accent and says where it goes.</summary>
@@ -761,6 +777,8 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     partial void OnBookChanged(BookItem? value)
     {
+        OnPropertyChanged(nameof(BookCaption));
+        OnPropertyChanged(nameof(BookCaptionCount));
         foreach (var book in Books)
         {
             book.IsCurrent = book == value;
@@ -841,7 +859,8 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         }
 
         SelectedResult = rows.FirstOrDefault();
-        SetHelper(HelperKind.Results, Strings.Format("remote.searchResultsIn", ("results", Strings.Count("count.results", rows.Count)), ("book", book?.ShortName ?? "")));
+        ResultsText = Strings.Format("remote.searchResultsIn", ("results", Strings.Count("count.results", rows.Count)), ("book", book?.ShortName ?? ""));
+        SetHelper(HelperKind.Results, ResultsText);
     }
 
     /// <summary>The text cut where the query matched it.</summary>
@@ -948,7 +967,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     public bool IsAtEnd => Status == RemoteStatus.End;
 
     /// <summary>The header shows the live line instead of the app name: card off and something on screen.</summary>
-    public bool ShowLiveInHeader => !ShowCard && IsLive;
+    public bool ShowLiveInHeader => !ShowCard && IsLive && !HeaderStartsNext;
 
     partial void OnStatusChanged(RemoteStatus value)
     {
@@ -1186,6 +1205,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     private void UpdateTransport()
     {
+        RaiseNextOffers();
         OnPropertyChanged(nameof(WillContinue));
         OnPropertyChanged(nameof(OffersNext));
         OnPropertyChanged(nameof(NextCloses));

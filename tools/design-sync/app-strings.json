@@ -167,9 +167,5 @@
   "profiles.testing": [
     "Se testează pe ecran · oprește",
     "Testing on the display · stop"
-  ],
-  "keys.queue": [
-    "Deschide / închide coada",
-    "Open / close the queue"
   ]
 }

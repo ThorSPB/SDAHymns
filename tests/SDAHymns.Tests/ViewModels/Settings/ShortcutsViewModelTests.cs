@@ -154,7 +154,7 @@ public sealed class ShortcutsViewModelTests : IDisposable
 
         Line(vm, "keys.close").IsVisible.Should().BeTrue();
         Line(vm, "keys.next").IsVisible.Should().BeFalse();
-        Line(vm, "keys.queue").IsVisible.Should().BeTrue("Deschide / închide coada");
+        Line(vm, "keys.queueToggle").IsVisible.Should().BeTrue("Deschide / închide coada");
         Line(vm, "keys.collapse").IsVisible.Should().BeFalse();
         vm.Windows.IsVisible.Should().BeTrue("Deschide / închide ecranul");
         vm.Library.IsVisible.Should().BeFalse();

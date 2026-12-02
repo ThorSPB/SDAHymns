@@ -17,7 +17,7 @@ namespace SDAHymns.Desktop.Diagnostics;
 /// One step per line: <c>wait 800</c>, <c>mark label</c> (logged with a timestamp, to find it in the
 /// video), <c>vm Command [argument]</c> (a remote command, e.g. <c>vm ToggleMenu</c>,
 /// <c>vm SetQueueLayout side</c>), <c>type 471</c>, <c>hover Name</c>, <c>click Name</c>,
-/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>click-screen X Y [right]</c> (screen pixels), <c>dump</c> (the window's
+/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>layout</c> (where the remote's parts are), <c>click-screen X Y [right]</c> (screen pixels), <c>dump</c> (the window's
 /// and the frame's bounds), <c>trace on|off</c> (log every change of those, frame by frame), <c>quit</c>.
 /// </remarks>
 public static partial class DevDriver
@@ -130,6 +130,9 @@ public static partial class DevDriver
             case "release":
                 mouse_event(LeftUp, 0, 0, 0, 0);
                 break;
+            case "layout":
+                await Log(Layout(window));
+                break;
             case "activate":
                 window.Activate();
                 break;
@@ -227,6 +230,29 @@ public static partial class DevDriver
         string At(string label, Point p) => $"{label}={(Controls.WindowBounds.Hits(window, window.PointToScreen(p)) ? "remote" : "through")}";
         _ = Log(string.Join(" ", At("centre", b.Center), At("above", new Point(b.Center.X, b.Y - 30)),
             At("left", new Point(b.X - 30, b.Center.Y)), At("window-corner", new Point(3, 3))));
+    }
+
+    /// <summary>The remote's parts, top and height in DIP from the frame's top (to compare with the design's numbers).</summary>
+    private static string Layout(Window window)
+    {
+        var frame = window.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "Frame");
+        if (frame is null)
+        {
+            return "no frame";
+        }
+
+        var parts = new[] { "Header", "MenuPush", "Field", "Normal", "Transport", "PadSlot", "SearchPanel", "BookOverlay" };
+        var text = $"frame {frame.Bounds.Width:0.#}x{frame.Bounds.Height:0.#}";
+        foreach (var name in parts)
+        {
+            if (window.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name) is { IsEffectivelyVisible: true } c
+                && c.TranslatePoint(default, frame) is { } at)
+            {
+                text += $" | {name} {at.Y:0.#}+{c.Bounds.Height:0.#}";
+            }
+        }
+
+        return text;
     }
 
     /// <summary>Counts the frames the remote renders over the next few milliseconds (runs alongside).</summary>

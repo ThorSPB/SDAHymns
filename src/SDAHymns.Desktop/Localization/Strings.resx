@@ -99,7 +99,8 @@
   <data name="keys.next" xml:space="preserve"><value>Slide-ul următor</value></data>
   <data name="keys.nextHymn" xml:space="preserve"><value>Următorul imn din coadă</value></data>
   <data name="keys.prev" xml:space="preserve"><value>Slide-ul anterior</value></data>
-  <data name="keys.queue" xml:space="preserve"><value>Deschide / închide coada</value></data>
+  <data name="keys.queueMove" xml:space="preserve"><value>Mută rândul în coadă</value></data>
+  <data name="keys.queueToggle" xml:space="preserve"><value>Deschide / închide coada</value></data>
   <data name="keys.quit" xml:space="preserve"><value>Ieșire</value></data>
   <data name="keys.recent" xml:space="preserve"><value>Previzualizează un imn recent 1–5</value></data>
   <data name="keys.search" xml:space="preserve"><value>Caută</value></data>
@@ -534,8 +535,6 @@
   <data name="settings.queue.keepCount" xml:space="preserve"><value>Câte cozi păstrează</value></data>
   <data name="settings.queue.keepCountValue" xml:space="preserve"><value>Ultimele 50</value></data>
   <data name="settings.queue.run" xml:space="preserve"><value>ÎN TIMPUL SLUJBEI</value></data>
-  <data name="settings.queue.showStrip" xml:space="preserve"><value>Arată coada în telecomandă</value></data>
-  <data name="settings.queue.showStripValue" xml:space="preserve"><value>Doar când are imnuri</value></data>
   <data name="settings.queue.sub" xml:space="preserve"><value>Cum merge o coadă de imnuri și ce se păstrează.</value></data>
   <data name="settings.remote" xml:space="preserve"><value>Telecomanda</value></data>
   <data name="settings.remoteCard" xml:space="preserve"><value>Cardul „Acum pe ecran”</value></data>

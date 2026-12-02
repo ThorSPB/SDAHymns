@@ -26,8 +26,11 @@ public sealed partial class QueueItem(Hymn hymn) : ObservableObject
     public string Title => Hymn.Title;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNow), nameof(IsNext), nameof(IsSung))]
+    [NotifyPropertyChangedFor(nameof(IsNow), nameof(IsNext), nameof(IsSung), nameof(IsNowOrNext))]
     private QueueState _state;
+
+    /// <summary>The live hymn and the next one are the bold rows.</summary>
+    public bool IsNowOrNext => State is QueueState.Now or QueueState.Next;
 
     public bool IsNow => State == QueueState.Now;
 

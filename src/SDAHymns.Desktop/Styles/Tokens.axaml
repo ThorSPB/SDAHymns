@@ -182,7 +182,7 @@
     <BoxShadows x:Key="Elevation.E1">0 1 2 0 #66000000</BoxShadows>
     <!-- Menus, popovers, tooltips, dropdowns (+ 1 px border-strong) -->
     <BoxShadows x:Key="Elevation.E2">0 8 24 0 #73000000</BoxShadows>
-    <!-- Dialogs and the remote window (+ 1 px border) -->
+    <!-- Dialogs (+ 1 px border); the remote's frame uses e-window -->
     <BoxShadows x:Key="Elevation.E3">0 16 48 0 #8C000000</BoxShadows>
     <!-- The remote's own frame (transparent window, 8 px margin, + 1 px border) -->
     <BoxShadows x:Key="Elevation.EWindow">0 2 6 0 #80000000</BoxShadows>
