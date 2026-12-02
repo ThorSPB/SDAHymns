@@ -445,8 +445,8 @@ public partial class RemoteWidget : Window
 
         // Keep the anchored corner where the whole frame fits on the screen when it is at its biggest.
         var cx = _anchorRight
-            ? Math.Clamp(corner.X, area.X + Px(Main.Width + 2), area.Right)
-            : Math.Clamp(corner.X, area.X, area.Right - Px(Main.Width + 2));
+            ? Math.Clamp(corner.X, area.X + Px(Main.Width), area.Right)
+            : Math.Clamp(corner.X, area.X, area.Right - Px(Main.Width));
         var cy = _anchorBottom
             ? Math.Clamp(corner.Y, area.Y + frameHeight, area.Bottom)
             : Math.Clamp(corner.Y, area.Y, area.Bottom - frameHeight);
@@ -472,7 +472,7 @@ public partial class RemoteWidget : Window
     }
 
     /// <summary>The widest the remote gets: its side panel beside it.</summary>
-    private double MaxFrameWidth => SideFrame.Width + SideGap + Main.Width + Frame.BorderThickness.Left + Frame.BorderThickness.Right;
+    private double MaxFrameWidth => SideFrame.Width + SideGap + Main.Width;
 
     /// <summary>The frame's anchored corner on the screen, as it is now.</summary>
     private PixelPoint FrameCorner()
@@ -649,6 +649,7 @@ public partial class RemoteWidget : Window
 
         var scale = RenderScaling;
         menu.Measure(new Size(Main.Width, double.PositiveInfinity));
+        Diagnostics.DevDriver.Note($"menu {menu.DesiredSize.Height:0.#} tall");
         var frame = FrameOnScreen();
         var grown = frame.Height + menu.DesiredSize.Height * scale;
         var gap = EdgeGap * scale;

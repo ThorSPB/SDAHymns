@@ -1,0 +1,64 @@
+# The remote's parts against the design's numbers (578 / 410 / 372 / 204; menu 269), and the start-next states.
+wait 2500
+mark normal
+layout
+vm ToggleMenu
+wait 600
+vm ToggleMenu
+wait 600
+vm ToggleCard
+wait 600
+mark card-off
+layout
+vm ToggleMenu
+wait 700
+mark menu-push
+layout
+vm ToggleMenu
+wait 600
+vm ToggleNumberPad
+wait 600
+mark compact-card-off
+layout
+vm ToggleCard
+wait 600
+mark compact
+layout
+vm ToggleNumberPad
+wait 600
+type 471
+vm AddToQueue
+wait 300
+type 583
+vm AddToQueue
+wait 300
+type 24
+vm Show
+wait 900
+vm LastSlide
+wait 400
+vm Next
+wait 900
+mark end-slide-card
+slide
+activate
+wait 700
+vm ToggleCard
+wait 900
+mark end-slide-card-off
+wait 600
+vm CloseDisplay
+wait 900
+mark closed-card-off
+wait 700
+vm ToggleCard
+wait 600
+vm ToggleBookPicker
+wait 400
+key right
+wait 600
+mark books
+wait 300
+key esc
+wait 400
+quit
