@@ -81,6 +81,13 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         _search = search;
         _settings = settings;
         _display = display;
+        DisplayHost.AspectModeChanged += () =>
+        {
+            OnPropertyChanged(nameof(AspectAuto));
+            OnPropertyChanged(nameof(Aspect169));
+            OnPropertyChanged(nameof(Aspect43));
+            OnPropertyChanged(nameof(AspectLabel));
+        };
         Presentation = presentation;
         Queue = queue;
         Presentation.PropertyChanged += OnPresentationChanged;
@@ -1377,11 +1384,11 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>⋯ › Format: Auto (each screen its own shape, D19), or 16:9 / 4:3 for every screen.</summary>
-    public bool AspectAuto => Settings.AspectMode is not ("4:3" or "16:9");
+    public bool AspectAuto => DisplayHost.AspectMode is not ("4:3" or "16:9");
 
-    public bool Aspect169 => Settings.AspectMode == "16:9";
+    public bool Aspect169 => DisplayHost.AspectMode == "16:9";
 
-    public bool Aspect43 => Settings.AspectMode == "4:3";
+    public bool Aspect43 => DisplayHost.AspectMode == "4:3";
 
     /// <summary>The first projector's shape (4:3 or not), from the view's screens: for the previews in Auto.</summary>
     public Func<bool?>? ProjectorShape { get; set; }

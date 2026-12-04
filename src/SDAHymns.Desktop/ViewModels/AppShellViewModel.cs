@@ -67,6 +67,16 @@ public partial class AppShellViewModel : ViewModelBase
         }
         Update = update;
         _settingsPage = settings;
+
+        // The format is one choice for the whole app (D19): the remote's menu, this title bar and the
+        // settings page all show whichever was chosen last.
+        Services.DisplayHost.AspectModeChanged += () =>
+        {
+            OnPropertyChanged(nameof(AspectAuto));
+            OnPropertyChanged(nameof(Aspect169));
+            OnPropertyChanged(nameof(Aspect43));
+            OnPropertyChanged(nameof(IsFourByThree));
+        };
         _hymns = hymns;
         _search = search;
         _display = display;
@@ -1057,6 +1067,13 @@ public partial class AppShellViewModel : ViewModelBase
     private void ToggleBlank() => Live.ToggleBlank();
 
     public bool IsFourByThree => Live.IsAspectRatio43;
+
+    /// <summary>Auto | 16:9 | 4:3 in the title bar (D19): Auto lays each screen out in its own shape.</summary>
+    public bool AspectAuto => Services.DisplayHost.AspectMode is not ("4:3" or "16:9");
+
+    public bool Aspect169 => Services.DisplayHost.AspectMode == "16:9";
+
+    public bool Aspect43 => Services.DisplayHost.AspectMode == "4:3";
 
     [RelayCommand]
     private void SetAspect(string aspect)
