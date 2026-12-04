@@ -27,7 +27,7 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
 {
     private readonly SemaphoreSlim _checking = new(1, 1);
     private UpdateInfo? _update;
-    private bool _restartWhenReady;
+    private volatile bool _restartWhenReady;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFound), nameof(IsDownloading), nameof(IsReady), nameof(IsFailed), nameof(IsShown), nameof(Tip), nameof(ShowsDownloading), nameof(ShowsReady), nameof(ShowsWindowDownloading))]
@@ -180,9 +180,12 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
                 TotalBytes = update.TargetFullRelease.Size;
                 Stage = UpdateStage.Downloading;
             });
-            var progress = new Progress<int>(p => Dispatcher.UIThread.Post(() => Progress = Math.Clamp(p, 0, 100)));
+            var progress = new Progress<int>(p => PostToUi(() => Progress = Math.Clamp(p, 0, 100)));
             if (!await updates.DownloadUpdatesAsync(update, progress))
             {
+                // Whoever wanted the restart has been told it failed; a later Retry must not
+                // restart by itself (the projector may be on by then).
+                _restartWhenReady = false;
                 await OnUi(() =>
                 {
                     Stage = UpdateStage.Failed;
@@ -216,11 +219,40 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     private async Task RestartIntoAsync(UpdateInfo update)
     {
         await OnUi(() => IsInstalling = true);
-        await Task.Delay(InstallingShownMs);
-        updates.ApplyUpdatesAndRestart(update);
+        await Task.Delay(InstallingShown);
+
+        // Alt+F4 on the startup window in that moment opened this version instead: keep it.
+        if (!_restartWhenReady)
+        {
+            await OnUi(() => IsInstalling = IsRestarting = false);
+            return;
+        }
+
+        try
+        {
+            updates.ApplyUpdatesAndRestart(update);
+        }
+        catch (Exception ex)
+        {
+            // Velopack could not start its updater: say so (the startup window then starts this
+            // version by itself; the ⋯ menu offers another try) instead of "installing" for ever.
+            ErrorLog.Write("update restart", ex);
+            await OnUi(() =>
+            {
+                IsInstalling = IsRestarting = false;
+                Stage = UpdateStage.Failed;
+            });
+        }
     }
 
-    private const int InstallingShownMs = 700;
+    /// <summary>How long "Se instalează · pornește singură" shows before Velopack takes over.</summary>
+    internal TimeSpan InstallingShown { get; set; } = TimeSpan.FromMilliseconds(700);
+
+    /// <summary>Runs on the UI thread and waits for it (tests: inline).</summary>
+    internal Func<Action, Task> OnUi { get; set; } = action => Dispatcher.UIThread.InvokeAsync(action).GetTask();
+
+    /// <summary>Queues on the UI thread (tests: inline).</summary>
+    internal Action<Action> PostToUi { get; set; } = action => Dispatcher.UIThread.Post(action);
 
     /// <summary>The beacon announced a version: check when it is newer than this one.</summary>
     public void Heard(string version)
@@ -243,7 +275,20 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
             Version = announced; // "0.17.0 → 0.18.0" at once, before GitHub has answered
         }
 
-        await CheckAsync();
+        try
+        {
+            await CheckAsync();
+        }
+        finally
+        {
+            // Nothing to install (GitHub had nothing yet or did not answer) or it failed: the app
+            // starts as usual and must never restart by itself later.
+            if (!IsFound || IsFailed)
+            {
+                _restartWhenReady = false;
+            }
+        }
+
         return IsFound;
     }
 
@@ -257,14 +302,17 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     [RelayCommand]
     private void RestartNow()
     {
-        IsRestarting = IsReady || IsDownloading;
-        if (_update is not null && IsReady)
+        if (!IsReady && !IsDownloading)
         {
-            _ = RestartIntoAsync(_update);
             return;
         }
 
-        _restartWhenReady = IsDownloading;
+        IsRestarting = true;
+        _restartWhenReady = true;
+        if (_update is not null && IsReady)
+        {
+            _ = RestartIntoAsync(_update);
+        }
     }
 
     /// <summary>"Încearcă din nou" after a failed download.</summary>
@@ -274,5 +322,4 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     [RelayCommand]
     private void Later() => Stage = UpdateStage.None;
 
-    private static Task OnUi(Action action) => Dispatcher.UIThread.InvokeAsync(action).GetTask();
 }

@@ -304,7 +304,11 @@ and startup window) is checked on ThorSPB with the release after this one.
 *Updates*): in the remote it takes the app name's place (ring + "0.18.1 · 42 %", then Repornește, then "Se
 repornește…"), or is a 28-px icon by the pin while the live line or the start button hold that place; the
 main window shows the same chip after the tabs. Repornește with the projector open asks first (a flyout:
-Mai târziu / Repornește; Esc means later and never reaches the window, where Esc closes the display). A
+Mai târziu / Repornește). Its popup never gets the keyboard, so while it is open the windows read Esc,
+Enter and Space as "later" and nothing else (Esc closes the display, Enter shows a hymn, Space moves the
+slide); any other key closes it and acts as usual, like a click elsewhere. Restarting happens only from
+the startup window or after that click, never by itself later: a start-up check that finds nothing, a
+failed download and "Pornește fără actualizare" all drop the intent (`UpdateNoticeTests`). A
 failed background download shows nothing in the header, only a ⋯ row with "Încearcă din nou". The startup
 window sits in the remote's place and frame (320 × 172): downloading with "Pornește fără actualizare",
 installing (shown 0.7 s before Velopack takes over, so the window does not just vanish), or failed (the

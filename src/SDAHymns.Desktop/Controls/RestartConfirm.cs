@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using SDAHymns.Desktop.Localization;
@@ -20,16 +21,44 @@ public static class RestartConfirm
     private const double Width = 264;
     private static Flyout? _open;
 
-    /// <summary>Esc in either window: closes an open "Repornești acum?" first (true), and nothing else.</summary>
-    public static bool CloseIfOpen()
+    /// <summary>"Repornești acum?" is open.</summary>
+    public static bool IsOpen => _open is { IsOpen: true };
+
+    /// <summary>
+    /// A key from inside the flyout. Its key events also pass through the window it opened from, whose
+    /// shortcuts (Enter = show, Space = next) must leave them to the flyout's buttons.
+    /// </summary>
+    public static bool Owns(object? source) =>
+        _open is { IsOpen: true, Content: Visual content } && source is Visual visual
+        && (ReferenceEquals(content, visual) || content.IsVisualAncestorOf(visual));
+
+    /// <summary>
+    /// A key in either window while "Repornești acum?" is open; true = the window must leave it alone.
+    /// Inside the flyout it is its buttons' (Enter / Space press the focused one, Tab moves). From the
+    /// window: Esc, Enter and Space mean "later" and nothing else (Enter shows a hymn and Space moves the
+    /// slide: never by accident while the question is up); any other key closes it and acts as usual,
+    /// like a click elsewhere.
+    /// </summary>
+    public static bool TakesKey(KeyEventArgs e)
     {
         if (_open is not { IsOpen: true } open)
         {
             return false;
         }
 
+        if (Owns(e.Source))
+        {
+            return true;
+        }
+
         open.Hide();
-        return true;
+        if (e.Key is Key.Escape or Key.Enter or Key.Space)
+        {
+            e.Handled = true;
+            return true;
+        }
+
+        return false;
     }
     private const double Inset = 12;
 
@@ -37,6 +66,7 @@ public static class RestartConfirm
     /// <param name="within">What it must stay inside (the remote's frame); null = the chip's window.</param>
     public static void Ask(Control chip, UpdateNotice notice, bool displayOpen, Control? within = null)
     {
+        Diagnostics.DevDriver.Note($"confirm asked: display {(displayOpen ? "open" : "closed")}, one already open: {IsOpen}");
         if (!displayOpen)
         {
             notice.RestartNowCommand.Execute(null);
@@ -100,10 +130,14 @@ public static class RestartConfirm
         flyout.Opened += (_, _) =>
         {
             _open = flyout;
-            Dispatcher.UIThread.Post(() => later.Focus(NavigationMethod.Tab));
+            Diagnostics.DevDriver.Note("confirm opened");
+
+            // The keyboard stays with the window (the popup is never activated: focusing a button in
+            // it is refused), so TakesKey decides what keys do while it is open.
         };
         flyout.Closed += (_, _) =>
         {
+            Diagnostics.DevDriver.Note("confirm closed");
             if (ReferenceEquals(_open, flyout))
             {
                 _open = null;

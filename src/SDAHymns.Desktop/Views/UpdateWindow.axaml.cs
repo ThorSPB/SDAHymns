@@ -71,9 +71,17 @@ public partial class UpdateWindow : Window
         Position = new PixelPoint(left - margin, top - margin);
     }
 
+    /// <summary>Closed (by any route): closing it again does nothing.</summary>
+    public bool IsClosed { get; private set; }
+
     /// <summary>Close without starting anything (the caller decides what opens next).</summary>
     public void CloseQuietly()
     {
+        if (IsClosed)
+        {
+            return;
+        }
+
         _quiet = true;
         Close();
     }
@@ -136,6 +144,7 @@ public partial class UpdateWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        IsClosed = true;
         _countdown?.Stop();
         if (_notice is not null)
         {

@@ -72,7 +72,6 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
                 {
                     OnPropertyChanged(nameof(HeaderShowsName));
                     OnPropertyChanged(nameof(NameSlotFree));
-        OnPropertyChanged(nameof(NameSlotFree));
                     OnPropertyChanged(nameof(UpdateInName));
                     OnPropertyChanged(nameof(UpdateAsIcon));
                 }
@@ -639,7 +638,6 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     public string QueueNextNumber => Queue.NextItem?.Number.ToString(CultureInfo.InvariantCulture) ?? "";
 
     /// <summary>The header's name slot is free (no live line, no start button): the name, or the update.</summary>
-    /// <summary>The header's name slot holds neither the live line nor the start button.</summary>
     public bool NameSlotFree => !ShowLiveInHeader && !HeaderStartsNext;
 
     /// <summary>Card off, nothing on screen, nothing waiting, no update: the header shows the app's name.</summary>

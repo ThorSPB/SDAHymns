@@ -53,7 +53,7 @@
           <TextBlock Classes="small" Margin="0,8,0,0" Text="{Binding ProgressText}" Foreground="{DynamicResource Brush.Text3}"/>
         </StackPanel>
         <Button Grid.Row="3" Classes="secondary" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalAlignment="Bottom"
-                Content="{l:Str update.window.skip}" Click="Skip_Click"
+                Content="{l:Str update.window.skip}" Click="Skip_Click" IsEnabled="{Binding ShowsWindowDownloading}"
                 c:Reveal.IsOpen="{Binding ShowsWindowDownloading}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
           <ToolTip.Tip>
             <TextBlock Text="{l:Str update.window.skipHelp}" MaxWidth="280" TextWrapping="Wrap"/>
@@ -76,7 +76,7 @@
         <StackPanel Grid.Row="3" Spacing="6" VerticalAlignment="Bottom" c:Reveal.IsOpen="{Binding IsFailed}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
           <TextBlock Name="Countdown" Classes="small" Foreground="{DynamicResource Brush.Text3}"/>
           <Button Classes="primary" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Content="{l:Str update.window.startNow}" Click="StartNow_Click"/>
+                  Content="{l:Str update.window.startNow}" Click="StartNow_Click" IsEnabled="{Binding IsFailed}"/>
         </StackPanel>
       </Grid>
       <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="12" IsHitTestVisible="False"/>

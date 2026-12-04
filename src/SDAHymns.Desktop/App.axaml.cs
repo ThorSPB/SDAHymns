@@ -155,19 +155,21 @@ public partial class App : Application
             }
         }
 
+        UpdateWindow? window = null;
         try
         {
             if (notice.CurrentVersion is { } current
                 && await beacon.LatestAsync(TimeSpan.FromMilliseconds(1200)) is { } latest
                 && UpdateBeacon.IsNewer(latest, current))
             {
-                var window = new UpdateWindow { DataContext = notice };
+                window = new UpdateWindow { DataContext = notice };
                 window.Place(await services.GetRequiredService<ISettingsService>().LoadRemoteWidgetSettingsAsync());
                 window.StartWithout += Open;
                 window.Show();
                 if (!await notice.UpdateNowAsync(latest))
                 {
-                    // GitHub has nothing yet (the beacon ran ahead): start as usual.
+                    // GitHub has nothing yet (the beacon ran ahead) or did not answer: start as usual
+                    // (UpdateNowAsync has dropped the restart, so a later download only shows the chip).
                     window.CloseQuietly();
                     Open();
                 }
@@ -181,6 +183,8 @@ public partial class App : Application
         catch (Exception ex)
         {
             ErrorLog.Write("start", ex);
+            notice.DoNotRestart();
+            window?.CloseQuietly();
             Open();
         }
 

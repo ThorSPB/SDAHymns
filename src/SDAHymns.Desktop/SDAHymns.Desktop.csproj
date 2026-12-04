@@ -46,4 +46,8 @@
   <ItemGroup>
     <ProjectReference Include="..\SDAHymns.Core\SDAHymns.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- UpdateNotice's UI-thread hooks are swapped for inline ones in the tests -->
+    <InternalsVisibleTo Include="SDAHymns.Tests" />
+  </ItemGroup>
 </Project>

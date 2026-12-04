@@ -222,6 +222,9 @@ public static partial class DevDriver
                 }
 
                 break;
+            case "confirm":
+                await Log($"confirm {(Controls.RestartConfirm.IsOpen ? "open" : "closed")}, focus on {TopLevel.GetTopLevel(window)?.FocusManager?.GetFocusedElement()?.GetType().Name ?? "-"}");
+                break;
             case "order":
                 await Log("queue " + string.Join(" ", vm.Queue.Items.Select(i => i.Number)));
                 break;
@@ -423,7 +426,7 @@ public static partial class DevDriver
         }
     }
 
-    /// <summary>A real key press: "down", "alt+up", "delete", "enter", "esc".</summary>
+    /// <summary>A real key press: "down", "alt+up", "delete", "enter", "esc", "space".</summary>
     private static async Task PressAsync(string chord)
     {
         var keys = chord.ToLowerInvariant().Split('+').Select(k => k switch
@@ -438,6 +441,7 @@ public static partial class DevDriver
             "delete" => (byte)0x2E,
             "enter" => (byte)0x0D,
             "esc" => (byte)0x1B,
+            "space" => (byte)0x20,
             _ when k.Length == 1 => (byte)char.ToUpperInvariant(k[0]),
             _ => throw new ArgumentException($"unknown key {k}"),
         }).ToList();

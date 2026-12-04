@@ -155,9 +155,9 @@ public partial class AppWindow : Window
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && Controls.RestartConfirm.CloseIfOpen())
+        // "Repornești acum?" open: its keys, or "later" (SPEC §6 Updates)
+        if (Controls.RestartConfirm.TakesKey(e))
         {
-            e.Handled = true;
             return;
         }
 
