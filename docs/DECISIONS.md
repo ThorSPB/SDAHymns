@@ -314,3 +314,32 @@ window sits in the remote's place and frame (320 × 172): downloading with "Porn
 installing (shown 0.7 s before Velopack takes over, so the window does not just vanish), or failed (the
 current version starts by itself after 5 s). Verified on ThorSPB with `tools/real-run/scripts/update*.txt`,
 the stages driven by the dev-only `update` driver step.
+
+## D18 — A downloaded update is handed to Velopack only as the app exits (2026-12-04)
+
+**Incident.** The installed 0.18.0 on ThorSPB heard 0.18.1 from the beacon (17:12:58), downloaded it by
+17:13:07, and was killed at 17:14:08. `UpdateNotice` called `ApplyOnExit` (Velopack
+`WaitExitThenApplyUpdates`) as soon as the download finished. Velopack Updater 1.2.161 `apply --waitPid`
+waits only 60 s for the app to exit, then kills it and installs. Evidence:
+`%LOCALAPPDATA%\velopack\velopack_SDAHymns.log` ("Waiting 60000ms for process handle to exit" →
+"Killing process: …\SDAHymns.Desktop.exe (3212)"). Update.exe logs there, not in the app's `velopack.log`.
+Every version since D12 did this; with the beacon (D17) a release made during a service would have closed
+the remote a minute later.
+
+**Decision.**
+- The download is kept, and Velopack's updater is started from the lifetime's `Exit`
+  (`UpdateNotice.InstallOnExit`), right before the process ends. It is not started a second time after a
+  restart has already handed the update over. If it fails, the failure is logged and Velopack applies the
+  download at the next start.
+- Until a fixed version is everywhere, nothing is released while a service may be running. The church PC
+  was put on the newest version directly.
+
+**Verification.** `UpdateNoticeTests`:
+- no updater at download time;
+- exactly one at exit;
+- none after a restart;
+- a failure is logged, not thrown.
+
+The tests no longer write to the real user's `errors.log`; `UpdateNotice.LogError` is injectable. On an
+installed build, the check is that a running app hears a release, downloads it, is still running two minutes
+later, and installs on close.

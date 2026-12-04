@@ -15,6 +15,7 @@ public class UpdateNoticeTests
 {
     private readonly Mock<IUpdateService> _updates = new();
     private readonly UpdateNotice _notice;
+    private readonly List<string> _logged = [];
 
     public UpdateNoticeTests()
     {
@@ -28,6 +29,7 @@ public class UpdateNoticeTests
             },
             PostToUi = action => action(),
             InstallingShown = TimeSpan.Zero,
+            LogError = (where, _) => _logged.Add(where),
         };
     }
 
@@ -49,8 +51,53 @@ public class UpdateNoticeTests
 
         _notice.IsReady.Should().BeTrue();
         _notice.Version.Should().Be("0.18.1");
-        _updates.Verify(u => u.ApplyOnExit(It.IsAny<UpdateInfo>()), Times.Once);
         _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ADownload_IsHandedToVelopackOnlyAsTheAppExits()
+    {
+        // Velopack's updater kills a still-running app 60 s after it is started (D18): registering it
+        // when the download finished closed the remote mid-service.
+        Offers("0.18.1");
+        await _notice.CheckAsync();
+        _updates.Verify(u => u.ApplyOnExit(It.IsAny<UpdateInfo>()), Times.Never);
+
+        _notice.InstallOnExit();
+        _notice.InstallOnExit(); // the Exit event once more: one updater only
+
+        _updates.Verify(u => u.ApplyOnExit(It.IsAny<UpdateInfo>()), Times.Once);
+    }
+
+    [Fact]
+    public void Exit_WithNothingDownloaded_StartsNoUpdater()
+    {
+        _notice.InstallOnExit();
+
+        _updates.Verify(u => u.ApplyOnExit(It.IsAny<UpdateInfo>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Exit_AfterARestartWasHandedOver_StartsNoSecondUpdater()
+    {
+        Offers("0.18.1");
+        await _notice.UpdateNowAsync("0.18.1");
+        _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Once);
+
+        _notice.InstallOnExit();
+
+        _updates.Verify(u => u.ApplyOnExit(It.IsAny<UpdateInfo>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Exit_WhenVelopackFails_IsLoggedNotThrown()
+    {
+        Offers("0.18.1");
+        await _notice.CheckAsync();
+        _updates.Setup(u => u.ApplyOnExit(It.IsAny<UpdateInfo>())).Throws(new InvalidOperationException("no Update.exe"));
+
+        _notice.Invoking(n => n.InstallOnExit()).Should().NotThrow();
+        _logged.Should().Contain("update on exit");
     }
 
     [Fact]
@@ -166,6 +213,7 @@ public class UpdateNoticeTests
         _notice.IsFailed.Should().BeTrue();
         _notice.IsInstalling.Should().BeFalse();
         _notice.IsRestarting.Should().BeFalse();
+        _logged.Should().Contain("update restart"); // in the test's list, not the real errors.log
     }
 
     [Fact]
