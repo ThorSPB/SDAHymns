@@ -343,3 +343,31 @@ the remote a minute later.
 The tests no longer write to the real user's `errors.log`; `UpdateNotice.LogError` is injectable. On an
 installed build, the check is that a running app hears a release, downloads it, is still running two minutes
 later, and installs on close.
+
+## D19 — Every projector screen gets the slide in its own shape (2026-12-04)
+
+**Problem.** At church the operator found the text too small, with too much empty space at the edges,
+on both screens. The church PC projects to two screens at once: a 1600×1200 (4:3) projector and a
+3840×2160 (16:9) LG TV. The saved format was a forced 4:3 (⋯ › Format), and one 1440×1080 slide was
+scaled into every window, so the TV showed it pillarboxed: ¾ of its width, with black bars of ⅛ each side.
+
+**Decision.**
+- Each projector window lays the slide out for its own screen:
+  - the canvas stays 1080 high and is as wide as the window's shape (1080 × w/h, kept between 1:1 and 2.5:1);
+  - the text fits to that canvas;
+  - a full-screen window is laid out only once it is full screen.
+- "Automat" means this, and it is the default.
+- Forced 16:9 or 4:3 applies to every screen. It is only for a projector that reports the wrong shape.
+- ⋯ › Format offers Auto | 16:9 | 4:3.
+- Preferences version 4 sets every saved format back to Automat once.
+- The main window's previews keep the first projector's shape.
+
+**What it does not change.** The text size of a stanza with many lines is set by the height. Hymn 386's
+eight-line stanzas fit at 89 px on a 4:3 canvas and at 92 px on a 16:9 one. That is already larger than
+the decks' 80 px. Larger text there needs tighter line spacing, smaller top and bottom margins, or fewer
+lines per slide. Those are profile choices, and the operator decides them.
+
+**Verification.**
+- `ProjectorCanvasTests`.
+- The version 3 → 4 upgrade test.
+- `tools/real-run/scripts/per-screen.txt` on ThorSPB: hymn 386 on the full-screen 16:9 display and a 4:3 projector window at once. They were laid out at 1920 and 1440 wide, with no bars in either. Forced 4:3 relaid the 16:9 screen at 1440, and Auto relaid it at 1920 again.

@@ -34,24 +34,33 @@ public class RemoteWidgetSettings
     /// Brings preferences saved by an older version to the current defaults. Version 2 (D13): the
     /// remote locked in its corner and not on top - the first versions defaulted to the opposite.
     /// Version 3 (D15): the position is the remote's anchored corner, no longer its window's corner,
-    /// so an older position is dropped (back to the default corner).
+    /// so an older position is dropped (back to the default corner). Version 4 (D19): the format goes
+    /// back to Automat, which now suits each screen.
     /// </summary>
     public bool Upgrade()
     {
-        if (PrefsVersion >= 3)
+        if (PrefsVersion >= 4)
         {
             return false;
         }
 
-        if (PrefsVersion < 2)
+        if (PrefsVersion < 3)
         {
-            IsLocked = true;
-            AlwaysOnTop = false;
+            if (PrefsVersion < 2)
+            {
+                IsLocked = true;
+                AlwaysOnTop = false;
+            }
+
+            PositionX = PositionY = null;
+            AnchorRight = AnchorBottom = true;
         }
 
-        PositionX = PositionY = null;
-        AnchorRight = AnchorBottom = true;
-        PrefsVersion = 3;
+        // Version 4 (D19): "Automat" now lays the slide out for each screen's own shape. A forced
+        // 4:3 or 16:9 was the only way to suit one projector before, and it put black bars on every
+        // screen of the other shape, so it goes back to Automat once.
+        AspectMode = "auto";
+        PrefsVersion = 4;
         return true;
     }
 

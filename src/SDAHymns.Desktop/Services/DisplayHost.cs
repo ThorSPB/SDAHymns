@@ -30,6 +30,28 @@ public sealed class DisplayHost : IDisplayHost
     /// <summary>The screens chosen ("x,y,w,h" each); empty = the first screen that is not the primary one.</summary>
     public static IReadOnlyList<string> PreferredScreens { get; set; } = [];
 
+    /// <summary>
+    /// "auto" (each projector window lays the slide out for its own screen's shape), or "4:3" /
+    /// "16:9" for every screen, for a projector that reports the wrong shape (D19).
+    /// </summary>
+    public static string AspectMode
+    {
+        get => _aspectMode;
+        set
+        {
+            if (_aspectMode != value)
+            {
+                _aspectMode = value;
+                AspectModeChanged?.Invoke();
+            }
+        }
+    }
+
+    private static string _aspectMode = "auto";
+
+    /// <summary>The format changed: open projector windows lay the slide out again.</summary>
+    public static event Action? AspectModeChanged;
+
     /// <summary>Also a windowed projector.</summary>
     public static bool WindowedProjector { get; set; }
 
@@ -64,6 +86,7 @@ public sealed class DisplayHost : IDisplayHost
         foreach (var screen in targets)
         {
             var window = screen == targets[0] ? probe : new DisplayWindow();
+            window.FullScreenTarget = true;
             window.DataContext = _presentation;
             window.WindowStartupLocation = WindowStartupLocation.Manual;
             window.Position = screen.Bounds.Position;

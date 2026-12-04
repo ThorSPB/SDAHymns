@@ -123,13 +123,29 @@ public class RemotePreferencesTests
     [Fact]
     public void Upgraded_preferences_are_left_alone()
     {
-        var prefs = new RemoteWidgetSettings { PrefsVersion = 3, IsLocked = false, AlwaysOnTop = true, PositionX = 900, PositionY = 700 };
+        var prefs = new RemoteWidgetSettings { PrefsVersion = 4, IsLocked = false, AlwaysOnTop = true, PositionX = 900, PositionY = 700, AspectMode = "4:3" };
 
         prefs.Upgrade().Should().BeFalse();
 
+        prefs.AspectMode.Should().Be("4:3", "chosen after the upgrade: kept");
         prefs.IsLocked.Should().BeFalse("the user unlocked it after the upgrade");
         prefs.AlwaysOnTop.Should().BeTrue();
         prefs.PositionX.Should().Be(900);
+    }
+
+    [Fact]
+    public void Version_3_goes_back_to_Automat_and_keeps_everything_else()
+    {
+        // D19: a forced 4:3 suited the church's projector and put black bars on its 16:9 TV;
+        // Automat now gives each screen its own shape.
+        var prefs = new RemoteWidgetSettings { PrefsVersion = 3, AspectMode = "4:3", PositionX = 1904, PositionY = 1026, IsLocked = false };
+
+        prefs.Upgrade().Should().BeTrue();
+
+        prefs.AspectMode.Should().Be("auto");
+        prefs.PositionX.Should().Be(1904, "version 3 positions are already the remote's corner");
+        prefs.IsLocked.Should().BeFalse();
+        prefs.PrefsVersion.Should().Be(4);
     }
 
     [Fact]

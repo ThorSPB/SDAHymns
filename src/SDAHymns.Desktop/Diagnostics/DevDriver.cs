@@ -17,7 +17,7 @@ namespace SDAHymns.Desktop.Diagnostics;
 /// One step per line: <c>wait 800</c>, <c>mark label</c> (logged with a timestamp, to find it in the
 /// video), <c>vm Command [argument]</c> (a remote command, e.g. <c>vm ToggleMenu</c>,
 /// <c>vm SetQueueLayout side</c>), <c>type 471</c>, <c>hover Name</c>, <c>click Name</c>,
-/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>layout</c> (where the remote's parts are), <c>open-app</c> / <c>app-at X Y</c> (move the main window, screen pixels) / <c>close-app</c> / <c>close-remote</c> / <c>open-remote</c> / <c>windows</c> (the window lifecycle), <c>remote-size normal|compact|bar</c> (as Setări does), <c>click-screen X Y [right]</c> (screen pixels), <c>update downloading 42|ready|restarting|installing|failed|none</c> (a simulated update), <c>update-window</c> / <c>update-window-close</c> / <c>update-window-dump</c> (the startup update window over the hidden remote), <c>dump</c> (the window's
+/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>layout</c> (where the remote's parts are), <c>open-app</c> / <c>app-at X Y</c> (move the main window, screen pixels) / <c>close-app</c> / <c>close-remote</c> / <c>open-remote</c> / <c>windows</c> (the window lifecycle), <c>remote-size normal|compact|bar</c> (as Setări does), <c>click-screen X Y [right]</c> (screen pixels), <c>update downloading 42|ready|restarting|installing|failed|none</c> (a simulated update), <c>projector-window on|off</c> / <c>display-window X Y W H</c> (a windowed projector standing in for a second screen), <c>update-window</c> / <c>update-window-close</c> / <c>update-window-dump</c> (the startup update window over the hidden remote), <c>dump</c> (the window's
 /// and the frame's bounds), <c>trace on|off</c> (log every change of those, frame by frame), <c>quit</c>.
 /// </remarks>
 public static partial class DevDriver
@@ -224,6 +224,21 @@ public static partial class DevDriver
                 break;
             case "confirm":
                 await Log($"confirm {(Controls.RestartConfirm.IsOpen ? "open" : "closed")}, focus on {TopLevel.GetTopLevel(window)?.FocusManager?.GetFocusedElement()?.GetType().Name ?? "-"}");
+                break;
+            case "projector-window":
+                Services.DisplayHost.WindowedProjector = parts[1] == "on";
+                break;
+            case "display-window":
+                // the windowed projector at X Y, W x H (screen pixels), to stand in for a second screen
+                if ((Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?
+                    .Windows.OfType<Views.DisplayWindow>().FirstOrDefault(w => w.WindowState != WindowState.FullScreen) is { } windowed)
+                {
+                    var scale = windowed.RenderScaling;
+                    windowed.Position = new PixelPoint(int.Parse(parts[1]), int.Parse(parts[2]));
+                    windowed.Width = int.Parse(parts[3]) / scale;
+                    windowed.Height = int.Parse(parts[4]) / scale;
+                }
+
                 break;
             case "order":
                 await Log("queue " + string.Join(" ", vm.Queue.Items.Select(i => i.Number)));

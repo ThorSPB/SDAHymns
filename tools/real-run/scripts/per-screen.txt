@@ -1,0 +1,24 @@
+# D19: two projector screens of different shapes at once (the church: a 4:3 projector and a 16:9 TV).
+# One screen here: the full-screen display stands for the TV, a 4:3 projector window for the projector.
+wait 2000
+projector-window on
+type 386
+vm Show
+wait 1500
+display-window 1000 80 800 600
+wait 1000
+vm Next
+wait 1500
+mark auto-two-shapes
+wait 1500
+vm SetAspect 4:3
+wait 1500
+mark forced-4-3
+wait 1500
+vm SetAspect auto
+wait 1500
+mark auto-again
+wait 1500
+vm CloseDisplay
+projector-window off
+quit

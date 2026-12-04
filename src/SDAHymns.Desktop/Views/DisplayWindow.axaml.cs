@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using SDAHymns.Core.Data.Models;
+using SDAHymns.Desktop.Services;
 using SDAHymns.Desktop.ViewModels;
 
 namespace SDAHymns.Desktop.Views;
@@ -19,12 +20,67 @@ public partial class DisplayWindow : Window
         // Subscribe to DataContext changes to hook up close event
         DataContextChanged += DisplayWindow_DataContextChanged;
 
+        // The slide is laid out for this window's own screen (D19): with Automat its shape, so a
+        // 4:3 projector and a 16:9 TV showing the same hymn each fill their screen.
+        DisplayHost.AspectModeChanged += FitCanvas;
+        Closed += (_, _) => DisplayHost.AspectModeChanged -= FitCanvas;
+
         // Clicks drive the show like PowerPoint's (D15): left = next, right = back.
         Activated += (_, _) => _activatedAt = System.Diagnostics.Stopwatch.GetTimestamp();
         PointerPressed += OnPointerPressed;
     }
 
     private long _activatedAt;
+
+    /// <summary>
+    /// The slide's canvas width (its height is 1080) for a screen of this shape: 1440 for a forced
+    /// 4:3, 1920 for a forced 16:9, else the screen's own shape (1080 × width / height, kept between
+    /// square and 2.5:1), so the slide fills it without black bars (D19).
+    /// </summary>
+    public static double CanvasWidthFor(double width, double height, string aspectMode) => aspectMode switch
+    {
+        "4:3" => 1440,
+        "16:9" => 1920,
+        _ => Math.Round(1080 * Math.Clamp(width / Math.Max(1, height), 1.0, 2.5)),
+    };
+
+    /// <summary>
+    /// Opened to go full screen on a projector: its size before that (a normal window's) says
+    /// nothing about the screen, so the slide is laid out only once it is full screen.
+    /// </summary>
+    public bool FullScreenTarget { get; set; }
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        FitCanvas();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == WindowStateProperty)
+        {
+            FitCanvas();
+        }
+    }
+
+    /// <summary>Lays the slide out for the window's shape now (full screen: its screen's).</summary>
+    private void FitCanvas()
+    {
+        var size = ClientSize;
+        if (size.Width < 50 || size.Height < 50 || (FullScreenTarget && WindowState != WindowState.FullScreen))
+        {
+            return;
+        }
+
+        var width = CanvasWidthFor(size.Width, size.Height, DisplayHost.AspectMode);
+        if (Math.Abs(Slide.CanvasWidth - width) > 0.5)
+        {
+            Slide.CanvasWidth = width;
+            Diagnostics.DevDriver.Note($"display canvas {width:0}x1080 for a {size.Width:0}x{size.Height:0} window");
+        }
+    }
 
     /// <summary>
     /// Left click: the next slide; right click: the previous one. Only in the window you are in: a

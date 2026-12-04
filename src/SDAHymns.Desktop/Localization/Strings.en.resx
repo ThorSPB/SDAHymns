@@ -393,6 +393,7 @@
   <data name="remote.lock.off" xml:space="preserve"><value>Position free · drag the top bar</value></data>
   <data name="remote.lock.on" xml:space="preserve"><value>Position locked · click to move it</value></data>
   <data name="remote.menu.aspect" xml:space="preserve"><value>Aspect ratio</value></data>
+  <data name="remote.menu.aspectAuto" xml:space="preserve"><value>Auto</value></data>
   <data name="remote.menu.card" xml:space="preserve"><value>“Now showing” card</value></data>
   <data name="remote.menu.close" xml:space="preserve"><value>Close display</value></data>
   <data name="remote.menu.collapse" xml:space="preserve"><value>Collapse to bar</value></data>
@@ -425,7 +426,7 @@
   <data name="settings.advancedHelp" xml:space="preserve"><value>Profiles, queue, shortcuts, audio, search</value></data>
   <data name="settings.app" xml:space="preserve"><value>App</value></data>
   <data name="settings.aspect" xml:space="preserve"><value>Aspect ratio</value></data>
-  <data name="settings.aspectHelp" xml:space="preserve"><value>Detected 4:3 from the projector; change it if the image is letterboxed.</value></data>
+  <data name="settings.aspectHelp" xml:space="preserve"><value>Auto: every screen gets the slide in its own shape (4:3, 16:9 …), with no black bars. Pick 16:9 or 4:3 only for a projector that reports the wrong shape.</value></data>
   <data name="settings.audio.browse" xml:space="preserve"><value>Browse…</value></data>
   <data name="settings.audio.browseTitle" xml:space="preserve"><value>Where are the recordings?</value></data>
   <data name="settings.audio.cancel" xml:space="preserve"><value>Cancel</value></data>
