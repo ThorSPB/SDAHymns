@@ -65,6 +65,7 @@ public partial class App : Application
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<AppShellViewModel>();
         services.AddSingleton<UpdateNotice>();
+        services.AddSingleton<UpdateBeacon>();
         SDAHymns.Desktop.Views.Settings.SettingsPages.Register(services);
     }
 
@@ -136,12 +137,65 @@ public partial class App : Application
     }
 
     /// <summary>
+    /// Start (D17): when the Pi's beacon says (within 1.2 s) that a newer version exists, the update
+    /// window shows instead of the remote, downloads it and restarts into it, with a way to start
+    /// without it. Otherwise the remote (and the main window with --advanced) opens at once. Then the
+    /// app keeps the beacon's stream open, so a release made while it runs shows in the header.
+    /// </summary>
+    private static async Task StartAsync(IServiceProvider services, bool advanced)
+    {
+        var notice = services.GetRequiredService<UpdateNotice>();
+        var beacon = services.GetRequiredService<UpdateBeacon>();
+        void Open()
+        {
+            OpenRemote(services);
+            if (advanced)
+            {
+                OpenAppWindow(services);
+            }
+        }
+
+        try
+        {
+            if (notice.CurrentVersion is { } current
+                && UpdateBeacon.IsNewer(await beacon.LatestAsync(TimeSpan.FromMilliseconds(1200)), current))
+            {
+                var window = new UpdateWindow { DataContext = notice };
+                window.StartWithout += Open;
+                window.Show();
+                if (!await notice.UpdateNowAsync())
+                {
+                    // GitHub has nothing yet (the beacon ran ahead): start as usual.
+                    window.CloseQuietly();
+                    Open();
+                }
+            }
+            else
+            {
+                Open();
+                _ = notice.CheckAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Write("start", ex);
+            Open();
+        }
+
+        if (notice.CurrentVersion is not null)
+        {
+            _ = beacon.ListenAsync(v => Dispatcher.UIThread.Post(() => notice.Heard(v)), CancellationToken.None);
+        }
+    }
+
+    /// <summary>
     /// Each window closes by itself; the app ends when neither the remote nor the main window is left
     /// (the projector closes with it). ⋯ › Ieșire and Ctrl Q end it at once (D16).
     /// </summary>
     public static void QuitIfNothingOpen(IServiceProvider services)
     {
-        if (_remote is { IsVisible: true } || _appWindow is not null)
+        if (_remote is { IsVisible: true } || _appWindow is not null
+            || (Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.OfType<UpdateWindow>().Any() == true)
         {
             return;
         }
@@ -217,13 +271,9 @@ public partial class App : Application
             // The remote always; with --advanced the main window too, in front (D16). Each window
             // closes by itself; the app ends when none is left (QuitIfNothingOpen).
             desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
-            desktop.MainWindow = OpenRemote(_serviceProvider, show: false);
             var args = Environment.GetCommandLineArgs();
-            if (args.Contains("--advanced"))
-            {
-                var started = _serviceProvider;
-                Dispatcher.UIThread.Post(() => OpenAppWindow(started), DispatcherPriority.Background);
-            }
+            var started = _serviceProvider;
+            Dispatcher.UIThread.Post(() => _ = StartAsync(started, args.Contains("--advanced")));
 
             // F1's "Schimbă scurtăturile": the main window, on the shortcuts page.
             var provider = _serviceProvider;
@@ -239,25 +289,12 @@ public partial class App : Application
                 provider.GetRequiredService<SettingsViewModel>().ShowPageCommand.Execute("shortcuts");
             };
 
-            // A new version downloads in the background and installs when the app closes.
-            var notice = _serviceProvider.GetRequiredService<UpdateNotice>();
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    await notice.CheckAsync();
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Trace.WriteLine($"SDAHymns: update check failed: {ex.Message}");
-                }
-            });
 
             // Started again while running: the running app comes forward with what that start
             // would have opened - the remote, or the main window with --advanced (D15).
             if (InstanceKey is { } key)
             {
-                Services.SingleInstance.Listen(key, args => Dispatcher.UIThread.Post(() => BringForward(desktop, provider, args)));
+                _ = Services.SingleInstance.Listen(key, args => Dispatcher.UIThread.Post(() => BringForward(desktop, provider, args)));
             }
         }
 

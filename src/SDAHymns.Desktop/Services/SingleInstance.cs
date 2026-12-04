@@ -58,9 +58,13 @@ public static partial class SingleInstance
         }
     }
 
-    /// <summary>Listens for later starts; <paramref name="activate"/> gets their arguments (on a background thread).</summary>
-    public static void Listen(string key, Action<string[]> activate)
+    /// <summary>
+    /// Listens for later starts; <paramref name="activate"/> gets their arguments (on a background
+    /// thread). The task completes once the pipe exists and a later start can reach it.
+    /// </summary>
+    public static Task Listen(string key, Action<string[]> activate)
     {
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             while (true)
@@ -68,6 +72,7 @@ public static partial class SingleInstance
                 try
                 {
                     using var pipe = new NamedPipeServerStream(key, PipeDirection.In, 1);
+                    ready.TrySetResult();
                     pipe.WaitForConnection();
                     using var reader = new StreamReader(pipe);
                     var line = reader.ReadLine() ?? "";
@@ -85,6 +90,7 @@ public static partial class SingleInstance
             Name = "SDAHymns single instance",
         };
         thread.Start();
+        return ready.Task;
     }
 
     /// <summary>The key for the data folder this start would use.</summary>

@@ -552,12 +552,12 @@ public partial class RemoteWidget : Window
         return new PixelPoint(screen.WorkingArea.Right - gap, screen.WorkingArea.Bottom - gap);
     }
 
-    private bool InThisWindow(Drawer drawer) => ReferenceEquals(drawer.GetVisualRoot(), this);
+    private bool InThisWindow(Control moving) => ReferenceEquals(moving.GetVisualRoot(), this);
 
-    private bool Animating => Frame.GetVisualDescendants().OfType<Drawer>().Any(d => d.IsAnimating);
+    private bool Animating => Frame.GetVisualDescendants().OfType<ISizeAnimation>().Any(d => d.IsAnimating);
 
     /// <summary>A drawer starts to move: the region takes in where the frame is going, before it goes.</summary>
-    private void OnDrawerMoving(Drawer drawer)
+    private void OnDrawerMoving(Control drawer)
     {
         if (InThisWindow(drawer))
         {
@@ -566,7 +566,7 @@ public partial class RemoteWidget : Window
     }
 
     /// <summary>A drawer stopped: once nothing moves, the region fits the frame again.</summary>
-    private void OnDrawerSettled(Drawer drawer)
+    private void OnDrawerSettled(Control drawer)
     {
         if (InThisWindow(drawer))
         {
@@ -758,7 +758,7 @@ public partial class RemoteWidget : Window
         }
 
         // The overlays float at opacity 0 until opened (and so does what is inside them): draw them once too.
-        foreach (var overlay in new Control[] { BookOverlay, SideFrame })
+        foreach (var overlay in new Control[] { BookOverlay, SideFrame, Bar })
         {
             var hidden = overlay.GetSelfAndVisualDescendants().OfType<Visual>().Where(v => v.Opacity == 0).ToList();
             foreach (var v in hidden)
@@ -791,7 +791,7 @@ public partial class RemoteWidget : Window
 
     private void InvalidateDrawerPaths()
     {
-        foreach (var drawer in Frame.GetVisualDescendants().OfType<Drawer>())
+        foreach (var drawer in Frame.GetVisualDescendants().OfType<ISizeAnimation>().OfType<Visual>())
         {
             for (Visual? v = drawer; v is not null && !ReferenceEquals(v, Envelope); v = v.GetVisualParent())
             {

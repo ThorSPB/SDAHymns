@@ -1,0 +1,27 @@
+# Collapsing to the bar and back animates (240 ms), from every size (D17).
+wait 2500
+mark normal-to-bar
+fps 400
+vm ToggleCollapsed
+wait 900
+mark bar-to-normal
+fps 400
+vm ToggleCollapsed
+wait 900
+vm ToggleNumberPad
+wait 900
+mark compact-to-bar
+vm ToggleCollapsed
+wait 900
+mark bar-to-compact
+vm ToggleCollapsed
+wait 900
+vm ToggleCard
+wait 900
+mark compactoff-to-bar
+vm ToggleCollapsed
+wait 900
+mark bar-to-compactoff
+vm ToggleCollapsed
+wait 900
+quit

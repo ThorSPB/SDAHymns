@@ -595,7 +595,14 @@
   <data name="toast.verifiedBody" xml:space="preserve"><value>920 recordings, no problems.</value></data>
   <data name="tooltip.builtin" xml:space="preserve"><value>Built-in style: duplicate it to change it</value></data>
   <data name="update.dot" xml:space="preserve"><value>An update is ready · open ⋯</value></data>
+  <data name="update.downloading" xml:space="preserve"><value>Downloading {v}</value></data>
   <data name="update.help" xml:space="preserve"><value>It installs when you close the app.</value></data>
+  <data name="update.percent" xml:space="preserve"><value>{p} %</value></data>
   <data name="update.ready" xml:space="preserve"><value>SDAHymns {v} is ready</value></data>
   <data name="update.restart" xml:space="preserve"><value>Restart</value></data>
+  <data name="update.restartWhenReady" xml:space="preserve"><value>Restart when ready</value></data>
+  <data name="update.window.downloading" xml:space="preserve"><value>Downloading the update…</value></data>
+  <data name="update.window.installing" xml:space="preserve"><value>Installing and restarting…</value></data>
+  <data name="update.window.skip" xml:space="preserve"><value>Start without updating</value></data>
+  <data name="update.window.skipHelp" xml:space="preserve"><value>It installs when you close the app.</value></data>
 </root>

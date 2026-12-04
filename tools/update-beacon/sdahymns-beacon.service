@@ -1,0 +1,25 @@
+# /etc/systemd/system/sdahymns-beacon.service (installed from ~/projects/SDAHymns/tools/update-beacon)
+[Unit]
+Description=SDAHymns update beacon: pushes new versions to running apps (SSE), unix socket, thorsp.net/sdahymns/updates/
+After=network-online.target
+
+[Service]
+Type=simple
+User=thorsp
+Group=thorsp
+# The socket admits thorsp and nginx (group www-data via the setgid dir) and nobody else.
+UMask=0007
+ExecStartPre=+/usr/bin/install -d -o thorsp -g www-data -m 2750 /run/sdahymns-beacon
+ExecStartPre=/bin/rm -f /run/sdahymns-beacon/beacon.sock
+EnvironmentFile=/home/thorsp/.config/sdahymns/beacon.env
+ExecStart=/usr/bin/python3 /home/thorsp/projects/SDAHymns/tools/update-beacon/beacon.py --socket /run/sdahymns-beacon/beacon.sock --state /home/thorsp/.local/state/sdahymns-beacon/latest.json
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/home/thorsp/.local/state/sdahymns-beacon -/run/sdahymns-beacon
+ProtectHome=read-only
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
