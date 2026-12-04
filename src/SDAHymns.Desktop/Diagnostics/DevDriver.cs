@@ -17,7 +17,7 @@ namespace SDAHymns.Desktop.Diagnostics;
 /// One step per line: <c>wait 800</c>, <c>mark label</c> (logged with a timestamp, to find it in the
 /// video), <c>vm Command [argument]</c> (a remote command, e.g. <c>vm ToggleMenu</c>,
 /// <c>vm SetQueueLayout side</c>), <c>type 471</c>, <c>hover Name</c>, <c>click Name</c>,
-/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>layout</c> (where the remote's parts are), <c>open-app</c> / <c>app-at X Y</c> (move the main window, screen pixels) / <c>close-app</c> / <c>close-remote</c> / <c>open-remote</c> / <c>windows</c> (the window lifecycle), <c>remote-size normal|compact|bar</c> (as Setări does), <c>click-screen X Y [right]</c> (screen pixels), <c>update downloading 42|ready|restarting|installing|failed|none</c> (a simulated update), <c>projector-window on|off</c> / <c>display-window X Y W H</c> (a windowed projector standing in for a second screen), <c>update-window</c> / <c>update-window-close</c> / <c>update-window-dump</c> (the startup update window over the hidden remote), <c>dump</c> (the window's
+/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>layout</c> (where the remote's parts are), <c>open-app</c> / <c>app-at X Y</c> (move the main window, screen pixels) / <c>close-app</c> / <c>close-remote</c> / <c>open-remote</c> / <c>windows</c> (the window lifecycle), <c>remote-size normal|compact|bar</c> (as Setări does), <c>click-screen X Y [right]</c> (screen pixels), <c>update downloading 42|ready|restarting|installing|failed|none</c> (a simulated update), <c>settings-page NAME</c>, <c>channel dev|stable</c> (the update channel, D22), <c>projector-window on|off</c> / <c>display-window X Y W H</c> (a windowed projector standing in for a second screen), <c>update-window</c> / <c>update-window-close</c> / <c>update-window-dump</c> (the startup update window over the hidden remote), <c>dump</c> (the window's
 /// and the frame's bounds), <c>trace on|off</c> (log every change of those, frame by frame), <c>quit</c>.
 /// </remarks>
 public static partial class DevDriver
@@ -237,6 +237,30 @@ public static partial class DevDriver
                     windowed.Position = new PixelPoint(int.Parse(parts[1]), int.Parse(parts[2]));
                     windowed.Width = int.Parse(parts[3]) / scale;
                     windowed.Height = int.Parse(parts[4]) / scale;
+                }
+
+                break;
+            case "settings-page":
+                // the main window on a settings page ("about": the version and the update channel)
+                if (window is Views.RemoteWidget { Services: { } pageServices })
+                {
+                    App.OpenAppWindow(pageServices);
+                    var shell = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<AppShellViewModel>(pageServices);
+                    if (!shell.IsSettings)
+                    {
+                        shell.ShowSettingsCommand.Execute(null);
+                    }
+
+                    Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<SettingsViewModel>(pageServices).ShowPageCommand.Execute(parts[1]);
+                }
+
+                break;
+            case "channel":
+                // Setări › Despre › Canal de actualizări (D22): "dev" or "stable"
+                if (window is Views.RemoteWidget { Services: { } channelServices })
+                {
+                    Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<SettingsViewModel>(channelServices).SetUpdateChannelCommand.Execute(parts[1]);
+                    await Log($"channel now {vm.Update?.Channel}");
                 }
 
                 break;
