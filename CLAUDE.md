@@ -18,7 +18,8 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
   source of hymns, merged in on start when it changes (D11). Ship hymn fixes by updating that file.
 - Search folds case, diacritics, punctuation and word order and tolerates typos; exact forms rank first;
   titles before lyrics (D5).
-- Lyrics always fit; per hymn by default, per slide optional, with an optional user ceiling (D6).
+- Lyrics always fit; per hymn by default, Echilibrat (up to +25 % where a slide has room) or per slide
+  optional, with an optional user ceiling (D6, D21).
 - Enter shows a hymn now; queueing is explicit; a queue runs as one show, history cleared when the display closes (D7).
 - The remote opens locked in the bottom-right corner, not on top; its height depends only on the keypad and
   card options, only the ⋯ menu grows it; its window never resizes while anything moves (D13, D15).
@@ -31,6 +32,12 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
 - A hymn's lyrics slides share one box: the text's left/top never move between slides (D13).
 - The UI says "slide", never "diapozitiv" (D13).
 - Settings are layered: everyday choices up front, everything else advanced (D8).
+- Every projector window lays the slide out for its own screen's shape (Automat); a forced 4:3 / 16:9 is only
+  for a projector that reports the wrong shape (D19). ⋯ › Verifică ecranele draws edges, safe area and text box (D20).
+- A downloaded update is handed to Velopack only as the app exits: its updater kills a running app after 60 s (D18).
+- Stable release = `[patch]`/`[minor]` in the squash subject on main. A test build for the machines on the
+  developer channel: `gh workflow run release.yml --ref <branch> -f bump_type=dev` (Windows, GitHub
+  pre-release, `SDAHymns-Windows-Setup-dev.exe` joins a machine) (D22).
 
 ## Spec-Driven Development
 

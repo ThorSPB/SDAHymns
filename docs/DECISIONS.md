@@ -437,3 +437,44 @@ Hymn 386 stanza 1 (eight lines), measured from screenshots of the church screens
 - `UsageLogTests`.
 - The renders above.
 - `tools/real-run/scripts/usage-log.txt` on ThorSPB: rows 386 / 3 s and 248 / 2 s.
+
+## D22 — A developer update channel for the machines things are tested on (2026-12-04)
+
+**Context.** The operator liked how updates now arrive: announced by the Pi, downloaded in seconds,
+restart from the header. He asked for "a developer build that we have special releases for", with the
+church PC and every machine I test on on it.
+
+**Decision.**
+- **Dev builds.** `gh workflow run release.yml --ref <branch> -f bump_type=dev` builds
+  `X.Y.(Z+1)-dev.<run number>` from any branch:
+  - Windows only;
+  - published as a GitHub pre-release;
+  - packed with Velopack `--channel dev` (`releases.dev.json`, `RELEASES-dev`,
+    `SDAHymns-<v>-dev-full.nupkg`, `SDAHymns-Windows-Setup-dev.exe`).
+- **Stable releases** are packed into the dev channel as well, so a dev machine also gets every stable
+  release. The next stable version is computed from stable tags only (`--exclude '*-*'`).
+- **The app.**
+  - It follows the channel its install was packed for.
+  - A dev app reads GitHub pre-releases; a stable app never sees them.
+  - Setări › Despre › Canal de actualizări (Stabil | Dezvoltare) switches channel and keeps the choice
+    in the preferences (`UpdateChannel`).
+  - Back to Stable installs the latest stable release, even when it is older.
+  - The version line says "· dezvoltare".
+- **The beacon.**
+  - `?channel=dev` streams and `/latest?channel=dev` give the newer of the latest dev build and the
+    latest stable release.
+  - A dev build is announced to dev apps only; a stable release to every app.
+  - Apps from before 0.22 send no channel, so they are stable.
+  - Versions compare as SemVer (0.21.1-dev.9 < 0.21.1-dev.10 < 0.21.1).
+- **Joining.** A machine joins by installing `SDAHymns-Windows-Setup-dev.exe` once, or from the setting.
+  `SDAHYMNS_UPDATE_SOURCE` (a folder of packed releases) points the app at a local feed for tests.
+
+**Verification.**
+- The beacon on a scratch socket: a dev notify reached only the dev stream; a stable notify reached
+  both; `/latest` answered per channel.
+- Dev build v0.21.1-dev.44 is a pre-release with only dev-channel files. The live beacon kept stable at
+  0.21.0 and announced dev.44 to no app.
+- ThorSPB installed dev.44 (`sq.version` channel dev). Its check read only `releases.dev.json`.
+- Dev build v0.21.1-dev.45: the beacon announced it to 1 app (ThorSPB). The app found it 2 s later,
+  downloaded it in 6 s, and started no updater (D18).
+- `UpdateBeaconTests` and `UpdateNoticeTests` cover the channel.

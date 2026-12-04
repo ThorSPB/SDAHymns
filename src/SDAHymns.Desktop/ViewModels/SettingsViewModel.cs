@@ -560,6 +560,7 @@ public partial class SettingsViewModel : ViewModelBase
     {
         channel = channel == "dev" ? "dev" : "stable";
         _prefs.UpdateChannel = channel;
+        _prefs.UpdateChannelChosenAt = _updates?.CurrentVersion;
         _updates?.UseChannel(channel);
         if (_beacon is not null && _updates is not null)
         {
