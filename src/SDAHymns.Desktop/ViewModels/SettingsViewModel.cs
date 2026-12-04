@@ -103,8 +103,12 @@ public partial class SettingsViewModel : ViewModelBase
         IDisplayProfileService profiles,
         IHymnDisplayService hymns,
         MainWindowViewModel live,
-        RemoteWidgetViewModel? remote = null)
+        RemoteWidgetViewModel? remote = null,
+        UpdateNotice? updates = null,
+        Services.UpdateBeacon? beacon = null)
     {
+        _updates = updates;
+        _beacon = beacon;
         _settings = settings;
         _profiles = profiles;
         _hymns = hymns;
@@ -534,10 +538,39 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>About to move to another page: the main window's Back can return.</summary>
     public event Action? PageChanging;
 
-    public string VersionText => Strings.Format("settings.versionNow", ("v", Version));
+    private readonly UpdateNotice? _updates;
+    private readonly Services.UpdateBeacon? _beacon;
 
-    public string Version =>
-        typeof(SettingsViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "";
+    public string VersionText => Strings.Format(IsDevChannel ? "settings.versionDev" : "settings.versionNow", ("v", Version));
+
+    /// <summary>The installed version as Velopack knows it ("0.22.1-dev.4"), else the assembly's.</summary>
+    public string Version => _updates?.CurrentVersion is { Length: > 0 } installed
+        ? installed
+        : typeof(SettingsViewModel).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "";
+
+    // ------------------------------------------------------------------ Canal de actualizări (D22)
+
+    public bool IsDevChannel => _updates?.Channel == "dev";
+
+    public bool IsStableChannel => !IsDevChannel;
+
+    /// <summary>Stabil | Dezvoltare: kept in the preferences; the switch asks the new channel at once.</summary>
+    [RelayCommand]
+    private void SetUpdateChannel(string channel)
+    {
+        channel = channel == "dev" ? "dev" : "stable";
+        _prefs.UpdateChannel = channel;
+        _updates?.UseChannel(channel);
+        if (_beacon is not null && _updates is not null)
+        {
+            _beacon.Channel = _updates.Channel;
+        }
+
+        OnPropertyChanged(nameof(IsDevChannel));
+        OnPropertyChanged(nameof(IsStableChannel));
+        OnPropertyChanged(nameof(VersionText));
+        Save();
+    }
 
     private async void Save()
     {

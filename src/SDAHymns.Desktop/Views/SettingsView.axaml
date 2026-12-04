@@ -367,13 +367,26 @@
           <TextBlock Classes="body" Text="{l:Str settings.about.sub}" Margin="0,4,0,24" Foreground="{DynamicResource Brush.Text2}"/>
           <Border Classes="group">
             <Grid Classes="setting" ColumnDefinitions="Auto,*">
-              <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource Brush.Accent}" Margin="0,0,14,0">
-                <c:Icon Data="{StaticResource Icon.Music}" Width="20" Height="20" Foreground="{DynamicResource Brush.OnAccent}"/>
-              </Border>
+              <Image Width="36" Height="36" Margin="0,0,14,0" Source="/Assets/app-256.png" RenderOptions.BitmapInterpolationMode="HighQuality"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock Classes="body-strong" Text="{l:Str app.name}"/>
                 <TextBlock Classes="small" Text="{Binding VersionText}" Foreground="{DynamicResource Brush.Text3}"/>
               </StackPanel>
+            </Grid>
+          </Border>
+          <!-- the update channel (D22): test builds go only to the machines on Dezvoltare -->
+          <Border Classes="group" Margin="0,16,0,0">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
+                <TextBlock Text="{l:Str settings.channel}"/>
+                <TextBlock Classes="small" Text="{l:Str settings.channelHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+              <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <Button Content="{l:Str settings.channel.stable}" Classes.on="{Binding IsStableChannel}" Command="{Binding SetUpdateChannelCommand}" CommandParameter="stable"/>
+                  <Button Content="{l:Str settings.channel.dev}" Classes.on="{Binding IsDevChannel}" Command="{Binding SetUpdateChannelCommand}" CommandParameter="dev"/>
+                </StackPanel>
+              </Border>
             </Grid>
           </Border>
         </StackPanel>

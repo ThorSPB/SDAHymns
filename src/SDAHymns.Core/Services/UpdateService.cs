@@ -21,11 +21,26 @@ public interface IUpdateService
 
     /// <summary>The installed version ("0.17.0"); null when not installed by Velopack (a dev build).</summary>
     string? CurrentVersion { get; }
+
+    /// <summary>"dev" when this app follows the developer channel (D22), else "stable".</summary>
+    string Channel { get; }
+
+    /// <summary>
+    /// Follow the developer channel (its test builds and every stable release) or stable releases only.
+    /// Moving back to stable installs the latest stable release even when it is older.
+    /// </summary>
+    void UseChannel(string channel);
 }
 
 public class UpdateService : IUpdateService
 {
-    private readonly UpdateManager _updateManager;
+    public const string Dev = "dev";
+    public const string Stable = "stable";
+
+    private readonly string _repoUrl;
+    private readonly string _installedChannel;
+    private UpdateManager _updateManager;
+    private string _channel;
     private readonly ILogger<UpdateService>? _logger;
     private UpdateInfo? _pendingUpdate;
 
@@ -57,11 +72,62 @@ public class UpdateService : IUpdateService
         _logger = logger;
 
         // Configure GitHub Releases source from options
-        var repoUrl = options.Value.GitHubRepoUrl;
-        _updateManager = new UpdateManager(
-            new GithubSource(repoUrl, null, false)
-        );
+        _repoUrl = options.Value.GitHubRepoUrl;
+        _installedChannel = InstalledChannel();
+        _channel = _installedChannel;
+        _updateManager = Create(_channel);
     }
+
+    public string Channel => _channel;
+
+    public void UseChannel(string channel)
+    {
+        channel = channel == Dev ? Dev : Stable;
+        if (channel == _channel)
+        {
+            return;
+        }
+
+        _channel = channel;
+        _pendingUpdate = null;
+        _updateManager = Create(channel);
+    }
+
+    /// <summary>The channel this install was packed for: dev builds are packed with "--channel dev".</summary>
+    private static string InstalledChannel()
+    {
+        try
+        {
+            return Velopack.Locators.VelopackLocator.IsCurrentSet && Velopack.Locators.VelopackLocator.Current.Channel == Dev ? Dev : Stable;
+        }
+        catch (Exception)
+        {
+            return Stable;
+        }
+    }
+
+    /// <summary>
+    /// The update source for a channel: GitHub releases (dev builds are GitHub pre-releases, so only a
+    /// dev app looks at those), or SDAHYMNS_UPDATE_SOURCE, a local folder of packed releases for tests.
+    /// Another channel than the installed one is asked for explicitly; going back to stable may go down.
+    /// </summary>
+    private UpdateManager Create(string channel)
+    {
+        var dev = channel == Dev;
+        IUpdateSource source = Environment.GetEnvironmentVariable("SDAHYMNS_UPDATE_SOURCE") is { Length: > 0 } local
+            ? new SimpleFileSource(new DirectoryInfo(local))
+            : new GithubSource(_repoUrl, null, dev);
+        var switching = channel != _installedChannel;
+        return new UpdateManager(source, new Velopack.UpdateOptions
+        {
+            ExplicitChannel = switching ? (dev ? Dev : StableChannelName) : null,
+            AllowVersionDowngrade = switching && !dev,
+        });
+    }
+
+    /// <summary>Velopack's name for this platform's default (stable) channel.</summary>
+    private static string StableChannelName =>
+        OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
 
     public async Task<UpdateInfo?> CheckForUpdatesAsync()
     {

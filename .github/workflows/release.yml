@@ -18,6 +18,7 @@ on:
           - minor
           - major
           - manual
+          - dev
       manual_version:
         description: 'Manual version (required if bump_type is manual)'
         required: false
@@ -39,6 +40,7 @@ jobs:
     outputs:
       upload_url: ${{ steps.create_release.outputs.upload_url }}
       version: ${{ steps.get_version.outputs.version }}
+      channel: ${{ steps.get_version.outputs.channel }}
 
     steps:
       - name: Checkout code
@@ -53,6 +55,7 @@ jobs:
           EVENT="${{ github.event_name }}"
           
           # Initialize variables
+          CHANNEL="stable"
           CREATE_TAG="false"
           VERSION=""
           PREVIOUS_TAG=""
@@ -61,7 +64,7 @@ jobs:
           if [[ "$REF" == "refs/tags/v"* ]]; then
             echo "Triggered by tag push."
             VERSION=${REF#refs/tags/v}
-            PREVIOUS_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
+            PREVIOUS_TAG=$(git describe --tags --abbrev=0 --exclude '*-*' HEAD^ 2>/dev/null || echo "")
             CREATE_TAG="false" # Tag already exists
             
           else
@@ -93,7 +96,8 @@ jobs:
             
             if [ "$BUMP_TYPE" != "none" ]; then
               git fetch --tags
-              LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+              # Stable tags only: a dev build's tag (v0.21.1-dev.5) is never the base of the next version (D22).
+              LATEST_TAG=$(git describe --tags --abbrev=0 --exclude '*-*' 2>/dev/null || echo "v0.0.0")
               PREVIOUS_TAG=$LATEST_TAG
               echo "Latest tag: $LATEST_TAG"
               
@@ -118,10 +122,14 @@ jobs:
                   minor=$((minor + 1))
                   patch=0
                 else
-                  # patch
+                  # patch, and a dev build: the next patch, as a pre-release of it
                   patch=$((patch + 1))
                 fi
                 VERSION="$major.$minor.$patch"
+                if [ "$BUMP_TYPE" = "dev" ]; then
+                  VERSION="$VERSION-dev.${{ github.run_number }}"
+                  CHANNEL="dev"
+                fi
               fi
               
               CREATE_TAG="true"
@@ -132,6 +140,7 @@ jobs:
           fi
 
           echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "channel=$CHANNEL" >> $GITHUB_OUTPUT
           echo "previous_tag=$PREVIOUS_TAG" >> $GITHUB_OUTPUT
           echo "create_tag=$CREATE_TAG" >> $GITHUB_OUTPUT
           echo "Final Version: $VERSION"
@@ -167,6 +176,17 @@ jobs:
                 BASE_URL="https://github.com/$REPO/releases/download/v$VERSION"
                 
                 # Generate Markdown Body
+                if [ "${{ steps.get_version.outputs.channel }}" = "dev" ]; then
+                  echo "## 🧪 SDAHymns v$VERSION · developer build (D22)" > release_body.md
+                  echo "" >> release_body.md
+                  echo "Reaches only the computers on the developer channel (Setări › Despre › Canal de actualizări › Dezvoltare). Windows only." >> release_body.md
+                  echo "" >> release_body.md
+                  echo "[Windows installer (developer channel)]($BASE_URL/SDAHymns-Windows-Setup-dev.exe)" >> release_body.md
+                  echo "" >> release_body.md
+                  echo "### 📝 Since the last stable release" >> release_body.md
+                  echo "$COMMITS" >> release_body.md
+                  exit 0
+                fi
                 echo "## 🚀 Download SDAHymns v$VERSION" > release_body.md
                 echo "" >> release_body.md
                 echo "| Platform                  | Download                                                                         | Type                    |" >> release_body.md
@@ -193,7 +213,7 @@ jobs:
           name: SDAHymns v${{ steps.get_version.outputs.version }}
           body_path: release_body.md
           draft: false
-          prerelease: false
+          prerelease: ${{ steps.get_version.outputs.channel == 'dev' }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
   build-windows:
@@ -234,6 +254,7 @@ jobs:
         run: dotnet tool install -g vpk
 
       - name: Create Velopack Release
+        if: needs.create-release.outputs.channel != 'dev'
         run: |
           vpk pack --packId ${{ env.APP_NAME }} `
             --packVersion ${{ needs.create-release.outputs.version }} `
@@ -243,6 +264,7 @@ jobs:
             --outputDir ./Releases
 
       - name: Upload Velopack RELEASES file
+        if: needs.create-release.outputs.channel != 'dev'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.create-release.outputs.version }}
@@ -250,6 +272,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Velopack JSON Release Index
+        if: needs.create-release.outputs.channel != 'dev'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.create-release.outputs.version }}
@@ -257,6 +280,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Find and Rename Velopack Setup
+        if: needs.create-release.outputs.channel != 'dev'
         shell: pwsh
         run: |
           $setupFile = Get-ChildItem -Path ./Releases -Filter "*Setup.exe" | Select-Object -First 1
@@ -268,13 +292,14 @@ jobs:
 
       - name: Upload Velopack Setup.exe
         uses: softprops/action-gh-release@v2
-        if: env.SETUP_FILE != ''
+        if: needs.create-release.outputs.channel != 'dev' && env.SETUP_FILE != ''
         with:
           tag_name: v${{ needs.create-release.outputs.version }}
           files: ${{ env.SETUP_FILE }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Find and Upload Velopack nupkg
+        if: needs.create-release.outputs.channel != 'dev'
         shell: pwsh
         run: |
           $nupkgFile = Get-ChildItem -Path ./Releases -Filter "*.nupkg" | Select-Object -First 1
@@ -285,27 +310,60 @@ jobs:
 
       - name: Upload Velopack nupkg
         uses: softprops/action-gh-release@v2
-        if: env.NUPKG_FILE != ''
+        if: needs.create-release.outputs.channel != 'dev' && env.NUPKG_FILE != ''
         with:
           tag_name: v${{ needs.create-release.outputs.version }}
           files: ${{ env.NUPKG_FILE }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create Windows ZIP (fallback)
+        if: needs.create-release.outputs.channel != 'dev'
         run: |
           Compress-Archive -Path ./publish/win-x64/* -DestinationPath ./${{ env.APP_NAME }}-v${{ needs.create-release.outputs.version }}-windows-x64.zip
 
       - name: Upload Windows ZIP Release Asset
+        if: needs.create-release.outputs.channel != 'dev'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.create-release.outputs.version }}
           files: ./${{ env.APP_NAME }}-v${{ needs.create-release.outputs.version }}-windows-x64.zip
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      # The developer channel (D22): every build, stable or dev, is also packed with --channel dev, so a
+      # dev machine gets test builds and stable releases alike. Its files carry the channel in their
+      # names (releases.dev.json, RELEASES-dev, SDAHymns-<v>-dev-full.nupkg), beside the stable ones.
+      - name: Create Velopack Release (developer channel)
+        run: |
+          vpk pack --packId ${{ env.APP_NAME }} `
+            --packVersion ${{ needs.create-release.outputs.version }} `
+            --packDir ./publish/win-x64 `
+            --mainExe SDAHymns.Desktop.exe `
+            --icon ./src/SDAHymns.Desktop/Assets/app.ico `
+            --channel dev `
+            --outputDir ./Releases-dev
+
+      - name: Name the developer-channel Setup
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem -Path ./Releases-dev -Filter "*-dev-Setup.exe" | Select-Object -First 1
+          Move-Item -Path $setup.FullName -Destination ./Releases-dev/SDAHymns-Windows-Setup-dev.exe -Force
+          Get-ChildItem ./Releases-dev | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Upload the developer channel
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.create-release.outputs.version }}
+          files: |
+            ./Releases-dev/releases.dev.json
+            ./Releases-dev/RELEASES-dev
+            ./Releases-dev/*-dev-full.nupkg
+            ./Releases-dev/SDAHymns-Windows-Setup-dev.exe
+          token: ${{ secrets.GITHUB_TOKEN }}
+
   build-macos:
     name: Build macOS
     needs: create-release
-    if: needs.create-release.outputs.version != ''
+    if: needs.create-release.outputs.version != '' && needs.create-release.outputs.channel != 'dev'
     runs-on: macos-latest
 
     steps:
@@ -442,7 +500,7 @@ jobs:
   build-linux:
     name: Build Linux
     needs: create-release
-    if: needs.create-release.outputs.version != ''
+    if: needs.create-release.outputs.version != '' && needs.create-release.outputs.channel != 'dev'
     runs-on: ubuntu-latest
 
     steps:
@@ -530,7 +588,9 @@ jobs:
         env:
           TOKEN: ${{ secrets.SDAHYMNS_BEACON_TOKEN }}
           VERSION: ${{ needs.create-release.outputs.version }}
+          CHANNEL: ${{ needs.create-release.outputs.channel }}
         run: |
+          # A dev build reaches dev apps only; a stable release reaches every app (D22).
           curl -fsS --max-time 20 --retry 3 --retry-delay 5 -X POST \
             -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-            -d "{\"version\":\"$VERSION\"}" https://thorsp.net/sdahymns/updates/notify
+            -d "{\"version\":\"$VERSION\",\"channel\":\"$CHANNEL\"}" https://thorsp.net/sdahymns/updates/notify

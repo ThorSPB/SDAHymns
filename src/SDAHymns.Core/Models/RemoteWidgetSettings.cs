@@ -92,6 +92,12 @@ public class RemoteWidgetSettings
     /// <summary>The biggest size per slide instead of one size for the whole hymn (D6; default off).</summary>
     public bool TextSizePerSlide { get; set; }
 
+    /// <summary>
+    /// "dev" or "stable" when chosen in Setări › Despre (D22); null = the channel this install was
+    /// packed for (a dev Setup installs a dev app).
+    /// </summary>
+    public string? UpdateChannel { get; set; }
+
     /// <summary>"hymn", "balanced" or "slide" (D21); null = from <see cref="TextSizePerSlide"/>.</summary>
     public string? TextSizeMode { get; set; }
 

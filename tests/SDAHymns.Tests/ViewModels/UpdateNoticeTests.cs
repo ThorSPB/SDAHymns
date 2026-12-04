@@ -217,6 +217,22 @@ public class UpdateNoticeTests
     }
 
     [Fact]
+    public async Task AnotherChannel_DropsWhatWasFound_AndAsksTheNewOne()
+    {
+        Offers("0.21.1");
+        await _notice.CheckAsync();
+        _notice.IsReady.Should().BeTrue();
+        _updates.Setup(u => u.Channel).Returns("stable");
+
+        Offers("0.21.2-dev.3");
+        _notice.UseChannel("dev");
+        await Task.Yield();
+
+        _updates.Verify(u => u.UseChannel("dev"), Times.Once);
+        _notice.Version.Should().Be("0.21.2-dev.3");
+    }
+
+    [Fact]
     public void RepornesteWithNothingFound_DoesNothing()
     {
         _notice.RestartNowCommand.Execute(null);

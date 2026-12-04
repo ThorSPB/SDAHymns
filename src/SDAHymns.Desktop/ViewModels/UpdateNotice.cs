@@ -287,6 +287,33 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     /// <summary>Queues on the UI thread (tests: inline).</summary>
     internal Action<Action> PostToUi { get; set; } = action => Dispatcher.UIThread.Post(action);
 
+    /// <summary>"dev" or "stable" (D22).</summary>
+    public string Channel => updates.Channel;
+
+    /// <summary>
+    /// Another channel: whatever was found on the old one is dropped (a download already handed to
+    /// Velopack is not), and the new channel is asked at once.
+    /// </summary>
+    public void UseChannel(string channel)
+    {
+        if (channel == updates.Channel)
+        {
+            return;
+        }
+
+        updates.UseChannel(channel);
+        if (!_applying)
+        {
+            _update = null;
+            Stage = UpdateStage.None;
+            Version = "";
+            Progress = 0;
+        }
+
+        OnPropertyChanged(nameof(Channel));
+        _ = CheckAsync();
+    }
+
     /// <summary>The beacon announced a version: check when it is newer than this one.</summary>
     public void Heard(string version)
     {

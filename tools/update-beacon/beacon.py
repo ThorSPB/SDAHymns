@@ -12,6 +12,11 @@ itself: the beacon only says *that* there is one (D17).
   GET  /latest   {"version": "0.17.1"}: the apps' fast check at startup
   POST /notify   {"version": "0.17.1"}, header "Authorization: Bearer <BEACON_TOKEN>": the release workflow
 
+Channels (D22): `?channel=dev` on GET / and /latest is the developer channel. A dev app is told the
+newer of the latest dev build and the latest stable release (dev machines get every stable release
+too); apps without the parameter (every version before 0.22) are stable. POST /notify takes
+"channel": "dev" for a dev build; a stable release (no channel) reaches both.
+
 Run: beacon.py --socket /run/sdahymns-beacon/beacon.sock --state ~/.local/state/sdahymns-beacon/latest.json
 with BEACON_TOKEN in the environment (systemd EnvironmentFile). Standard library only.
 """
@@ -26,18 +31,42 @@ import sys
 import urllib.request
 
 VERSION = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
+CHANNELS = ("stable", "dev")
 MAX_CLIENTS = 2000
 HEARTBEAT_S = 25
 HEADER_TIMEOUT_S = 10
 MAX_BODY = 1024
 
-clients: set[asyncio.Queue] = set()
-latest = {"version": None}
+clients: dict[asyncio.Queue, str] = {}  # each open stream and its channel
+latest = {"version": None, "dev": None}  # "version" = the stable channel (the state file's old key)
+
+
+def order(version: str | None):
+    """SemVer order: 0.21.1-dev.3 < 0.21.1 < 0.21.2-dev.1; numeric pre-release parts compare as numbers."""
+    if not version:
+        return (-1,)
+    core, _, pre = version.partition("-")
+    nums = tuple(int(x) for x in core.split("."))
+    if not pre:
+        return nums + (1,)
+    parts = tuple((0, int(x), "") if x.isdigit() else (1, 0, x) for x in pre.split("."))
+    return nums + (0,) + parts
+
+
+def latest_for(channel: str) -> str | None:
+    """The stable channel's latest; for dev the newer of the latest dev build and stable release."""
+    if channel == "dev":
+        return max((latest["version"], latest["dev"]), key=order)
+    return latest["version"]
 
 
 def load_state(path: pathlib.Path) -> None:
     try:
-        version = json.loads(path.read_text()).get("version")
+        state = json.loads(path.read_text())
+        dev = state.get("dev")
+        if isinstance(dev, str) and VERSION.match(dev):
+            latest["dev"] = dev
+        version = state.get("version")
         if isinstance(version, str) and VERSION.match(version):
             latest["version"] = version
             return
@@ -62,7 +91,7 @@ def load_state(path: pathlib.Path) -> None:
 def save_state(path: pathlib.Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"version": latest["version"]}))
+    tmp.write_text(json.dumps({"version": latest["version"], "dev": latest["dev"]}))
     tmp.replace(path)
 
 
@@ -78,17 +107,17 @@ async def respond(writer, status: str, body: bytes, content_type="application/js
     await writer.drain()
 
 
-async def stream(writer) -> None:
+async def stream(writer, channel: str) -> None:
     if len(clients) >= MAX_CLIENTS:
         await respond(writer, "503 Service Unavailable", b'{"error":"busy"}')
         return
     queue: asyncio.Queue = asyncio.Queue(maxsize=8)
-    clients.add(queue)
+    clients[queue] = channel
     try:
         writer.write(
             b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\n"
             b"X-Accel-Buffering: no\r\nConnection: keep-alive\r\n\r\n"
-            b"retry: 10000\n\n" + event(latest["version"])
+            b"retry: 10000\n\n" + event(latest_for(channel))
         )
         await writer.drain()
         while True:
@@ -101,7 +130,7 @@ async def stream(writer) -> None:
     except (ConnectionError, asyncio.CancelledError):
         pass
     finally:
-        clients.discard(queue)
+        clients.pop(queue, None)
 
 
 async def notify(writer, headers: dict, body: bytes, token: str, state: pathlib.Path) -> None:
@@ -110,21 +139,29 @@ async def notify(writer, headers: dict, body: bytes, token: str, state: pathlib.
         await respond(writer, "401 Unauthorized", b'{"error":"token"}')
         return
     try:
-        version = json.loads(body).get("version", "")
-    except ValueError:
-        version = ""
-    if not isinstance(version, str) or not VERSION.match(version):
+        data = json.loads(body)
+        version, channel = data.get("version", ""), data.get("channel") or "stable"
+    except (ValueError, AttributeError):
+        version, channel = "", "stable"
+    if not isinstance(version, str) or not VERSION.match(version) or channel not in CHANNELS:
         await respond(writer, "400 Bad Request", b'{"error":"version"}')
         return
-    latest["version"] = version
+    latest["dev" if channel == "dev" else "version"] = version
     save_state(state)
-    message = event(version)
-    for queue in list(clients):
+    told = 0
+    for queue, listening in list(clients.items()):
+        # A dev build reaches dev apps only; a stable release reaches everyone (dev apps get it too,
+        # when it is newer than their latest dev build).
+        if channel == "dev" and listening != "dev":
+            continue
+        if listening == "dev" and latest_for("dev") != version:
+            continue
         if queue.full():
             continue  # a client that stopped reading misses this; it reconnects and gets the latest
-        queue.put_nowait(message)
-    print(f"beacon: {version} announced to {len(clients)} app(s)", file=sys.stderr)
-    await respond(writer, "200 OK", json.dumps({"version": version, "told": len(clients)}).encode())
+        queue.put_nowait(event(version))
+        told += 1
+    print(f"beacon: {version} ({channel}) announced to {told} app(s)", file=sys.stderr)
+    await respond(writer, "200 OK", json.dumps({"version": version, "channel": channel, "told": told}).encode())
 
 
 async def handle(reader, writer, token: str, state: pathlib.Path) -> None:
@@ -137,11 +174,12 @@ async def handle(reader, writer, token: str, state: pathlib.Path) -> None:
             if ":" in line:
                 k, v = line.split(":", 1)
                 headers[k.strip().lower()] = v.strip()
-        path = path.split("?", 1)[0]
+        path, _, query = path.partition("?")
+        channel = "dev" if "channel=dev" in query.split("&") else "stable"
         if method == "GET" and path in ("/", ""):
-            await stream(writer)
+            await stream(writer, channel)
         elif method == "GET" and path == "/latest":
-            await respond(writer, "200 OK", json.dumps({"version": latest["version"]}).encode())
+            await respond(writer, "200 OK", json.dumps({"version": latest_for(channel), "channel": channel}).encode())
         elif method == "POST" and path == "/notify":
             length = int(headers.get("content-length", "0") or 0)
             if length > MAX_BODY:
