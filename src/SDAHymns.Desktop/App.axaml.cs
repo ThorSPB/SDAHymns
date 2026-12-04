@@ -277,6 +277,10 @@ public partial class App : Application
             // The remote always; with --advanced the main window too, in front (D16). Each window
             // closes by itself; the app ends when none is left (QuitIfNothingOpen).
             desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
+
+            // A downloaded update installs as the app closes (D12), handed to Velopack only now (D18).
+            var exiting = _serviceProvider;
+            desktop.Exit += (_, _) => exiting.GetService<UpdateNotice>()?.InstallOnExit();
             var args = Environment.GetCommandLineArgs();
             var started = _serviceProvider;
             Dispatcher.UIThread.Post(() => _ = StartAsync(started, args.Contains("--advanced")));

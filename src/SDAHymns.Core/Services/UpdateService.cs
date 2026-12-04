@@ -11,7 +11,10 @@ public interface IUpdateService
     Task<bool> DownloadUpdatesAsync(UpdateInfo updateInfo, IProgress<int>? progress = null);
     void ApplyUpdatesAndRestart(UpdateInfo updateInfo);
 
-    /// <summary>Installs a downloaded update when the app exits (after the service), without restarting it.</summary>
+    /// <summary>
+    /// Installs a downloaded update once the app has exited, without restarting it. Call it as the app
+    /// exits, never earlier: the updater kills the app if it is still running after 60 s (D18).
+    /// </summary>
     void ApplyOnExit(UpdateInfo updateInfo);
     bool IsUpdateAvailable { get; }
     string? LatestVersion { get; }
@@ -103,6 +106,10 @@ public class UpdateService : IUpdateService
         }
     }
 
+    /// <summary>
+    /// Call only as the app exits: Velopack's updater waits 60 s for this process and then kills it
+    /// (SDAHymns D18).
+    /// </summary>
     public void ApplyOnExit(UpdateInfo updateInfo) =>
         _updateManager.WaitExitThenApplyUpdates(updateInfo, silent: true, restart: false);
 

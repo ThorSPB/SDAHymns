@@ -194,8 +194,9 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
                 return;
             }
 
+            // Installed when the app closes (InstallOnExit), never registered now: Velopack's updater
+            // waits only 60 s for the app to exit and then kills it (D18).
             _update = update;
-            updates.ApplyOnExit(update);
             await OnUi(() =>
             {
                 Progress = 100;
@@ -230,13 +231,15 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
 
         try
         {
+            _applying = true;
             updates.ApplyUpdatesAndRestart(update);
         }
         catch (Exception ex)
         {
             // Velopack could not start its updater: say so (the startup window then starts this
             // version by itself; the ⋯ menu offers another try) instead of "installing" for ever.
-            ErrorLog.Write("update restart", ex);
+            _applying = false;
+            LogError("update restart", ex);
             await OnUi(() =>
             {
                 IsInstalling = IsRestarting = false;
@@ -244,6 +247,36 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
             });
         }
     }
+
+    /// <summary>
+    /// The app is closing (the lifetime's Exit): hand a downloaded update to Velopack's updater, which
+    /// installs it once this process has gone (D12). Only now — the updater waits just 60 s for the
+    /// app to exit and then kills it, so registering it at download time closed the app mid-service
+    /// a minute after every background download (D18). Not when a restart already handed it over.
+    /// </summary>
+    public void InstallOnExit()
+    {
+        if (_update is not { } update || !IsReady || _applying)
+        {
+            return;
+        }
+
+        try
+        {
+            _applying = true;
+            updates.ApplyOnExit(update);
+        }
+        catch (Exception ex)
+        {
+            // Not installed now: Velopack applies a downloaded update when the app next starts.
+            LogError("update on exit", ex);
+        }
+    }
+
+    private volatile bool _applying;
+
+    /// <summary>Where errors the app survived go (tests: not the real user's errors.log).</summary>
+    internal Action<string, Exception> LogError { get; set; } = ErrorLog.Write;
 
     /// <summary>How long "Se instalează · pornește singură" shows before Velopack takes over.</summary>
     internal TimeSpan InstallingShown { get; set; } = TimeSpan.FromMilliseconds(700);
