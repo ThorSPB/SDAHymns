@@ -1,0 +1,14 @@
+# D19: one format for the whole app — the remote's ⋯ › Format and the main window's title bar agree.
+wait 2000
+open-app
+wait 800
+app-at 400 20
+wait 1500
+mark auto
+vm SetAspect 4:3
+wait 1500
+mark forced-4-3
+vm SetAspect auto
+wait 1500
+mark auto-again
+quit

@@ -113,6 +113,7 @@ public partial class SettingsViewModel : ViewModelBase
         _profiles = profiles;
         _hymns = hymns;
         _remote = remote;
+        Services.DisplayHost.AspectModeChanged += () => AspectMode = Services.DisplayHost.AspectMode;
         Live = live;
         if (remote is not null)
         {

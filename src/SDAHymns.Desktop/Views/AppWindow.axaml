@@ -320,8 +320,10 @@
           </StackPanel>
           <Border Classes="segmented">
             <StackPanel Orientation="Horizontal" Spacing="2">
-              <Button Content="16:9" Classes.on="{Binding !IsFourByThree}" Command="{Binding SetAspectCommand}" CommandParameter="16:9"/>
-              <Button Content="4:3" Classes.on="{Binding IsFourByThree}" Command="{Binding SetAspectCommand}" CommandParameter="4:3"/>
+              <Button Content="{l:Str remote.menu.aspectAuto}" Classes.on="{Binding AspectAuto}" Command="{Binding SetAspectCommand}" CommandParameter="auto"
+                      ToolTip.Tip="{l:Str settings.aspectHelp}"/>
+              <Button Content="16:9" Classes.on="{Binding Aspect169}" Command="{Binding SetAspectCommand}" CommandParameter="16:9"/>
+              <Button Content="4:3" Classes.on="{Binding Aspect43}" Command="{Binding SetAspectCommand}" CommandParameter="4:3"/>
             </StackPanel>
           </Border>
           <Button Classes="secondary" Height="32" Padding="10,0" Command="{Binding ToggleDisplayCommand}" IsVisible="{Binding IsLive}">
