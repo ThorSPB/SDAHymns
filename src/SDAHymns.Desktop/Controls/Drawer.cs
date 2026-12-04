@@ -94,6 +94,14 @@ public sealed class Drawer : Decorator
                 transition.Easing = IsOpen ? SDAHymns.Desktop.Styles.Motion.EaseOut : SDAHymns.Desktop.Styles.Motion.EaseIn;
             }
 
+            // Hidden (e.g. the keypad changing while the remote is a bar): no animation to watch; it is
+            // simply in its place when it shows again.
+            if (!IsEffectivelyVisible)
+            {
+                Snap();
+                return;
+            }
+
             Moving?.Invoke(this);
             Progress = IsOpen ? 1 : 0;
         }
@@ -117,6 +125,12 @@ public sealed class Drawer : Decorator
         base.OnAttachedToVisualTree(e);
 
         // Start where IsOpen says, without animating the first layout.
+        Snap();
+    }
+
+    /// <summary>Open or shut at once, without the animation.</summary>
+    public void Snap()
+    {
         var transitions = Transitions;
         Transitions = null;
         Progress = IsOpen ? 1 : 0;

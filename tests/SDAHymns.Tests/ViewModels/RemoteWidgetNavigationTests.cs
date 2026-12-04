@@ -370,6 +370,32 @@ public class RemoteWidgetNavigationTests
         await remote.AddToQueueCommand.ExecuteAsync(null);
     }
 
+    /// <summary>Queues the hymns and starts the queue (its first hymn on screen, ACUM).</summary>
+    private static async Task StartQueue(RemoteWidgetViewModel remote, params string[] numbers)
+    {
+        foreach (var number in numbers)
+        {
+            await Queue(remote, number);
+        }
+
+        await remote.ShowNextQueuedCommand.ExecuteAsync(null);
+    }
+
+    [Fact]
+    public async Task A_hymn_shown_by_itself_ends_like_PowerPoint_even_with_auto_continue_on()
+    {
+        var (remote, display, _, _) = await Create();
+        remote.Queue.AutoContinue = true;
+        await Queue(remote, "471");
+        await Show(remote);
+
+        PressUntilEnd(remote);
+
+        remote.Queue.CanContinue.Should().BeFalse("24 was typed and shown, not started from the queue");
+        display.EndSlideText.Should().Be(Strings.EndOfShow);
+        remote.OffersNext.Should().BeTrue("the card offers ▶ Pornește 471 instead");
+    }
+
     private static void PressUntilEnd(RemoteWidgetViewModel remote)
     {
         for (var i = 0; i < 20 && !remote.IsAtEnd; i++)
@@ -411,8 +437,7 @@ public class RemoteWidgetNavigationTests
     {
         var (remote, display, screen, _) = await Create();
         remote.Queue.AutoContinue = true;
-        await Show(remote);
-        await Queue(remote, "471");
+        await StartQueue(remote, "24", "471");
 
         PressUntilEnd(remote);
 
@@ -427,7 +452,7 @@ public class RemoteWidgetNavigationTests
         screen.IsOpen.Should().BeTrue();
         display.CurrentHymn!.Number.Should().Be(471);
         display.IsTitleSlide.Should().BeTrue();
-        remote.Queue.Items[0].State.Should().Be(QueueState.Now);
+        remote.Queue.Items[1].State.Should().Be(QueueState.Now);
     }
 
     [Fact]
@@ -435,8 +460,7 @@ public class RemoteWidgetNavigationTests
     {
         var (remote, display, _, _) = await Create();
         remote.Queue.AutoContinue = true;
-        await Show(remote);
-        await Queue(remote, "471");
+        await StartQueue(remote, "24", "471");
         PressUntilEnd(remote);
         remote.NextCommand.Execute(null);
         await Task.Yield();
@@ -481,8 +505,7 @@ public class RemoteWidgetNavigationTests
     {
         var (remote, _, _, _) = await Create();
         remote.Queue.AutoContinue = true;
-        await Show(remote);
-        await Queue(remote, "471");
+        await StartQueue(remote, "24", "471");
         await Queue(remote, "583");
         PressUntilEnd(remote);
         remote.NextCommand.Execute(null);
@@ -491,7 +514,7 @@ public class RemoteWidgetNavigationTests
         remote.CloseDisplayCommand.Execute(null);
 
         remote.Queue.CanGoBack.Should().BeFalse();
-        remote.Queue.Items.Select(i => i.State).Should().Equal([QueueState.Sung, QueueState.Next], "471 was sung; 583 still waits");
+        remote.Queue.Items.Select(i => i.State).Should().Equal([QueueState.Sung, QueueState.Sung, QueueState.Next], "24 and 471 were sung; 583 still waits");
     }
 
     [Fact]
@@ -499,8 +522,7 @@ public class RemoteWidgetNavigationTests
     {
         var (remote, _, _, _) = await Create();
         remote.Queue.AutoContinue = true;
-        await Show(remote);
-        await Queue(remote, "471");
+        await StartQueue(remote, "24", "471");
         PressUntilEnd(remote);
         remote.NextCommand.Execute(null);
         await Task.Yield();

@@ -23,6 +23,7 @@
   <data name="app.listToggle" xml:space="preserve"><value>Ascunde / arată lista</value></data>
   <data name="app.name" xml:space="preserve"><value>Imnuri Creștine</value></data>
   <data name="app.openDisplay" xml:space="preserve"><value>Deschide ecranul</value></data>
+  <data name="app.openRemote" xml:space="preserve"><value>Deschide telecomanda</value></data>
   <data name="app.queue.count" xml:space="preserve"><value>{n} în coadă</value></data>
   <data name="app.queue.startNext" xml:space="preserve"><value>Pornește următorul</value></data>
   <data name="app.search.in" xml:space="preserve"><value>în {book}</value></data>

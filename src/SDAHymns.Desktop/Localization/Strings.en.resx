@@ -23,6 +23,7 @@
   <data name="app.listToggle" xml:space="preserve"><value>Hide / show the list</value></data>
   <data name="app.name" xml:space="preserve"><value>SDAHymns</value></data>
   <data name="app.openDisplay" xml:space="preserve"><value>Open display</value></data>
+  <data name="app.openRemote" xml:space="preserve"><value>Open the remote</value></data>
   <data name="app.queue.count" xml:space="preserve"><value>{n} queued</value></data>
   <data name="app.queue.startNext" xml:space="preserve"><value>Start the next one</value></data>
   <data name="app.search.in" xml:space="preserve"><value>in {book}</value></data>

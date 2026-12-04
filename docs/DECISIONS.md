@@ -243,3 +243,32 @@ the card was taller than a 1080p screen at 125 %.
 125 %): no one-frame jumps in any track; the remote's height constant through queueing, showing, closing
 and the book overlay in each option (726 / 516 / 468 / 258 px); clicks outside the frame reach the
 windows beneath; reorder orders and Esc as expected; hover colours monotonic. Tests: 350 pass.
+
+## D16 — The remote is always there; windows close by themselves; the queue goes on only from its own hymns (2026-12-04)
+
+The operator, on v0.16: starting the app from his desktop shortcut opened the main window but not the
+remote (after an update restart it did); the main window had no way to open the remote, yet closing the
+remote closed the main window too. And a hymn typed and shown by itself went on into the queue at its end
+when Continuă was on.
+
+**Evidence.** His desktop shortcut (made a year ago) runs `SDAHymns.Desktop.exe --advanced`; the Start-menu
+shortcut and Velopack's restart run it without arguments. `--advanced` opened only the main window, and
+the remote's × called Quit (everything, the projector included).
+
+**Decisions.**
+- Every start opens the remote; `--advanced` also opens the main window, in front. A second start brings
+  the running app forward the same way.
+- Each window closes by itself: the remote's × with the main window open only hides it (the main window's
+  title-bar button and Ctrl M bring it back); closing the main window leaves the remote. The app ends when
+  neither is left (`App.QuitIfNothingOpen`, ShutdownMode explicit); ⋯ › Ieșire and Ctrl Q end it at once.
+- Continuă cu următorul imn goes on only from a hymn that is in the queue (ACUM): a hymn typed and shown
+  by itself ends like PowerPoint; the card then offers ▶ Pornește for the queue (`ShowQueue.PlayingQueue`).
+- Also: the keypad and the queue in its slot fade through (the one leaving fades out first, so the queue
+  never shows between the keys); a drawer that changes while hidden takes its place at once, and Setări
+  sets the keypad before un-collapsing the bar (bar → compact no longer shows the keypad closing); an off
+  toggle draws its icon struck through (`Icon.Struck`, Lucide's "-off" look).
+
+**Verification.** `tools/real-run/scripts/windows-and-motion.txt`: × hides the remote with the main window
+open, the main window brings it back, closing the main window leaves it; bar → compact is one step (no
+intermediate edge positions); the slot's frames show no overlap. Test
+`A_hymn_shown_by_itself_ends_like_PowerPoint_even_with_auto_continue_on`; 351 pass.

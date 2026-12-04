@@ -167,5 +167,9 @@
   "profiles.testing": [
     "Se testează pe ecran · oprește",
     "Testing on the display · stop"
+  ],
+  "app.openRemote": [
+    "Deschide telecomanda",
+    "Open the remote"
   ]
 }

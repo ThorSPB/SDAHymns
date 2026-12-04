@@ -407,11 +407,20 @@ public partial class SettingsViewModel : ViewModelBase
             return;
         }
 
-        _remote.SetCollapsed(size == "bar");
+        // Bar → compact: the keypad is set while the remote is still a bar (hidden drawers take their
+        // place at once), then the remote opens already compact. Into the bar: collapse first.
+        if (size == "bar")
+        {
+            _remote.SetCollapsed(true);
+            return;
+        }
+
         if ((size == "compact") == _remote.ShowNumberPad)
         {
             _remote.ToggleNumberPadCommand.Execute(null);
         }
+
+        _remote.SetCollapsed(false);
     }
 
     [ObservableProperty]

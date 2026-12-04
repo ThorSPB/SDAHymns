@@ -26,6 +26,8 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
   frame), not only headless renders (D15).
 - One app per user and one queue switch (`ShowQueue.AutoContinue`); UI exceptions go to `errors.log`, the
   app keeps running (D15).
+- Every start opens the remote; each window closes by itself and the app ends when none is left; Continuă
+  goes on only from a queue hymn (D16).
 - A hymn's lyrics slides share one box: the text's left/top never move between slides (D13).
 - The UI says "slide", never "diapozitiv" (D13).
 - Settings are layered: everyday choices up front, everything else advanced (D8).
@@ -295,7 +297,7 @@ number or a search, the optional "Acum pe ecran" card, icon transport, number pa
 - Keys come from one table (`IHotKeyManager` + `Views/Settings/ShortcutKeys`), never a hard-coded switch (D14).
 
 **MainWindow (Advanced Mode):**
-- Full control interface (launch with `--advanced` flag)
+- Full control interface (`--advanced` opens it with the remote; the remote opens it from ⋯ or Ctrl M)
 - Search and browse hymns (real-time, diacritic-insensitive)
 - Recent hymns bar, favorites
 - Audio controls (play/pause, stop, seek, volume, record, auto-advance)
@@ -442,7 +444,7 @@ Each profile stores 30+ properties: typography (font family, sizes, weight, line
 
 ### App Launch Modes
 - **Default:** RemoteWidget (compact, widget-style) - best for church operators
-- **`--advanced` flag:** MainWindow (full control interface) - best for setup/configuration
+- **`--advanced` flag:** the remote plus the main window, in front (D16)
 
 ### Keyboard Shortcuts (Productivity Focus)
 All shortcuts stored in Core layer as strings (UI-agnostic). Default shortcuts include:

@@ -17,7 +17,7 @@ namespace SDAHymns.Desktop.Diagnostics;
 /// One step per line: <c>wait 800</c>, <c>mark label</c> (logged with a timestamp, to find it in the
 /// video), <c>vm Command [argument]</c> (a remote command, e.g. <c>vm ToggleMenu</c>,
 /// <c>vm SetQueueLayout side</c>), <c>type 471</c>, <c>hover Name</c>, <c>click Name</c>,
-/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>layout</c> (where the remote's parts are), <c>click-screen X Y [right]</c> (screen pixels), <c>dump</c> (the window's
+/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>layout</c> (where the remote's parts are), <c>open-app</c> / <c>close-app</c> / <c>close-remote</c> / <c>open-remote</c> / <c>windows</c> (the window lifecycle), <c>remote-size normal|compact|bar</c> (as Setări does), <c>click-screen X Y [right]</c> (screen pixels), <c>dump</c> (the window's
 /// and the frame's bounds), <c>trace on|off</c> (log every change of those, frame by frame), <c>quit</c>.
 /// </remarks>
 public static partial class DevDriver
@@ -132,6 +132,40 @@ public static partial class DevDriver
                 break;
             case "layout":
                 await Log(Layout(window));
+                break;
+            case "open-app":
+                if (window is Views.RemoteWidget { Services: { } openServices })
+                {
+                    App.OpenAppWindow(openServices);
+                }
+
+                break;
+            case "close-app":
+                (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?
+                    .Windows.OfType<Views.AppWindow>().FirstOrDefault()?.Close();
+                break;
+            case "close-remote":
+                window.Close();
+                break;
+            case "open-remote":
+                if (window is Views.RemoteWidget { Services: { } remoteServices })
+                {
+                    App.OpenRemote(remoteServices);
+                }
+
+                break;
+            case "windows":
+                var lifetime = Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime;
+                await Log("windows: remote " + (window.IsVisible ? "shown" : "hidden") + ", app " +
+                    (lifetime?.Windows.OfType<Views.AppWindow>().Any() == true ? "open" : "closed"));
+                break;
+            case "remote-size":
+                if (window is Views.RemoteWidget { Services: { } sizeServices }
+                    && Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetService<SettingsViewModel>(sizeServices) is { } settings)
+                {
+                    settings.SetRemoteSizeCommand.Execute(parts[1]);
+                }
+
                 break;
             case "activate":
                 window.Activate();

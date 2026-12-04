@@ -22,13 +22,20 @@ public sealed class Icon : Control
     public static readonly StyledProperty<IBrush?> ForegroundProperty =
         TextElement.ForegroundProperty.AddOwner<Icon>();
 
+    /// <summary>
+    /// Struck through, as Lucide draws its "-off" icons (pin-off): a slash from the top-left corner
+    /// with a gap cut into the glyph around it. For a toggle that is off.
+    /// </summary>
+    public static readonly StyledProperty<bool> StruckProperty =
+        AvaloniaProperty.Register<Icon, bool>(nameof(Struck));
+
     /// <summary>The stroke in pixels; NaN picks it from the size.</summary>
     public static readonly StyledProperty<double> StrokeWidthProperty =
         AvaloniaProperty.Register<Icon, double>(nameof(StrokeWidth), double.NaN);
 
     static Icon()
     {
-        AffectsRender<Icon>(DataProperty, ForegroundProperty, StrokeWidthProperty);
+        AffectsRender<Icon>(DataProperty, ForegroundProperty, StrokeWidthProperty, StruckProperty);
         WidthProperty.OverrideDefaultValue<Icon>(16);
         HeightProperty.OverrideDefaultValue<Icon>(16);
         IsHitTestVisibleProperty.OverrideDefaultValue<Icon>(false);
@@ -44,6 +51,12 @@ public sealed class Icon : Control
     {
         get => GetValue(ForegroundProperty);
         set => SetValue(ForegroundProperty, value);
+    }
+
+    public bool Struck
+    {
+        get => GetValue(StruckProperty);
+        set => SetValue(StruckProperty, value);
     }
 
     public double StrokeWidth
@@ -67,7 +80,24 @@ public sealed class Icon : Control
 
         using (context.PushTransform(Matrix.CreateScale(scale, scale) * offset))
         {
-            context.DrawGeometry(null, pen, Data);
+            if (!Struck)
+            {
+                context.DrawGeometry(null, pen, Data);
+                return;
+            }
+
+            using (context.PushGeometryClip(SlashGap))
+            {
+                context.DrawGeometry(null, pen, Data);
+            }
+
+            context.DrawLine(pen, new Point(2, 2), new Point(22, 22));
         }
     }
+
+    /// <summary>The 24×24 box minus a band around the slash: the glyph is cut where the slash crosses it.</summary>
+    private static readonly Geometry SlashGap = new CombinedGeometry(
+        GeometryCombineMode.Exclude,
+        new RectangleGeometry(new Rect(-4, -4, 32, 32)),
+        StreamGeometry.Parse("M -3.9 -0.1 L 0.1 -3.9 L 27.9 23.9 L 23.9 27.9 Z"));
 }

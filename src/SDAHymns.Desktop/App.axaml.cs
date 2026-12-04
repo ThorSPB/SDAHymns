@@ -78,16 +78,79 @@ public partial class App : Application
     {
         if (_appWindow is { } open)
         {
+            if (open.WindowState == Avalonia.Controls.WindowState.Minimized)
+            {
+                open.WindowState = Avalonia.Controls.WindowState.Normal;
+            }
+
             open.Activate();
             return open;
         }
 
         var window = new AppWindow { DataContext = services.GetRequiredService<AppShellViewModel>() };
         window.SetServiceProvider(services);
-        window.Closed += (_, _) => _appWindow = null;
+        window.Closed += (_, _) =>
+        {
+            _appWindow = null;
+            QuitIfNothingOpen(services);
+        };
         _appWindow = window;
         window.Show();
         return window;
+    }
+
+    private static RemoteWidget? _remote;
+
+    /// <summary>The main window is open (the remote's × then only hides the remote).</summary>
+    public static bool HasAppWindow => _appWindow is not null;
+
+    /// <summary>
+    /// The remote, made once and shown again whenever asked: at every start, from the main window's
+    /// title bar or Ctrl M, and by a second start of the app (D16).
+    /// </summary>
+    public static RemoteWidget OpenRemote(IServiceProvider services, bool show = true)
+    {
+        if (_remote is null)
+        {
+            _remote = new RemoteWidget { DataContext = services.GetRequiredService<RemoteWidgetViewModel>() };
+            _remote.SetServiceProvider(services);
+            _remote.Closed += (_, _) =>
+            {
+                _remote = null;
+                QuitIfNothingOpen(services);
+            };
+        }
+
+        if (show)
+        {
+            if (_remote.WindowState == Avalonia.Controls.WindowState.Minimized)
+            {
+                _remote.WindowState = Avalonia.Controls.WindowState.Normal;
+            }
+
+            _remote.Show();
+            _remote.Activate();
+        }
+
+        return _remote;
+    }
+
+    /// <summary>
+    /// Each window closes by itself; the app ends when neither the remote nor the main window is left
+    /// (the projector closes with it). ⋯ › Ieșire and Ctrl Q end it at once (D16).
+    /// </summary>
+    public static void QuitIfNothingOpen(IServiceProvider services)
+    {
+        if (_remote is { IsVisible: true } || _appWindow is not null)
+        {
+            return;
+        }
+
+        services.GetService<IDisplayHost>()?.Close();
+        if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
     }
 
     /// <summary>
@@ -151,20 +214,15 @@ public partial class App : Application
             var prefs = Task.Run(() => services0.GetRequiredService<ISettingsService>().LoadRemoteWidgetSettingsAsync()).GetAwaiter().GetResult();
             SDAHymns.Desktop.Localization.Strings.Use(Environment.GetEnvironmentVariable("SDAHYMNS_LANGUAGE") ?? prefs.Language);
 
-            // The remote by default; the main window with --advanced.
+            // The remote always; with --advanced the main window too, in front (D16). Each window
+            // closes by itself; the app ends when none is left (QuitIfNothingOpen).
+            desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
+            desktop.MainWindow = OpenRemote(_serviceProvider, show: false);
             var args = Environment.GetCommandLineArgs();
             if (args.Contains("--advanced"))
             {
-                desktop.MainWindow = OpenAppWindow(_serviceProvider);
-            }
-            else
-            {
-                var remoteWidget = new RemoteWidget
-                {
-                    DataContext = _serviceProvider.GetRequiredService<RemoteWidgetViewModel>()
-                };
-                remoteWidget.SetServiceProvider(_serviceProvider);
-                desktop.MainWindow = remoteWidget;
+                var started = _serviceProvider;
+                Dispatcher.UIThread.Post(() => OpenAppWindow(started), DispatcherPriority.Background);
             }
 
             // F1's "Schimbă scurtăturile": the main window, on the shortcuts page.
@@ -208,21 +266,10 @@ public partial class App : Application
 
     private static void BringForward(IClassicDesktopStyleApplicationLifetime desktop, IServiceProvider services, string[] args)
     {
+        OpenRemote(services);
         if (args.Contains("--advanced"))
         {
             OpenAppWindow(services);
-            return;
-        }
-
-        if (desktop.MainWindow is { } window)
-        {
-            if (window.WindowState == Avalonia.Controls.WindowState.Minimized)
-            {
-                window.WindowState = Avalonia.Controls.WindowState.Normal;
-            }
-
-            window.Show();
-            window.Activate();
         }
     }
 
