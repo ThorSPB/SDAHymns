@@ -348,7 +348,7 @@
                 <Border Classes="kbd"><TextBlock Text="Ctrl M"/></Border>
               </StackPanel>
             </ToolTip.Tip>
-            <c:Icon Classes="lg" Data="{StaticResource Icon.PictureInPicture2}"/>
+            <c:Icon Classes="lg" Data="{StaticResource Icon.Remote}"/>
           </Button>
           <Button Classes="icon" Width="34" Height="32"
                   Classes.lit="{Binding IsSettings}" Command="{Binding ShowSettingsCommand}" ToolTip.Tip="{l:Str app.tab.settings}">

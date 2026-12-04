@@ -239,6 +239,7 @@ jobs:
             --packVersion ${{ needs.create-release.outputs.version }} `
             --packDir ./publish/win-x64 `
             --mainExe SDAHymns.Desktop.exe `
+            --icon ./src/SDAHymns.Desktop/Assets/app.ico `
             --outputDir ./Releases
 
       - name: Upload Velopack RELEASES file
