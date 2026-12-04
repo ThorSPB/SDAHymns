@@ -16,11 +16,11 @@ public class SingleInstanceTests
     }
 
     [Fact]
-    public void A_second_start_finds_the_first_one_and_hands_it_its_arguments()
+    public async Task A_second_start_finds_the_first_one_and_hands_it_its_arguments()
     {
         var key = SingleInstance.Key(Path.Combine(Path.GetTempPath(), "SDAHymns-" + Guid.NewGuid()));
         var received = new TaskCompletionSource<string[]>();
-        SingleInstance.Listen(key, args => received.TrySetResult(args));
+        await SingleInstance.Listen(key, args => received.TrySetResult(args)).WaitAsync(TimeSpan.FromSeconds(10));
 
         SingleInstance.Signal(key, ["--advanced", "x y"]).Should().BeTrue();
 

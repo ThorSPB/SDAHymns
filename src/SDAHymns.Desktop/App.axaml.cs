@@ -294,7 +294,7 @@ public partial class App : Application
             // would have opened - the remote, or the main window with --advanced (D15).
             if (InstanceKey is { } key)
             {
-                Services.SingleInstance.Listen(key, args => Dispatcher.UIThread.Post(() => BringForward(desktop, provider, args)));
+                _ = Services.SingleInstance.Listen(key, args => Dispatcher.UIThread.Post(() => BringForward(desktop, provider, args)));
             }
         }
 
