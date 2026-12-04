@@ -25,6 +25,13 @@ public partial class DisplayWindow : Window
         DisplayHost.AspectModeChanged += FitCanvas;
         Closed += (_, _) => DisplayHost.AspectModeChanged -= FitCanvas;
 
+        // The screen check draws over every projector window while it is on (D20).
+        Check.Slide = Slide;
+        Check.IsVisible = DisplayHost.ScreenCheck;
+        void ShowCheck() => Check.IsVisible = DisplayHost.ScreenCheck;
+        DisplayHost.ScreenCheckChanged += ShowCheck;
+        Closed += (_, _) => DisplayHost.ScreenCheckChanged -= ShowCheck;
+
         // Clicks drive the show like PowerPoint's (D15): left = next, right = back.
         Activated += (_, _) => _activatedAt = System.Diagnostics.Stopwatch.GetTimestamp();
         PointerPressed += OnPointerPressed;

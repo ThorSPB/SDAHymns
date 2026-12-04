@@ -1,0 +1,26 @@
+# D20: the screen check (test card with no hymn, then the edges / safe area / text box over a slide),
+# and the projector windows following the screen choice live (here: the windowed projector).
+wait 2000
+mark test-card
+vm ToggleScreenCheck
+wait 2500
+type 386
+vm Show
+wait 1200
+vm Next
+wait 2000
+mark check-over-lyrics
+wait 1500
+mark windowed-on-live
+projector-window on
+wait 1500
+display-window 1000 80 800 600
+wait 2000
+mark windowed-off-live
+projector-window off
+wait 1500
+windows
+vm ToggleScreenCheck
+wait 1000
+vm CloseDisplay
+quit

@@ -21,14 +21,39 @@ public sealed class DisplayHost : IDisplayHost
 
         // The show ends itself: a press on the end slide, Esc, the end slide's timer (D3).
         _presentation.DisplayWindowCloseRequested += Close;
+
+        // Choosing the screens in Setări applies to an open show at once (D20).
+        ScreensChanged += () => Dispatcher.UIThread.Post(Reconcile);
     }
+
+    /// <summary>The screen ("x,y,w,h") each full-screen projector window is on.</summary>
+    private readonly Dictionary<Window, string> _screenOf = [];
+
+    private Window? _windowed;
+
+    /// <summary>The chosen screens or the windowed projector changed.</summary>
+    private static event Action? ScreensChanged;
 
     public bool IsOpen => _windows.Count > 0;
 
     public event Action? IsOpenChanged;
 
     /// <summary>The screens chosen ("x,y,w,h" each); empty = the first screen that is not the primary one.</summary>
-    public static IReadOnlyList<string> PreferredScreens { get; set; } = [];
+    public static IReadOnlyList<string> PreferredScreens
+    {
+        get => _preferredScreens;
+        set
+        {
+            var changed = !_preferredScreens.SequenceEqual(value);
+            _preferredScreens = value;
+            if (changed)
+            {
+                ScreensChanged?.Invoke();
+            }
+        }
+    }
+
+    private static IReadOnlyList<string> _preferredScreens = [];
 
     /// <summary>
     /// "auto" (each projector window lays the slide out for its own screen's shape), or "4:3" /
@@ -52,8 +77,42 @@ public sealed class DisplayHost : IDisplayHost
     /// <summary>The format changed: open projector windows lay the slide out again.</summary>
     public static event Action? AspectModeChanged;
 
+    /// <summary>
+    /// Screen check (D20): every projector window draws its picture's edge, the safe area, the text's
+    /// box and their sizes over the slide, and a test card when no hymn is on show.
+    /// </summary>
+    public static bool ScreenCheck
+    {
+        get => _screenCheck;
+        set
+        {
+            if (_screenCheck != value)
+            {
+                _screenCheck = value;
+                ScreenCheckChanged?.Invoke();
+            }
+        }
+    }
+
+    private static bool _screenCheck;
+
+    public static event Action? ScreenCheckChanged;
+
     /// <summary>Also a windowed projector.</summary>
-    public static bool WindowedProjector { get; set; }
+    public static bool WindowedProjector
+    {
+        get => _windowedProjector;
+        set
+        {
+            if (_windowedProjector != value)
+            {
+                _windowedProjector = value;
+                ScreensChanged?.Invoke();
+            }
+        }
+    }
+
+    private static bool _windowedProjector;
 
     /// <summary>Kept for the first chosen screen (older callers).</summary>
     public static string? PreferredScreen
@@ -73,26 +132,11 @@ public sealed class DisplayHost : IDisplayHost
         }
 
         var probe = new DisplayWindow();
-        var screens = probe.Screens.All;
-        var targets = screens.Where(s => PreferredScreens.Contains(Bounds(s))).ToList();
-        if (targets.Count == 0)
-        {
-            // Nothing chosen (or the chosen screen is gone): the screen that is not the primary,
-            // else the primary - a laptop alone still shows the slide.
-            targets = [screens.FirstOrDefault(s => !s.IsPrimary) ?? screens.FirstOrDefault()!];
-            targets.RemoveAll(s => s is null);
-        }
+        var targets = TargetScreens(probe.Screens);
 
         foreach (var screen in targets)
         {
-            var window = screen == targets[0] ? probe : new DisplayWindow();
-            window.FullScreenTarget = true;
-            window.DataContext = _presentation;
-            window.WindowStartupLocation = WindowStartupLocation.Manual;
-            window.Position = screen.Bounds.Position;
-            Track(window);
-            window.Show();
-            window.WindowState = WindowState.FullScreen;
+            OpenOn(screen, screen == targets[0] ? probe : null);
         }
 
         if (targets.Count == 0)
@@ -104,20 +148,96 @@ public sealed class DisplayHost : IDisplayHost
 
         if (WindowedProjector)
         {
-            var window = new DisplayWindow
-            {
-                DataContext = _presentation,
-                Width = 960,
-                Height = 540,
-                Title = Localization.Strings.Get("app.name") + " · " + Localization.Strings.Get("settings.projectorWindow"),
-                WindowStartupLocation = WindowStartupLocation.CenterScreen,
-            };
-            Track(window);
-            window.Show();
+            OpenWindowed();
         }
 
         _presentation.IsDisplayWindowOpen = true;
         IsOpenChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// The screens the show goes full screen on: the chosen ones; with none chosen (or the chosen ones
+    /// gone), the screen that is not the primary, else the primary - a laptop alone still shows it.
+    /// </summary>
+    private static List<Avalonia.Platform.Screen> TargetScreens(Avalonia.Controls.Screens screens)
+    {
+        var targets = screens.All.Where(s => PreferredScreens.Contains(Bounds(s))).ToList();
+        if (targets.Count == 0 && (screens.All.FirstOrDefault(s => !s.IsPrimary) ?? screens.All.FirstOrDefault()) is { } fallback)
+        {
+            targets.Add(fallback);
+        }
+
+        return targets;
+    }
+
+    /// <summary>A full-screen projector window on <paramref name="screen"/>.</summary>
+    private void OpenOn(Avalonia.Platform.Screen screen, DisplayWindow? window)
+    {
+        window ??= new DisplayWindow();
+        window.FullScreenTarget = true;
+        window.DataContext = _presentation;
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Position = screen.Bounds.Position;
+        _screenOf[window] = Bounds(screen);
+        window.Closed += (_, _) => _screenOf.Remove(window);
+        Track(window);
+        window.Show();
+        window.WindowState = WindowState.FullScreen;
+    }
+
+    /// <summary>The projector in a window of its own (for OBS or a stream).</summary>
+    private void OpenWindowed()
+    {
+        var window = new DisplayWindow
+        {
+            DataContext = _presentation,
+            Width = 960,
+            Height = 540,
+            Title = Localization.Strings.Get("app.name") + " · " + Localization.Strings.Get("settings.projectorWindow"),
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+        };
+        Track(window);
+        window.Show();
+        _windowed = window;
+        window.Closed += (_, _) => _windowed = null;
+    }
+
+    /// <summary>
+    /// The show is open and the chosen screens changed: windows open on the newly chosen screens first
+    /// (so the show is never without one), then close on those no longer chosen; the windowed
+    /// projector follows its setting. The slide on show stays where it is.
+    /// </summary>
+    private void Reconcile()
+    {
+        if (_windows.Count == 0 || _windows[0].Screens is not { } screens)
+        {
+            return;
+        }
+
+        var targets = TargetScreens(screens);
+        foreach (var screen in targets.Where(s => !_screenOf.ContainsValue(Bounds(s))))
+        {
+            OpenOn(screen, null);
+        }
+
+        if (WindowedProjector && _windowed is null)
+        {
+            OpenWindowed();
+        }
+
+        var keep = targets.Select(Bounds).ToHashSet();
+        foreach (var (window, bounds) in _screenOf.ToList())
+        {
+            if (!keep.Contains(bounds) && _windows.Count > 1)
+            {
+                window.Close();
+            }
+        }
+
+        if (!WindowedProjector && _windowed is { } windowed && _windows.Count > 1)
+        {
+            windowed.Close();
+        }
     }
 
     private void Track(Window window)

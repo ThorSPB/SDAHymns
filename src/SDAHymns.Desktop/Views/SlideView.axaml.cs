@@ -6,6 +6,7 @@ using Avalonia.Styling;
 using Avalonia.Animation.Easings;
 using Avalonia.Animation;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using SDAHymns.Core.Data.Models;
 using Avalonia.Controls.Documents;
 using SDAHymns.Desktop.Localization;
@@ -50,6 +51,38 @@ public partial class SlideView : UserControl
 
     /// <summary>The font size the current hymn's lyrics are drawn at (for tests and the renderer).</summary>
     public double LyricsFontSize => _fit.FontSize;
+
+    /// <summary>The canvas (slide pixels; the height is always 1080).</summary>
+    public Size Canvas => new(RootBorder.Width, RootBorder.Height);
+
+    /// <summary>The look's margins (the safe area's edges), in slide pixels.</summary>
+    public Thickness SafeMargins => _profile is { } p ? new Thickness(p.MarginLeft, p.MarginTop, p.MarginRight, p.MarginBottom) : default;
+
+    /// <summary>A hymn is on show (lyrics or its title), not the empty or end slide.</summary>
+    public bool ShowsHymn => _viewModel is { CurrentHymn: not null, IsOnEndingSlide: false } source && (source.ShowVerseContent || source.ShowTitleSlide);
+
+    /// <summary>
+    /// Where the text on show sits on the canvas (lyrics, or the title), and how many lines it has as
+    /// drawn (wrapping included), for the screen check (D20). Null with no text.
+    /// </summary>
+    public (Rect Bounds, int Lines)? TextOnShow()
+    {
+        Control? text = ContentPanel.IsVisible && ContentPanel.Children.Count > 0 ? ContentPanel
+            : TitleLayer.IsVisible ? HymnTitleText
+            : null;
+        if (text is null || text.Bounds.Width <= 0 || text.TranslatePoint(default, RootBorder) is not { } at)
+        {
+            return null;
+        }
+
+        // Per section the tallest of its text blocks (the stanza number sits beside the first line,
+        // so it adds none), summed over the sections; the title is one block.
+        static int LinesOf(Visual v) => v.GetVisualDescendants().Prepend(v).OfType<TextBlock>()
+            .Where(t => t.IsEffectivelyVisible && (!string.IsNullOrEmpty(t.Text) || t.Inlines?.Count > 0))
+            .Select(t => t.TextLayout.TextLines.Count).DefaultIfEmpty(0).Max();
+        var lines = text == ContentPanel ? ContentPanel.Children.Sum(LinesOf) : LinesOf(text);
+        return (new Rect(at, text.Bounds.Size), lines);
+    }
 
     private void Attach(ISlideSource? viewModel)
     {

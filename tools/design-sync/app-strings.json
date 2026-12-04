@@ -167,5 +167,45 @@
   "profiles.testing": [
     "Se testează pe ecran · oprește",
     "Testing on the display · stop"
+  ],
+  "remote.menu.screenCheck": [
+    "Verifică ecranele",
+    "Check the screens"
+  ],
+  "remote.menu.screenCheckHelp": [
+    "Desenează pe proiectoare marginile imaginii, zona sigură și cutia textului, cu dimensiunile lor; fără imn: o imagine de test.",
+    "Draws the picture's edges, the safe area and the text's box on the projectors, with their sizes; with no hymn: a test card."
+  ],
+  "screenCheck.screen": [
+    "Ecran {w}×{h} px · scalare {s} %",
+    "Screen {w}×{h} px · scaling {s} %"
+  ],
+  "screenCheck.canvas": [
+    "Imagine {w}×{h} · {mode}",
+    "Picture {w}×{h} · {mode}"
+  ],
+  "screenCheck.mode.auto": [
+    "Auto: forma ecranului",
+    "Auto: the screen's shape"
+  ],
+  "screenCheck.mode.forced": [
+    "forțat {m}",
+    "forced {m}"
+  ],
+  "screenCheck.safe": [
+    "Zona sigură: stânga {l} · dreapta {r} · sus {t} · jos {b} px",
+    "Safe area: left {l} · right {r} · top {t} · bottom {b} px"
+  ],
+  "screenCheck.text": [
+    "Text {f} px · {n} rânduri · ocupă {wp} % × {hp} % din imagine",
+    "Text {f} px · {n} lines · takes {wp} % × {hp} % of the picture"
+  ],
+  "screenCheck.card": [
+    "Imagine de test: cercul trebuie să fie rotund, toate cele patru colțuri vizibile, fiecare treaptă de gri distinctă.",
+    "Test card: the circle must be round, all four corners visible, every grey step distinct."
+  ],
+  "screenCheck.legend": [
+    "mov = marginea imaginii · albastru = zona sigură · galben = textul",
+    "purple = picture edge · blue = safe area · yellow = the text"
   ]
 }

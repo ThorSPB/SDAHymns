@@ -1345,6 +1345,37 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     public string AspectLabel => Presentation.IsAspectRatio43 ? "4:3" : "16:9";
 
+    /// <summary>⋯ › Verifică ecranele (D20): the check drawn on every projector.</summary>
+    public bool IsScreenCheck => DisplayHost.ScreenCheck;
+
+    private bool _displayOpenedForCheck;
+
+    /// <summary>
+    /// Turns the screen check on or off. On with the display closed, it opens the projectors to show
+    /// the test card; off, it closes them again if it opened them and nothing has been shown since.
+    /// </summary>
+    [RelayCommand]
+    private void ToggleScreenCheck()
+    {
+        DisplayHost.ScreenCheck = !DisplayHost.ScreenCheck;
+        if (DisplayHost.ScreenCheck && _display is { IsOpen: false } closed)
+        {
+            closed.Open();
+            _displayOpenedForCheck = true;
+        }
+        else if (!DisplayHost.ScreenCheck && _displayOpenedForCheck && Presentation.CurrentHymn is null)
+        {
+            _display?.Close();
+        }
+
+        if (!DisplayHost.ScreenCheck)
+        {
+            _displayOpenedForCheck = false;
+        }
+
+        OnPropertyChanged(nameof(IsScreenCheck));
+    }
+
     /// <summary>⋯ › Format: Auto (each screen its own shape, D19), or 16:9 / 4:3 for every screen.</summary>
     public bool AspectAuto => Settings.AspectMode is not ("4:3" or "16:9");
 
