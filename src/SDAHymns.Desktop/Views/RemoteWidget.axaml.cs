@@ -496,6 +496,16 @@ public partial class RemoteWidget : Window
         control.TranslatePoint(default, this) is { } at ? new Rect(at, control.Bounds.Size) : control.Bounds;
 
     /// <summary>
+    /// Where a control is laid out in the window, ignoring its own render transform: the side panel
+    /// slides in from 24 px towards the remote, and its region must cover where it ends up, not where
+    /// it happens to be drawn when the slide starts (that cut its left 16 px off for good).
+    /// </summary>
+    private Rect LaidOutInWindow(Control control) =>
+        control.GetVisualParent() is Visual parent && parent.TranslatePoint(control.Bounds.Position, this) is { } at
+            ? new Rect(at, control.Bounds.Size)
+            : control.Bounds;
+
+    /// <summary>
     /// After a drag: the remote grows towards the middle of the screen it landed on, so the corner
     /// nearest the screen's edges stays put; the window is laid out again around it and the corner
     /// saved.
@@ -598,7 +608,7 @@ public partial class RemoteWidget : Window
         // The side panel, while open and until it has slid back behind the remote.
         if (ViewModel?.IsSideOpen == true || DateTime.UtcNow < _sideClosingUntil)
         {
-            rect = rect.Union(InWindow(SideFrame));
+            rect = rect.Union(LaidOutInWindow(SideFrame));
         }
 
         var scale = RenderScaling;

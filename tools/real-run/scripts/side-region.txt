@@ -1,0 +1,25 @@
+# The side panel's whole width shows and takes clicks once it has slid in (compact, card off; then compact).
+wait 2500
+vm ToggleNumberPad
+wait 600
+vm ToggleCard
+wait 600
+type 312
+vm AddToQueue
+wait 300
+type 32
+vm AddToQueue
+wait 300
+mark side-open-card-off
+vm ToggleQueue
+wait 900
+hits
+vm ToggleQueue
+wait 900
+vm ToggleCard
+wait 600
+mark side-open-compact
+vm ToggleQueue
+wait 900
+hits
+quit

@@ -228,8 +228,18 @@ public static partial class DevDriver
 
         var b = frame.TranslatePoint(default, window) is { } at ? new Rect(at, frame.Bounds.Size) : frame.Bounds;
         string At(string label, Point p) => $"{label}={(Controls.WindowBounds.Hits(window, window.PointToScreen(p)) ? "remote" : "through")}";
-        _ = Log(string.Join(" ", At("centre", b.Center), At("above", new Point(b.Center.X, b.Y - 30)),
-            At("left", new Point(b.X - 30, b.Center.Y)), At("window-corner", new Point(3, 3))));
+        var hits = new List<string> { At("centre", b.Center), At("above", new Point(b.Center.X, b.Y - 30)),
+            At("left", new Point(b.X - 30, b.Center.Y)), At("window-corner", new Point(3, 3)) };
+
+        // The side panel, when open: just inside its outer edge (the region must cover all of it).
+        if (window.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "SideFrame") is { Opacity: > 0.99 } side
+            && side.GetVisualParent() is Visual parent && parent.TranslatePoint(side.Bounds.Position, window) is { } s)
+        {
+            var outer = s.X < b.X ? s.X + 3 : s.X + side.Bounds.Width - 3;
+            hits.Add(At("side-outer-edge", new Point(outer, s.Y + side.Bounds.Height / 2)));
+        }
+
+        _ = Log(string.Join(" ", hits));
     }
 
     /// <summary>The remote's parts, top and height in DIP from the frame's top (to compare with the design's numbers).</summary>
