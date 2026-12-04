@@ -370,6 +370,7 @@ public partial class SettingsViewModel : ViewModelBase
     {
         AspectMode = mode;
         _prefs.AspectMode = mode;
+        Services.DisplayHost.AspectMode = mode;
         ApplyAspect();
         Save();
     }

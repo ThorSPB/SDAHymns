@@ -131,6 +131,8 @@ public partial class RemoteWidget : Window
             vm.Presentation.IsAspectRatio43 = fourByThree;
         }
 
+        vm.ProjectorShape = () => DisplayHost.FourByThree("auto", Screens);
+
         // Idle: the field has the keyboard (SPEC board 01).
         FocusField();
 

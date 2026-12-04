@@ -393,6 +393,7 @@
   <data name="remote.lock.off" xml:space="preserve"><value>Poziție liberă · trage de bara de sus</value></data>
   <data name="remote.lock.on" xml:space="preserve"><value>Poziție fixată · apasă ca s-o poți muta</value></data>
   <data name="remote.menu.aspect" xml:space="preserve"><value>Format</value></data>
+  <data name="remote.menu.aspectAuto" xml:space="preserve"><value>Auto</value></data>
   <data name="remote.menu.card" xml:space="preserve"><value>Cardul „Acum pe ecran”</value></data>
   <data name="remote.menu.close" xml:space="preserve"><value>Închide ecranul</value></data>
   <data name="remote.menu.collapse" xml:space="preserve"><value>Restrânge la bară</value></data>
@@ -425,7 +426,7 @@
   <data name="settings.advancedHelp" xml:space="preserve"><value>Profiluri, coadă, scurtături, audio, căutare</value></data>
   <data name="settings.app" xml:space="preserve"><value>Aplicația</value></data>
   <data name="settings.aspect" xml:space="preserve"><value>Format</value></data>
-  <data name="settings.aspectHelp" xml:space="preserve"><value>Detectat 4:3 de la proiector; schimbă-l dacă imaginea are benzi negre.</value></data>
+  <data name="settings.aspectHelp" xml:space="preserve"><value>Automat: fiecare ecran primește slide-ul în forma lui (4:3, 16:9 …), fără benzi negre. Alege 16:9 sau 4:3 doar pentru un proiector care își raportează greșit forma.</value></data>
   <data name="settings.audio.browse" xml:space="preserve"><value>Răsfoiește…</value></data>
   <data name="settings.audio.browseTitle" xml:space="preserve"><value>Unde sunt înregistrările?</value></data>
   <data name="settings.audio.cancel" xml:space="preserve"><value>Anulează</value></data>

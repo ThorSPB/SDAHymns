@@ -146,6 +146,8 @@ public partial class SlideView : UserControl
     {
         var profile = _profile ?? new DisplayProfile();
         var (canvasWidth, canvasHeight) = CanvasSize();
+        RootBorder.Width = canvasWidth;
+        RootBorder.Height = canvasHeight;
         var safeWidth = Math.Max(100, canvasWidth - profile.MarginLeft - profile.MarginRight);
         var safeHeight = Math.Max(100, canvasHeight - profile.MarginTop - profile.MarginBottom);
         var family = ProjectionFonts.Resolve(profile.FontFamily);
@@ -307,8 +309,34 @@ public partial class SlideView : UserControl
         return panel;
     }
 
-    private (double Width, double Height) CanvasSize() =>
-        _viewModel is null ? (1920, 1080) : (_viewModel.DisplayWidth, _viewModel.DisplayHeight);
+    /// <summary>
+    /// The canvas's width in slide pixels (its height is the source's, 1080). 0 = the show's format
+    /// (the main window's previews); a projector window sets its own screen's shape (D19).
+    /// </summary>
+    public static readonly StyledProperty<double> CanvasWidthProperty =
+        AvaloniaProperty.Register<SlideView, double>(nameof(CanvasWidth));
+
+    public double CanvasWidth
+    {
+        get => GetValue(CanvasWidthProperty);
+        set => SetValue(CanvasWidthProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == CanvasWidthProperty && _viewModel is not null)
+        {
+            Refit();
+        }
+    }
+
+    private (double Width, double Height) CanvasSize()
+    {
+        var height = _viewModel?.DisplayHeight ?? 1080;
+        var width = CanvasWidth > 0 ? CanvasWidth : _viewModel?.DisplayWidth ?? 1920;
+        return (width, height);
+    }
 
     /// <summary>The screen on show now: each of its sections with its caption, and the end line.</summary>
     private void ApplySlideStyles()

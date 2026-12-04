@@ -147,6 +147,11 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
             SaveSettings();
         }
 
+        DisplayHost.AspectMode = Settings.AspectMode;
+        OnPropertyChanged(nameof(AspectAuto));
+        OnPropertyChanged(nameof(Aspect169));
+        OnPropertyChanged(nameof(Aspect43));
+
         IsAlwaysOnTop = Settings.AlwaysOnTop;
         IsPositionLocked = Settings.IsLocked;
         ShowNumberPad = Settings.ShowNumberPad;
@@ -1340,13 +1345,32 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     public string AspectLabel => Presentation.IsAspectRatio43 ? "4:3" : "16:9";
 
-    /// <summary>16:9 | 4:3 in the menu: an explicit choice, kept (the settings page also offers Automat).</summary>
+    /// <summary>⋯ › Format: Auto (each screen its own shape, D19), or 16:9 / 4:3 for every screen.</summary>
+    public bool AspectAuto => Settings.AspectMode is not ("4:3" or "16:9");
+
+    public bool Aspect169 => Settings.AspectMode == "16:9";
+
+    public bool Aspect43 => Settings.AspectMode == "4:3";
+
+    /// <summary>The first projector's shape (4:3 or not), from the view's screens: for the previews in Auto.</summary>
+    public Func<bool?>? ProjectorShape { get; set; }
+
+    /// <summary>Auto | 16:9 | 4:3 in the menu, kept (the settings page offers the same).</summary>
     [RelayCommand]
     private void SetAspect(string aspect)
     {
-        Presentation.IsAspectRatio43 = aspect == "4:3";
         Settings.AspectMode = aspect;
+        DisplayHost.AspectMode = aspect;
+        Presentation.IsAspectRatio43 = aspect switch
+        {
+            "4:3" => true,
+            "16:9" => false,
+            _ => ProjectorShape?.Invoke() ?? Presentation.IsAspectRatio43,
+        };
         OnPropertyChanged(nameof(AspectLabel));
+        OnPropertyChanged(nameof(AspectAuto));
+        OnPropertyChanged(nameof(Aspect169));
+        OnPropertyChanged(nameof(Aspect43));
         SaveSettings();
     }
 

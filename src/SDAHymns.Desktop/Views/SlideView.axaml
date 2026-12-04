@@ -10,9 +10,10 @@
     <!-- One slide, drawn on a fixed canvas (1920x1080, or 1440x1080 for 4:3) that the
          host scales to fit. The projector and the main window's preview both use this,
          so the preview is exactly what is projected. -->
+    <!-- sized in code (Refit): the source's format, or the host's CanvasWidth (D19) -->
     <Border x:Name="RootBorder"
-            Width="{Binding DisplayWidth}"
-            Height="{Binding DisplayHeight}"
+            Width="1920"
+            Height="1080"
             Background="Black"
             ClipToBounds="True">
         <Grid x:Name="SlideLayer">

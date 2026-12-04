@@ -184,8 +184,10 @@
             <TextBlock Grid.Column="1" Text="{l:Str remote.menu.aspect}" VerticalAlignment="Center"/>
             <Border Grid.Column="2" Classes="segmented">
               <StackPanel Orientation="Horizontal" Spacing="2">
-                <Button Content="16:9" Classes.on="{Binding !Presentation.IsAspectRatio43}" Command="{Binding SetAspectCommand}" CommandParameter="16:9"/>
-                <Button Content="4:3" Classes.on="{Binding Presentation.IsAspectRatio43}" Command="{Binding SetAspectCommand}" CommandParameter="4:3"/>
+                <Button Content="{l:Str remote.menu.aspectAuto}" Classes.on="{Binding AspectAuto}" Command="{Binding SetAspectCommand}" CommandParameter="auto"
+                        ToolTip.Tip="{l:Str settings.aspectHelp}"/>
+                <Button Content="16:9" Classes.on="{Binding Aspect169}" Command="{Binding SetAspectCommand}" CommandParameter="16:9"/>
+                <Button Content="4:3" Classes.on="{Binding Aspect43}" Command="{Binding SetAspectCommand}" CommandParameter="4:3"/>
               </StackPanel>
             </Border>
           </Grid>
