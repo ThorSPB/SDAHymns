@@ -1,0 +1,179 @@
+using FluentAssertions;
+using Moq;
+using SDAHymns.Core.Services;
+using SDAHymns.Desktop.ViewModels;
+using Velopack;
+using Xunit;
+
+namespace SDAHymns.Tests.ViewModels;
+
+/// <summary>
+/// When the app restarts into an update (D17): only from the startup window or after a click on
+/// Repornește, never by itself later — the projector may be on by then.
+/// </summary>
+public class UpdateNoticeTests
+{
+    private readonly Mock<IUpdateService> _updates = new();
+    private readonly UpdateNotice _notice;
+
+    public UpdateNoticeTests()
+    {
+        _updates.Setup(u => u.CurrentVersion).Returns("0.18.0");
+        _notice = new UpdateNotice(_updates.Object)
+        {
+            OnUi = action =>
+            {
+                action();
+                return Task.CompletedTask;
+            },
+            PostToUi = action => action(),
+            InstallingShown = TimeSpan.Zero,
+        };
+    }
+
+    private static UpdateInfo Release(string version) =>
+        new(new VelopackAsset { PackageId = "SDAHymns", Version = NuGet.Versioning.SemanticVersion.Parse(version), Size = 45L * 1048576 }, false);
+
+    private void Offers(string? version, bool downloads = true)
+    {
+        _updates.Setup(u => u.CheckForUpdatesAsync()).ReturnsAsync(version is null ? null : Release(version));
+        _updates.Setup(u => u.DownloadUpdatesAsync(It.IsAny<UpdateInfo>(), It.IsAny<IProgress<int>?>())).ReturnsAsync(downloads);
+    }
+
+    [Fact]
+    public async Task BackgroundCheck_DownloadsAndWaits_NeverRestarts()
+    {
+        Offers("0.18.1");
+
+        await _notice.CheckAsync();
+
+        _notice.IsReady.Should().BeTrue();
+        _notice.Version.Should().Be("0.18.1");
+        _updates.Verify(u => u.ApplyOnExit(It.IsAny<UpdateInfo>()), Times.Once);
+        _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task StartupWindow_RestartsIntoTheDownload()
+    {
+        Offers("0.18.1");
+
+        (await _notice.UpdateNowAsync("0.18.1")).Should().BeTrue();
+
+        _notice.IsInstalling.Should().BeTrue();
+        _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task StartupWindow_ShowsTheAnnouncedVersionAtOnce()
+    {
+        var gate = new TaskCompletionSource<UpdateInfo?>();
+        _updates.Setup(u => u.CheckForUpdatesAsync()).Returns(gate.Task);
+
+        var running = _notice.UpdateNowAsync("0.18.1");
+
+        _notice.Versions.Should().Be("0.18.0 → 0.18.1");
+        gate.SetResult(null);
+        (await running).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task StartupCheckFindsNothing_ALaterDownloadDoesNotRestart()
+    {
+        Offers(null);
+        (await _notice.UpdateNowAsync("0.18.1")).Should().BeFalse();
+
+        // The beacon's stream then hears the version and GitHub answers this time.
+        Offers("0.18.1");
+        await _notice.CheckAsync();
+
+        _notice.IsReady.Should().BeTrue();
+        _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task StartupDownloadFails_RetryDoesNotRestart()
+    {
+        Offers("0.18.1", downloads: false);
+        (await _notice.UpdateNowAsync("0.18.1")).Should().BeTrue();
+        _notice.IsFailed.Should().BeTrue();
+
+        Offers("0.18.1");
+        await _notice.RetryCommand.ExecuteAsync(null);
+
+        _notice.IsReady.Should().BeTrue();
+        _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task StartWithoutUpdating_DuringTheDownload_DoesNotRestart()
+    {
+        var gate = new TaskCompletionSource<bool>();
+        _updates.Setup(u => u.CheckForUpdatesAsync()).ReturnsAsync(Release("0.18.1"));
+        _updates.Setup(u => u.DownloadUpdatesAsync(It.IsAny<UpdateInfo>(), It.IsAny<IProgress<int>?>())).Returns(gate.Task);
+
+        var running = _notice.UpdateNowAsync("0.18.1");
+        _notice.DoNotRestart(); // Pornește fără actualizare
+        gate.SetResult(true);
+        await running;
+
+        _notice.IsReady.Should().BeTrue();
+        _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RepornesteWhileDownloading_RestartsWhenReady_AndFailureClearsIt()
+    {
+        var gate = new TaskCompletionSource<bool>();
+        _updates.Setup(u => u.CheckForUpdatesAsync()).ReturnsAsync(Release("0.18.1"));
+        _updates.Setup(u => u.DownloadUpdatesAsync(It.IsAny<UpdateInfo>(), It.IsAny<IProgress<int>?>())).Returns(gate.Task);
+
+        var running = _notice.CheckAsync();
+        _notice.RestartNowCommand.Execute(null);
+        _notice.IsRestarting.Should().BeTrue();
+        gate.SetResult(false); // the download fails
+        await running;
+
+        _notice.IsFailed.Should().BeTrue();
+        _notice.IsRestarting.Should().BeFalse();
+        _notice.IsShown.Should().BeFalse(); // only the ⋯ row says so
+
+        Offers("0.18.1");
+        await _notice.RetryCommand.ExecuteAsync(null);
+        _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RepornesteWhenReady_Restarts()
+    {
+        Offers("0.18.1");
+        await _notice.CheckAsync();
+
+        _notice.RestartNowCommand.Execute(null);
+        await Task.Yield();
+
+        _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task VelopackCannotRestart_ShowsFailedInsteadOfRestartingForEver()
+    {
+        Offers("0.18.1");
+        _updates.Setup(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>())).Throws(new InvalidOperationException("no Update.exe"));
+
+        await _notice.UpdateNowAsync("0.18.1");
+
+        _notice.IsFailed.Should().BeTrue();
+        _notice.IsInstalling.Should().BeFalse();
+        _notice.IsRestarting.Should().BeFalse();
+    }
+
+    [Fact]
+    public void RepornesteWithNothingFound_DoesNothing()
+    {
+        _notice.RestartNowCommand.Execute(null);
+
+        _notice.IsRestarting.Should().BeFalse();
+        _notice.IsShown.Should().BeFalse();
+    }
+}

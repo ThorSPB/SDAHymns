@@ -271,6 +271,28 @@
           </StackPanel>
         </Button>
 
+        <!-- an update (SPEC §6 Updates): the ring and "0.18.0 · 42 %", then Repornește, then "Se repornește…";
+             it fades in, nothing resizes, it never takes the focus -->
+        <Panel Grid.Column="3" Margin="20,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" c:Reveal.IsOpen="{Binding Update.IsShown, FallbackValue=False}" c:Reveal.OpenMs="200" c:Reveal.CloseMs="120">
+          <ToolTip.Tip>
+            <TextBlock Text="{Binding Update.Tip, FallbackValue=''}" MaxWidth="280" TextWrapping="Wrap"/>
+          </ToolTip.Tip>
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" c:Reveal.IsOpen="{Binding Update.ShowsDownloading, FallbackValue=False}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+            <c:ProgressRing Value="{Binding Update.Progress, FallbackValue=0}" Foreground="{DynamicResource Brush.AccentText}" Track="{DynamicResource Brush.BorderStrong}"/>
+            <TextBlock Classes="small" Text="{Binding Update.HeaderText, FallbackValue=''}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+          </StackPanel>
+          <Button Classes="update-chip" Click="UpdateRestart_Click" c:Reveal.IsOpen="{Binding Update.ShowsReady, FallbackValue=False}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.RefreshCw}"/>
+              <TextBlock Classes="small-strong" Text="{l:Str update.restart}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" c:Reveal.IsOpen="{Binding Update.IsRestarting, FallbackValue=False}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+            <c:ProgressRing IsIndeterminate="{Binding Update.IsRestarting, FallbackValue=False}" Foreground="{DynamicResource Brush.Text2}"/>
+            <TextBlock Classes="small" Text="{l:Str update.header.restarting}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+          </StackPanel>
+        </Panel>
+
         <!-- the live cluster -->
         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsLive}" Classes="fade">
@@ -320,26 +342,6 @@
 
         <!-- the remote (closing it while this window is open only hides it), then settings -->
         <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4" Margin="10,0,0,0" VerticalAlignment="Center">
-          <!-- a new version: shown as soon as it is found, its download's progress, then restart into it (D17) -->
-          <Button Classes="update-pill" Classes.ready="{Binding Update.IsReady, FallbackValue=False}"
-                  IsVisible="{Binding Update.IsFound, FallbackValue=False}" Command="{Binding Update.RestartNowCommand, FallbackValue={x:Null}}">
-            <ToolTip.Tip>
-              <StackPanel Spacing="2" MaxWidth="260">
-                <TextBlock Classes="small-strong" Text="{Binding Update.Text, FallbackValue=''}"/>
-                <TextBlock Classes="small" Text="{l:Str update.help}" TextWrapping="Wrap"/>
-              </StackPanel>
-            </ToolTip.Tip>
-            <Panel>
-              <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding !Update.IsReady, FallbackValue=False}">
-                <c:Icon Classes="sm" Data="{StaticResource Icon.Download}"/>
-                <TextBlock Classes="micro" Text="{Binding Update.Progress, StringFormat='{}{0} %', FallbackValue=''}" VerticalAlignment="Center"/>
-              </StackPanel>
-              <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding Update.IsReady, FallbackValue=False}">
-                <c:Icon Classes="sm" Data="{StaticResource Icon.RefreshCw}"/>
-                <TextBlock Classes="micro" Text="{l:Str update.restart}" VerticalAlignment="Center"/>
-              </StackPanel>
-            </Panel>
-          </Button>
           <Button Classes="icon" Width="34" Height="32"
                   Click="OpenRemote_Click">
             <ToolTip.Tip>
@@ -348,7 +350,7 @@
                 <Border Classes="kbd"><TextBlock Text="Ctrl M"/></Border>
               </StackPanel>
             </ToolTip.Tip>
-            <c:Icon Classes="lg" Data="{StaticResource Icon.PictureInPicture2}"/>
+            <c:Icon Classes="lg" Data="{StaticResource Icon.Remote}"/>
           </Button>
           <Button Classes="icon" Width="34" Height="32"
                   Classes.lit="{Binding IsSettings}" Command="{Binding ShowSettingsCommand}" ToolTip.Tip="{l:Str app.tab.settings}">

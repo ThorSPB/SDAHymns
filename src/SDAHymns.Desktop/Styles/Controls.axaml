@@ -173,33 +173,47 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
   </Style>
 
-  <!-- the update pill in the remote's header and the main window's title bar (D17): accent-soft while it
-       downloads, the accent when it is ready to restart into -->
-  <Style Selector=".ds Button.update-pill">
-    <Setter Property="Height" Value="24"/>
+  <!-- the update chip (SPEC §6 Updates): accent-soft, brighter on hover (never grey) -->
+  <Style Selector=".ds Button.update-chip">
+    <Setter Property="Height" Value="28"/>
     <Setter Property="Padding" Value="8,0"/>
-    <Setter Property="Margin" Value="0,0,4,0"/>
-    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="CornerRadius" Value="6"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
     <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
-    <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
-  <Style Selector=".ds Button.update-pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector=".ds Button.update-chip:pointerover /template/ ContentPresenter#PART_ContentPresenter, .ds Button.icon.update-ready:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.AccentSoftHover}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderHover}"/>
     <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
   </Style>
-  <Style Selector=".ds Button.update-pill.ready">
-    <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
-    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+  <Style Selector=".ds Button.icon.update-ready">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
   </Style>
-  <Style Selector=".ds Button.update-pill.ready:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentHover}"/>
-    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+  <!-- the "Repornești acum?" flyout: 264 wide, raised, border-strong (SPEC §6 Updates) -->
+  <Style Selector="FlyoutPresenter.ds-confirm">
+    <Setter Property="Background" Value="{DynamicResource Brush.Raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="Width" Value="264"/>
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="MaxWidth" Value="264"/>
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    <Setter Property="FontFamily" Value="fonts:Inter#Inter"/>
+  </Style>
+  <Style Selector="Border.confirm">
+    <Setter Property="Padding" Value="14,12"/>
+  </Style>
+  <Style Selector="Border.confirm TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
   </Style>
 
   <!-- the update's progress: a thin accent bar on a raised track -->

@@ -1,0 +1,11 @@
+# The update chip in the main window's title bar, after the tabs.
+wait 2000
+open-app
+wait 600
+app-at 970 20
+wait 1500
+update downloading 30
+wait 1500
+update ready
+wait 1500
+quit

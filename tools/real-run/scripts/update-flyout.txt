@@ -1,0 +1,43 @@
+# The "Repornești acum?" flyout (display open; one screen, so the remote is kept on top). Enter and
+# Space with it open mean "later" and never reach the remote (Enter = show, Space = next); Esc closes
+# it and leaves the display open; another key closes it and acts as usual.
+wait 2000
+vm ToggleAlwaysOnTop
+update ready
+type 471
+vm Show
+wait 1500
+activate
+wait 600
+slide
+mark flyout-enter
+click UpdateChip
+wait 1200
+confirm
+key enter
+wait 600
+confirm
+slide
+mark flyout-space
+click UpdateChip
+wait 1200
+key space
+wait 600
+confirm
+slide
+mark flyout-esc
+click UpdateChip
+wait 1200
+key esc
+wait 600
+confirm
+slide
+mark flyout-right
+click UpdateChip
+wait 1200
+key right
+wait 600
+confirm
+slide
+vm ToggleAlwaysOnTop
+quit

@@ -22,5 +22,9 @@
         <FluentTheme />
         <StyleInclude Source="/Styles/TextStyles.axaml"/>
         <StyleInclude Source="/Styles/Controls.axaml"/>
+        <!-- every window (remote, main window, projector, dialogs) carries the app icon in the taskbar -->
+        <Style Selector=":is(Window)">
+            <Setter Property="Icon" Value="/Assets/app.ico"/>
+        </Style>
     </Application.Styles>
 </Application>

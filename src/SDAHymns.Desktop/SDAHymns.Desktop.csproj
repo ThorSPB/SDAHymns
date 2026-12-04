@@ -1,6 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <!-- the app icon (exe, taskbar, Start menu, shortcuts), made by tools/design-sync/app_icon.py -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -43,5 +45,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SDAHymns.Core\SDAHymns.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- UpdateNotice's UI-thread hooks are swapped for inline ones in the tests -->
+    <InternalsVisibleTo Include="SDAHymns.Tests" />
   </ItemGroup>
 </Project>

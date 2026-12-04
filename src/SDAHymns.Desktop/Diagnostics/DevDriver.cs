@@ -17,7 +17,7 @@ namespace SDAHymns.Desktop.Diagnostics;
 /// One step per line: <c>wait 800</c>, <c>mark label</c> (logged with a timestamp, to find it in the
 /// video), <c>vm Command [argument]</c> (a remote command, e.g. <c>vm ToggleMenu</c>,
 /// <c>vm SetQueueLayout side</c>), <c>type 471</c>, <c>hover Name</c>, <c>click Name</c>,
-/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>layout</c> (where the remote's parts are), <c>open-app</c> / <c>close-app</c> / <c>close-remote</c> / <c>open-remote</c> / <c>windows</c> (the window lifecycle), <c>remote-size normal|compact|bar</c> (as Setări does), <c>click-screen X Y [right]</c> (screen pixels), <c>dump</c> (the window's
+/// <c>hover-class CLASS N</c>, <c>hover-row N</c>, <c>click-row N</c>, <c>drag-row FROM TO</c>, <c>drag-row-hold FROM TO</c> + <c>release</c>, <c>key alt+down</c> (a real key press), <c>move X Y</c> (window pixels), <c>hits</c> (does a click inside / outside the frame reach the remote), <c>fps MS</c> (frames rendered over the next MS), <c>order</c> (the queue's numbers), <c>slide</c> (where the show is), <c>activate</c> (bring the remote to the front), <c>layout</c> (where the remote's parts are), <c>open-app</c> / <c>app-at X Y</c> (move the main window, screen pixels) / <c>close-app</c> / <c>close-remote</c> / <c>open-remote</c> / <c>windows</c> (the window lifecycle), <c>remote-size normal|compact|bar</c> (as Setări does), <c>click-screen X Y [right]</c> (screen pixels), <c>update downloading 42|ready|restarting|installing|failed|none</c> (a simulated update), <c>update-window</c> / <c>update-window-close</c> / <c>update-window-dump</c> (the startup update window over the hidden remote), <c>dump</c> (the window's
 /// and the frame's bounds), <c>trace on|off</c> (log every change of those, frame by frame), <c>quit</c>.
 /// </remarks>
 public static partial class DevDriver
@@ -140,6 +140,15 @@ public static partial class DevDriver
                 }
 
                 break;
+            case "app-at":
+                if ((Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?
+                    .Windows.OfType<Views.AppWindow>().FirstOrDefault() is { } appWindow)
+                {
+                    appWindow.WindowState = WindowState.Normal;
+                    appWindow.Position = new PixelPoint(int.Parse(parts[1]), int.Parse(parts[2]));
+                }
+
+                break;
             case "close-app":
                 (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?
                     .Windows.OfType<Views.AppWindow>().FirstOrDefault()?.Close();
@@ -187,6 +196,35 @@ public static partial class DevDriver
                 }
 
                 break;
+            case "update":
+                vm.Update?.Simulate(parts[1], parts.Length > 2 ? int.Parse(parts[2]) : 0);
+                break;
+            case "update-window":
+                if (vm.Update is { } notice)
+                {
+                    var updateWindow = new Views.UpdateWindow { DataContext = notice };
+                    updateWindow.Place(vm.Settings);
+                    updateWindow.StartWithout += () => _ = Log("update window: start without");
+                    window.Hide();
+                    updateWindow.Show();
+                    _updateWindow = updateWindow;
+                }
+
+                break;
+            case "update-window-close":
+                _updateWindow?.CloseQuietly();
+                window.Show();
+                break;
+            case "update-window-dump":
+                if (_updateWindow is { } shown)
+                {
+                    await Log($"update window at {shown.Position} {shown.Bounds.Width}x{shown.Bounds.Height} dip, scale {shown.RenderScaling}");
+                }
+
+                break;
+            case "confirm":
+                await Log($"confirm {(Controls.RestartConfirm.IsOpen ? "open" : "closed")}, focus on {TopLevel.GetTopLevel(window)?.FocusManager?.GetFocusedElement()?.GetType().Name ?? "-"}");
+                break;
             case "order":
                 await Log("queue " + string.Join(" ", vm.Queue.Items.Select(i => i.Number)));
                 break;
@@ -197,6 +235,7 @@ public static partial class DevDriver
     }
 
     private static string? _log;
+    private static Views.UpdateWindow? _updateWindow;
     private static DispatcherTimer? _tracer;
 
     private static readonly object Gate = new();
@@ -387,7 +426,7 @@ public static partial class DevDriver
         }
     }
 
-    /// <summary>A real key press: "down", "alt+up", "delete", "enter", "esc".</summary>
+    /// <summary>A real key press: "down", "alt+up", "delete", "enter", "esc", "space".</summary>
     private static async Task PressAsync(string chord)
     {
         var keys = chord.ToLowerInvariant().Split('+').Select(k => k switch
@@ -402,6 +441,7 @@ public static partial class DevDriver
             "delete" => (byte)0x2E,
             "enter" => (byte)0x0D,
             "esc" => (byte)0x1B,
+            "space" => (byte)0x20,
             _ when k.Length == 1 => (byte)char.ToUpperInvariant(k[0]),
             _ => throw new ArgumentException($"unknown key {k}"),
         }).ToList();
