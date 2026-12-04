@@ -29,6 +29,14 @@ public static class Reveal
     public static readonly AttachedProperty<int> CloseMsProperty =
         AvaloniaProperty.RegisterAttached<Control, int>("CloseMs", typeof(Reveal), 200);
 
+    /// <summary>Waits this long before opening (the one leaving fades out first: a fade-through).</summary>
+    public static readonly AttachedProperty<int> OpenDelayMsProperty =
+        AvaloniaProperty.RegisterAttached<Control, int>("OpenDelayMs", typeof(Reveal));
+
+    public static int GetOpenDelayMs(Control c) => c.GetValue(OpenDelayMsProperty);
+
+    public static void SetOpenDelayMs(Control c, int value) => c.SetValue(OpenDelayMsProperty, value);
+
     static Reveal()
     {
         // Before the control is on screen (its first binding) nothing animates.
@@ -60,10 +68,11 @@ public static class Reveal
         {
             var duration = TimeSpan.FromMilliseconds(open ? GetOpenMs(c) : GetCloseMs(c));
             var easing = open ? SDAHymns.Desktop.Styles.Motion.EaseOut : SDAHymns.Desktop.Styles.Motion.EaseIn;
+            var delay = TimeSpan.FromMilliseconds(open ? GetOpenDelayMs(c) : 0);
             c.Transitions =
             [
-                new DoubleTransition { Property = Visual.OpacityProperty, Duration = duration, Easing = easing },
-                new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = duration, Easing = easing },
+                new DoubleTransition { Property = Visual.OpacityProperty, Duration = duration, Delay = delay, Easing = easing },
+                new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = duration, Delay = delay, Easing = easing },
             ];
         }
         else

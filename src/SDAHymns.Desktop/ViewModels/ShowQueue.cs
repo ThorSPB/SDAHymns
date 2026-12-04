@@ -115,8 +115,14 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
     /// <summary>What a press on the end slide shows: forward on the trail, or the next queued hymn.</summary>
     private Hymn? Upcoming =>
         _at >= 0 && _at < _trail.Count - 1 ? _trail[_at + 1]
-        : AutoContinue ? NextItem?.Hymn
+        : AutoContinue && PlayingQueue ? NextItem?.Hymn
         : null;
+
+    /// <summary>
+    /// The hymn on screen is one of the queue's (ACUM). Only then does Continuă go on to the next
+    /// one: a hymn typed and shown by itself ends like PowerPoint, the queue waits (the operator).
+    /// </summary>
+    public bool PlayingQueue => Items.Any(i => i.State == QueueState.Now);
 
     public bool CanContinue => Upcoming is not null && _at >= 0;
 

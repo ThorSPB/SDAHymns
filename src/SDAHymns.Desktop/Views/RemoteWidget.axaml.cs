@@ -61,6 +61,8 @@ public partial class RemoteWidget : Window
 
     public void SetServiceProvider(IServiceProvider services) => _services = services;
 
+    public IServiceProvider? Services => _services;
+
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
@@ -93,12 +95,23 @@ public partial class RemoteWidget : Window
         }
     }
 
+    /// <summary>Opened again after the remote was hidden (closed while the main window was open): set up once only.</summary>
+    private bool _setUp;
+
     private async void OnOpened(object? sender, EventArgs e)
     {
         if (ViewModel is not { } vm)
         {
             return;
         }
+
+        if (_setUp)
+        {
+            FocusField();
+            return;
+        }
+
+        _setUp = true;
 
         await vm.InitializeAsync();
 
@@ -789,7 +802,26 @@ public partial class RemoteWidget : Window
 
     private void Minimize_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
-    private void Close_Click(object? sender, RoutedEventArgs e) => Quit();
+    /// <summary>
+    /// ×: with the main window open only the remote goes (it comes back from the main window's title
+    /// bar or Ctrl M); alone, it ends the app. Ieșire and Ctrl Q always end it (D16).
+    /// </summary>
+    private void Close_Click(object? sender, RoutedEventArgs e) => Close();
+
+    private bool _quitting;
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        if (!_quitting && App.HasAppWindow
+            && e.CloseReason is not (WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown))
+        {
+            e.Cancel = true;
+            Hide();
+            return;
+        }
+
+        base.OnClosing(e);
+    }
 
     private void OpenApp_Click(object? sender, RoutedEventArgs e) => OpenApp();
 
@@ -799,6 +831,7 @@ public partial class RemoteWidget : Window
 
     private void Quit()
     {
+        _quitting = true;
         _services?.GetService<IDisplayHost>()?.Close();
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

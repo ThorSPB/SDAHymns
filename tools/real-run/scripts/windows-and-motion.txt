@@ -1,0 +1,45 @@
+# The window lifecycle (D16), the keypad/queue fade-through, bar -> compact from Setări.
+wait 2500
+windows
+mark open-app
+open-app
+wait 1500
+windows
+mark close-remote-while-app-open
+close-remote
+wait 800
+windows
+mark reopen-from-app
+open-remote
+wait 1000
+windows
+mark close-app-remote-stays
+close-app
+wait 800
+windows
+type 312
+vm AddToQueue
+wait 300
+type 32
+vm AddToQueue
+wait 600
+mark queue-open
+vm ToggleQueue
+wait 900
+mark queue-close
+vm ToggleQueue
+wait 900
+mark to-bar
+remote-size bar
+wait 900
+mark bar-to-compact
+remote-size compact
+wait 1200
+layout
+mark compact-to-bar-to-normal
+remote-size bar
+wait 900
+remote-size normal
+wait 1200
+layout
+quit

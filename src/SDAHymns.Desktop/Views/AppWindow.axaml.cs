@@ -282,14 +282,16 @@ public partial class AppWindow : Window
     }
 
     /// <summary>Ctrl M: back to the remote.</summary>
+    /// <summary>Ctrl M and the title bar's remote button: the remote, shown again if it was closed (D16).</summary>
     private void FocusRemote()
     {
-        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-            && desktop.Windows.OfType<RemoteWidget>().FirstOrDefault() is { } remote)
+        if (_services is not null)
         {
-            remote.Activate();
+            App.OpenRemote(_services);
         }
     }
+
+    private void OpenRemote_Click(object? sender, RoutedEventArgs e) => FocusRemote();
 
     private static bool Do(Action action)
     {

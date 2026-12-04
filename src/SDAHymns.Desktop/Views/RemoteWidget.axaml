@@ -52,7 +52,7 @@
                   <TextBlock Classes="small" Text="{l:Str queue.autoHelp}" TextWrapping="Wrap"/>
                 </StackPanel>
               </ToolTip.Tip>
-              <c:Icon Data="{StaticResource Icon.SkipForward}"/>
+              <c:Icon Data="{StaticResource Icon.SkipForward}" Struck="{Binding !Queue.AutoContinue}"/>
             </Button>
             <Button Grid.Column="5" Classes="icon" ToolTip.Tip="{l:Str queue.clearAll}" Command="{Binding ClearQueueCommand}"
                     IsVisible="{Binding Queue.HasItems}">
@@ -1016,13 +1016,14 @@
               </Button>
             </Grid>
 
-            <!-- the keypad's slot: the keypad, or the queue in its place at exactly its height, crossfading,
-                 so opening the queue never changes the remote's size; only turning the keypad off does -->
+            <!-- the keypad's slot: the keypad, or the queue in its place at exactly its height, so opening
+                 the queue never changes the remote's size. A fade-through: the one leaving fades out
+                 (100 ms), then the other fades in, so the queue never shows between the keys -->
             <c:Drawer Name="PadSlot" IsOpen="{Binding ShowNumberPad}" Duration="0:0:0.2">
               <Panel Height="194" Margin="0,12,0,0">
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}"
-                                c:Reveal.IsOpen="{Binding PadQueue}" c:Reveal.From="translateY(8px)" c:Reveal.OpenMs="200" c:Reveal.CloseMs="200"/>
-                <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44" c:Reveal.IsOpen="{Binding PadVisible}" c:Reveal.OpenMs="100" c:Reveal.CloseMs="100">
+                                c:Reveal.IsOpen="{Binding PadQueue}" c:Reveal.From="translateY(8px)" c:Reveal.OpenMs="180" c:Reveal.CloseMs="100" c:Reveal.OpenDelayMs="100"/>
+                <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44" c:Reveal.IsOpen="{Binding PadVisible}" c:Reveal.OpenMs="140" c:Reveal.CloseMs="100" c:Reveal.OpenDelayMs="100">
                   <Button Grid.Row="0" Grid.Column="0" Classes="key" Content="7" Command="{Binding PadDigitCommand}" CommandParameter="7"/>
                   <Button Grid.Row="0" Grid.Column="2" Classes="key" Content="8" Command="{Binding PadDigitCommand}" CommandParameter="8"/>
                   <Button Grid.Row="0" Grid.Column="4" Classes="key" Content="9" Command="{Binding PadDigitCommand}" CommandParameter="9"/>
