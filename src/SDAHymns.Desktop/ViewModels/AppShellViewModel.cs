@@ -984,6 +984,9 @@ public partial class AppShellViewModel : ViewModelBase
 
     // ------------------------------------------------------------------ the live cluster
 
+    /// <summary>The projector window is open (restarting would close it: the update chip asks first).</summary>
+    public bool IsDisplayOpen => _display?.IsOpen ?? Live.IsDisplayWindowOpen;
+
     public bool IsLive => (_display?.IsOpen ?? Live.IsDisplayWindowOpen) && Live.CurrentHymn is not null;
 
     public bool IsBlanked => IsLive && Live.IsBlanked;

@@ -299,3 +299,14 @@ crons where an event can do it). Also: collapsing to the bar and back snapped.
 token is refused (401). Collapse: `tools/real-run/scripts/collapse.txt` from all three sizes, 8–13 steps
 each, no one-frame excursions. The update path end to end (installed build → next release → header pill
 and startup window) is checked on ThorSPB with the release after this one.
+
+**Correction (2026-12-04, the design's round 5).** The interim pill became the design's chip (SPEC §6
+*Updates*): in the remote it takes the app name's place (ring + "0.18.1 · 42 %", then Repornește, then "Se
+repornește…"), or is a 28-px icon by the pin while the live line or the start button hold that place; the
+main window shows the same chip after the tabs. Repornește with the projector open asks first (a flyout:
+Mai târziu / Repornește; Esc means later and never reaches the window, where Esc closes the display). A
+failed background download shows nothing in the header, only a ⋯ row with "Încearcă din nou". The startup
+window sits in the remote's place and frame (320 × 172): downloading with "Pornește fără actualizare",
+installing (shown 0.7 s before Velopack takes over, so the window does not just vanish), or failed (the
+current version starts by itself after 5 s). Verified on ThorSPB with `tools/real-run/scripts/update*.txt`,
+the stages driven by the dev-only `update` driver step.

@@ -64,6 +64,20 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         UpdateNotice? update = null)
     {
         Update = update;
+        if (update is not null)
+        {
+            update.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(UpdateNotice.IsShown))
+                {
+                    OnPropertyChanged(nameof(HeaderShowsName));
+                    OnPropertyChanged(nameof(NameSlotFree));
+        OnPropertyChanged(nameof(NameSlotFree));
+                    OnPropertyChanged(nameof(UpdateInName));
+                    OnPropertyChanged(nameof(UpdateAsIcon));
+                }
+            };
+        }
         _hymns = hymns;
         _search = search;
         _settings = settings;
@@ -95,6 +109,9 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     /// <summary>The display is up: shown, or opened by <see cref="Show"/>. Tests without a host count a loaded hymn as shown.</summary>
     private bool DisplayIsOpen => _display?.IsOpen ?? Presentation.CurrentHymn is not null;
+
+    /// <summary>The projector window is open (restarting would close it: the update chip asks first).</summary>
+    public bool IsDisplayOpen => DisplayIsOpen;
 
     /// <summary>The language changed: re-word what this view model computed.</summary>
     private void OnLanguageChanged()
@@ -621,8 +638,18 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     /// <summary>"471": the shortest form of the header's start button.</summary>
     public string QueueNextNumber => Queue.NextItem?.Number.ToString(CultureInfo.InvariantCulture) ?? "";
 
-    /// <summary>Card off, nothing on screen, nothing waiting: the header shows the app's name.</summary>
-    public bool HeaderShowsName => !ShowLiveInHeader && !HeaderStartsNext;
+    /// <summary>The header's name slot is free (no live line, no start button): the name, or the update.</summary>
+    /// <summary>The header's name slot holds neither the live line nor the start button.</summary>
+    public bool NameSlotFree => !ShowLiveInHeader && !HeaderStartsNext;
+
+    /// <summary>Card off, nothing on screen, nothing waiting, no update: the header shows the app's name.</summary>
+    public bool HeaderShowsName => NameSlotFree && !UpdateInName;
+
+    /// <summary>An update found: it takes the name's place as a chip (SPEC §6 Updates)...</summary>
+    public bool UpdateInName => NameSlotFree && Update?.IsShown == true;
+
+    /// <summary>...or, when the live line or the start button holds that place, a 28-px icon left of the pin.</summary>
+    public bool UpdateAsIcon => !NameSlotFree && Update?.IsShown == true;
 
     /// <summary>The hymn shown last, and its last slide on screen (for Reafișează after an accidental Esc).</summary>
     private Hymn? _lastHymn;
@@ -657,7 +684,10 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(StartNextText));
         OnPropertyChanged(nameof(HeaderStartsNext));
         OnPropertyChanged(nameof(HeaderShowsName));
+        OnPropertyChanged(nameof(NameSlotFree));
         OnPropertyChanged(nameof(ShowLiveInHeader));
+        OnPropertyChanged(nameof(UpdateInName));
+        OnPropertyChanged(nameof(UpdateAsIcon));
         OnPropertyChanged(nameof(QueueNextNumber));
         OnPropertyChanged(nameof(OpenerTitle));
         OnPropertyChanged(nameof(OpenerNext));
@@ -979,6 +1009,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsAtEnd));
         OnPropertyChanged(nameof(ShowLiveInHeader));
         OnPropertyChanged(nameof(HeaderShowsName));
+        OnPropertyChanged(nameof(NameSlotFree));
     }
 
     private void OnPresentationChanged(object? sender, PropertyChangedEventArgs e)
@@ -1261,7 +1292,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     partial void OnShowNumberPadChanged(bool value) => RaiseLayout();
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowLiveInHeader), nameof(HeaderStartsNext), nameof(HeaderShowsName))]
+    [NotifyPropertyChangedFor(nameof(ShowLiveInHeader), nameof(HeaderStartsNext), nameof(HeaderShowsName), nameof(NameSlotFree), nameof(UpdateInName), nameof(UpdateAsIcon))]
     private bool _showCard = true;
 
     [ObservableProperty]

@@ -14,6 +14,7 @@ public enum UpdateStage
     None,
     Downloading,
     Ready,
+    Failed,
 }
 
 /// <summary>
@@ -29,29 +30,126 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     private bool _restartWhenReady;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsFound), nameof(IsDownloading), nameof(IsReady))]
+    [NotifyPropertyChangedFor(nameof(IsFound), nameof(IsDownloading), nameof(IsReady), nameof(IsFailed), nameof(IsShown), nameof(Tip), nameof(ShowsDownloading), nameof(ShowsReady), nameof(ShowsWindowDownloading))]
     private UpdateStage _stage;
+
+    /// <summary>The startup window's download finished: installing, the new version opens by itself.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsWindowDownloading))]
+    private bool _isInstalling;
+
+    /// <summary>The startup window shows the download (from before Velopack has answered).</summary>
+    public bool ShowsWindowDownloading => !IsInstalling && !IsFailed;
+
+    /// <summary>"Pornește acum cu 0.17.0; încearcă din nou data viitoare."</summary>
+    public string FailedHelp => Strings.Format("update.window.failedHelp", ("from", CurrentVersion ?? "?"));
+
+    /// <summary>Repornește was clicked: "Se repornește…" until the app is gone.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsShown), nameof(ShowsDownloading), nameof(ShowsReady))]
+    private bool _isRestarting;
+
+    /// <summary>The chip shows the ring and "0.18.0 · 42 %".</summary>
+    public bool ShowsDownloading => IsDownloading && !IsRestarting;
+
+    /// <summary>The chip is the Repornește button.</summary>
+    public bool ShowsReady => IsReady && !IsRestarting;
+
+    /// <summary>The download's size in bytes (0 when Velopack did not say).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProgressText))]
+    private long _totalBytes;
 
     /// <summary>"0.17.1".</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Text))]
+    [NotifyPropertyChangedFor(nameof(Text), nameof(Versions), nameof(HeaderText), nameof(Tip))]
     private string _version = "";
 
     /// <summary>The download, 0–100.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HeaderText), nameof(ProgressText), nameof(Tip))]
     private int _progress;
 
-    public bool IsFound => Stage != UpdateStage.None;
+    public bool IsFound => Stage is UpdateStage.Downloading or UpdateStage.Ready or UpdateStage.Failed;
 
     public bool IsDownloading => Stage == UpdateStage.Downloading;
 
     public bool IsReady => Stage == UpdateStage.Ready;
 
+    public bool IsFailed => Stage == UpdateStage.Failed;
+
+    /// <summary>The header shows it: downloading, ready, or restarting.</summary>
+    public bool IsShown => IsDownloading || IsReady || IsRestarting;
+
+    /// <summary>"0.18.0 · 42 %".</summary>
+    public string HeaderText => Strings.Format("update.header.downloading", ("v", Version), ("p", Progress));
+
+    /// <summary>"42 % · 18 din 43 MB" (just the percentage when the size is unknown).</summary>
+    public string ProgressText => TotalBytes > 0
+        ? Strings.Format("update.window.progress", ("p", Progress), ("d", (int)Math.Round(TotalBytes * Progress / 100.0 / 1048576)), ("t", (int)Math.Round(TotalBytes / 1048576.0)))
+        : $"{Progress} %";
+
+    /// <summary>"0.17.0 → 0.18.0".</summary>
+    public string Versions => Strings.Format("update.window.versions", ("from", CurrentVersion ?? "?"), ("to", Version));
+
+    /// <summary>The tooltip: downloading (keep working) or ready (installs on close; click to restart).</summary>
+    public string Tip => IsReady
+        ? Strings.Format("update.tip.ready", ("v", Version))
+        : Strings.Format("update.tip.downloading", ("v", Version), ("p", Progress));
+
     /// <summary>"Imnuri Creștine 0.17.1 e gata".</summary>
     public string Text => Version.Length == 0 ? "" : Strings.Format("update.ready", ("v", Version));
 
     /// <summary>The installed version; null in a development build (nothing to update).</summary>
-    public string? CurrentVersion => updates.CurrentVersion;
+    public string? CurrentVersion => updates.CurrentVersion ?? _simulatedCurrent;
+
+    private string? _simulatedCurrent;
+
+    /// <summary>
+    /// Development only (the real-run driver): shows a stage without Velopack, so the chip, the menu
+    /// row and the startup window can be recorded. "downloading 42", "ready", "restarting",
+    /// "installing", "failed", "none".
+    /// </summary>
+    internal void Simulate(string stage, int progress)
+    {
+        _simulatedCurrent ??= "0.18.0";
+        if (Version.Length == 0)
+        {
+            Version = "0.18.1";
+            TotalBytes = 45L * 1048576;
+            OnPropertyChanged(nameof(FailedHelp));
+            OnPropertyChanged(nameof(Versions));
+        }
+
+        switch (stage)
+        {
+            case "downloading":
+                Stage = UpdateStage.Downloading;
+                Progress = progress;
+                IsRestarting = IsInstalling = false;
+                break;
+            case "ready":
+                Progress = 100;
+                Stage = UpdateStage.Ready;
+                break;
+            case "restarting":
+                IsRestarting = true;
+                break;
+            case "installing":
+                Progress = 100;
+                Stage = UpdateStage.Ready;
+                IsInstalling = true;
+                break;
+            case "failed":
+                Stage = UpdateStage.Failed;
+                IsRestarting = IsInstalling = false;
+                break;
+            default:
+                Stage = UpdateStage.None;
+                IsRestarting = IsInstalling = false;
+                break;
+        }
+    }
 
     /// <summary>Asks GitHub for a newer version and downloads it in the background. Safe to call often.</summary>
     public async Task CheckAsync()
@@ -79,12 +177,17 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
             {
                 Version = version;
                 Progress = 0;
+                TotalBytes = update.TargetFullRelease.Size;
                 Stage = UpdateStage.Downloading;
             });
             var progress = new Progress<int>(p => Dispatcher.UIThread.Post(() => Progress = Math.Clamp(p, 0, 100)));
             if (!await updates.DownloadUpdatesAsync(update, progress))
             {
-                await OnUi(() => Stage = UpdateStage.None);
+                await OnUi(() =>
+                {
+                    Stage = UpdateStage.Failed;
+                    IsRestarting = false;
+                });
                 return;
             }
 
@@ -97,7 +200,7 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
             });
             if (_restartWhenReady)
             {
-                updates.ApplyUpdatesAndRestart(update);
+                await RestartIntoAsync(update);
             }
         }
         finally
@@ -105,6 +208,19 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
             _checking.Release();
         }
     }
+
+    /// <summary>
+    /// Restart into the downloaded version. From the startup window, "Se instalează · pornește singură"
+    /// shows for a moment first, so the window does not just vanish.
+    /// </summary>
+    private async Task RestartIntoAsync(UpdateInfo update)
+    {
+        await OnUi(() => IsInstalling = true);
+        await Task.Delay(InstallingShownMs);
+        updates.ApplyUpdatesAndRestart(update);
+    }
+
+    private const int InstallingShownMs = 700;
 
     /// <summary>The beacon announced a version: check when it is newer than this one.</summary>
     public void Heard(string version)
@@ -119,12 +235,20 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     /// The startup window: download and restart into the new version straight away. False when there
     /// turned out to be nothing to install (the app then starts as usual).
     /// </summary>
-    public async Task<bool> UpdateNowAsync()
+    public async Task<bool> UpdateNowAsync(string? announced = null)
     {
         _restartWhenReady = true;
+        if (Version.Length == 0 && announced is not null)
+        {
+            Version = announced; // "0.17.0 → 0.18.0" at once, before GitHub has answered
+        }
+
         await CheckAsync();
         return IsFound;
     }
+
+    /// <summary>For the startup window, which shows "installing" once the download is done.</summary>
+    public bool WillRestart => _restartWhenReady;
 
     /// <summary>Start without updating: the download goes on quietly, the header shows it.</summary>
     public void DoNotRestart() => _restartWhenReady = false;
@@ -133,14 +257,19 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     [RelayCommand]
     private void RestartNow()
     {
+        IsRestarting = IsReady || IsDownloading;
         if (_update is not null && IsReady)
         {
-            updates.ApplyUpdatesAndRestart(_update);
+            _ = RestartIntoAsync(_update);
             return;
         }
 
         _restartWhenReady = IsDownloading;
     }
+
+    /// <summary>"Încearcă din nou" after a failed download.</summary>
+    [RelayCommand]
+    private Task Retry() => CheckAsync();
 
     [RelayCommand]
     private void Later() => Stage = UpdateStage.None;

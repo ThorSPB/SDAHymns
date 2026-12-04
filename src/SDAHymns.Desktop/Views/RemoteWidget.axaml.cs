@@ -180,6 +180,12 @@ public partial class RemoteWidget : Window
     /// </summary>
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape && Controls.RestartConfirm.CloseIfOpen())
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (ViewModel is not { } vm || ReorderDrag.IsRowKey(e))
         {
             return;
@@ -797,6 +803,15 @@ public partial class RemoteWidget : Window
             {
                 (v as Layoutable)?.InvalidateMeasure();
             }
+        }
+    }
+
+    /// <summary>Repornește on the update chip: at once, or after asking while the projector is open (SPEC §6).</summary>
+    private void UpdateRestart_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control chip && ViewModel?.Update is { IsReady: true } update)
+        {
+            Controls.RestartConfirm.Ask(chip, update, ViewModel?.IsDisplayOpen == true, Root);
         }
     }
 

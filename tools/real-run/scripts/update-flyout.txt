@@ -1,0 +1,17 @@
+# The "Repornești acum?" flyout alone (display open; one screen, so the remote is kept on top).
+wait 2000
+vm ToggleAlwaysOnTop
+update ready
+type 471
+vm Show
+wait 1500
+activate
+wait 600
+mark flyout
+click UpdateChip
+wait 1500
+key esc
+wait 600
+slide
+vm ToggleAlwaysOnTop
+quit

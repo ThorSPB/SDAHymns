@@ -1,0 +1,36 @@
+# The update while the display is open (one screen: the remote kept on top): Repornește asks first
+# (the flyout), and with the card off the live line keeps the name's place, so the update is the
+# 28-px icon by the pin.
+wait 2000
+vm ToggleAlwaysOnTop
+update ready
+type 471
+vm Show
+wait 1500
+activate
+wait 600
+mark flyout
+click UpdateChip
+wait 1800
+layout
+mark flyout-later
+key esc
+wait 1000
+slide
+mark card-off-icon
+vm ToggleCard
+wait 1000
+update downloading 55
+wait 1500
+hover UpdateIcon
+wait 1500
+update ready
+wait 1500
+mark icon-restart
+click UpdateIcon
+wait 1800
+key esc
+wait 800
+vm ToggleCard
+vm ToggleAlwaysOnTop
+quit

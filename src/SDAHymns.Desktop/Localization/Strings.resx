@@ -598,27 +598,23 @@
   <data name="update.confirm.later" xml:space="preserve"><value>Mai târziu</value></data>
   <data name="update.confirm.title" xml:space="preserve"><value>Repornești acum?</value></data>
   <data name="update.dot" xml:space="preserve"><value>O actualizare e gata · deschide ⋯</value></data>
-  <data name="update.downloading" xml:space="preserve"><value>Se descarcă {v}</value></data>
   <data name="update.failedRow" xml:space="preserve"><value>Actualizarea nu s-a descărcat</value></data>
   <data name="update.header.downloading" xml:space="preserve"><value>{v} · {p} %</value></data>
   <data name="update.header.restarting" xml:space="preserve"><value>Se repornește…</value></data>
   <data name="update.help" xml:space="preserve"><value>Se instalează când închizi aplicația.</value></data>
-  <data name="update.percent" xml:space="preserve"><value>{p} %</value></data>
   <data name="update.ready" xml:space="preserve"><value>Imnuri Creștine {v} e gata</value></data>
   <data name="update.restart" xml:space="preserve"><value>Repornește</value></data>
-  <data name="update.restartWhenReady" xml:space="preserve"><value>Repornește când e gata</value></data>
   <data name="update.retry" xml:space="preserve"><value>Încearcă din nou</value></data>
   <data name="update.tip.downloading" xml:space="preserve"><value>Se descarcă Imnuri Creștine {v} ({p} %). Poți lucra mai departe.</value></data>
   <data name="update.tip.ready" xml:space="preserve"><value>Imnuri Creștine {v} e gata. Se instalează când închizi aplicația; clic ca să repornești acum.</value></data>
   <data name="update.window.autoStart" xml:space="preserve"><value>Pornește singură în {s} s</value></data>
-  <data name="update.window.downloading" xml:space="preserve"><value>Se descarcă actualizarea…</value></data>
   <data name="update.window.failed" xml:space="preserve"><value>Actualizarea nu a reușit</value></data>
   <data name="update.window.failedHelp" xml:space="preserve"><value>Pornește acum cu {from}; încearcă din nou data viitoare.</value></data>
-  <data name="update.window.installing" xml:space="preserve"><value>Se instalează și repornește…</value></data>
+  <data name="update.window.installing" xml:space="preserve"><value>Se instalează · pornește singură</value></data>
   <data name="update.window.installingHelp" xml:space="preserve"><value>Durează câteva secunde.</value></data>
   <data name="update.window.progress" xml:space="preserve"><value>{p} % · {d} din {t} MB</value></data>
   <data name="update.window.skip" xml:space="preserve"><value>Pornește fără actualizare</value></data>
-  <data name="update.window.skipHelp" xml:space="preserve"><value>Se instalează când închizi aplicația.</value></data>
+  <data name="update.window.skipHelp" xml:space="preserve"><value>Actualizarea continuă în fundal și se instalează când închizi.</value></data>
   <data name="update.window.startNow" xml:space="preserve"><value>Pornește acum</value></data>
   <data name="update.window.title" xml:space="preserve"><value>Imnuri Creștine se actualizează</value></data>
   <data name="update.window.versions" xml:space="preserve"><value>{from} → {to}</value></data>

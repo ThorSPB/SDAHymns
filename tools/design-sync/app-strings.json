@@ -167,37 +167,5 @@
   "profiles.testing": [
     "Se testează pe ecran · oprește",
     "Testing on the display · stop"
-  ],
-  "app.openRemote": [
-    "Deschide telecomanda",
-    "Open the remote"
-  ],
-  "update.downloading": [
-    "Se descarcă {v}",
-    "Downloading {v}"
-  ],
-  "update.percent": [
-    "{p} %",
-    "{p} %"
-  ],
-  "update.window.downloading": [
-    "Se descarcă actualizarea…",
-    "Downloading the update…"
-  ],
-  "update.window.installing": [
-    "Se instalează și repornește…",
-    "Installing and restarting…"
-  ],
-  "update.window.skip": [
-    "Pornește fără actualizare",
-    "Start without updating"
-  ],
-  "update.window.skipHelp": [
-    "Se instalează când închizi aplicația.",
-    "It installs when you close the app."
-  ],
-  "update.restartWhenReady": [
-    "Repornește când e gata",
-    "Restart when ready"
   ]
 }

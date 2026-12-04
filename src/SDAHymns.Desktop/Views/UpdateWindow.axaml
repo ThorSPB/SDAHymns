@@ -1,7 +1,8 @@
 <!--
-  Shown instead of the remote when the app starts and a newer version exists (D17): it downloads it and
-  restarts into it; "Pornește fără actualizare" opens the remote now and the update installs when the
-  app closes. Calm, small, centred; nothing else to decide.
+  Shown instead of the remote when the app starts and a newer version exists (D17; SPEC §6 Updates,
+  board "R5 Update window at start"): in the remote's place and frame, 320 × 172. Downloading (with
+  Pornește fără actualizare), installing (no way back, a few seconds), or failed (the current version
+  starts by itself in 5 s). Fades in 160 ms; the states crossfade 160 ms; nothing else moves.
 -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -11,37 +12,74 @@
         x:Class="SDAHymns.Desktop.Views.UpdateWindow"
         x:DataType="vm:UpdateNotice"
         Title="{l:Str app.name}"
-        Width="380" SizeToContent="Height"
+        Width="336" Height="188"
+        SizeToContent="Manual"
         CanResize="False"
         SystemDecorations="None"
-        WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource Brush.Panel}"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="True"
         Classes="ds">
-  <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="20,18,20,16">
-    <StackPanel Spacing="14">
-      <StackPanel Orientation="Horizontal" Spacing="12">
-        <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Brush.Accent}">
-          <c:Icon Data="{StaticResource Icon.Music}" Width="20" Height="20" Foreground="{DynamicResource Brush.OnAccent}"/>
-        </Border>
-        <StackPanel VerticalAlignment="Center" Spacing="2">
-          <TextBlock Classes="body-strong" Text="{Binding Text}"/>
-          <Panel>
-            <TextBlock Classes="small" Text="{l:Str update.window.downloading}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !IsReady}"/>
-            <TextBlock Classes="small" Text="{l:Str update.window.installing}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsReady}"/>
-          </Panel>
+  <!-- the remote's frame: 8-px shadow margin, radius 12, panel, e-window, an inner 1-px border -->
+  <Border Name="Frame" Margin="8" CornerRadius="12" ClipToBounds="True" Opacity="0"
+          Background="{DynamicResource Brush.Panel}" BoxShadow="{DynamicResource Elevation.EWindow}">
+    <Border.Transitions>
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.16"/>
+      </Transitions>
+    </Border.Transitions>
+    <Panel>
+      <Grid Margin="16" RowDefinitions="40,16,Auto,*">
+        <!-- the small app icon 32; title and versions at x 60 -->
+        <Grid ColumnDefinitions="32,12,*">
+          <Image Width="32" Height="32" VerticalAlignment="Top" Source="/Assets/app-256.png" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+          <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Top">
+            <Panel>
+              <TextBlock Classes="body-strong" Text="{l:Str update.window.title}" TextTrimming="CharacterEllipsis"
+                         c:Reveal.IsOpen="{Binding !IsFailed}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160"/>
+              <StackPanel Orientation="Horizontal" Spacing="6" c:Reveal.IsOpen="{Binding IsFailed}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+                <c:Icon Data="{StaticResource Icon.TriangleAlert}" Foreground="{DynamicResource Brush.Warn}" VerticalAlignment="Center"/>
+                <TextBlock Classes="body-strong" Text="{l:Str update.window.failed}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Panel>
+            <TextBlock Classes="small" Text="{Binding Versions}" Foreground="{DynamicResource Brush.Text2}"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- 1 · downloading -->
+        <StackPanel Grid.Row="2" Grid.RowSpan="2" c:Reveal.IsOpen="{Binding ShowsWindowDownloading}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+          <c:LineProgress Value="{Binding Progress}" Foreground="{DynamicResource Brush.Accent}" Track="{DynamicResource Brush.Raised}"/>
+          <TextBlock Classes="small" Margin="0,8,0,0" Text="{Binding ProgressText}" Foreground="{DynamicResource Brush.Text3}"/>
         </StackPanel>
-      </StackPanel>
-      <Grid ColumnDefinitions="*,Auto">
-        <ProgressBar Classes="update" Minimum="0" Maximum="100" Value="{Binding Progress}" Height="4" VerticalAlignment="Center"/>
-        <TextBlock Grid.Column="1" Classes="small" Margin="10,0,0,0" MinWidth="36" TextAlignment="Right"
-                   Text="{Binding Progress, StringFormat='{}{0} %'}" Foreground="{DynamicResource Brush.Text2}"/>
+        <Button Grid.Row="3" Classes="secondary" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalAlignment="Bottom"
+                Content="{l:Str update.window.skip}" Click="Skip_Click"
+                c:Reveal.IsOpen="{Binding ShowsWindowDownloading}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+          <ToolTip.Tip>
+            <TextBlock Text="{l:Str update.window.skipHelp}" MaxWidth="280" TextWrapping="Wrap"/>
+          </ToolTip.Tip>
+        </Button>
+
+        <!-- 2 · installing: no way back now, a few seconds -->
+        <StackPanel Grid.Row="2" Grid.RowSpan="2" c:Reveal.IsOpen="{Binding IsInstalling}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+          <c:LineProgress IsIndeterminate="{Binding IsInstalling}" Foreground="{DynamicResource Brush.Accent}" Track="{DynamicResource Brush.Raised}"/>
+          <TextBlock Classes="small" Margin="0,8,0,0" Text="{l:Str update.window.installing}" Foreground="{DynamicResource Brush.Text2}"/>
+        </StackPanel>
+        <TextBlock Grid.Row="3" Classes="small" Text="{l:Str update.window.installingHelp}" Foreground="{DynamicResource Brush.Text3}"
+                   VerticalAlignment="Bottom" Margin="0,0,0,10"
+                   c:Reveal.IsOpen="{Binding IsInstalling}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160"/>
+
+        <!-- 3 · failed: the current version starts by itself in 5 s -->
+        <StackPanel Grid.Row="2" Grid.RowSpan="2" Margin="0,-6,0,0" Spacing="6" c:Reveal.IsOpen="{Binding IsFailed}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+          <TextBlock Classes="small" Text="{Binding FailedHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text1}"/>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Spacing="6" VerticalAlignment="Bottom" c:Reveal.IsOpen="{Binding IsFailed}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+          <TextBlock Name="Countdown" Classes="small" Foreground="{DynamicResource Brush.Text3}"/>
+          <Button Classes="primary" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="{l:Str update.window.startNow}" Click="StartNow_Click"/>
+        </StackPanel>
       </Grid>
-      <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Classes="small" Text="{l:Str update.window.skipHelp}" TextWrapping="Wrap" VerticalAlignment="Center"
-                   Foreground="{DynamicResource Brush.Text3}" Margin="0,0,12,0"/>
-        <Button Grid.Column="1" Classes="secondary" Height="32" Padding="12,0" Content="{l:Str update.window.skip}"
-                IsEnabled="{Binding !IsReady}" Click="Skip_Click"/>
-      </Grid>
-    </StackPanel>
+      <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="12" IsHitTestVisible="False"/>
+    </Panel>
   </Border>
 </Window>

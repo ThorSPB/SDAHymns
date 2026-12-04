@@ -1,0 +1,67 @@
+# Round 5 updates (SPEC §6 Updates): the header chip's stages, the 28-px icon when the slot is busy,
+# Repornește with the display closed / open (the flyout), the ⋯ row after a failure, the startup window.
+wait 2000
+mark name-then-chip
+update downloading 8
+wait 700
+update downloading 42
+wait 700
+update downloading 77
+wait 700
+mark ready
+update ready
+wait 900
+hover UpdateChip
+wait 900
+mark restart-display-closed
+click UpdateChip
+wait 1500
+update none
+wait 800
+mark failed-menu-row
+update failed
+vm ToggleMenu
+wait 1200
+layout
+vm ToggleMenu
+wait 800
+mark display-open
+update ready
+type 471
+vm Show
+wait 1500
+click UpdateChip
+wait 1500
+mark flyout-open
+key esc
+wait 800
+mark card-off-icon
+vm ToggleCard
+wait 1200
+update downloading 55
+wait 1200
+update ready
+wait 1200
+vm ToggleCard
+wait 800
+vm CloseDisplay
+update none
+wait 800
+mark update-window
+update downloading 12
+update-window
+update-window-dump
+wait 900
+update downloading 46
+wait 900
+update downloading 83
+wait 900
+mark installing
+update installing
+wait 1800
+mark failed
+update failed
+wait 6500
+mark after-autostart
+update-window-dump
+quit

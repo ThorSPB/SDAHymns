@@ -158,12 +158,14 @@ public partial class App : Application
         try
         {
             if (notice.CurrentVersion is { } current
-                && UpdateBeacon.IsNewer(await beacon.LatestAsync(TimeSpan.FromMilliseconds(1200)), current))
+                && await beacon.LatestAsync(TimeSpan.FromMilliseconds(1200)) is { } latest
+                && UpdateBeacon.IsNewer(latest, current))
             {
                 var window = new UpdateWindow { DataContext = notice };
+                window.Place(await services.GetRequiredService<ISettingsService>().LoadRemoteWidgetSettingsAsync());
                 window.StartWithout += Open;
                 window.Show();
-                if (!await notice.UpdateNowAsync())
+                if (!await notice.UpdateNowAsync(latest))
                 {
                     // GitHub has nothing yet (the beacon ran ahead): start as usual.
                     window.CloseQuietly();
