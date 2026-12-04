@@ -18,3 +18,14 @@ a dropped stream reconnects after 5 s, growing to 5 min while the Pi is unreacha
 - Token: `~/.config/sdahymns/beacon.env` = repo secret `SDAHYMNS_BEACON_TOKEN` (rotate together; see the
   Pi's credential registry). piguard: `sdahymns-beacon` in `services.json`.
 - Test: `curl -sN https://thorsp.net/sdahymns/updates/` shows the current version; a notify shows up in it.
+
+## Channels (D22)
+
+`GET /?channel=dev` and `GET /latest?channel=dev` are the developer channel. A dev app is told about the
+newer of the latest dev build and the latest stable release. Apps without the parameter (all versions
+before 0.22) are stable.
+
+`POST /notify` takes `"channel": "dev"` for a dev build, which goes to dev apps only. A stable release
+(no channel) goes to everyone.
+
+The state file keeps `version` (stable) and `dev`.

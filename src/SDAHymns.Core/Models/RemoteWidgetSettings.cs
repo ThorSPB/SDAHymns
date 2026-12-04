@@ -92,6 +92,27 @@ public class RemoteWidgetSettings
     /// <summary>The biggest size per slide instead of one size for the whole hymn (D6; default off).</summary>
     public bool TextSizePerSlide { get; set; }
 
+    /// <summary>
+    /// "dev" or "stable" when chosen in Setări › Despre (D22); null = the channel this install was
+    /// packed for (a dev Setup installs a dev app).
+    /// </summary>
+    public string? UpdateChannel { get; set; }
+
+    /// <summary>The installed version when <see cref="UpdateChannel"/> was chosen.</summary>
+    public string? UpdateChannelChosenAt { get; set; }
+
+    /// <summary>
+    /// The channel to ask at start, and whether the choice is still worth keeping (D22). A choice is
+    /// a request: done once the install is on that channel (dropped); pending while the version is the
+    /// one it was made on (the switch's download is not installed yet: ask that channel); and void once
+    /// something else was installed since (a dev or stable Setup: the install's channel wins).
+    /// </summary>
+    public (string? Ask, bool Keep) ResolveUpdateChannel(string installedChannel, string? installedVersion) =>
+        UpdateChannel is not { } wanted ? (null, false)
+        : wanted == installedChannel ? (null, false)
+        : UpdateChannelChosenAt is { } at && at == installedVersion ? (wanted, true)
+        : (null, false);
+
     /// <summary>"hymn", "balanced" or "slide" (D21); null = from <see cref="TextSizePerSlide"/>.</summary>
     public string? TextSizeMode { get; set; }
 

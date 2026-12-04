@@ -18,13 +18,32 @@ public sealed class UpdateBeacon
 
     public static readonly Uri Base = new("https://thorsp.net/sdahymns/updates/");
 
+    /// <summary>The channel it listens on ("stable" or "dev", D22); changing it reopens the stream.</summary>
+    public string Channel
+    {
+        get => _channel;
+        set
+        {
+            if (_channel != value)
+            {
+                _channel = value;
+                _connection?.Cancel();
+            }
+        }
+    }
+
+    private string _channel = "stable";
+    private CancellationTokenSource? _connection;
+
+    private string Query => Channel == "dev" ? "?channel=dev" : "";
+
     /// <summary>The newest version, or null when the beacon does not answer within <paramref name="wait"/>.</summary>
     public async Task<string?> LatestAsync(TimeSpan wait)
     {
         try
         {
             using var cts = new CancellationTokenSource(wait);
-            using var response = await http.GetAsync(new Uri(Base, "latest"), cts.Token);
+            using var response = await http.GetAsync(new Uri(Base, "latest" + Query), cts.Token);
             if (!response.IsSuccessStatusCode)
             {
                 return null;
@@ -52,12 +71,15 @@ public sealed class UpdateBeacon
             var opened = DateTime.UtcNow;
             try
             {
-                using var request = new HttpRequestMessage(HttpMethod.Get, Base);
+                using var connection = CancellationTokenSource.CreateLinkedTokenSource(stop);
+                _connection = connection;
+                var open = connection.Token;
+                using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(Base, Query));
                 request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
-                using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stop);
+                using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, open);
                 response.EnsureSuccessStatusCode();
-                using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(stop));
-                while (!stop.IsCancellationRequested && await reader.ReadLineAsync(stop) is { } line)
+                using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(open));
+                while (!open.IsCancellationRequested && await reader.ReadLineAsync(open) is { } line)
                 {
                     if (line.StartsWith("data:", StringComparison.Ordinal) && Parse(line[5..]) is { } version)
                     {
@@ -68,6 +90,12 @@ public sealed class UpdateBeacon
             catch (OperationCanceledException) when (stop.IsCancellationRequested)
             {
                 return;
+            }
+            catch (OperationCanceledException)
+            {
+                // The channel changed: open the other channel's stream at once.
+                pause = TimeSpan.FromSeconds(5);
+                continue;
             }
             catch (Exception)
             {
@@ -102,11 +130,10 @@ public sealed class UpdateBeacon
     }
 
     /// <summary>Whether <paramref name="candidate"/> is a later version than <paramref name="current"/> ("0.17.1" &gt; "0.17.0").</summary>
-    public static bool IsNewer(string? candidate, string? current)
-    {
-        static Version? Read(string? v) =>
-            v is null ? null : Version.TryParse(v.Split('-', '+')[0], out var parsed) ? parsed : null;
+    public static bool IsNewer(string? candidate, string? current) =>
+        Read(candidate) is { } c && Read(current) is { } n && c > n;
 
-        return Read(candidate) is { } c && Read(current) is { } n && c > n;
-    }
+    /// <summary>SemVer, so 0.21.1-dev.10 is newer than 0.21.1-dev.9 and older than 0.21.1 (D22).</summary>
+    private static NuGet.Versioning.SemanticVersion? Read(string? v) =>
+        v is not null && NuGet.Versioning.SemanticVersion.TryParse(v.Split('+')[0], out var parsed) ? parsed : null;
 }

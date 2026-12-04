@@ -494,6 +494,10 @@
   <data name="settings.blankCloses" xml:space="preserve"><value>Blank closes the display window</value></data>
   <data name="settings.blankClosesHelp" xml:space="preserve"><value>Off (recommended): black, the window and the place stay.</value></data>
   <data name="settings.ceilingOff" xml:space="preserve"><value>Off: the text grows as far as it fits.</value></data>
+  <data name="settings.channel" xml:space="preserve"><value>Update channel</value></data>
+  <data name="settings.channel.dev" xml:space="preserve"><value>Development</value></data>
+  <data name="settings.channel.stable" xml:space="preserve"><value>Stable</value></data>
+  <data name="settings.channelHelp" xml:space="preserve"><value>Development: you also get test builds, before everyone else, plus every stable release. For the computers things are tested on. Back to Stable installs the latest stable release.</value></data>
   <data name="settings.checkNow" xml:space="preserve"><value>Check now</value></data>
   <data name="settings.closeAfterEnd" xml:space="preserve"><value>After the end slide</value></data>
   <data name="settings.closeAfterEndValue" xml:space="preserve"><value>Close on the next press</value></data>
@@ -572,6 +576,7 @@
   <data name="settings.textSize.slideHelp" xml:space="preserve"><value>Each slide with the biggest text that fits it.</value></data>
   <data name="settings.title" xml:space="preserve"><value>Settings</value></data>
   <data name="settings.version" xml:space="preserve"><value>Version 0.3.0 · up to date</value></data>
+  <data name="settings.versionDev" xml:space="preserve"><value>Version {v} · development</value></data>
   <data name="settings.versionHelp" xml:space="preserve"><value>Checked today at 09:12. Updates download in the background.</value></data>
   <data name="settings.versionNow" xml:space="preserve"><value>Version {v}</value></data>
   <data name="slide.continuation" xml:space="preserve"><value>(continued – {n})</value></data>

@@ -207,5 +207,9 @@
   "screenCheck.legend": [
     "mov = marginea imaginii · albastru = zona sigură · galben = textul",
     "purple = picture edge · blue = safe area · yellow = the text"
+  ],
+  "settings.versionDev": [
+    "Versiunea {v} · dezvoltare",
+    "Version {v} · development"
   ]
 }

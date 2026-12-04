@@ -18,6 +18,10 @@ public class UpdateBeaconTests
     [InlineData(null, "0.18.0", false)] // the beacon did not answer
     [InlineData("0.18.1", null, false)] // a development build never updates
     [InlineData("garbage", "0.18.0", false)]
+    [InlineData("0.21.1-dev.10", "0.21.1-dev.9", true)] // D22: dev builds in SemVer order
+    [InlineData("0.21.1", "0.21.1-dev.9", true)]        // the release after its dev builds
+    [InlineData("0.21.1-dev.1", "0.21.0", true)]
+    [InlineData("0.21.0", "0.21.1-dev.1", false)]       // a dev app is not offered the older stable
     public void IsNewer(string? candidate, string? current, bool expected) =>
         UpdateBeacon.IsNewer(candidate, current).Should().Be(expected);
 }

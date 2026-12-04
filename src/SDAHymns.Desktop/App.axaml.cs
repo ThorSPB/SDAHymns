@@ -278,6 +278,23 @@ public partial class App : Application
             var prefs = Task.Run(() => services0.GetRequiredService<ISettingsService>().LoadRemoteWidgetSettingsAsync()).GetAwaiter().GetResult();
             SDAHymns.Desktop.Localization.Strings.Use(Environment.GetEnvironmentVariable("SDAHYMNS_LANGUAGE") ?? prefs.Language);
 
+            // The update channel (D22): the install's own, unless a switch chosen in Setări › Despre is
+            // still on its way (see RemoteWidgetSettings.ResolveUpdateChannel).
+            var updates = services0.GetRequiredService<IUpdateService>();
+            var (ask, keep) = prefs.ResolveUpdateChannel(updates.Channel, updates.CurrentVersion);
+            if (ask is not null)
+            {
+                updates.UseChannel(ask);
+            }
+
+            if (!keep && prefs.UpdateChannel is not null)
+            {
+                prefs.UpdateChannel = prefs.UpdateChannelChosenAt = null;
+                Task.Run(() => services0.GetRequiredService<ISettingsService>().SaveRemoteWidgetSettingsAsync(prefs)).GetAwaiter().GetResult();
+            }
+
+            services0.GetRequiredService<UpdateBeacon>().Channel = updates.Channel;
+
             // The remote always; with --advanced the main window too, in front (D16). Each window
             // closes by itself; the app ends when none is left (QuitIfNothingOpen).
             desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;

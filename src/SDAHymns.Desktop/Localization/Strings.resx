@@ -494,6 +494,10 @@
   <data name="settings.blankCloses" xml:space="preserve"><value>„Ecran negru” închide fereastra</value></data>
   <data name="settings.blankClosesHelp" xml:space="preserve"><value>Oprit (recomandat): negru, iar fereastra și locul rămân.</value></data>
   <data name="settings.ceilingOff" xml:space="preserve"><value>Oprit: textul crește cât încape.</value></data>
+  <data name="settings.channel" xml:space="preserve"><value>Canal de actualizări</value></data>
+  <data name="settings.channel.dev" xml:space="preserve"><value>Dezvoltare</value></data>
+  <data name="settings.channel.stable" xml:space="preserve"><value>Stabil</value></data>
+  <data name="settings.channelHelp" xml:space="preserve"><value>Dezvoltare: primești și versiunile de test, înaintea celorlalți, plus toate versiunile stabile. Pentru calculatoarele pe care se testează. Înapoi la Stabil instalează ultima versiune stabilă.</value></data>
   <data name="settings.checkNow" xml:space="preserve"><value>Verifică acum</value></data>
   <data name="settings.closeAfterEnd" xml:space="preserve"><value>După slide-ul de sfârșit</value></data>
   <data name="settings.closeAfterEndValue" xml:space="preserve"><value>Închide la următoarea apăsare</value></data>
@@ -572,6 +576,7 @@
   <data name="settings.textSize.slideHelp" xml:space="preserve"><value>Fiecare slide cu cel mai mare text care încape pe el.</value></data>
   <data name="settings.title" xml:space="preserve"><value>Setări</value></data>
   <data name="settings.version" xml:space="preserve"><value>Versiunea 0.3.0 · la zi</value></data>
+  <data name="settings.versionDev" xml:space="preserve"><value>Versiunea {v} · dezvoltare</value></data>
   <data name="settings.versionHelp" xml:space="preserve"><value>Verificat azi la 09:12. Actualizările se descarcă în fundal.</value></data>
   <data name="settings.versionNow" xml:space="preserve"><value>Versiunea {v}</value></data>
   <data name="slide.continuation" xml:space="preserve"><value>(continuare – {n})</value></data>
