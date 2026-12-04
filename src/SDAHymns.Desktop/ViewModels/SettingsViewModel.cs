@@ -145,7 +145,7 @@ public partial class SettingsViewModel : ViewModelBase
                 _prefs = await _settings.LoadRemoteWidgetSettingsAsync();
             }
 
-            PerSlide = _prefs.TextSizePerSlide;
+            SizeMode = _prefs.EffectiveTextSizeMode;
             CeilingOn = _prefs.TextCeilingOn;
             Ceiling = _prefs.TextCeiling;
             AspectMode = _prefs.AspectMode;
@@ -235,8 +235,16 @@ public partial class SettingsViewModel : ViewModelBase
 
     // ------------------------------------------------------------------ Mărimea textului (D6)
 
+    /// <summary>"hymn", "balanced" or "slide" (D21).</summary>
     [ObservableProperty]
-    private bool _perSlide;
+    [NotifyPropertyChangedFor(nameof(PerSlide), nameof(IsBalancedSize), nameof(IsHymnSize))]
+    private string _sizeMode = "hymn";
+
+    public bool PerSlide => SizeMode == "slide";
+
+    public bool IsBalancedSize => SizeMode == "balanced";
+
+    public bool IsHymnSize => SizeMode == "hymn";
 
     [ObservableProperty]
     private bool _ceilingOn;
@@ -244,18 +252,19 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private int _ceiling = 96;
 
-    partial void OnPerSlideChanged(bool value) => ApplyTextSize();
+    partial void OnSizeModeChanged(string value) => ApplyTextSize();
 
     partial void OnCeilingOnChanged(bool value) => ApplyTextSize();
 
     partial void OnCeilingChanged(int value) => ApplyTextSize();
 
     [RelayCommand]
-    private void SetPerSlide(string value) => PerSlide = value == "slide";
+    private void SetPerSlide(string value) => SizeMode = value is "slide" or "balanced" ? value : "hymn";
 
     private void ApplyTextSize()
     {
-        TextSize.Set(PerSlide, CeilingOn ? Math.Clamp(Ceiling, 24, 400) : 0);
+        TextSize.Set(SizeMode, CeilingOn ? Math.Clamp(Ceiling, 24, 400) : 0);
+        _prefs.TextSizeMode = SizeMode;
         _prefs.TextSizePerSlide = PerSlide;
         _prefs.TextCeilingOn = CeilingOn;
         _prefs.TextCeiling = Ceiling;

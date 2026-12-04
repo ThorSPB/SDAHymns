@@ -92,6 +92,12 @@ public class RemoteWidgetSettings
     /// <summary>The biggest size per slide instead of one size for the whole hymn (D6; default off).</summary>
     public bool TextSizePerSlide { get; set; }
 
+    /// <summary>"hymn", "balanced" or "slide" (D21); null = from <see cref="TextSizePerSlide"/>.</summary>
+    public string? TextSizeMode { get; set; }
+
+    /// <summary>The text-size mode in effect.</summary>
+    public string EffectiveTextSizeMode => TextSizeMode ?? (TextSizePerSlide ? "slide" : "hymn");
+
     /// <summary>Never bigger than <see cref="TextCeiling"/> px (D6; off by default).</summary>
     public bool TextCeilingOn { get; set; }
 

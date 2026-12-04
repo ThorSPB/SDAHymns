@@ -62,8 +62,9 @@ public partial class SlideView : UserControl
     public bool ShowsHymn => _viewModel is { CurrentHymn: not null, IsOnEndingSlide: false } source && (source.ShowVerseContent || source.ShowTitleSlide);
 
     /// <summary>
-    /// Where the text on show sits on the canvas (lyrics, or the title), and how many lines it has as
-    /// drawn (wrapping included), for the screen check (D20). Null with no text.
+    /// Where the text on show is drawn on the canvas (lyrics, or the title: its ink, not the hymn's
+    /// box) and how many lines it has as drawn (wrapping included), for the screen check (D20). Null
+    /// with no text.
     /// </summary>
     public (Rect Bounds, int Lines)? TextOnShow()
     {
@@ -81,7 +82,30 @@ public partial class SlideView : UserControl
             .Where(t => t.IsEffectivelyVisible && (!string.IsNullOrEmpty(t.Text) || t.Inlines?.Count > 0))
             .Select(t => t.TextLayout.TextLines.Count).DefaultIfEmpty(0).Max();
         var lines = text == ContentPanel ? ContentPanel.Children.Sum(LinesOf) : LinesOf(text);
-        return (new Rect(at, text.Bounds.Size), lines);
+
+        // The ink, not the hymn's box (every slide of a hymn shares one box, D13): each text block's
+        // laid-out lines, placed by its alignment.
+        Rect? ink = null;
+        foreach (var block in text.GetVisualDescendants().Prepend(text).OfType<TextBlock>()
+                     .Where(t => t.IsEffectivelyVisible && (!string.IsNullOrEmpty(t.Text) || t.Inlines?.Count > 0)))
+        {
+            if (block.TranslatePoint(default, RootBorder) is not { } origin)
+            {
+                continue;
+            }
+
+            var layout = block.TextLayout;
+            var x = block.TextAlignment switch
+            {
+                TextAlignment.Center => origin.X + (block.Bounds.Width - layout.Width) / 2,
+                TextAlignment.Right => origin.X + block.Bounds.Width - layout.Width,
+                _ => origin.X,
+            };
+            var r = new Rect(x, origin.Y, layout.Width, layout.Height);
+            ink = ink is { } u ? u.Union(r) : r;
+        }
+
+        return (ink ?? new Rect(at, text.Bounds.Size), lines);
     }
 
     private void Attach(ISlideSource? viewModel)
@@ -139,7 +163,7 @@ public partial class SlideView : UserControl
                     QueueTransition();
                 }
 
-                if (_profile is { } p && !TextSize.UniformFor(p))
+                if (_profile is { } p && TextSize.VariesFor(p))
                 {
                     Refit();
                 }
@@ -192,13 +216,8 @@ public partial class SlideView : UserControl
         }
         else
         {
-            // One size for the hymn, or - when the profile asks - for the screen on show.
-            var screens = TextSize.UniformFor(profile) || _viewModel is null
-                ? _viewModel?.Screens ?? []
-                : [_viewModel.CurrentScreen];
-            _fit = LyricsFitter.FitScreens(
-                screens.Select(screen => (IReadOnlyList<SlideText>)screen.Select(v => SlideFor(v, profile)).ToList()),
-                Settings(profile, safeWidth, safeHeight), measurer);
+            // One size for the hymn, per slide, or balanced between them (D21).
+            _fit = FitFor(_viewModel?.CurrentScreen ?? [], profile, safeWidth, safeHeight, measurer);
         }
 
         _safeWidth = safeWidth;
@@ -299,7 +318,7 @@ public partial class SlideView : UserControl
     private Size HymnBox(DisplayProfile profile, FontFamily family, double safeWidth, double safeHeight, AvaloniaTextMeasurer measurer)
     {
         var screens = _viewModel?.Screens ?? [];
-        var perSlide = profile.AutoFitText && !TextSize.UniformFor(profile);
+        var perSlide = profile.AutoFitText && TextSize.VariesFor(profile);
         var keep = _fit;
         double width = 0, height = 0;
         try
@@ -308,7 +327,7 @@ public partial class SlideView : UserControl
             {
                 if (perSlide)
                 {
-                    _fit = LyricsFitter.FitScreens([screen.Select(v => SlideFor(v, profile)).ToList()], Settings(profile, safeWidth, safeHeight), measurer);
+                    _fit = FitFor(screen, profile, safeWidth, safeHeight, measurer);
                 }
 
                 var panel = BuildScreen(screen, profile, family);
@@ -323,6 +342,36 @@ public partial class SlideView : UserControl
         }
 
         return new Size(Math.Min(Math.Ceiling(width), safeWidth), Math.Min(Math.Ceiling(height), safeHeight));
+    }
+
+    /// <summary>
+    /// The size a screen of the hymn is drawn at:
+    /// <list type="bullet">
+    /// <item>per hymn: the largest every screen fits;</item>
+    /// <item>per slide: the largest this screen fits;</item>
+    /// <item>balanced: this screen's, but at most <see cref="TextSize.BalancedGrowth"/> above the hymn's.</item>
+    /// </list>
+    /// </summary>
+    private FitResult FitFor(IReadOnlyList<Verse> screen, DisplayProfile profile, double safeWidth, double safeHeight, AvaloniaTextMeasurer measurer)
+    {
+        var settings = Settings(profile, safeWidth, safeHeight);
+        IReadOnlyList<SlideText> Texts(IReadOnlyList<Verse> s) => s.Select(v => SlideFor(v, profile)).ToList();
+        var hymn = _viewModel?.Screens ?? [];
+        if (TextSize.UniformFor(profile) && !TextSize.Balanced || screen.Count == 0)
+        {
+            return LyricsFitter.FitScreens(hymn.Select(Texts), settings, measurer);
+        }
+
+        var own = LyricsFitter.FitScreens([Texts(screen)], settings, measurer);
+        if (!TextSize.Balanced || !profile.UniformSizePerHymn)
+        {
+            return own;
+        }
+
+        var uniform = LyricsFitter.FitScreens(hymn.Select(Texts), settings, measurer);
+        return own.FontSize <= uniform.FontSize * (1 + TextSize.BalancedGrowth)
+            ? own
+            : new FitResult(Math.Floor(uniform.FontSize * (1 + TextSize.BalancedGrowth)), own.Wrap);
     }
 
     private StackPanel BuildScreen(IReadOnlyList<Verse> screen, DisplayProfile profile, FontFamily family)

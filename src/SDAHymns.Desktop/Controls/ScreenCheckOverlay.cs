@@ -38,8 +38,34 @@ public sealed class ScreenCheckOverlay : Control
         _refresh = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => InvalidateVisual());
     }
 
-    /// <summary>The slide it measures.</summary>
-    public SlideView? Slide { get; set; }
+    /// <summary>The slide it measures; every layout pass of it redraws the check (a new slide at once).</summary>
+    public SlideView? Slide
+    {
+        get => _slide;
+        set
+        {
+            if (_slide is not null)
+            {
+                _slide.LayoutUpdated -= OnSlideLaidOut;
+            }
+
+            _slide = value;
+            if (_slide is not null)
+            {
+                _slide.LayoutUpdated += OnSlideLaidOut;
+            }
+        }
+    }
+
+    private SlideView? _slide;
+
+    private void OnSlideLaidOut(object? sender, EventArgs e)
+    {
+        if (IsVisible)
+        {
+            InvalidateVisual();
+        }
+    }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

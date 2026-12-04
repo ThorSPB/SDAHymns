@@ -406,3 +406,34 @@ Hymn 386 stanza 1 (eight lines), measured from screenshots of the church screens
 - `tools/real-run/scripts/screen-check.txt` on ThorSPB:
   - the test card, then the check over hymn 386: "Text 92 px · 8 rânduri · ocupă 63 % × 82 %";
   - the windowed projector opened and closed live, while the full-screen display stayed.
+
+## D21 — Text size "Echilibrat" (a little larger where a slide has room); a history of what was projected (2026-12-04)
+
+**Evidence.** Tonight's hymns, rendered at the church's two shapes with the PowerPoint look:
+- **Per imn:** every slide got the hymn's size.
+- **386 on the 16:9 TV:** the 8-line stanzas held the 4-line refrains at 92 px, although the refrains fit
+  132 px. The operator: "plenty of space left and right but it didn't grow larger".
+- **4:3:** 248 and 643 are limited by their longest lines (96 % of the safe width at 68 and 70 px).
+  Per-slide gains there were small (up to 78 and 81 px).
+- **No history:** the app kept no record of what was projected. `UsageStatistics` existed but nothing
+  wrote to it.
+
+**Decision.**
+- A third text-size mode, Echilibrat, next to Per imn and Per slide. Each slide gets the hymn's size, or
+  up to 25 % more when it has room (`TextSize.BalancedGrowth`), never more than it fits. Rendered:
+  - 386 TV refrains 92 → 115 px;
+  - 643 TV stanzas 99 → 113 px;
+  - 248 TV 96 → 98–109 px.
+- The preference is `TextSizeMode`, falling back to the old `TextSizePerSlide`. Per imn stays the
+  default until the operator chooses.
+- The screen check's yellow box is the text's ink, not the hymn's shared box. It redraws on every
+  layout of the slide.
+- Every hymn shown on the projectors gets a `UsageStatistics` row when it comes up, and its duration
+  when it goes (`UsageLog`).
+- The render tool takes `--size-mode hymn|balanced|slide` and `--check`, and prints each slide's size
+  and fill.
+
+**Verification.**
+- `UsageLogTests`.
+- The renders above.
+- `tools/real-run/scripts/usage-log.txt` on ThorSPB: rows 386 / 3 s and 248 / 2 s.

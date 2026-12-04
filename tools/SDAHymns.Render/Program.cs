@@ -66,7 +66,7 @@ finally
     File.Delete(scratchDb);
 }
 
-internal sealed record Options(string Command, string Category, int Number, string Out, string? Profile, int Width, int Height, int Presses, bool FourByThree)
+internal sealed record Options(string Command, string Category, int Number, string Out, string? Profile, int Width, int Height, int Presses, bool FourByThree, string SizeMode = "", bool Check = false)
 {
     public static Options? Parse(string[] args)
     {
@@ -89,7 +89,7 @@ internal sealed record Options(string Command, string Category, int Number, stri
 
         return new Options(args[0], category, n, outDir, Value("--profile"),
             int.Parse(size[0]), int.Parse(size[1]), int.Parse(Value("--presses") ?? "4"),
-            Value("--aspect") == "4:3");
+            Value("--aspect") == "4:3", Value("--size-mode") ?? "", args.Contains("--check"));
     }
 }
 
@@ -116,6 +116,14 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
     {
         var presentation = Presentation();
         presentation.IsAspectRatio43 = options.FourByThree;
+
+        // --size-mode hymn|slide (else the profile's own), --check: the screen check drawn on (D20).
+        if (options.SizeMode is "hymn" or "slide" or "balanced")
+        {
+            SDAHymns.Desktop.Rendering.TextSize.Set(options.SizeMode, 0);
+        }
+
+        SDAHymns.Desktop.Services.DisplayHost.ScreenCheck = options.Check;
         var display = new DisplayWindow { DataContext = presentation, Width = options.Width, Height = options.Height };
         display.Show();
         if (presentation.ActiveProfile is not null)
@@ -128,13 +136,27 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         Wait(presentation.LoadHymnAsync());
 
         var index = 0;
+        var probe = display.FindControl<SlideView>("Slide")!;
+        void Report()
+        {
+            // One line per slide: its font size and how much of the safe area its text takes.
+            var safe = probe.SafeMargins;
+            var (w, h) = (probe.Canvas.Width - safe.Left - safe.Right, probe.Canvas.Height - safe.Top - safe.Bottom);
+            if (probe.TextOnShow() is { } t)
+            {
+                Console.WriteLine($"slide {index:D2}: {probe.LyricsFontSize:0} px, {t.Lines} lines, text {t.Bounds.Width * 100 / w:0}% x {t.Bounds.Height * 100 / h:0}% of the safe area");
+            }
+        }
+
         var ok = Capture(display, $"{options.Category}-{options.Number:D3}-{index:D2}");
+        Report();
         // Stop on the end slide: Next there closes the display (docs/DECISIONS.md D3).
         while (!presentation.IsOnEndingSlide && presentation.NextVerseCommand.CanExecute(null) && index < 60)
         {
             presentation.NextVerseCommand.Execute(null);
             index++;
             ok &= Capture(display, $"{options.Category}-{options.Number:D3}-{index:D2}");
+            Report();
         }
 
         var slide = display.FindControl<SlideView>("Slide");

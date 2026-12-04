@@ -561,6 +561,8 @@
   <data name="settings.style" xml:space="preserve"><value>STIL PE ECRAN</value></data>
   <data name="settings.styleHelp" xml:space="preserve"><value>Stilurile incluse nu se schimbă: duplică unul ca să-l personalizezi.</value></data>
   <data name="settings.textSize" xml:space="preserve"><value>MĂRIMEA TEXTULUI</value></data>
+  <data name="settings.textSize.balanced" xml:space="preserve"><value>Echilibrat</value></data>
+  <data name="settings.textSize.balancedHelp" xml:space="preserve"><value>Mărimea imnului, iar pe slide-urile cu loc până la 25 % mai mare (un refren scurt crește după strofe lungi).</value></data>
   <data name="settings.textSize.ceiling" xml:space="preserve"><value>Niciodată mai mare de</value></data>
   <data name="settings.textSize.ceilingHelp" xml:space="preserve"><value>Oprit: textul crește cât încape.</value></data>
   <data name="settings.textSize.help" xml:space="preserve"><value>Cel mai mare text care încape pe toate slide-urile imnului.</value></data>
