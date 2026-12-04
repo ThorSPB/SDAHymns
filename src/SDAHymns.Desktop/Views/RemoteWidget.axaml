@@ -625,7 +625,10 @@
     <Panel Name="Main" Width="320" VerticalAlignment="Top">
 
       <!-- ============================================================ expanded -->
-      <StackPanel Name="Expanded" IsVisible="{Binding !IsCollapsed}">
+      <!-- the full remote and the bar in one place: collapsing, the frame's height eases straight from the
+           remote's to the bar's (240 ms) while one fades out and then the other in; nothing snaps (D17) -->
+      <c:Morph Name="Collapse" ShowSecond="{Binding IsCollapsed}" VerticalAlignment="Top">
+      <StackPanel Name="Expanded">
 
         <!-- header 40: [queue opener] Imnuri Creștine … [pin] [⋯] [—] [×] -->
         <Grid Name="Header" Height="40" ColumnDefinitions="Auto,*,Auto" Background="Transparent">
@@ -702,6 +705,26 @@
           </Grid>
 
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="0,0,8,0" VerticalAlignment="Center">
+            <!-- a new version: shown as soon as it is found, its download's progress, then restart into it (D17) -->
+            <Button Classes="update-pill" Classes.ready="{Binding Update.IsReady, FallbackValue=False}"
+                    IsVisible="{Binding Update.IsFound, FallbackValue=False}" Command="{Binding Update.RestartNowCommand, FallbackValue={x:Null}}">
+              <ToolTip.Tip>
+                <StackPanel Spacing="2" MaxWidth="260">
+                  <TextBlock Classes="small-strong" Text="{Binding Update.Text, FallbackValue=''}"/>
+                  <TextBlock Classes="small" Text="{l:Str update.help}" TextWrapping="Wrap"/>
+                </StackPanel>
+              </ToolTip.Tip>
+              <Panel>
+                <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding !Update.IsReady, FallbackValue=False}">
+                  <c:Icon Classes="sm" Data="{StaticResource Icon.Download}"/>
+                  <TextBlock Classes="micro" Text="{Binding Update.Progress, StringFormat='{}{0} %', FallbackValue=''}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding Update.IsReady, FallbackValue=False}">
+                  <c:Icon Classes="sm" Data="{StaticResource Icon.RefreshCw}"/>
+                  <TextBlock Classes="micro" Text="{l:Str update.restart}" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Panel>
+            </Button>
             <!-- the position lock: a pin, as the remote is pinned to its corner -->
             <Button Classes="icon" Classes.lit="{Binding IsPositionLocked}" Command="{Binding ToggleLockPositionCommand}"
                     ToolTip.Tip="{Binding LockTooltip}">
@@ -714,10 +737,6 @@
                     ToolTip.Tip="{l:Str remote.menu.window}">
               <Panel>
                 <c:Icon Data="{StaticResource Icon.Ellipsis}"/>
-                <!-- an update is ready: a dot, the message is in the menu -->
-                <Ellipse Width="9" Height="9" Margin="0,-4,-4,0" HorizontalAlignment="Right" VerticalAlignment="Top"
-                         Fill="{DynamicResource Brush.Accent}" Stroke="{DynamicResource Brush.Panel}" StrokeThickness="1.5"
-                         IsVisible="{Binding Update.IsReady, FallbackValue=False}" ToolTip.Tip="{l:Str update.dot}"/>
               </Panel>
             </Button>
             <Button Classes="icon" Click="Minimize_Click">
@@ -1126,7 +1145,7 @@
       </StackPanel>
 
       <!-- ============================================================ collapsed bar 320 × 52 -->
-      <Grid Name="Bar" Height="52" ColumnDefinitions="*,Auto" Background="Transparent" IsVisible="{Binding IsCollapsed}">
+      <Grid Name="Bar" Height="52" ColumnDefinitions="*,Auto" Background="Transparent">
         <!-- typing: the book, the number, Show -->
         <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,0,0,0" IsVisible="{Binding !IsEmpty}">
           <Button Classes="book" IsHitTestVisible="False"
@@ -1176,6 +1195,7 @@
           <c:Icon Data="{StaticResource Icon.Maximize2}"/>
         </Button>
       </Grid>
+      </c:Morph>
     </Panel>
   </Border>
   <Border Classes="frame-edge"/>

@@ -272,3 +272,30 @@ the remote's × called Quit (everything, the projector included).
 open, the main window brings it back, closing the main window leaves it; bar → compact is one step (no
 intermediate edge positions); the slot's frames show no overlap. Test
 `A_hymn_shown_by_itself_ends_like_PowerPoint_even_with_auto_continue_on`; 351 pass.
+
+## D17 — Updates are announced by the Pi, shown in the header, and installed before start when found (2026-12-04)
+
+The operator: the update notice appeared only after the download, hidden behind a dot on ⋯; he wants it
+in the header and sooner, wants a start with an update waiting to go straight to an "updating" screen,
+and asked whether the Pi could signal running apps rather than the apps checking on a timer (he avoids
+crons where an event can do it). Also: collapsing to the bar and back snapped.
+
+**Decisions.**
+- A beacon on the Pi (`tools/update-beacon`, `thorsp.net/sdahymns/updates/`) holds the newest version and
+  pushes each new one over Server-Sent Events; the release workflow's last job notifies it once the Windows
+  feed is uploaded (a Pi outage never fails a release). Running apps keep the stream open and, on a newer
+  version, ask Velopack (GitHub) for it and download in the background. No polling timer; a dropped stream
+  reconnects with a growing pause.
+- At start the app asks the beacon (`/latest`, at most 1.2 s): with a newer version it shows the update
+  window instead of the remote (download progress, then restart into it), with "Pornește fără actualizare"
+  so a service is never held up; otherwise the remote opens at once and the usual background check runs.
+- The update shows in the remote's header and the main window's title bar as soon as it is found: a pill
+  with the download's progress, then "Repornește" (a click while downloading restarts when it is ready).
+  The ⋯ dot is gone; the menu row stays.
+- Collapsing to the bar and back is one `Morph`: the height eases straight between the two (240 ms) while
+  one fades out and then the other in. (Two overlapping drawers dipped 5 px below the bar for a frame.)
+
+**Verification.** Beacon: a notify reaches an open stream through nginx at once; `/notify` without the
+token is refused (401). Collapse: `tools/real-run/scripts/collapse.txt` from all three sizes, 8–13 steps
+each, no one-frame excursions. The update path end to end (installed build → next release → header pill
+and startup window) is checked on ThorSPB with the release after this one.

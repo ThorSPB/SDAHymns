@@ -320,6 +320,26 @@
 
         <!-- the remote (closing it while this window is open only hides it), then settings -->
         <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4" Margin="10,0,0,0" VerticalAlignment="Center">
+          <!-- a new version: shown as soon as it is found, its download's progress, then restart into it (D17) -->
+          <Button Classes="update-pill" Classes.ready="{Binding Update.IsReady, FallbackValue=False}"
+                  IsVisible="{Binding Update.IsFound, FallbackValue=False}" Command="{Binding Update.RestartNowCommand, FallbackValue={x:Null}}">
+            <ToolTip.Tip>
+              <StackPanel Spacing="2" MaxWidth="260">
+                <TextBlock Classes="small-strong" Text="{Binding Update.Text, FallbackValue=''}"/>
+                <TextBlock Classes="small" Text="{l:Str update.help}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </ToolTip.Tip>
+            <Panel>
+              <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding !Update.IsReady, FallbackValue=False}">
+                <c:Icon Classes="sm" Data="{StaticResource Icon.Download}"/>
+                <TextBlock Classes="micro" Text="{Binding Update.Progress, StringFormat='{}{0} %', FallbackValue=''}" VerticalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding Update.IsReady, FallbackValue=False}">
+                <c:Icon Classes="sm" Data="{StaticResource Icon.RefreshCw}"/>
+                <TextBlock Classes="micro" Text="{l:Str update.restart}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Panel>
+          </Button>
           <Button Classes="icon" Width="34" Height="32"
                   Click="OpenRemote_Click">
             <ToolTip.Tip>
@@ -617,25 +637,6 @@
           </Panel>
         </Button>
 
-        <!-- a downloaded update -->
-        <Panel DockPanel.Dock="Top">
-        <!-- a downloaded update: installs on close, or now -->
-        <Border Margin="0,0,0,12" Padding="10,8" CornerRadius="8" Background="{DynamicResource Brush.AccentSoft}"
-                BorderBrush="{DynamicResource Brush.AccentBorder}" BorderThickness="1" IsVisible="{Binding Update.IsReady, FallbackValue=False}">
-          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-            <c:Icon Data="{StaticResource Icon.Download}" Margin="0,0,8,0" VerticalAlignment="Top" Foreground="{DynamicResource Brush.AccentText}"/>
-            <StackPanel Grid.Column="1">
-              <TextBlock Classes="small-strong" Text="{Binding Update.Text, FallbackValue=''}"/>
-              <TextBlock Classes="small" Text="{l:Str update.help}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text2}"/>
-            </StackPanel>
-            <Button Grid.Column="2" Classes="primary" Height="28" Padding="10,0" FontSize="12" Margin="8,0,4,0" VerticalAlignment="Center"
-                    Content="{l:Str update.restart}" Command="{Binding Update.RestartNowCommand, FallbackValue={x:Null}}"/>
-            <Button Grid.Column="3" Classes="icon" VerticalAlignment="Center" Command="{Binding Update.LaterCommand, FallbackValue={x:Null}}">
-              <c:Icon Classes="sm" Data="{StaticResource Icon.X}"/>
-            </Button>
-          </Grid>
-        </Border>
-        </Panel>
 
         <!-- nothing staged -->
         <StackPanel DockPanel.Dock="Top" Margin="0,120,0,0" HorizontalAlignment="Center" Spacing="8" IsVisible="{Binding !HasPreview}">

@@ -3,6 +3,7 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
 
 namespace SDAHymns.Desktop.Controls;
 
@@ -12,7 +13,7 @@ namespace SDAHymns.Desktop.Controls;
 /// Because it changes the layout size, a window sized to its content grows and shrinks smoothly
 /// with it instead of snapping (the operator: "an animation instead of this snap").
 /// </summary>
-public sealed class Drawer : Decorator
+public sealed class Drawer : Decorator, ISizeAnimation
 {
     public static readonly StyledProperty<bool> IsOpenProperty =
         AvaloniaProperty.Register<Drawer, bool>(nameof(IsOpen));
@@ -37,14 +38,21 @@ public sealed class Drawer : Decorator
     /// <summary>While set, every drawer measures as if open (the remote's warm-up at start).</summary>
     public static bool MeasureAllOpen { get; set; }
 
-    /// <summary>A drawer started opening or closing.</summary>
-    public static event Action<Drawer>? Moving;
+    /// <summary>A drawer (or a <see cref="Morph"/>) started changing the remote's size.</summary>
+    public static event Action<Control>? Moving;
 
-    /// <summary>A drawer finished opening or closing.</summary>
-    public static event Action<Drawer>? Settled;
+    /// <summary>It finished.</summary>
+    public static event Action<Control>? Settled;
+
+    internal static void RaiseMoving(Control c) => Moving?.Invoke(c);
+
+    internal static void RaiseSettled(Control c) => Settled?.Invoke(c);
 
     /// <summary>Somewhere between closed and open.</summary>
     public bool IsAnimating => Math.Abs(Progress - (IsOpen ? 1 : 0)) > 0.0001;
+
+    /// <summary>Its content is hidden while it is closed (or closing).</summary>
+    public bool Hides(Visual descendant) => !IsOpen;
 
     static Drawer()
     {
@@ -94,9 +102,9 @@ public sealed class Drawer : Decorator
                 transition.Easing = IsOpen ? SDAHymns.Desktop.Styles.Motion.EaseOut : SDAHymns.Desktop.Styles.Motion.EaseIn;
             }
 
-            // Hidden (e.g. the keypad changing while the remote is a bar): no animation to watch; it is
-            // simply in its place when it shows again.
-            if (!IsEffectivelyVisible)
+            // Hidden, or inside a drawer that is shut (the keypad changing while the remote is a bar): no
+            // animation to watch; it is simply in its place when it shows again.
+            if (!IsEffectivelyVisible || this.GetVisualAncestors().OfType<ISizeAnimation>().Any(a => a.Hides(this)))
             {
                 Snap();
                 return;

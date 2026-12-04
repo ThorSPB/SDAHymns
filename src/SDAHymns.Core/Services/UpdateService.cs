@@ -15,6 +15,9 @@ public interface IUpdateService
     void ApplyOnExit(UpdateInfo updateInfo);
     bool IsUpdateAvailable { get; }
     string? LatestVersion { get; }
+
+    /// <summary>The installed version ("0.17.0"); null when not installed by Velopack (a dev build).</summary>
+    string? CurrentVersion { get; }
 }
 
 public class UpdateService : IUpdateService
@@ -25,6 +28,21 @@ public class UpdateService : IUpdateService
 
     public bool IsUpdateAvailable => _pendingUpdate != null;
     public string? LatestVersion => _pendingUpdate?.TargetFullRelease.Version.ToString();
+
+    public string? CurrentVersion
+    {
+        get
+        {
+            try
+            {
+                return _updateManager.IsInstalled ? _updateManager.CurrentVersion?.ToString() : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+    }
 
     /// <summary>
     /// Creates a new UpdateService

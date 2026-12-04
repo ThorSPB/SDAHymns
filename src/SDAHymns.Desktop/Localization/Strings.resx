@@ -595,7 +595,14 @@
   <data name="toast.verifiedBody" xml:space="preserve"><value>920 de înregistrări, nicio problemă.</value></data>
   <data name="tooltip.builtin" xml:space="preserve"><value>Stil inclus: duplică-l ca să-l schimbi</value></data>
   <data name="update.dot" xml:space="preserve"><value>O actualizare e gata · deschide ⋯</value></data>
+  <data name="update.downloading" xml:space="preserve"><value>Se descarcă {v}</value></data>
   <data name="update.help" xml:space="preserve"><value>Se instalează când închizi aplicația.</value></data>
+  <data name="update.percent" xml:space="preserve"><value>{p} %</value></data>
   <data name="update.ready" xml:space="preserve"><value>Imnuri Creștine {v} e gata</value></data>
   <data name="update.restart" xml:space="preserve"><value>Repornește</value></data>
+  <data name="update.restartWhenReady" xml:space="preserve"><value>Repornește când e gata</value></data>
+  <data name="update.window.downloading" xml:space="preserve"><value>Se descarcă actualizarea…</value></data>
+  <data name="update.window.installing" xml:space="preserve"><value>Se instalează și repornește…</value></data>
+  <data name="update.window.skip" xml:space="preserve"><value>Pornește fără actualizare</value></data>
+  <data name="update.window.skipHelp" xml:space="preserve"><value>Se instalează când închizi aplicația.</value></data>
 </root>

@@ -516,3 +516,20 @@ jobs:
           tag_name: v${{ needs.create-release.outputs.version }}
           files: ./${{ env.APP_NAME }}-v${{ needs.create-release.outputs.version }}-linux-x64.tar.gz
           token: ${{ secrets.GITHUB_TOKEN }}
+  # Running apps learn about the new version within seconds: the Pi's update beacon pushes it to every
+  # app that has its stream open (tools/update-beacon, D17). After the Windows feed is complete, so an
+  # app that hears it finds the update on GitHub. A Pi outage never fails the release.
+  notify-apps:
+    name: Tell running apps
+    needs: [create-release, build-windows]
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Notify the update beacon
+        env:
+          TOKEN: ${{ secrets.SDAHYMNS_BEACON_TOKEN }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          curl -fsS --max-time 20 --retry 3 --retry-delay 5 -X POST \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            -d "{\"version\":\"$VERSION\"}" https://thorsp.net/sdahymns/updates/notify
