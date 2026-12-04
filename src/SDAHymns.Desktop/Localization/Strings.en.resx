@@ -561,6 +561,8 @@
   <data name="settings.style" xml:space="preserve"><value>SCREEN STYLE</value></data>
   <data name="settings.styleHelp" xml:space="preserve"><value>Built-in styles never change: duplicate one to customise it.</value></data>
   <data name="settings.textSize" xml:space="preserve"><value>TEXT SIZE</value></data>
+  <data name="settings.textSize.balanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="settings.textSize.balancedHelp" xml:space="preserve"><value>The hymn's size, and up to 25 % larger on slides with room (a short refrain grows after long stanzas).</value></data>
   <data name="settings.textSize.ceiling" xml:space="preserve"><value>Never bigger than</value></data>
   <data name="settings.textSize.ceilingHelp" xml:space="preserve"><value>Off: text grows as far as it fits.</value></data>
   <data name="settings.textSize.help" xml:space="preserve"><value>The biggest text that fits every slide of the hymn.</value></data>

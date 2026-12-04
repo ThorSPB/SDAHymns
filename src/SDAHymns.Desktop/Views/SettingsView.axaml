@@ -213,12 +213,14 @@
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{l:Str settings.textSize.mode}"/>
-                  <TextBlock Classes="small" Text="{l:Str settings.textSize.help}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !PerSlide}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.textSize.help}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsHymnSize}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.textSize.balancedHelp}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsBalancedSize}" TextWrapping="Wrap" MaxWidth="420"/>
                   <TextBlock Classes="small" Text="{l:Str settings.textSize.slideHelp}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding PerSlide}"/>
                 </StackPanel>
                 <Border Grid.Column="1" Classes="segmented">
                   <StackPanel Orientation="Horizontal" Spacing="2">
-                    <Button Content="{l:Str settings.textSize.hymn}" Classes.on="{Binding !PerSlide}" Command="{Binding SetPerSlideCommand}" CommandParameter="hymn"/>
+                    <Button Content="{l:Str settings.textSize.hymn}" Classes.on="{Binding IsHymnSize}" Command="{Binding SetPerSlideCommand}" CommandParameter="hymn"/>
+                    <Button Content="{l:Str settings.textSize.balanced}" Classes.on="{Binding IsBalancedSize}" Command="{Binding SetPerSlideCommand}" CommandParameter="balanced"/>
                     <Button Content="{l:Str settings.textSize.slide}" Classes.on="{Binding PerSlide}" Command="{Binding SetPerSlideCommand}" CommandParameter="slide"/>
                   </StackPanel>
                 </Border>

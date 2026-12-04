@@ -1,0 +1,11 @@
+# D21: what is projected goes into the history (UsageStatistics): 386 for ~3 s, then 248 for ~2 s.
+wait 2000
+type 386
+vm Show
+wait 3000
+type 248
+vm Show
+wait 2000
+vm CloseDisplay
+wait 1500
+quit

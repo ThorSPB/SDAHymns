@@ -141,7 +141,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
             ? Settings.ProjectorScreens
             : Settings.ProjectorScreen is { } one ? [one] : [];
         DisplayHost.WindowedProjector = Settings.ProjectorWindow;
-        Rendering.TextSize.Set(Settings.TextSizePerSlide, Settings.TextCeilingOn ? Settings.TextCeiling : 0);
+        Rendering.TextSize.Set(Settings.EffectiveTextSizeMode, Settings.TextCeilingOn ? Settings.TextCeiling : 0);
         if (Settings.Upgrade())
         {
             SaveSettings();

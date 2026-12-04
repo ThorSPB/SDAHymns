@@ -248,6 +248,46 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable, ISlideSou
     partial void OnIsDisplayWindowOpenChanged(bool value)
     {
         OnPropertyChanged(nameof(DisplayWindowButtonLabel));
+        LogUsage();
+    }
+
+    partial void OnCurrentHymnChanged(Hymn? value) => LogUsage();
+
+    /// <summary>Records what is projected (D21); set by the app (tests leave it unset).</summary>
+    public Services.UsageLog? UsageLog { get; set; }
+
+    private (int HymnId, DateTime Since, Task<int?> Row)? _logged;
+
+    /// <summary>
+    /// A hymn came up on the projectors, or went: its row gets its duration, and a new one starts for
+    /// the hymn now on show (if any). The same hymn shown again later is a new row.
+    /// </summary>
+    private void LogUsage()
+    {
+        if (UsageLog is not { } log)
+        {
+            return;
+        }
+
+        var now = IsDisplayWindowOpen ? CurrentHymn?.Id : null;
+        if (_logged is { } shown && shown.HymnId == now)
+        {
+            return;
+        }
+
+        if (_logged is { } ended)
+        {
+            var duration = DateTime.Now - ended.Since;
+            _ = ended.Row.ContinueWith(async row =>
+            {
+                if (row.Result is { } id)
+                {
+                    await log.FinishAsync(id, duration);
+                }
+            }, TaskScheduler.Default).Unwrap();
+        }
+
+        _logged = now is { } hymnId ? (hymnId, DateTime.Now, log.StartAsync(hymnId, DateTime.Now)) : null;
     }
 
     partial void OnCurrentVerseIndexChanged(int value)
