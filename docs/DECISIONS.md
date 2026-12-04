@@ -371,3 +371,38 @@ lines per slide. Those are profile choices, and the operator decides them.
 - `ProjectorCanvasTests`.
 - The version 3 → 4 upgrade test.
 - `tools/real-run/scripts/per-screen.txt` on ThorSPB: hymn 386 on the full-screen 16:9 display and a 4:3 projector window at once. They were laid out at 1920 and 1440 wide, with no bars in either. Forced 4:3 relaid the 16:9 screen at 1440, and Auto relaid it at 1920 again.
+
+## D20 — A screen check on the projectors; choosing screens applies live (2026-12-04)
+
+**Context.** After the evening service, the operator and I measured the church screens. The operator
+asked for a mode that shows exactly where the picture, the borders and the text are on the projector, plus
+colours and lines to check it with. He also asked that choosing the screens in Setări apply at once.
+Hymn 386 stanza 1 (eight lines), measured from screenshots of the church screens:
+- the 1600×1200 projector: text at 10–84 % × 12–88 %;
+- the 4K TV: 19–76 % × 11–89 %, filling the height (D19's limit).
+
+**Decision.**
+- ⋯ › Verifică ecranele turns the check on for every projector window. Over the slide it draws, in the
+  slide's own pixels:
+  - the picture's edge (purple);
+  - the safe area (blue, dashed);
+  - the text's box (yellow);
+  - a label with the screen (px, scaling), the picture (size, Auto or forced), the margins, and the
+    text's size, lines and share of the picture. The label sits in the corner that covers the least
+    text.
+- With no hymn on show it draws a test card instead:
+  - a 10 % grid and corner marks;
+  - a circle, which stays round only if the projector keeps the shape;
+  - colour bars in the slide's colours;
+  - an 11-step grey ramp.
+- Turning the check on opens the projectors when they are closed. Turning it off closes them again if
+  the check opened them.
+- Choosing screens, or the windowed projector, while the show is open applies at once. Windows open on
+  newly chosen screens first, then close on the others, and the slide stays where it is. With no screen
+  chosen, the same fallback screen as at opening is used.
+
+**Verification.**
+- `ScreenCheckTests` cover the label.
+- `tools/real-run/scripts/screen-check.txt` on ThorSPB:
+  - the test card, then the check over hymn 386: "Text 92 px · 8 rânduri · ocupă 63 % × 82 %";
+  - the windowed projector opened and closed live, while the full-screen display stayed.

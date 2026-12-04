@@ -191,6 +191,15 @@
               </StackPanel>
             </Border>
           </Grid>
+          <Button Classes="menu-item" Classes.on="{Binding IsScreenCheck}" Command="{Binding ToggleScreenCheckCommand}"
+                  ToolTip.Tip="{l:Str remote.menu.screenCheckHelp}">
+            <Grid ColumnDefinitions="26,*,Auto">
+              <c:Icon Data="{StaticResource Icon.MonitorCheck}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+              <TextBlock Grid.Column="1" Text="{l:Str remote.menu.screenCheck}" VerticalAlignment="Center"/>
+              <c:Icon Grid.Column="2" Classes="sm" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.AccentText}"
+                      IsVisible="{Binding IsScreenCheck}" VerticalAlignment="Center"/>
+            </Grid>
+          </Button>
           <Button Classes="menu-item" Command="{Binding CloseDisplayCommand}">
             <Grid ColumnDefinitions="26,*,Auto">
               <c:Icon Data="{StaticResource Icon.MonitorX}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>

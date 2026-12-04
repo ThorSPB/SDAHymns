@@ -404,6 +404,8 @@
   <data name="remote.menu.openApp" xml:space="preserve"><value>Open the app</value></data>
   <data name="remote.menu.pad" xml:space="preserve"><value>Number pad</value></data>
   <data name="remote.menu.quit" xml:space="preserve"><value>Quit</value></data>
+  <data name="remote.menu.screenCheck" xml:space="preserve"><value>Check the screens</value></data>
+  <data name="remote.menu.screenCheckHelp" xml:space="preserve"><value>Draws the picture's edges, the safe area and the text's box on the projectors, with their sizes; with no hymn: a test card.</value></data>
   <data name="remote.menu.window" xml:space="preserve"><value>WINDOW</value></data>
   <data name="remote.next" xml:space="preserve"><value>Next</value></data>
   <data name="remote.onProjector" xml:space="preserve"><value>ON THE PROJECTOR</value></data>
@@ -421,6 +423,14 @@
   <data name="remote.tile.onTop" xml:space="preserve"><value>On top</value></data>
   <data name="remote.tile.pad" xml:space="preserve"><value>Keypad</value></data>
   <data name="remote.unblank" xml:space="preserve"><value>Unblank</value></data>
+  <data name="screenCheck.canvas" xml:space="preserve"><value>Picture {w}×{h} · {mode}</value></data>
+  <data name="screenCheck.card" xml:space="preserve"><value>Test card: the circle must be round, all four corners visible, every grey step distinct.</value></data>
+  <data name="screenCheck.legend" xml:space="preserve"><value>purple = picture edge · blue = safe area · yellow = the text</value></data>
+  <data name="screenCheck.mode.auto" xml:space="preserve"><value>Auto: the screen's shape</value></data>
+  <data name="screenCheck.mode.forced" xml:space="preserve"><value>forced {m}</value></data>
+  <data name="screenCheck.safe" xml:space="preserve"><value>Safe area: left {l} · right {r} · top {t} · bottom {b} px</value></data>
+  <data name="screenCheck.screen" xml:space="preserve"><value>Screen {w}×{h} px · scaling {s} %</value></data>
+  <data name="screenCheck.text" xml:space="preserve"><value>Text {f} px · {n} lines · takes {wp} % × {hp} % of the picture</value></data>
   <data name="settings.about.sub" xml:space="preserve"><value>SDAHymns, for the Romanian Seventh-day Adventist Church.</value></data>
   <data name="settings.advanced" xml:space="preserve"><value>Advanced settings</value></data>
   <data name="settings.advancedHelp" xml:space="preserve"><value>Profiles, queue, shortcuts, audio, search</value></data>

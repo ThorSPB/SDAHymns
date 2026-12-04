@@ -404,6 +404,8 @@
   <data name="remote.menu.openApp" xml:space="preserve"><value>Deschide aplicația</value></data>
   <data name="remote.menu.pad" xml:space="preserve"><value>Tastatură numerică</value></data>
   <data name="remote.menu.quit" xml:space="preserve"><value>Ieșire</value></data>
+  <data name="remote.menu.screenCheck" xml:space="preserve"><value>Verifică ecranele</value></data>
+  <data name="remote.menu.screenCheckHelp" xml:space="preserve"><value>Desenează pe proiectoare marginile imaginii, zona sigură și cutia textului, cu dimensiunile lor; fără imn: o imagine de test.</value></data>
   <data name="remote.menu.window" xml:space="preserve"><value>FEREASTRĂ</value></data>
   <data name="remote.next" xml:space="preserve"><value>Următorul</value></data>
   <data name="remote.onProjector" xml:space="preserve"><value>PE PROIECTOR</value></data>
@@ -421,6 +423,14 @@
   <data name="remote.tile.onTop" xml:space="preserve"><value>Deasupra</value></data>
   <data name="remote.tile.pad" xml:space="preserve"><value>Tastatură</value></data>
   <data name="remote.unblank" xml:space="preserve"><value>Reafișează</value></data>
+  <data name="screenCheck.canvas" xml:space="preserve"><value>Imagine {w}×{h} · {mode}</value></data>
+  <data name="screenCheck.card" xml:space="preserve"><value>Imagine de test: cercul trebuie să fie rotund, toate cele patru colțuri vizibile, fiecare treaptă de gri distinctă.</value></data>
+  <data name="screenCheck.legend" xml:space="preserve"><value>mov = marginea imaginii · albastru = zona sigură · galben = textul</value></data>
+  <data name="screenCheck.mode.auto" xml:space="preserve"><value>Auto: forma ecranului</value></data>
+  <data name="screenCheck.mode.forced" xml:space="preserve"><value>forțat {m}</value></data>
+  <data name="screenCheck.safe" xml:space="preserve"><value>Zona sigură: stânga {l} · dreapta {r} · sus {t} · jos {b} px</value></data>
+  <data name="screenCheck.screen" xml:space="preserve"><value>Ecran {w}×{h} px · scalare {s} %</value></data>
+  <data name="screenCheck.text" xml:space="preserve"><value>Text {f} px · {n} rânduri · ocupă {wp} % × {hp} % din imagine</value></data>
   <data name="settings.about.sub" xml:space="preserve"><value>Imnuri Creștine, pentru Biserica Adventistă de Ziua a Șaptea din România.</value></data>
   <data name="settings.advanced" xml:space="preserve"><value>Setări avansate</value></data>
   <data name="settings.advancedHelp" xml:space="preserve"><value>Profiluri, coadă, scurtături, audio, căutare</value></data>

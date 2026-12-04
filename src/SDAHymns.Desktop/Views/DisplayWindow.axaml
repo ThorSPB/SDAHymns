@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SDAHymns.Desktop.ViewModels"
         xmlns:views="using:SDAHymns.Desktop.Views"
+        xmlns:c="using:SDAHymns.Desktop.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
@@ -22,6 +23,9 @@
     <Viewbox Stretch="Uniform">
         <Grid>
             <views:SlideView x:Name="Slide"/>
+
+            <!-- Screen check (D20): edges, safe area, the text's box and sizes; a test card with no hymn -->
+            <c:ScreenCheckOverlay x:Name="Check" IsVisible="False"/>
 
             <!-- Auto-Play Countdown Overlay -->
             <Border Background="#CC000000"
