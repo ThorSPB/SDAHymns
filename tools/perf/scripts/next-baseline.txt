@@ -1,0 +1,39 @@
+# D25 baseline: next-slide latency (real PageDown presses) per focus, text-size mode, hymn length and
+# number of projector windows; idle CPU; memory at each stage.
+wait 2500
+perf-mem start
+perf-idle 5 remote only
+type 386
+vm Show
+wait 1500
+perf-mem display open 386
+perf-idle 5 display open, unchanging slide
+perf-focus display
+wait 500
+perf-keys pgdn 40 400 386 per hymn, display focused
+perf-focus remote
+wait 500
+perf-keys pgdn 40 400 386 per hymn, remote focused
+perf-size balanced
+wait 300
+perf-keys pgdn 40 400 386 balanced, remote focused
+type 863
+vm Show
+wait 1500
+perf-keys pgdn 60 400 863 balanced, one window
+perf-size hymn
+wait 300
+perf-keys pgdn 60 400 863 per hymn, one window
+projector-window on
+wait 1200
+display-window 1000 80 800 600
+wait 1200
+perf-size balanced
+wait 300
+perf-keys pgdn 60 400 863 balanced, two windows (16:9 + 4:3)
+perf-size hymn
+wait 300
+perf-keys pgdn 60 400 863 per hymn, two windows (16:9 + 4:3)
+perf-mem end
+perf-gc end
+quit

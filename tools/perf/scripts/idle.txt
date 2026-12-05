@@ -1,0 +1,12 @@
+# D25: idle CPU after start settles (remote only), then with the display open on an unchanging slide.
+wait 2500
+perf-idle 10 remote only, first 10 s
+wait 15000
+perf-mem remote settled
+perf-idle 20 remote only, settled
+type 386
+vm Show
+wait 5000
+perf-mem display open, settled
+perf-idle 20 display open, settled
+quit

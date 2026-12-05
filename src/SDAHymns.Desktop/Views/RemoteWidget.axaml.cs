@@ -182,6 +182,18 @@ public partial class RemoteWidget : Window
     /// </summary>
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (Diagnostics.PerfProbe.Active)
+        {
+            Diagnostics.PerfProbe.Key(() => OnKeyDownCore(sender, e));
+        }
+        else
+        {
+            OnKeyDownCore(sender, e);
+        }
+    }
+
+    private void OnKeyDownCore(object? sender, KeyEventArgs e)
+    {
         // "Repornești acum?" open: its keys, or "later" (SPEC §6 Updates)
         if (Controls.RestartConfirm.TakesKey(e))
         {

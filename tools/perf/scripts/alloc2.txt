@@ -1,0 +1,9 @@
+# D25: a long press run on 863 (per hymn) to trace allocations from outside (dotnet-trace, GC verbose).
+wait 2500
+type 863
+vm Show
+wait 1500
+perf-focus display
+wait 8000
+perf-keys pgdn 80 400 863 per hymn, traced
+quit

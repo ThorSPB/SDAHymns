@@ -1,0 +1,19 @@
+# D25: what keeps the CPU busy at idle. Each state 15 s after things settle.
+wait 17500
+perf-idle 15 A remote only, field focused (caret blinking)
+perf-blur
+wait 500
+perf-idle 15 B remote only, field unfocused
+type 386
+vm Show
+wait 3000
+perf-idle 15 C display open after Show
+perf-focus display
+wait 500
+perf-idle 15 D display focused
+vm CloseDisplay
+wait 2000
+perf-blur
+wait 500
+perf-idle 15 E display closed again, field unfocused
+quit

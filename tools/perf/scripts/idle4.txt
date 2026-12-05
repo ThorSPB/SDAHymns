@@ -1,0 +1,14 @@
+# D25: is the idle CPU the remote's own redraws, or the compositor ticking regardless?
+wait 3000
+perf-blur
+wait 12000
+perf-idle 15 remote shown, field unfocused
+perf-hide
+wait 2000
+perf-idle 15 remote hidden (no window at all)
+perf-unhide
+wait 2000
+perf-blur
+wait 1000
+perf-idle 15 remote shown again
+quit

@@ -201,6 +201,18 @@ public partial class SlideView : UserControl
     /// <summary>Recomputes the hymn's lyric size and the title's size, then restyles the slide.</summary>
     private void Refit()
     {
+        if (Diagnostics.PerfProbe.Active)
+        {
+            Diagnostics.PerfProbe.Refit(() => RefitCore());
+        }
+        else
+        {
+            RefitCore();
+        }
+    }
+
+    private void RefitCore()
+    {
         var profile = _profile ?? new DisplayProfile();
         var (canvasWidth, canvasHeight) = CanvasSize();
         RootBorder.Width = canvasWidth;
@@ -422,6 +434,18 @@ public partial class SlideView : UserControl
 
     /// <summary>The screen on show now: each of its sections with its caption, and the end line.</summary>
     private void ApplySlideStyles()
+    {
+        if (Diagnostics.PerfProbe.Active)
+        {
+            Diagnostics.PerfProbe.Restyle(() => ApplySlideStylesCore());
+        }
+        else
+        {
+            ApplySlideStylesCore();
+        }
+    }
+
+    private void ApplySlideStylesCore()
     {
         var profile = _profile ?? new DisplayProfile();
         var family = ProjectionFonts.Resolve(profile.FontFamily);

@@ -35,6 +35,28 @@ sealed class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            .With(Win32Options())
             .WithInterFont()
             .LogToTrace();
+
+    /// <summary>
+    /// Windows composition (D25). SDAHYMNS_COMPOSITION=winui|dcomp|redirect picks one for measuring;
+    /// unset = Avalonia's default order.
+    /// </summary>
+    private static Win32PlatformOptions Win32Options()
+    {
+        var options = new Win32PlatformOptions();
+        var mode = Environment.GetEnvironmentVariable("SDAHYMNS_COMPOSITION");
+        if (mode is { Length: > 0 })
+        {
+            options.CompositionMode = mode switch
+            {
+                "dcomp" => [Win32CompositionMode.DirectComposition, Win32CompositionMode.RedirectionSurface],
+                "redirect" => [Win32CompositionMode.RedirectionSurface],
+                _ => [Win32CompositionMode.WinUIComposition, Win32CompositionMode.DirectComposition, Win32CompositionMode.RedirectionSurface],
+            };
+        }
+
+        return options;
+    }
 }

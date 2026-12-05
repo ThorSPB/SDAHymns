@@ -1,0 +1,5 @@
+# D25: a long idle (field unfocused) for sampling per-thread CPU from outside.
+wait 3000
+perf-blur
+wait 60000
+quit

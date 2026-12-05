@@ -1,0 +1,70 @@
+# D25: a service. The presses on a hymn at the start, then after ten hymns were each shown and closed (as the
+# last press closes the display), with the restyles each press caused and the memory left behind.
+wait 2500
+type 386
+vm Show
+wait 1200
+perf-focus remote
+wait 300
+perf-keys pgdn 20 400 386 at the start
+vm CloseDisplay
+wait 600
+perf-gc at the start
+type 12
+vm Show
+wait 600
+vm CloseDisplay
+wait 400
+type 75
+vm Show
+wait 600
+vm CloseDisplay
+wait 400
+type 101
+vm Show
+wait 600
+vm CloseDisplay
+wait 400
+type 205
+vm Show
+wait 600
+vm CloseDisplay
+wait 400
+type 250
+vm Show
+wait 600
+vm CloseDisplay
+wait 400
+type 310
+vm Show
+wait 600
+vm CloseDisplay
+wait 400
+type 355
+vm Show
+wait 600
+vm CloseDisplay
+wait 400
+type 400
+vm Show
+wait 600
+vm CloseDisplay
+wait 400
+type 415
+vm Show
+wait 600
+vm CloseDisplay
+wait 400
+type 863
+vm Show
+wait 600
+vm CloseDisplay
+wait 600
+type 386
+vm Show
+wait 1200
+perf-focus remote
+wait 300
+perf-keys pgdn 20 400 386 after ten hymns
+perf-gc after ten hymns
+quit
