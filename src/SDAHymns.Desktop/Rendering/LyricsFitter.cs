@@ -134,24 +134,6 @@ public static class LyricsFitter
             : new FitResult(Math.Floor(best), false);
     }
 
-    /// <summary>
-    /// Size for a title slide: one line if it fits at <paramref name="minOneLine"/> or more,
-    /// otherwise wrapped at that size.
-    /// </summary>
-    public static FitResult FitTitle(string title, double width, double maxSize, double minOneLine, ITextMeasurer measurer)
-    {
-        var ems = measurer.Width(title, ReferenceSize) / ReferenceSize;
-        if (ems <= 0)
-        {
-            return new FitResult(maxSize, false);
-        }
-
-        var oneLine = Math.Min(maxSize, width / ems * Safety);
-        return oneLine >= minOneLine
-            ? new FitResult(Math.Floor(oneLine), false)
-            : new FitResult(minOneLine, true);
-    }
-
     private static List<string> Lines(string body) =>
         body.Split('\n').Select(line => line.TrimEnd()).Where(line => line.Length > 0).ToList();
 }

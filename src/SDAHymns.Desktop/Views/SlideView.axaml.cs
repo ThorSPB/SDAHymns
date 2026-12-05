@@ -32,9 +32,9 @@ namespace SDAHymns.Desktop.Views;
 /// </remarks>
 public partial class SlideView : UserControl
 {
-    /// <summary>A title slide's text grows to this, and wraps rather than going below the floor.</summary>
+    /// <summary>A title slide's text grows to this; below the floor it wraps (D28: its lines are laid out by TitleLayout).</summary>
     private const double TitleMaxSize = 120;
-    private const double TitleMinOneLine = 72;
+    private const double TitleMinSize = 56;
 
     private ISlideSource? _viewModel;
     private double _safeWidth = 1720;
@@ -244,18 +244,7 @@ public partial class SlideView : UserControl
         _safeWidth = safeWidth;
         _box = HymnBox(profile, family, safeWidth, safeHeight, measurer);
 
-        var title = _viewModel?.HymnTitle;
-        BuildTitle(profile, family);
-        if (!string.IsNullOrEmpty(title))
-        {
-            // Measured bold: the number is drawn bold, and a title measured lighter than it is drawn
-            // runs past the safe area.
-            var titleFit = LyricsFitter.FitTitle(title, safeWidth, TitleMaxSize, TitleMinOneLine,
-                new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, FontWeight.Bold)));
-            HymnTitleText.FontSize = titleFit.FontSize;
-            HymnTitleText.MaxWidth = safeWidth;
-        }
-
+        BuildTitle(profile, family, safeWidth);
 
         ApplySlideStyles();
     }
@@ -723,25 +712,65 @@ public partial class SlideView : UserControl
     /// The title slide: the number in the title colour (the decks' gold), the title itself in the
     /// text colour (white).
     /// </summary>
-    private void BuildTitle(DisplayProfile profile, FontFamily family)
+    private void BuildTitle(DisplayProfile profile, FontFamily family, double safeWidth)
     {
         HymnTitleText.FontFamily = family;
         HymnTitleText.Foreground = Brush(profile.TextColor);
+        HymnTitleText.MaxWidth = safeWidth;
         HymnTitleText.Inlines?.Clear();
 
+        var weight = ParseFontWeight(profile.FontWeight);
+        var regular = new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, weight));
+        var bold = new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, FontWeight.Bold));
         var hymn = _viewModel?.CurrentHymn;
         if (hymn is null)
         {
-            HymnTitleText.Text = _viewModel?.HymnTitle;
+            var plain = _viewModel?.HymnTitle;
+            if (string.IsNullOrWhiteSpace(plain))
+            {
+                HymnTitleText.Text = plain;
+                return;
+            }
+
+            var lines = TitleLayout.Lay(null, plain, safeWidth, TitleMaxSize, TitleMinSize, regular, bold);
+            HymnTitleText.Text = string.Join('\n', lines.Lines);
+            HymnTitleText.FontSize = lines.FontSize;
+            HymnTitleText.TextWrapping = lines.Wrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
             return;
         }
 
-        var numberBrush = Brush(profile.TitleColor);
-        HymnTitleText.Inlines = [
-            new Run($"{hymn.Number}.") { FontWeight = FontWeight.Bold, Foreground = numberBrush },
-            profile.TitleNumberSeparateLine ? new LineBreak() : new Run(" "),
-            new Run(hymn.Title) { FontWeight = ParseFontWeight(profile.FontWeight), Foreground = Brush(profile.TextColor) },
-        ];
+        // "24." starts the first line (the decks' way) or, when the profile says so, stands on its own above.
+        var number = $"{hymn.Number}.";
+        var inline = !profile.TitleNumberSeparateLine;
+        var layout = TitleLayout.Lay(inline ? number : null, hymn.Title, safeWidth, TitleMaxSize, TitleMinSize, regular, bold);
+        var numberRun = new Run(number) { FontWeight = FontWeight.Bold, Foreground = Brush(profile.TitleColor) };
+        var textBrush = Brush(profile.TextColor);
+        var inlines = new InlineCollection();
+        if (!inline)
+        {
+            inlines.Add(numberRun);
+            inlines.Add(new LineBreak());
+        }
+
+        for (var i = 0; i < layout.Lines.Count; i++)
+        {
+            var line = layout.Lines[i];
+            if (i > 0)
+            {
+                inlines.Add(new LineBreak());
+            }
+            else if (inline)
+            {
+                inlines.Add(numberRun);
+                line = line[number.Length..];
+            }
+
+            inlines.Add(new Run(line) { FontWeight = weight, Foreground = textBrush });
+        }
+
+        HymnTitleText.Inlines = inlines;
+        HymnTitleText.FontSize = layout.FontSize;
+        HymnTitleText.TextWrapping = layout.Wrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
     }
 
     /// <summary>Refrain styling, per section: the profile decides how a refrain differs from a stanza.</summary>
