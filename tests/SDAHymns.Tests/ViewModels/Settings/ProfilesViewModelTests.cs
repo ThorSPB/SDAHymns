@@ -59,6 +59,60 @@ public sealed class ProfilesViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Undo_and_redo_walk_the_changes_of_a_look()
+    {
+        var mine = await MineAsync();
+        var before = _vm.TextColor;
+
+        _vm.TextColor = "#FFDD4B";
+        await Task.Delay(800);   // a separate step from the next change
+        _vm.BackgroundColor = "#14213D";
+
+        _vm.UndoCommand.Execute(null);
+        _vm.BackgroundColor.Should().NotBe("#14213D");
+        _vm.TextColor.Should().Be("#FFDD4B");
+
+        _vm.UndoCommand.Execute(null);
+        _vm.TextColor.Should().Be(before);
+        _vm.IsDirty.Should().BeFalse("back to what is saved");
+        mine.IsDirty.Should().BeFalse();
+        _vm.CanUndo.Should().BeFalse();
+
+        _vm.RedoCommand.Execute(null);
+        _vm.RedoCommand.Execute(null);
+        _vm.TextColor.Should().Be("#FFDD4B");
+        _vm.BackgroundColor.Should().Be("#14213D");
+        _vm.IsDirty.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_quick_run_of_changes_to_one_field_is_one_step()
+    {
+        await MineAsync();
+        var before = _vm.LineHeight;
+
+        _vm.LineHeight = 1.1;
+        _vm.LineHeight = 1.05;
+        _vm.LineHeight = 1.0;   // one slider drag
+
+        _vm.UndoCommand.Execute(null);
+        _vm.LineHeight.Should().Be(before);
+    }
+
+    [Fact]
+    public async Task Revino_can_be_undone()
+    {
+        await MineAsync();
+        _vm.TextColor = "#FFDD4B";
+
+        _vm.RevertCommand.Execute(null);
+        _vm.UndoCommand.Execute(null);
+
+        _vm.TextColor.Should().Be("#FFDD4B");
+        _vm.IsDirty.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task The_styles_come_first_in_the_designs_order()
     {
         await _vm.LoadAsync();

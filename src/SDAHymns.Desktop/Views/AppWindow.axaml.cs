@@ -183,6 +183,22 @@ public partial class AppWindow : Window
 
         if (!vm.IsLibrary)
         {
+            // The look editor: Ctrl Z undoes, Ctrl Y / Ctrl Shift Z redoes (a text field keeps its own).
+            if (e.Key is Key.Z or Key.Y && e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Source is not TextBox
+                && Services?.GetService<SettingsViewModel>() is { IsProfilesPage: true }
+                && Services.GetService<ViewModels.Settings.ProfilesViewModel>() is { } editor)
+            {
+                var redo = e.Key == Key.Y || e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+                var command = redo ? editor.RedoCommand : editor.UndoCommand;
+                if (command.CanExecute(null))
+                {
+                    command.Execute(null);
+                }
+
+                e.Handled = true;
+                return;
+            }
+
             if (e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key is Key.Left or Key.Right)
             {
                 if (e.Key == Key.Left)

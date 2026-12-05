@@ -239,7 +239,9 @@ public sealed partial class ProfilesViewModel : ObservableObject
         IsDirty = item?.IsDirty == true;
         NameText = item is { IsBuiltIn: false } ? Draft.Name : item?.Name ?? "";
         NameError = null;
+        _lastEdited = null;
         OnDraftReplaced();
+        RaiseUndo();
     }
 
     /// <summary>Every field reads the new draft.</summary>
@@ -270,13 +272,115 @@ public sealed partial class ProfilesViewModel : ObservableObject
             return;
         }
 
+        Remember(item, name);
         set(value);
         _drafts[item.Profile.Id] = Draft;
         item.IsDirty = true;
         IsDirty = true;
         OnPropertyChanged(name);
         RebuildPreview();
+        RaiseUndo();
     }
+
+    // ------------------------------------------------------------------ undo / redo (D25)
+
+    /// <summary>Each look's history of drafts: what Ctrl Z goes back to, what Ctrl Y goes forward to.</summary>
+    private readonly Dictionary<int, (Stack<DisplayProfile> Undo, Stack<DisplayProfile> Redo)> _history = [];
+
+    private string? _lastEdited;
+    private long _lastEditAt;
+
+    /// <summary>One drag of a slider, or one burst of typing in a field, is one step.</summary>
+    private static readonly TimeSpan StepGap = TimeSpan.FromMilliseconds(700);
+
+    private (Stack<DisplayProfile> Undo, Stack<DisplayProfile> Redo) HistoryOf(ProfileItem item)
+    {
+        if (!_history.TryGetValue(item.Profile.Id, out var history))
+        {
+            history = ([], []);
+            _history[item.Profile.Id] = history;
+        }
+
+        return history;
+    }
+
+    /// <summary>Before a change: the draft as it was, unless this continues the same field's change.</summary>
+    private void Remember(ProfileItem item, string? field)
+    {
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        var continues = field is not null && field == _lastEdited
+            && System.Diagnostics.Stopwatch.GetElapsedTime(_lastEditAt, now) < StepGap;
+        _lastEdited = field;
+        _lastEditAt = now;
+        if (continues)
+        {
+            return;
+        }
+
+        var (undo, redo) = HistoryOf(item);
+        undo.Push(Clone(Draft));
+        redo.Clear();
+    }
+
+    public bool CanUndo => Selected is { } item && IsEditable && _history.TryGetValue(item.Profile.Id, out var h) && h.Undo.Count > 0;
+
+    public bool CanRedo => Selected is { } item && IsEditable && _history.TryGetValue(item.Profile.Id, out var h) && h.Redo.Count > 0;
+
+    private void RaiseUndo()
+    {
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Ctrl Z / the undo button: the draft before the last change.</summary>
+    [RelayCommand(CanExecute = nameof(CanUndo))]
+    private void Undo() => Step(back: true);
+
+    /// <summary>Ctrl Y, Ctrl Shift Z / the redo button: the change undone last, again.</summary>
+    [RelayCommand(CanExecute = nameof(CanRedo))]
+    private void Redo() => Step(back: false);
+
+    private void Step(bool back)
+    {
+        if (Selected is not { } item)
+        {
+            return;
+        }
+
+        var (undo, redo) = HistoryOf(item);
+        var from = back ? undo : redo;
+        if (from.Count == 0)
+        {
+            return;
+        }
+
+        (back ? redo : undo).Push(Clone(Draft));
+        Draft = from.Pop();
+        _lastEdited = null;
+        var changed = !Same(Draft, item.Profile);
+        if (changed)
+        {
+            _drafts[item.Profile.Id] = Draft;
+        }
+        else
+        {
+            _drafts.Remove(item.Profile.Id);
+        }
+
+        item.IsDirty = changed;
+        IsDirty = changed;
+        NameText = Draft.Name;
+        OnDraftReplaced();
+        RaiseUndo();
+    }
+
+    /// <summary>The same look, value for value (the save time aside).</summary>
+    private static bool Same(DisplayProfile a, DisplayProfile b) =>
+        typeof(DisplayProfile).GetProperties()
+            .Where(p => p.CanRead && p.CanWrite && p.Name is not (nameof(DisplayProfile.UpdatedAt) or nameof(DisplayProfile.CreatedAt)))
+            .All(p => Equals(p.GetValue(a), p.GetValue(b)));
 
     // ------------------------------------------------------------------ name
 
@@ -1126,6 +1230,14 @@ public sealed partial class ProfilesViewModel : ObservableObject
         if (Selected is not { } item)
         {
             return;
+        }
+
+        if (IsDirty)
+        {
+            // Revino is a step too: Ctrl Z brings the changes back.
+            var (undo, redo) = HistoryOf(item);
+            undo.Push(Clone(Draft));
+            redo.Clear();
         }
 
         _drafts.Remove(item.Profile.Id);
