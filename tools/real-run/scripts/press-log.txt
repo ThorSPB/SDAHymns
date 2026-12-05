@@ -1,0 +1,36 @@
+# The press log (D27): a show opened by Enter, Page Down from the field, a click on the projector, blank and
+# back, two clicks on the projector, a digit typed while it runs (not logged), the end slide and the press that closes it; then the log.
+wait 2500
+key 3
+key 8
+key 6
+key enter
+wait 1500
+key pagedown
+wait 400
+key pagedown
+wait 400
+key 5
+wait 300
+key pagedown
+wait 400
+key b
+wait 400
+key b
+wait 400
+key pageup
+wait 400
+click-screen 960 400
+wait 400
+click-screen 960 400
+wait 400
+key pagedown
+wait 400
+key end
+wait 400
+key pagedown
+wait 400
+key pagedown
+wait 1500
+press-log 30
+quit

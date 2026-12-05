@@ -627,3 +627,49 @@ builds beside it. The full report, with every table, is `docs/perf/2026-12-05-au
   - the live chip stages 471 in the preview at slide 2.
 - `aspect-text.txt`: with one 16:9 screen, the canvas is 1920 × 1080 in Automat and in 16:9.
 - Tests: queue joining, prefs v5, undo / redo, book unfolds the list.
+
+## D27 — Every press is timed on the machine it is used on (2026-12-05)
+
+**Request (the operator).** He still felt a delay going to the next slide at church. He was not using
+Echilibrat, so the audit's main finding (D25) was not his case. Next time it happens, the app should have
+measured it.
+
+**Decision.** `Services/PressLog` is always on and writes `presses.log` beside the user's database. It
+rolls at 2 MB into `presses.1.log`. Read it with `tools/installed/press-report.py --host winbox`.
+- Each key or click that changed the show gets one line, and so does a slide key that changed nothing
+  while a show was open. A line holds: the key, the window and focused control, the hymn, the slide
+  before and after, what the press did, and these times, each from the moment Windows had the press:
+  - `wait`: until the app saw it (`GetMessageTime`, so ±16 ms);
+  - `run`: the app's handlers;
+  - `frame`: until the frame that draws the change;
+  - `shown`: until that frame was done.
+
+  It also records the garbage collections and their pause during the press, and the working set.
+- While a show is open, it also logs:
+  - `stall`: input waited over 150 ms (a post at input priority, four times a second, from a timer
+    thread);
+  - `background` / `foreground`: none of the app's windows had the keyboard, so a clicker's keys went to
+    the program it names.
+- At the show's open: its screens, look, text size and aspect. At its close: a summary.
+- A press is followed through `TopLevel` class handlers: the tunnel start for the "before" state, the
+  bubble end for `run`, then `RequestAnimationFrame` until a frame sees the change.
+- A new press closes any earlier one that has changed nothing by then as "nothing", so a later change is
+  never credited to it.
+- Keys that type into a field (digits, letters) are not logged unless they changed the show.
+- It costs a few timestamps a press and a line written off the UI thread. The first failure goes to
+  errors.log and turns the log off.
+
+**Not measured:** the clicker's radio before Windows has the key, and everything after the frame (the
+graphics driver, a splitter, the projector's own processing). If the log shows a small total and the
+delay is still felt, the time is there.
+
+**Verification.** `tools/real-run/scripts/press-log.txt` on ThorSPB, read with the report:
+- 386 opened by Enter in 504 ms (the projector window's creation);
+- presses moving the show: median 12 ms, p95 33 ms (the first Page Down after opening 33 ms, one with a
+  20 ms gen-1 GC 32 ms);
+- clicks on the projector 12 ms;
+- an End in the field logged as "changed nothing";
+- digits and B typed into the field not logged.
+
+The first run credited typed keys with the next press's change; superseding fixed it. Tests: line format,
+percentiles, which keys count as typing.

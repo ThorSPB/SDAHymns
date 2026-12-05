@@ -36,6 +36,9 @@ public sealed class DisplayHost : IDisplayHost
 
     public bool IsOpen => _windows.Count > 0;
 
+    /// <summary>The projector windows open now.</summary>
+    public IReadOnlyList<Window> Windows => _windows;
+
     public event Action? IsOpenChanged;
 
     /// <summary>The screens chosen ("x,y,w,h" each); empty = the first screen that is not the primary one.</summary>

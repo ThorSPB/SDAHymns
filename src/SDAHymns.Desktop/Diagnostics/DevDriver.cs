@@ -386,7 +386,23 @@ public static partial class DevDriver
                 }
 
                 break;
-            case "field":
+            case "press-log":
+                // the last N lines of presses.log (D27), after its writer has had a moment
+                await Task.Delay(300);
+                if (Services.PressLog.Current is { } pressLog && File.Exists(pressLog.FilePath))
+                {
+                    foreach (var line in File.ReadLines(pressLog.FilePath).TakeLast(parts.Length > 1 ? int.Parse(parts[1]) : 20))
+                    {
+                        await Log("press-log " + line.Replace('\t', ' '));
+                    }
+                }
+                else
+                {
+                    await Log("press-log: no log");
+                }
+
+                break;
+                        case "field":
                 // the remote's number field: its text, caret, selection and whether it has the keyboard
                 var field = window.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == (vm.IsCollapsed ? "BarInput" : "Input"));
                 await Log($"field '{field?.Text}' caret {field?.CaretIndex} selection {field?.SelectionStart}-{field?.SelectionEnd} focused {field?.IsFocused}; focus on {TopLevel.GetTopLevel(window)?.FocusManager?.GetFocusedElement()?.GetType().Name ?? "-"}");
