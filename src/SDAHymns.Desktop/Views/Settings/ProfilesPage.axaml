@@ -703,18 +703,39 @@
     <Border Grid.Row="1" Grid.ColumnSpan="3" Classes="footer" Background="{DynamicResource Brush.Panel}"
             BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,0,0">
       <Grid ColumnDefinitions="*,Auto" Margin="20,0,16,0">
-        <Grid ColumnDefinitions="Auto,*,Auto" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,16,0">
-          <Panel Margin="0,0,8,0" VerticalAlignment="Center">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,16,0">
+          <!-- undo / redo (D26, placed by the design's round 6): ghost 28 x 28 at the footer's left, before the save state -->
+          <StackPanel Orientation="Horizontal" Spacing="2" Margin="-6,0,10,0" VerticalAlignment="Center" IsVisible="{Binding IsEditable}">
+            <Button Classes="icon" Width="28" Height="28" Command="{Binding UndoCommand}">
+              <ToolTip.Tip>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{l:Str undo.undo}" VerticalAlignment="Center"/>
+                  <Border Classes="kbd"><TextBlock Text="Ctrl Z"/></Border>
+                </StackPanel>
+              </ToolTip.Tip>
+              <c:Icon Data="{StaticResource Icon.Undo2}"/>
+            </Button>
+            <Button Classes="icon" Width="28" Height="28" Command="{Binding RedoCommand}">
+              <ToolTip.Tip>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{l:Str undo.redo}" VerticalAlignment="Center"/>
+                  <Border Classes="kbd"><TextBlock Text="Ctrl Y"/></Border>
+                </StackPanel>
+              </ToolTip.Tip>
+              <c:Icon Data="{StaticResource Icon.Redo2}"/>
+            </Button>
+          </StackPanel>
+          <Panel Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center">
             <c:Icon Classes="sm" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.Ok}" IsVisible="{Binding !IsDirty}"/>
             <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Warn}" IsVisible="{Binding IsDirty}"/>
           </Panel>
-          <Panel Grid.Column="1" VerticalAlignment="Center">
+          <Panel Grid.Column="2" VerticalAlignment="Center">
             <TextBlock Classes="small" Text="{Binding Status}" Foreground="{DynamicResource Brush.Text2}"
                        TextTrimming="CharacterEllipsis" IsVisible="{Binding !HasToast}"/>
             <TextBlock Classes="small appear" Text="{Binding Toast}" Foreground="{DynamicResource Brush.Text}"
                        TextTrimming="CharacterEllipsis" IsVisible="{Binding HasToast}"/>
           </Panel>
-          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
             <Button Classes="sm" Command="{Binding TestOnDisplayCommand}" Classes.warn="{Binding IsTesting}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:Icon Classes="sm" Data="{StaticResource Icon.MonitorPlay}"/>

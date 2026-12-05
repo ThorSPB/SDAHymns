@@ -143,12 +143,14 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
 
     public void Add(Hymn hymn)
     {
+        Remember(null);
         Items.Add(new QueueItem(hymn));
         _ = SaveAsync();
     }
 
     public void Remove(QueueItem item)
     {
+        Remember(Strings.Format("undo.queueRemoved", ("n", item.Number)));
         Items.Remove(item);
         _ = SaveAsync();
     }
@@ -159,14 +161,94 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
         var to = Math.Clamp(from + delta, 0, Items.Count - 1);
         if (from >= 0 && to != from)
         {
+            Remember(Strings.Get("undo.queueMoved"));
             Items.Move(from, to);
             _ = SaveAsync();
         }
     }
 
-    /// <summary>Empties the queue; it stays in the history (Golește).</summary>
+    // ------------------------------------------------------------------ undo / redo (D32)
+
+    private sealed record Snapshot(IReadOnlyList<(Hymn Hymn, QueueState State)> Items);
+
+    private readonly List<Snapshot> _undo = [];
+    private readonly List<Snapshot> _redo = [];
+
+    /// <summary>
+    /// A change that can be undone, and what to say about it (removed, moved, cleared); null for one that needs
+    /// no word (a hymn added). The main window shows it in a toast, the remote in the queue's last row (8 s).
+    /// </summary>
+    public event Action<string?>? Undoable;
+
+    public bool CanUndo => _undo.Count > 0;
+
+    public bool CanRedo => _redo.Count > 0;
+
+    private Snapshot Current() => new(Items.Select(i => (i.Hymn, i.State)).ToList());
+
+    /// <summary>Notes the queue as it is, before a change; a new change forgets what was undone.</summary>
+    private void Remember(string? what)
+    {
+        _undo.Add(Current());
+        if (_undo.Count > 50)
+        {
+            _undo.RemoveAt(0);
+        }
+
+        _redo.Clear();
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+        Undoable?.Invoke(what);
+    }
+
+    public void Undo() => Step(_undo, _redo);
+
+    public void Redo() => Step(_redo, _undo);
+
+    private void Step(List<Snapshot> from, List<Snapshot> to)
+    {
+        if (from.Count == 0)
+        {
+            return;
+        }
+
+        var snapshot = from[^1];
+        from.RemoveAt(from.Count - 1);
+        to.Add(Current());
+        Items.Clear();
+        foreach (var (hymn, state) in snapshot.Items)
+        {
+            Items.Add(new QueueItem(hymn) { State = state });
+        }
+
+        // What is on screen may have changed meanwhile: ACUM follows the show, not the snapshot.
+        if (_presentation.CurrentHymn is { } live && _presentation.IsDisplayWindowOpen)
+        {
+            MarkShown(live);
+        }
+        else
+        {
+            foreach (var item in Items.Where(i => i.State == QueueState.Now))
+            {
+                item.State = QueueState.Sung;
+            }
+
+            Refresh();
+        }
+
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+        _ = SaveAsync();
+    }
+
+    /// <summary>Empties the queue; it stays in the history (Golește); Ctrl Z brings it back.</summary>
     public async Task ClearAsync()
     {
+        if (Items.Count > 0)
+        {
+            Remember(Strings.Get("undo.queueCleared"));
+        }
+
         Items.Clear();
         if (_store is not null)
         {

@@ -85,6 +85,7 @@ public partial class AppShellViewModel : ViewModelBase
         _display = display;
         Live = live;
         Queue = queue;
+        Queue.Undoable += ShowUndoToast;
         Live.PropertyChanged += OnLiveChanged;
         Queue.PropertyChanged += (_, e) =>
         {
@@ -99,6 +100,12 @@ public partial class AppShellViewModel : ViewModelBase
             if (e.PropertyName == nameof(ShowQueue.HasItems))
             {
                 _ = LoadKeptQueuesAsync();
+            }
+
+            if (e.PropertyName == nameof(ShowQueue.Count))
+            {
+                // the list's header ("Coadă 3 imnuri") follows the queue (it stayed at the old count after Golește)
+                OnPropertyChanged(nameof(ListCount));
             }
         };
         if (_display is not null)
@@ -506,6 +513,40 @@ public partial class AppShellViewModel : ViewModelBase
     public bool IsSearching => !IsHistoryView && !string.IsNullOrWhiteSpace(Query);
 
     public string SearchWatermark => Strings.Get(IsHistoryView ? "history.search" : "app.search.placeholder");
+
+    // ------------------------------------------------------------------ the queue's undo (D32)
+
+    /// <summary>"Coada a fost golită": the calm toast at the bottom right, 8 s, with Anulează · Ctrl Z.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUndoToast))]
+    private string? _undoToast;
+
+    public bool HasUndoToast => UndoToast is not null;
+
+    private int _toastTicket;
+
+    private async void ShowUndoToast(string? what)
+    {
+        UndoToast = what;
+        if (what is null)
+        {
+            return;
+        }
+
+        var ticket = ++_toastTicket;
+        await Task.Delay(TimeSpan.FromSeconds(8));
+        if (ticket == _toastTicket)
+        {
+            UndoToast = null;
+        }
+    }
+
+    [RelayCommand]
+    private void UndoQueue()
+    {
+        Queue.Undo();
+        UndoToast = null;
+    }
 
     // ------------------------------------------------------------------ Istoric (D31)
 

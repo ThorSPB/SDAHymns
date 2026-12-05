@@ -247,6 +247,23 @@ public partial class AppWindow : Window
             return;
         }
 
+        // The queue (D32): Ctrl Z undoes a removal, a move or a clear; Ctrl Y / Ctrl Shift Z redoes. A text field
+        // keeps its own.
+        if (vm.IsLibrary && e.Key is Key.Z or Key.Y && e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Source is not TextBox)
+        {
+            if (e.Key == Key.Y || e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                vm.Queue.Redo();
+            }
+            else
+            {
+                vm.UndoQueueCommand.Execute(null);
+            }
+
+            e.Handled = true;
+            return;
+        }
+
         if (!vm.IsLibrary)
         {
             // The look editor: Ctrl Z undoes, Ctrl Y / Ctrl Shift Z redoes (a text field keeps its own).

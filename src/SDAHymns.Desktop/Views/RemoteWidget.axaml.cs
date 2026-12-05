@@ -325,6 +325,22 @@ public partial class RemoteWidget : Window
             return;
         }
 
+        // The queue's undo (D32), when the field does not have the keyboard (there Ctrl Z is the field's own).
+        if (e.Key is Key.Z or Key.Y && e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Source is not TextBox)
+        {
+            if (e.Key == Key.Y || e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                vm.Queue.Redo();
+            }
+            else
+            {
+                vm.UndoQueueCommand.Execute(null);
+            }
+
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Escape && (vm.IsMenuOpen || vm.IsBookPickerOpen || vm.IsHistoryOpen))
         {
             vm.IsMenuOpen = vm.IsBookPickerOpen = vm.IsHistoryOpen = false;

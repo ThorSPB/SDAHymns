@@ -92,6 +92,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         };
         Presentation = presentation;
         Queue = queue;
+        Queue.Undoable += ShowUndoLine;
         Presentation.PropertyChanged += OnPresentationChanged;
         Queue.PropertyChanged += OnQueueChanged;
         Strings.LanguageChanged += OnLanguageChanged;
@@ -461,6 +462,40 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         }
 
         RaiseLayout();
+    }
+
+    // ------------------------------------------------------------------ the queue's undo line (D32)
+
+    /// <summary>"Coada a fost golită · ↶ Anulează": the queue panel's last row, for 8 s or until the next change.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUndoLine))]
+    private string? _undoLine;
+
+    public bool HasUndoLine => UndoLine is not null;
+
+    private int _undoTicket;
+
+    private async void ShowUndoLine(string? what)
+    {
+        UndoLine = what;
+        if (what is null)
+        {
+            return;
+        }
+
+        var ticket = ++_undoTicket;
+        await Task.Delay(TimeSpan.FromSeconds(8));
+        if (ticket == _undoTicket)
+        {
+            UndoLine = null;
+        }
+    }
+
+    [RelayCommand]
+    private void UndoQueue()
+    {
+        Queue.Undo();
+        UndoLine = null;
     }
 
     // ------------------------------------------------------------------ Istoric (D31)

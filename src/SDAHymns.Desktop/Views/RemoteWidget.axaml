@@ -65,6 +65,19 @@
             <TextBlock Classes="body-strong" Text="{l:Str queue.empty}"/>
             <TextBlock Classes="small" Text="{l:Str queue.emptyPanelHint}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"/>
           </StackPanel>
+          <!-- the undo line (D32): the queue's last row for 8 s after a removal, a move or a clear -->
+          <Border DockPanel.Dock="Bottom" Height="32" Padding="12,0,4,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.BorderSubtle}"
+                  IsVisible="{Binding HasUndoLine}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="small" Text="{Binding UndoLine}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text2}"/>
+              <Button Grid.Column="1" Classes="ghost" Height="26" Padding="8,0" Command="{Binding UndoQueueCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Classes="sm" Data="{StaticResource Icon.Undo2}"/>
+                  <TextBlock Classes="small-strong" Text="{l:Str undo.undo}" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+            </Grid>
+          </Border>
           <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding Queue.Items}" Margin="4,2" c:ReorderDrag.MoveCommand="{Binding MoveQueuedToCommand}"
                           c:ReorderDrag.DeleteCommand="{Binding RemoveQueuedCommand}" c:ReorderDrag.OpenCommand="{Binding ShowQueuedCommand}">
