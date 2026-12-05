@@ -113,7 +113,7 @@ public class AppShellTests
         shell.ToggleSidebarCommand.Execute(null);
         shell.ToggleListCommand.Execute(null);
 
-        shell.SidebarWidth.Should().Be(60);
+        shell.SidebarWidth.Should().Be(56);
         shell.ListWidth.Should().Be(0);
     }
 }

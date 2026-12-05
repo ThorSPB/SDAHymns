@@ -112,6 +112,71 @@
     </DataTemplate>
 
     <!-- the ⋯ menu: pushed under the header, or as a sheet over the body (decided when it opens) -->
+    <!-- ⋯ › Istoric (D31): the hymns put on screen, grouped by service, where the queue opens -->
+    <DataTemplate x:Key="HistoryPanel" x:DataType="vm:RemoteWidgetViewModel">
+      <Border Classes="card queue-card" ClipToBounds="True">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Height="38" Margin="12,0,6,0">
+            <TextBlock Classes="label" Text="{l:Str remote.menu.history}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+            <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleHistoryCommand}" ToolTip.Tip="Esc">
+              <c:Icon Data="{StaticResource Icon.X}"/>
+            </Button>
+          </Grid>
+          <StackPanel DockPanel.Dock="Top" IsVisible="{Binding HistoryIsEmpty}" Margin="12,4,12,0" Spacing="4">
+            <TextBlock Classes="small-strong" Text="{l:Str history.empty}"/>
+            <TextBlock Classes="small" Text="{l:Str history.emptyHint}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"/>
+          </StackPanel>
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding HistoryItems}" Margin="4,0,4,4">
+              <ItemsControl.DataTemplates>
+                <DataTemplate DataType="vm:HistoryHeader">
+                  <Grid ColumnDefinitions="*,Auto" Height="26" Margin="8,4,8,0">
+                    <TextBlock Classes="label" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding Span}" Margin="6,0,0,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Brush.Text3}"/>
+                  </Grid>
+                </DataTemplate>
+                <DataTemplate DataType="vm:HistoryRow">
+                  <Border Classes="queue-row" Height="32" Margin="0,0,0,1">
+                    <Grid ColumnDefinitions="42,36,*,Auto" Margin="8,0,4,0">
+                      <Border Width="3" Margin="-8,6,0,6" HorizontalAlignment="Left" CornerRadius="2"
+                              Background="{DynamicResource Brush.Live}" IsVisible="{Binding IsLive}"/>
+                      <TextBlock Classes="small" Text="{Binding Time}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                      <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                      <Panel Grid.Column="3" Margin="6,0,0,0">
+                        <StackPanel Classes="state" Orientation="Horizontal" VerticalAlignment="Center">
+                          <Border Classes="chip live" IsVisible="{Binding IsLive}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Live}"/>
+                              <TextBlock Text="{l:Str queue.now}"/>
+                            </StackPanel>
+                          </Border>
+                          <TextBlock Classes="small" Text="{Binding Duration}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"
+                                     IsVisible="{Binding !IsLive}"/>
+                        </StackPanel>
+                        <StackPanel Classes="actions" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                          <Button Classes="primary" Width="26" Height="26" CornerRadius="6" ToolTip.Tip="{l:Str history.showNow}"
+                                  Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).ShowPlayedCommand}" CommandParameter="{Binding}">
+                            <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+                          </Button>
+                          <Button Classes="icon" ToolTip.Tip="{l:Str app.stage.queue}"
+                                  Command="{Binding $parent[Window].((vm:RemoteWidgetViewModel)DataContext).QueuePlayedCommand}" CommandParameter="{Binding}">
+                            <c:Icon Classes="sm" Data="{StaticResource Icon.Plus}"/>
+                          </Button>
+                        </StackPanel>
+                      </Panel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.DataTemplates>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </DataTemplate>
+
     <DataTemplate x:Key="MenuContent" x:DataType="vm:RemoteWidgetViewModel">
       <Border Padding="12,12,12,8">
         <StackPanel>
@@ -198,6 +263,13 @@
               <TextBlock Grid.Column="1" Text="{l:Str remote.menu.screenCheck}" VerticalAlignment="Center"/>
               <c:Icon Grid.Column="2" Classes="sm" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource Brush.AccentText}"
                       IsVisible="{Binding IsScreenCheck}" VerticalAlignment="Center"/>
+            </Grid>
+          </Button>
+          <Button Classes="menu-item" Command="{Binding ToggleHistoryCommand}">
+            <Grid ColumnDefinitions="26,*,Auto">
+              <c:Icon Data="{StaticResource Icon.History}" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text2}"/>
+              <TextBlock Grid.Column="1" Text="{l:Str remote.menu.history}" VerticalAlignment="Center"/>
+              <Border Grid.Column="2" Classes="kbd"><TextBlock Text="Ctrl H"/></Border>
             </Grid>
           </Button>
           <Button Classes="menu-item" Command="{Binding CloseDisplayCommand}">
@@ -645,6 +717,8 @@
         <!-- both are always laid out (only faded), so the first opening has nothing to build -->
         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}"
                         c:Reveal.IsOpen="{Binding SideQueue}" c:Reveal.OpenMs="120" c:Reveal.CloseMs="120"/>
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HistoryPanel}"
+                        c:Reveal.IsOpen="{Binding SideHistory}" c:Reveal.OpenMs="120" c:Reveal.CloseMs="120"/>
         <DockPanel c:Reveal.IsOpen="{Binding SideSearch}" c:Reveal.OpenMs="120" c:Reveal.CloseMs="120">
           <!-- "10 rezultate în Creștine" -->
           <Border DockPanel.Dock="Top" Height="36" Padding="12,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.BorderSubtle}">
@@ -1128,6 +1202,8 @@
               <Panel Height="194" Margin="0,12,0,0">
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}"
                                 c:Reveal.IsOpen="{Binding PadQueue}" c:Reveal.From="translateY(8px)" c:Reveal.OpenMs="180" c:Reveal.CloseMs="100" c:Reveal.OpenDelayMs="100"/>
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HistoryPanel}"
+                                c:Reveal.IsOpen="{Binding PadHistory}" c:Reveal.From="translateY(8px)" c:Reveal.OpenMs="180" c:Reveal.CloseMs="100" c:Reveal.OpenDelayMs="100"/>
                 <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44" c:Reveal.IsOpen="{Binding PadVisible}" c:Reveal.OpenMs="140" c:Reveal.CloseMs="100" c:Reveal.OpenDelayMs="100">
                   <Button Grid.Row="0" Grid.Column="0" Classes="key" Content="7" Click="PadDigit_Click" Tag="7"/>
                   <Button Grid.Row="0" Grid.Column="2" Classes="key" Content="8" Click="PadDigit_Click" Tag="8"/>

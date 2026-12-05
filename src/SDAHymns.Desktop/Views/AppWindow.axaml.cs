@@ -167,6 +167,32 @@ public partial class AppWindow : Window
         }
     }
 
+    private void HistoryList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        switch (HistoryList.SelectedItem)
+        {
+            case HistoryRow row when ViewModel is { } vm:
+                vm.SelectCommand.Execute(row.Row);
+                break;
+            case HistoryHeader when e.RemovedItems.Count > 0:
+                // A service's header is not a hymn: keep the selection where it was.
+                HistoryList.SelectedItem = e.RemovedItems[0];
+                break;
+            case HistoryHeader:
+                HistoryList.SelectedItem = null;
+                break;
+        }
+    }
+
+    /// <summary>A service's ⋯ › Copiază lista: "381 Cine-i gata?" per line, on the clipboard.</summary>
+    private async void CopyService_Click(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is HistoryHeader header && Clipboard is { } clipboard)
+        {
+            await clipboard.SetTextAsync(SDAHymns.Desktop.Services.PlayHistory.AsText(header.Service));
+        }
+    }
+
     private void ResultList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (ViewModel is not { } vm)
@@ -356,6 +382,7 @@ public partial class AppWindow : Window
             "LoadRecent4" => Do(() => _ = vm.PreviewRecentAsync(3)),
             "LoadRecent5" => Do(() => _ = vm.PreviewRecentAsync(4)),
             "BookPicker" => Do(() => vm.IsSidebarCollapsed = false),
+            "ShowHistory" => Run(vm.ShowHistoryCommand),
             "ToggleDisplay" => Run(vm.ToggleDisplayCommand),
             "SwitchWindow" => Do(FocusRemote),
             "OpenSettings" => Run(vm.ShowSettingsCommand),

@@ -111,6 +111,7 @@
   <data name="keys.group.remote" xml:space="preserve"><value>REMOTE</value></data>
   <data name="keys.group.windows" xml:space="preserve"><value>WINDOWS</value></data>
   <data name="keys.help" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="keys.history" xml:space="preserve"><value>The hymns put on screen</value></data>
   <data name="keys.next" xml:space="preserve"><value>Next slide</value></data>
   <data name="keys.nextHymn" xml:space="preserve"><value>Next hymn in the queue</value></data>
   <data name="keys.prev" xml:space="preserve"><value>Previous slide</value></data>

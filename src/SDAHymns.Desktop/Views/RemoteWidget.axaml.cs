@@ -325,9 +325,9 @@ public partial class RemoteWidget : Window
             return;
         }
 
-        if (e.Key == Key.Escape && (vm.IsMenuOpen || vm.IsBookPickerOpen))
+        if (e.Key == Key.Escape && (vm.IsMenuOpen || vm.IsBookPickerOpen || vm.IsHistoryOpen))
         {
-            vm.IsMenuOpen = vm.IsBookPickerOpen = false;
+            vm.IsMenuOpen = vm.IsBookPickerOpen = vm.IsHistoryOpen = false;
             e.Handled = true;
             return;
         }
@@ -397,6 +397,7 @@ public partial class RemoteWidget : Window
             "CollapseRemote" => Do(() => vm.SetCollapsed(!vm.IsCollapsed)),
             "ToggleQueue" => Run(vm.ToggleQueueCommand),
             "BookPicker" => Run(vm.ToggleBookPickerCommand),
+            "ShowHistory" => Run(vm.ToggleHistoryCommand),
             "ToggleDisplay" => Run(vm.IsLive ? vm.CloseDisplayCommand : vm.ShowCommand),
             "SwitchWindow" => Do(OpenApp),
             "OpenSettings" => Do(OpenSettings),

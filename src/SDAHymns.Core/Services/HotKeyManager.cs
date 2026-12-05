@@ -61,6 +61,7 @@ public class HotKeyManager : IHotKeyManager
         Register("LoadRecent4", "Preview recent hymn 4", "library", "D4", "Ctrl", "Preview the fourth recent hymn");
         Register("LoadRecent5", "Preview recent hymn 5", "library", "D5", "Ctrl", "Preview the fifth recent hymn");
         Register("BookPicker", "Book picker", "library", "B", "Ctrl", "Choose the hymn book");
+        Register("ShowHistory", "History", "library", "H", "Ctrl", "Show the hymns put on screen");
 
         // Windows: both.
         Register("ToggleDisplay", "Open / close the display", "windows", "F5", "", "Open or close the display window");

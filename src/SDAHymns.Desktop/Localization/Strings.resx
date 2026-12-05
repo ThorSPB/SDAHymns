@@ -111,6 +111,7 @@
   <data name="keys.group.remote" xml:space="preserve"><value>TELECOMANDA</value></data>
   <data name="keys.group.windows" xml:space="preserve"><value>FERESTRE</value></data>
   <data name="keys.help" xml:space="preserve"><value>Scurtături de tastatură</value></data>
+  <data name="keys.history" xml:space="preserve"><value>Istoricul imnurilor puse pe ecran</value></data>
   <data name="keys.next" xml:space="preserve"><value>Slide-ul următor</value></data>
   <data name="keys.nextHymn" xml:space="preserve"><value>Următorul imn din coadă</value></data>
   <data name="keys.prev" xml:space="preserve"><value>Slide-ul anterior</value></data>

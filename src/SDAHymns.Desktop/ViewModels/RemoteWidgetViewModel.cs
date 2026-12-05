@@ -61,9 +61,11 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         MainWindowViewModel presentation,
         ShowQueue queue,
         IDisplayHost? display = null,
-        UpdateNotice? update = null)
+        UpdateNotice? update = null,
+        PlayHistory? history = null)
     {
         Update = update;
+        PlayHistory = history;
         if (update is not null)
         {
             update.PropertyChanged += (_, e) =>
@@ -451,7 +453,115 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         IsQueueOpen = !IsQueueOpen;
     }
 
-    partial void OnIsQueueOpenChanged(bool value) => RaiseLayout();
+    partial void OnIsQueueOpenChanged(bool value)
+    {
+        if (value)
+        {
+            IsHistoryOpen = false;
+        }
+
+        RaiseLayout();
+    }
+
+    // ------------------------------------------------------------------ Istoric (D31)
+
+    /// <summary>Loads the history; injected by the app (tests run without it).</summary>
+    public PlayHistory? PlayHistory { get; set; }
+
+    /// <summary>⋯ › Istoric (Ctrl H): the hymns put on screen, where the queue opens.</summary>
+    [ObservableProperty]
+    private bool _isHistoryOpen;
+
+    public ObservableCollection<HistoryItem> HistoryItems { get; } = [];
+
+    public bool HistoryIsEmpty => HistoryItems.Count == 0;
+
+    private int? _historyLive;
+
+    [RelayCommand]
+    private async Task ToggleHistoryAsync()
+    {
+        IsBookPickerOpen = false;
+        IsMenuOpen = false;
+        IsHistoryOpen = !IsHistoryOpen;
+        if (IsHistoryOpen)
+        {
+            await LoadHistoryAsync();
+        }
+    }
+
+    partial void OnIsHistoryOpenChanged(bool value)
+    {
+        if (value)
+        {
+            IsQueueOpen = false;
+        }
+
+        RaiseLayout();
+    }
+
+    private async Task LoadHistoryAsync()
+    {
+        var played = PlayHistory is { } history ? await history.LoadAsync() : [];
+        HistoryItems.Clear();
+        foreach (var item in HistoryList.Build(played, null, DateTime.Now))
+        {
+            HistoryItems.Add(item);
+        }
+
+        HistoryList.MarkLive(HistoryItems, _historyLive);
+        OnPropertyChanged(nameof(HistoryIsEmpty));
+    }
+
+    /// <summary>The hymn on screen changed: mark its row; an open history reloads (after the usage log's write).</summary>
+    private void MarkHistoryLive(int? liveId)
+    {
+        HistoryList.MarkLive(HistoryItems, liveId);
+        if (liveId == _historyLive)
+        {
+            return;
+        }
+
+        _historyLive = liveId;
+        if (IsHistoryOpen)
+        {
+            _ = ReloadHistoryLaterAsync();
+        }
+
+        async Task ReloadHistoryLaterAsync()
+        {
+            await Task.Delay(400);
+            if (IsHistoryOpen)
+            {
+                await LoadHistoryAsync();
+            }
+        }
+    }
+
+    /// <summary>▶ on a history row: that hymn on screen now.</summary>
+    [RelayCommand]
+    private async Task ShowPlayedAsync(HistoryRow row)
+    {
+        if (await Query(() => _hymns.GetHymnByNumberAsync(row.Number, row.Row.CategorySlug)) is not { } hymn)
+        {
+            return;
+        }
+
+        await Queue.ShowAsync(hymn);
+        _display?.Open();
+        FieldReleased?.Invoke();
+        RefreshLive();
+    }
+
+    /// <summary>+ on a history row: that hymn at the end of the queue.</summary>
+    [RelayCommand]
+    private async Task QueuePlayedAsync(HistoryRow row)
+    {
+        if (await Query(() => _hymns.GetHymnByNumberAsync(row.Number, row.Row.CategorySlug)) is { } hymn)
+        {
+            Queue.Add(hymn);
+        }
+    }
 
     /// <summary>
     /// Where the open queue sits (SPEC §6, round 4): with the keypad it takes the keypad's place, at
@@ -459,13 +569,18 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     /// </summary>
     public bool PadQueue => IsQueueOpen && ShowNumberPad && !IsSearching;
 
+    /// <summary>The history in the keypad's place, or in the side panel (keypad off), like the queue (D31).</summary>
+    public bool PadHistory => IsHistoryOpen && ShowNumberPad && !IsSearching;
+
+    public bool SideHistory => IsHistoryOpen && !ShowNumberPad && !IsSearching;
+
     /// <summary>The side panel holds the queue (keypad off).</summary>
     public bool SideQueue => IsQueueOpen && !ShowNumberPad && !IsSearching;
 
     /// <summary>The side panel holds the search results (keypad off: the compact remote has no room for them).</summary>
     public bool SideSearch => IsSearching && !ShowNumberPad;
 
-    public bool IsSideOpen => SideQueue || SideSearch;
+    public bool IsSideOpen => SideQueue || SideSearch || SideHistory;
 
     /// <summary>With the keypad the results take the card, transport and keypad's place (the same height).</summary>
     public bool SearchInPlace => IsSearching && ShowNumberPad;
@@ -474,7 +589,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     public bool ShowsNormal => !SearchInPlace;
 
     /// <summary>The number pad shows: on, and the queue is not in its place.</summary>
-    public bool PadVisible => ShowNumberPad && !IsQueueOpen;
+    public bool PadVisible => ShowNumberPad && !IsQueueOpen && !IsHistoryOpen;
 
     /// <summary>The side panel comes out towards the middle of the screen; the window tells which way.</summary>
     [ObservableProperty]
@@ -512,6 +627,8 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     {
         OnPropertyChanged(nameof(PadQueue));
         OnPropertyChanged(nameof(SideQueue));
+        OnPropertyChanged(nameof(PadHistory));
+        OnPropertyChanged(nameof(SideHistory));
         OnPropertyChanged(nameof(SideSearch));
         OnPropertyChanged(nameof(IsSideOpen));
         OnPropertyChanged(nameof(SearchInPlace));
@@ -1078,6 +1195,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     {
         var hymn = Presentation.CurrentHymn;
         var slides = Presentation.Slides;
+        MarkHistoryLive(hymn is not null && slides.Count > 0 && DisplayIsOpen ? hymn.Id : null);
         if (hymn is null || slides.Count == 0 || !DisplayIsOpen)
         {
             Status = RemoteStatus.Off;

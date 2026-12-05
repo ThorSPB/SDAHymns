@@ -59,6 +59,7 @@ public partial class App : Application
         // One show: the remote, the main window and the display window share this presentation.
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<UsageLog>();
+        services.AddSingleton<PlayHistory>();
         services.AddSingleton<SDAHymns.Desktop.Services.IDisplayHost, SDAHymns.Desktop.Services.DisplayHost>();
         services.AddTransient<IQueueStore, QueueStore>();
         services.AddSingleton<ShowQueue>();
@@ -291,6 +292,9 @@ public partial class App : Application
 
             // What is projected goes into the history (D21).
             _serviceProvider.GetRequiredService<MainWindowViewModel>().UsageLog = _serviceProvider.GetRequiredService<UsageLog>();
+
+            // Istoric reads it back, grouped by service, a year of it (D31); the view models get it injected.
+            _ = Task.Run(_serviceProvider.GetRequiredService<PlayHistory>().PruneAsync);
 
             // The language and the projector come from the user's preferences (D4, D11).
             var services0 = _serviceProvider;

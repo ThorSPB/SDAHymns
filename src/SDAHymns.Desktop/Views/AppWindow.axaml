@@ -77,6 +77,17 @@
       <Setter Property="Opacity" Value="1"/>
     </Style>
 
+    <!-- Istoric's rows (D31): on hover ▶ and + take the duration's place -->
+    <Style Selector="Grid.played-row StackPanel.actions">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="ListBoxItem:pointerover Grid.played-row StackPanel.actions">
+      <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="ListBoxItem:pointerover Grid.played-row TextBlock.duration">
+      <Setter Property="Opacity" Value="0"/>
+    </Style>
+
     <!-- kept-queue rows (history, saved): on hover the actions; the queue's own rows are styled in Controls.axaml -->
     <Style Selector="Grid.kept-row StackPanel.actions">
       <Setter Property="IsVisible" Value="False"/>
@@ -497,7 +508,7 @@
         </Border.Transitions>
         <DockPanel Width="368" HorizontalAlignment="Left">
           <Panel DockPanel.Dock="Top" Margin="16,16,16,0">
-            <TextBox Name="Search" Classes="search" Text="{Binding Query}" Watermark="{l:Str app.search.placeholder}"/>
+            <TextBox Name="Search" Classes="search" Text="{Binding Query}" Watermark="{Binding SearchWatermark}"/>
             <c:Icon Data="{StaticResource Icon.Search}" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
             <Border Classes="kbd" HorizontalAlignment="Right" Margin="0,0,8,0" IsVisible="{Binding !IsSearching}"><TextBlock Text="Ctrl F"/></Border>
             <Button Classes="icon" HorizontalAlignment="Right" Margin="0,0,4,0" IsVisible="{Binding IsSearching}" Click="ClearSearch_Click">
@@ -506,10 +517,11 @@
           </Panel>
           <Border DockPanel.Dock="Top" Height="44" Margin="0,8,0,0" Padding="18,0,16,0" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,0,1">
             <Panel>
-              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding !IsSearching}">
+              <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center" IsVisible="{Binding !IsSearching}">
                 <TextBlock Classes="body-strong" Text="{Binding ListTitle}"/>
-                <TextBlock Classes="small" Text="{Binding ListCount}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
-              </StackPanel>
+                <TextBlock Grid.Column="1" Classes="small" Text="{Binding ListCount}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource Brush.Text3}" ToolTip.Tip="{Binding ListCount}"/>
+              </Grid>
               <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsSearching}">
                 <TextBlock Classes="body-strong" Text="{Binding ResultCountText}" VerticalAlignment="Center"/>
                 <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center">
@@ -525,13 +537,8 @@
 
           <Panel>
             <!-- a book, the favourites, the history -->
-            <ListBox Name="HymnList" Classes="rows fade" ItemsSource="{Binding Hymns}" SelectionChanged="HymnList_SelectionChanged">
-              <ListBox.IsVisible>
-                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                  <Binding Path="!IsSearching"/>
-                  <Binding Path="!IsQueueView"/>
-                </MultiBinding>
-              </ListBox.IsVisible>
+            <ListBox Name="HymnList" Classes="rows fade" ItemsSource="{Binding Hymns}" SelectionChanged="HymnList_SelectionChanged"
+                     IsVisible="{Binding ShowsHymnList}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:HymnRow">
                   <Grid Height="44" ColumnDefinitions="46,*,Auto,Auto,Auto" Margin="10,0">
@@ -550,6 +557,62 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
+
+            <!-- Istoric (D31): every hymn put on screen, grouped by service, newest first -->
+            <ListBox Name="HistoryList" Classes="rows fade" ItemsSource="{Binding HistoryItems}" SelectionChanged="HistoryList_SelectionChanged"
+                     IsVisible="{Binding IsHistoryView}">
+              <ListBox.DataTemplates>
+                <DataTemplate DataType="vm:HistoryHeader">
+                  <Grid ColumnDefinitions="*,Auto,Auto" Height="34" Margin="10,8,0,0">
+                    <TextBlock Classes="label" Text="{Binding Label}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}" IsHitTestVisible="False"/>
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding Span}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}" IsHitTestVisible="False"/>
+                    <Button Grid.Column="2" Classes="icon" Margin="6,0,0,0">
+                      <c:Icon Classes="sm" Data="{StaticResource Icon.Ellipsis}"/>
+                      <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                          <MenuItem Header="{l:Str history.queueAll}" Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).QueueServiceCommand}" CommandParameter="{Binding}"/>
+                          <MenuItem Header="{l:Str history.copyList}" Click="CopyService_Click"/>
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+                <DataTemplate DataType="vm:HistoryRow">
+                  <Grid Classes="played-row" Height="40" ColumnDefinitions="46,40,*,Auto" Margin="10,0">
+                    <Border Width="3" Margin="-10,8,0,8" HorizontalAlignment="Left" CornerRadius="2" Background="{DynamicResource Brush.Live}" IsVisible="{Binding IsLive}"/>
+                    <TextBlock Classes="small" Text="{Binding Time}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+                    <TextBlock Grid.Column="2" Classes="rowtitle" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Panel Grid.Column="3" Margin="8,0,0,0" VerticalAlignment="Center">
+                      <Border Classes="chip live" IsVisible="{Binding IsLive}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Live}"/>
+                          <TextBlock Text="{l:Str status.live}"/>
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Classes="small duration" Text="{Binding Duration}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"
+                                 IsVisible="{Binding !IsLive}"/>
+                      <StackPanel Classes="actions" Orientation="Horizontal" Spacing="2">
+                        <Button Classes="icon primary" ToolTip.Tip="{l:Str history.showNow}"
+                                Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).ShowPlayedCommand}" CommandParameter="{Binding}">
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+                        </Button>
+                        <Button Classes="icon" ToolTip.Tip="{l:Str app.stage.queue}"
+                                Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).QueuePlayedCommand}" CommandParameter="{Binding}">
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.Plus}"/>
+                        </Button>
+                      </StackPanel>
+                    </Panel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.DataTemplates>
+            </ListBox>
+            <StackPanel IsVisible="{Binding HistoryIsEmpty}" Margin="24,40,24,0" Spacing="6" HorizontalAlignment="Center">
+              <c:Icon Data="{StaticResource Icon.History}" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+              <TextBlock Classes="body-strong" Text="{l:Str history.empty}" HorizontalAlignment="Center" TextAlignment="Center"/>
+              <TextBlock Classes="small" Text="{l:Str history.emptyHint}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                         Foreground="{DynamicResource Brush.Text3}"/>
+            </StackPanel>
 
             <!-- search: titles, then lyrics -->
             <ListBox Name="ResultList" Classes="rows fade" ItemsSource="{Binding Results}" SelectionChanged="ResultList_SelectionChanged" IsVisible="{Binding IsSearching}">

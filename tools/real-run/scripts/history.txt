@@ -1,0 +1,12 @@
+# Istoric (D31) on the church's database (KEEP_DATA=1, its hymns.db in the data folder): the remote's
+# ⋯ › Istoric in the keypad's place, then the main window's COLECȚII › Istoric.
+wait 2500
+vm ToggleHistory
+wait 2500
+mark remote-history
+open-app
+wait 4000
+app-cmd ShowHistory
+wait 3000
+mark app-history
+quit

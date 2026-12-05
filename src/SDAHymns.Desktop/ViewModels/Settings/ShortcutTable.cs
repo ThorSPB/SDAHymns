@@ -55,6 +55,7 @@ public static class ShortcutTable
         new("library", "keys.fav", ["ToggleFavorite"], ShortcutScope.App),
         new("library", "keys.recent", ["LoadRecent1", "LoadRecent2", "LoadRecent3", "LoadRecent4", "LoadRecent5"], ShortcutScope.App, ["Ctrl 1–5"]),
         new("library", "keys.book", ["BookPicker"], ShortcutScope.Both),
+        new("library", "keys.history", ["ShowHistory"], ShortcutScope.Both),
 
         new("windows", "keys.display", ["ToggleDisplay"], ShortcutScope.Both),
         new("windows", "keys.switch", ["SwitchWindow"], ShortcutScope.Both),
