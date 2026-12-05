@@ -572,8 +572,14 @@
     <Style Selector="Border.tag.neutral TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
     </Style>
-    <Style Selector="Button.seg:pointerover">
+    <Style Selector="Button.seg.peek">
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+    </Style>
+    <Style Selector="Button.seg.peek /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+    </Style>
+    <Style Selector="Button.seg.current.peek /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}"/>
     </Style>
 
     <!-- the compact remote (D33) -->
@@ -589,6 +595,20 @@
     </Style>
     <Style Selector="Border.books.compact">
       <Setter Property="Margin" Value="6,4,6,0"/>
+      <Setter Property="Height" Value="62"/>
+      <Setter Property="Padding" Value="4"/>
+    </Style>
+    <!-- five tiles in 176: 30 x 30 each, so no two tiles' hit areas overlap -->
+    <Style Selector="Border.books.compact Button.booktile">
+      <Setter Property="Width" Value="30"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="MinWidth" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    <Style Selector="Border.books.compact Button.booktile c|Icon">
+      <Setter Property="Width" Value="16"/>
+      <Setter Property="Height" Value="16"/>
     </Style>
     <Style Selector="Button.sm24">
       <Setter Property="Width" Value="24"/>
@@ -868,6 +888,8 @@
     clicks (RemoteWidget.axaml.cs, "the envelope", D15).
   -->
   <Panel Name="Envelope">
+  <!-- Mărimea telecomenzii (D35): the remote and its side panel scaled evenly; nothing inside changes -->
+  <LayoutTransformControl Name="Scaler" HorizontalAlignment="Right" VerticalAlignment="Bottom">
   <Grid Name="Assembly" Margin="{x:Static v:RemoteWidget.ShadowMargin}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
         ColumnDefinitions="Auto,Auto,Auto">
     <!-- the side panel (keypad off): the queue, or the search results; its own frame, 6 px from the remote,
@@ -1055,7 +1077,7 @@
         </Grid>
         <!-- the compact remote's header 32 (D33): the book (the old Colecții tab) · ⋯ · — · × -->
         <Grid Name="CompactHeader" Height="32" ColumnDefinitions="Auto,*,Auto" Background="Transparent" IsVisible="{Binding IsCompact}">
-          <Button Classes="book compact-book" Margin="6,0,0,0" VerticalAlignment="Center" Command="{Binding ToggleBookPickerCommand}"
+          <Button Name="CompactBookChip" Classes="book compact-book" Margin="6,0,0,0" VerticalAlignment="Center" Command="{Binding ToggleBookPickerCommand}"
                   Foreground="{Binding Book.Slug, Converter={x:Static c:BookTone.Text}, FallbackValue={x:Null}}"
                   ToolTip.Tip="{Binding Book.Name, FallbackValue=''}">
             <StackPanel Orientation="Horizontal" Spacing="5">
@@ -1179,10 +1201,6 @@
                 <c:Icon Data="{StaticResource Icon.Delete}"/>
               </Button>
             </Grid>
-            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}"
-                            c:Reveal.IsOpen="{Binding CompactQueue}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="100" c:Reveal.OpenDelayMs="100"/>
-            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HistoryPanel}"
-                            c:Reveal.IsOpen="{Binding CompactHistory}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="100" c:Reveal.OpenDelayMs="100"/>
             <Border Classes="card" ClipToBounds="True" c:Reveal.IsOpen="{Binding CompactSearching}" c:Reveal.OpenMs="140" c:Reveal.CloseMs="100">
               <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Classes="label" Text="{Binding CompactResultsText}" Margin="8,6,8,2" Foreground="{DynamicResource Brush.Text3}"/>
@@ -1415,16 +1433,18 @@
                   <TextBlock Classes="num" Text="{Binding LiveNumber}" Foreground="{DynamicResource Brush.Text2}"/>
                   <TextBlock Classes="body-strong" Text="{Binding LiveTitle}" MaxWidth="230" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
-                <ItemsControl ItemsSource="{Binding Segments}" Margin="0,10,0,0" Height="22">
+                <!-- the hover preview follows the pointer over the whole strip, gaps included: the nearest
+                     segment is the one previewed, so moving along the strip never drops back in between (D30) -->
+                <ItemsControl Name="Strip" ItemsSource="{Binding Segments}" Margin="0,4,0,-6" Padding="0,6" Height="34" Background="Transparent"
+                              PointerMoved="Strip_PointerMoved" PointerExited="Strip_PointerExited">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                      <StackPanel Orientation="Horizontal"/>
+                      <StackPanel Orientation="Horizontal" Background="Transparent"/>
                     </ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:StripSegment">
                       <Button Classes="seg" Width="{Binding Width}" Margin="{Binding Gap, Converter={x:Static c:Gap.Left}}"
-                              PointerEntered="Segment_PointerEntered" PointerExited="Segment_PointerExited"
                               Classes.current="{Binding IsCurrent}" Classes.past="{Binding IsPast}"
                               Classes.blanked="{Binding IsBlanked}" Classes.joinsNext="{Binding JoinsNext}"
                               Classes.joinsPrevious="{Binding JoinsPrevious}"
@@ -1705,5 +1725,6 @@
   </Panel>
   </Border>
   </Grid>
+  </LayoutTransformControl>
   </Panel>
 </Window>

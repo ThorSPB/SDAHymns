@@ -774,3 +774,44 @@ added would fall in between".
 - Tests: the slot rules, insertion between the slots, undo keeping the pin.
 - The "normal remote" seen behind the compact one in the recordings is ThorSPB's installed copy of the app,
   which has been running since 2026-12-04.
+
+## D34 — The queue and the history open beside the remote (2026-12-06)
+
+**Feedback (the operator, on 0.23.0).** The compact remote must not open the queue inside itself. The
+keypad's place is too small for the queue and the history in the normal remote too; he wants them beside
+the remote, as without the keypad, or left to the user.
+
+**Decision.**
+- `PanelsBeside`: the queue and the history open in the side panel:
+  - always in the compact remote;
+  - always without the keypad;
+  - otherwise as Setări › Telecomanda › Coada și istoricul says: Lângă (the default, for everyone) or În
+    locul tastaturii.
+- The opener's arrow follows where they open.
+- The compact remote keeps only the title search in its keys' place.
+
+Also fixed from the same feedback:
+- **Compact book picker:** its tiles are 30 × 30, so no two hit areas overlap.
+- **Compact book chip:** a click on it while the picker was open closed the picker on the press and opened
+  it again on the click. The outside-press handler now spares it, as it does the normal chip.
+- **Hover preview (D30):** the preview follows the pointer over the whole strip and takes the nearest
+  segment. Moving along the strip used to pass the 1-3 px gaps, count as leaving, and flash the live
+  slide.
+
+**Verification.** `round6b.txt` on ThorSPB's desktop:
+- with the pointer in a gap, the preview stays on a slide;
+- the queue opens beside the remote in both sizes;
+- the chip opens the picker, then closes it.
+
+## D35 — Mărimea telecomenzii: the remote scaled evenly (2026-12-06)
+
+**Request (the operator).** Maybe a smaller standard remote, but with nothing changed: "something that
+literally just scales up or down what is in the remote", with a few options to compare.
+
+**Decision.**
+- Setări › Telecomanda › Mărimea telecomenzii: 100 · 90 · 80 · 70 %.
+- A `LayoutTransformControl` scales the remote and its side panel; nothing inside them changes.
+- The window code (envelope, region, menu fit, drag) multiplies the frame's own sizes by the scale.
+
+**Verification.** `round6b.txt`: the normal and the compact remote rendered at 80 % (`shot`), and on screen
+in their corner.

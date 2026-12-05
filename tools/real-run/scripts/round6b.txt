@@ -1,0 +1,50 @@
+# 2026-12-06 fixes: the strip's gaps keep the preview; the queue beside the remote (normal and compact); the
+# compact chip closes its picker; the remote at 80 %.
+wait 2500
+type 24
+vm Show
+wait 1500
+activate
+wait 500
+hover-class seg 3
+wait 300
+preview
+hover-gap seg 3
+wait 300
+preview
+hover-gap seg 1
+wait 300
+preview
+hover-class key 0
+wait 300
+preview
+vm ToggleQueue
+wait 900
+preview
+shot normal-queue-beside
+vm ToggleQueue
+wait 600
+vm ToggleCompact
+wait 1200
+vm ToggleQueue
+wait 900
+preview
+shot compact-queue-beside
+vm ToggleQueue
+wait 600
+click-class compact-book 0
+wait 500
+preview
+shot compact-books
+click-class compact-book 0
+wait 500
+preview
+scale 80
+wait 1200
+shot compact-80
+vm ToggleCompact
+wait 1200
+shot normal-80
+scale 100
+wait 800
+quit

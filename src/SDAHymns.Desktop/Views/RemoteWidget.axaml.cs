@@ -126,6 +126,8 @@ public partial class RemoteWidget : Window
         _setUp = true;
 
         await vm.InitializeAsync();
+        ApplyScale(place: false);
+        vm.ScaleChanged += () => ApplyScale(place: true);
 
         // The bottom-right corner, right above the taskbar, unless the remote was moved (D13, D15).
         _anchorRight = vm.Settings.AnchorRight;
@@ -161,11 +163,54 @@ public partial class RemoteWidget : Window
         _ => Input,
     };
 
-    // The strip's hover preview (D30).
-    private void Segment_PointerEntered(object? sender, PointerEventArgs e) =>
-        ViewModel?.PreviewSegment((sender as Control)?.DataContext as StripSegment);
+    // The strip's hover preview (D30): the segment nearest the pointer, so the 1-2 px gaps between segments
+    // never count as leaving (moving along the strip used to flash the live slide in every gap).
+    private void Strip_PointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (ViewModel is not { } vm || sender is not Control strip)
+        {
+            return;
+        }
 
-    private void Segment_PointerExited(object? sender, PointerEventArgs e) => ViewModel?.PreviewSegment(null);
+        var x = e.GetPosition(strip).X;
+        Button? nearest = null;
+        var best = double.MaxValue;
+        var segments = strip.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("seg")).ToList();
+        foreach (var segment in segments)
+        {
+            if (segment.TranslatePoint(default, strip) is not { } at)
+            {
+                continue;
+            }
+
+            var distance = x < at.X ? at.X - x : x > at.X + segment.Bounds.Width ? x - at.X - segment.Bounds.Width : 0;
+            if (distance < best)
+            {
+                best = distance;
+                nearest = segment;
+            }
+        }
+
+        foreach (var segment in segments)
+        {
+            segment.Classes.Set("peek", ReferenceEquals(segment, nearest));
+        }
+
+        vm.PreviewSegment(nearest?.DataContext as StripSegment);
+    }
+
+    private void Strip_PointerExited(object? sender, PointerEventArgs e)
+    {
+        if (sender is Control strip)
+        {
+            foreach (var segment in strip.GetVisualDescendants().OfType<Button>())
+            {
+                segment.Classes.Set("peek", false);
+            }
+        }
+
+        ViewModel?.PreviewSegment(null);
+    }
 
     /// <summary>The field's selection and caret as a keypad press began.</summary>
     private (TextBox Field, int Start, int End, int Caret)? _beforeKeypad;
@@ -556,12 +601,16 @@ public partial class RemoteWidget : Window
         }
     }
 
-    /// <summary>A click anywhere outside the book overlay (and its chip) closes it, and still does what it does.</summary>
+    /// <summary>
+    /// A click anywhere outside the book overlay (and its chips) closes it, and still does what it does. A chip
+    /// toggles it itself: closed here first, its click opened it again (the compact chip did, 2026-12-06).
+    /// </summary>
     private void OnAnyPress(object? sender, PointerPressedEventArgs e)
     {
         if (ViewModel is { IsBookPickerOpen: true } vm && e.Source is Visual source
             && !BookOverlay.IsVisualAncestorOf(source) && source != BookOverlay
-            && !BookChip.IsVisualAncestorOf(source) && source != BookChip)
+            && !BookChip.IsVisualAncestorOf(source) && source != BookChip
+            && !CompactBookChip.IsVisualAncestorOf(source) && source != CompactBookChip)
         {
             vm.IsBookPickerOpen = false;
         }
@@ -649,19 +698,19 @@ public partial class RemoteWidget : Window
         var scale = screen.Scaling;
         var area = screen.WorkingArea;
         int Px(double dip) => (int)Math.Round(dip * scale, MidpointRounding.AwayFromZero);
-        var (left, top, right, bottom) = (Px(ShadowMargin.Left), Px(ShadowMargin.Top), Px(ShadowMargin.Right), Px(ShadowMargin.Bottom));
+        var (left, top, right, bottom) = (Px(ShadowMargin.Left * _zoom), Px(ShadowMargin.Top * _zoom), Px(ShadowMargin.Right * _zoom), Px(ShadowMargin.Bottom * _zoom));
 
-        // The remote is never taller than the screen it is on.
-        Frame.MaxHeight = Math.Max(200, area.Height / scale - 2 * EdgeGap);
-        var frameWidth = Px(MaxFrameWidth);
-        var frameHeight = Px(Frame.MaxHeight);
+        // The remote is never taller than the screen it is on (its own size is before the scale, D35).
+        Frame.MaxHeight = Math.Max(200, (area.Height / scale - 2 * EdgeGap) / _zoom);
+        var frameWidth = Px(MaxFrameWidth * _zoom);
+        var frameHeight = Px(Frame.MaxHeight * _zoom);
         var width = frameWidth + left + right;
         var height = frameHeight + top + bottom;
 
         // Keep the anchored corner where the whole frame fits on the screen when it is at its biggest.
         var cx = _anchorRight
-            ? Math.Clamp(corner.X, area.X + Px(Main.Width), area.Right)
-            : Math.Clamp(corner.X, area.X, area.Right - Px(Main.Width));
+            ? Math.Clamp(corner.X, area.X + Px(Main.Width * _zoom), area.Right)
+            : Math.Clamp(corner.X, area.X, area.Right - Px(Main.Width * _zoom));
         var cy = _anchorBottom
             ? Math.Clamp(corner.Y, area.Y + frameHeight, area.Bottom)
             : Math.Clamp(corner.Y, area.Y, area.Bottom - frameHeight);
@@ -670,8 +719,8 @@ public partial class RemoteWidget : Window
 
         // The frame sits in the window's anchored corner; the side panel opens towards the middle of
         // the screen, from behind the remote.
-        Assembly.HorizontalAlignment = _anchorRight ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-        Assembly.VerticalAlignment = _anchorBottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        Assembly.HorizontalAlignment = Scaler.HorizontalAlignment = _anchorRight ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        Assembly.VerticalAlignment = Scaler.VerticalAlignment = _anchorBottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
         Frame.VerticalAlignment = SideFrame.VerticalAlignment = Assembly.VerticalAlignment;
         Grid.SetColumn(SideFrame, _anchorRight ? 0 : 2);
         SideFrame.Margin = _anchorRight ? new Thickness(0, 0, SideGap, 0) : new Thickness(SideGap, 0, 0, 0);
@@ -688,6 +737,23 @@ public partial class RemoteWidget : Window
 
     /// <summary>The widest the remote gets: its side panel beside it.</summary>
     private double MaxFrameWidth => SideFrame.Width + SideGap + Main.Width;
+
+    /// <summary>Mărimea telecomenzii (D35): 1 = 100 %. Everything inside the scaler is drawn this much smaller.</summary>
+    private double _zoom = 1;
+
+    private void ApplyScale(bool place)
+    {
+        _zoom = Math.Clamp((ViewModel?.Settings.Scale ?? 100) / 100.0, 0.5, 1);
+        Scaler.LayoutTransform = Math.Abs(_zoom - 1) < 0.001 ? null : new Avalonia.Media.ScaleTransform(_zoom, _zoom);
+        if (place)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                PlaceEnvelope(FrameCorner());
+                UpdateRegionSoon();
+            }, DispatcherPriority.Loaded);
+        }
+    }
 
     /// <summary>The frame's anchored corner on the screen, as it is now.</summary>
     private PixelPoint FrameCorner()
@@ -708,7 +774,7 @@ public partial class RemoteWidget : Window
 
     /// <summary>A control's rectangle in the window (DIP).</summary>
     private Rect InWindow(Control control) =>
-        control.TranslatePoint(default, this) is { } at ? new Rect(at, control.Bounds.Size) : control.Bounds;
+        control.TranslatePoint(default, this) is { } at ? new Rect(at, control.Bounds.Size * _zoom) : control.Bounds;
 
     /// <summary>
     /// Where a control is laid out in the window, ignoring its own render transform: the side panel
@@ -717,7 +783,7 @@ public partial class RemoteWidget : Window
     /// </summary>
     private Rect LaidOutInWindow(Control control) =>
         control.GetVisualParent() is Visual parent && parent.TranslatePoint(control.Bounds.Position, this) is { } at
-            ? new Rect(at, control.Bounds.Size)
+            ? new Rect(at, control.Bounds.Size * _zoom)
             : control.Bounds;
 
     /// <summary>
@@ -876,7 +942,7 @@ public partial class RemoteWidget : Window
         menu.Measure(new Size(Main.Width, double.PositiveInfinity));
         Diagnostics.DevDriver.Note($"menu {menu.DesiredSize.Height:0.#} tall");
         var frame = FrameOnScreen();
-        var grown = frame.Height + menu.DesiredSize.Height * scale;
+        var grown = frame.Height + menu.DesiredSize.Height * scale * _zoom;
         var gap = EdgeGap * scale;
         var area = screen.WorkingArea;
         var fits = _anchorBottom ? frame.Bottom - grown >= area.Y + gap : frame.Y + grown <= area.Bottom - gap;
@@ -905,7 +971,7 @@ public partial class RemoteWidget : Window
         try
         {
             Frame.Measure(Size.Infinity);
-            return Frame.DesiredSize;
+            return Frame.DesiredSize * _zoom;
         }
         finally
         {

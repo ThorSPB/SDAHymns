@@ -28,12 +28,9 @@ public partial class RemoteWidgetViewModel
     /// <summary>The remote's width: 196 compact, 320 normal and the bar.</summary>
     public double RemoteWidth => IsCompact && !IsCollapsed ? 196 : 320;
 
-    // The keys' place in the compact remote: the keypad, or the queue / the history / the titles found.
-    public bool CompactPadVisible => IsCompact && !IsQueueOpen && !IsHistoryOpen && !IsSearching;
-
-    public bool CompactQueue => IsCompact && IsQueueOpen && !IsSearching;
-
-    public bool CompactHistory => IsCompact && IsHistoryOpen && !IsSearching;
+    // The keys' place in the compact remote: the keypad, or the titles found. The queue and the history open
+    // beside the remote, never inside it (the operator, 2026-12-06; D34).
+    public bool CompactPadVisible => IsCompact && !IsSearching;
 
     public bool CompactSearching => IsCompact && IsSearching;
 

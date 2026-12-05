@@ -106,6 +106,12 @@ public class RemoteWidgetSettings
     /// <summary>The queue's last hymn is the closing one (ÎNCHIDERE), kept last (D33).</summary>
     public bool ClosingPinned { get; set; }
 
+    /// <summary>The queue and the history open beside the remote (true, the default) or in the keypad's place (D34).</summary>
+    public bool PanelsBeside { get; set; } = true;
+
+    /// <summary>The remote's scale in percent (100, 90, 80, 70): everything in it, evenly (D35).</summary>
+    public int Scale { get; set; } = 100;
+
     /// <summary>Continuă cu următorul imn: the end slide names the queue's next hymn and a press shows it (D7; off by default, D13).</summary>
     public bool QueueGoesOn { get; set; }
 

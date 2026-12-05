@@ -585,6 +585,12 @@
   <data name="settings.queue.sub" xml:space="preserve"><value>Cum merge o coadă de imnuri și ce se păstrează.</value></data>
   <data name="settings.remote" xml:space="preserve"><value>Telecomanda</value></data>
   <data name="settings.remote.normalOnly" xml:space="preserve"><value>Doar pentru telecomanda normală.</value></data>
+  <data name="settings.remote.panels" xml:space="preserve"><value>Coada și istoricul</value></data>
+  <data name="settings.remote.panelsBeside" xml:space="preserve"><value>Lângă</value></data>
+  <data name="settings.remote.panelsHelp" xml:space="preserve"><value>Se deschid lângă telecomandă, cu mai mult loc, sau în locul tastaturii. Telecomanda compactă le deschide mereu lângă ea.</value></data>
+  <data name="settings.remote.panelsPad" xml:space="preserve"><value>În locul tastaturii</value></data>
+  <data name="settings.remote.scale" xml:space="preserve"><value>Mărimea telecomenzii</value></data>
+  <data name="settings.remote.scaleHelp" xml:space="preserve"><value>Micșorează toată telecomanda, la fel; nimic altceva nu se schimbă.</value></data>
   <data name="settings.remote.size" xml:space="preserve"><value>Mărime</value></data>
   <data name="settings.remote.sizeHelp" xml:space="preserve"><value>Compactă: ca vechiul program Imnuri AZS — imnul de deschidere și cel de închidere, tastatura și butoanele lor — plus ecranul negru, slide-ul următor și ce e pe ecran. Normală: toate opțiunile.</value></data>
   <data name="settings.remote.title" xml:space="preserve"><value>Telecomanda</value></data>
