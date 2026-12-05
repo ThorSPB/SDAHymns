@@ -1,13 +1,12 @@
-# D25: the remote's slide strip as a press moves the current slide, recorded at 60 fps (RECORD=1) on the
-# right half of the screen; the projector is a small window on the left half. Only steps every build has,
-# so the same script records the build before the audit and after it (tools/real-run/pix.py reads it).
+# D25: the remote's slide strip as presses move the current slide, recorded at 60 fps (RECORD=1) on the
+# right half of the screen, the remote kept above the full-screen projector. Only steps every build has, so
+# the same script records the build before the audit and after it (tools/real-run/pix.py reads it).
 wait 2500
 type 863
 vm Show
 wait 1500
-projector-window on
-wait 1200
-display-window 40 80 800 600
+vm ToggleAlwaysOnTop
+perf-focus remote
 wait 2000
 mark presses
 vm Next
@@ -22,4 +21,5 @@ vm ToggleBlank
 wait 1000
 vm ToggleBlank
 wait 1500
+vm ToggleAlwaysOnTop
 quit

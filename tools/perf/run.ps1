@@ -24,12 +24,15 @@ $others = Join-Path $Work "others.csv"
 $conflicts = Join-Path $Work "conflicts.txt"
 Remove-Item $samples, $video, $machine, $others, $conflicts -ErrorAction SilentlyContinue
 $builders = "dotnet", "MSBuild", "testhost", "VBCSCompiler", "csc"
-$checked = @{}
-function Find-Conflicts {
+# Every build-tool process seen during the run, with the CPU it used meanwhile (one that appears mid-run
+# counts from zero): any build or test running beside the app shows here, whatever its command line.
+$builderCpu = @{}
+function Find-Conflicts([bool]$AtStart = $false) {
   foreach ($b in Get-Process $builders -ErrorAction SilentlyContinue) {
-    if ($checked.ContainsKey($b.Id)) { continue }
-    $checked[$b.Id] = $true
+    try { $cpu = $b.TotalProcessorTime.TotalMilliseconds } catch { continue }
+    if ($builderCpu.ContainsKey($b.Id)) { $builderCpu[$b.Id].Last = $cpu; continue }
     $line = (Get-CimInstance Win32_Process -Filter "ProcessId=$($b.Id)" -ErrorAction SilentlyContinue).CommandLine
+    $builderCpu[$b.Id] = @{ Name = $b.ProcessName; First = $(if ($AtStart) { $cpu } else { 0 }); Last = $cpu; Line = "$line" }
     if ($line -like "*C:\srv\SDAHymns\*" -and $line -notlike "*SDAHymns-perf*") {
       "{0:HH:mm:ss} {1} {2}: {3}" -f (Get-Date), $b.ProcessName, $b.Id, $line | Out-File $conflicts -Append -Encoding utf8
     }
@@ -59,7 +62,7 @@ if ($Record) {
 }
 
 $tp = Start-Process typeperf -PassThru -WindowStyle Hidden -ArgumentList @('"\Processor(_Total)\% Processor Time"', "-si", "1", "-sc", "$($Seconds + 30)", "-o", $machine, "-y")
-Find-Conflicts
+Find-Conflicts $true
 $before = Cpu-Snapshot
 $started = Get-Date
 Start-Process $App | Out-Null
@@ -77,7 +80,15 @@ while ((Get-Date) -lt $deadline) {
     ($p.WorkingSet64 / 1MB), ($p.PrivateMemorySize64 / 1MB), $p.Threads.Count, $p.HandleCount | Out-File $samples -Append -Encoding ascii
   Start-Sleep -Milliseconds 250
 }
+Find-Conflicts
 $after = Cpu-Snapshot
+$builds = Join-Path $Work "builders.csv"
+"name,pid,used_ms,command" | Out-File $builds -Encoding utf8
+foreach ($id in $builderCpu.Keys) {
+  $b = $builderCpu[$id]
+  $used = $b.Last - $b.First
+  if ($used -ge 100) { "{0},{1},{2:0},{3}" -f $b.Name, $id, $used, ($b.Line -replace ',', ' ').Substring(0, [Math]::Min(100, $b.Line.Length)) | Out-File $builds -Append -Encoding utf8 }
+}
 $wall = ((Get-Date) - $started).TotalMilliseconds
 "cores,$env:NUMBER_OF_PROCESSORS,wall_ms,$('{0:0}' -f $wall)" | Out-File $others -Encoding ascii
 foreach ($id in $after.Keys) {

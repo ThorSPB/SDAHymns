@@ -1123,15 +1123,32 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
                 : Strings.Get("slide.name.end");
         }
 
-        // The strip again only when it would differ (D25): a press reaches here once per changed
-        // property, and a new list rebuilds every item of the strip on screen.
+        // The strip again only when it would differ, and then only the segments that changed (D25): a press
+        // reaches here once per changed property, and a new list rebuilt every button of the strip on
+        // screen (5-8 MB of allocations a press on a long hymn). A replaced segment is a new button, as
+        // before, so it changes at once; the others are left as they are.
         var stripKey = (slides, position, Status == RemoteStatus.Blank);
         if (!Equals(stripKey, _stripKey))
         {
             var sameSlides = ReferenceEquals(_stripKey.Slides, slides);
             _stripKey = stripKey;
-            Segments = Strip(slides, position, Status == RemoteStatus.Blank, sameSlides ? Segments : null);
+            var strip = Strip(slides, position, Status == RemoteStatus.Blank);
+            if (sameSlides && Segments is ObservableCollection<StripSegment> shown && shown.Count == strip.Count)
+            {
+                for (var i = 0; i < strip.Count; i++)
+                {
+                    if (!Equals(shown[i], strip[i]))
+                    {
+                        shown[i] = strip[i];
+                    }
+                }
+            }
+            else
+            {
+                Segments = new ObservableCollection<StripSegment>(strip);
+            }
         }
+
         UpdateTransport();
     }
 
@@ -1206,8 +1223,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     /// The strip: one segment per stop. A continuation is a half segment joined to its stanza;
     /// past 18 stops only the current one keeps its label and widens to carry it.
     /// </summary>
-    /// <param name="reuse">The strip on screen for these same slides: it is updated in place and returned.</param>
-    public static IReadOnlyList<StripSegment> Strip(IReadOnlyList<SlideStop> slides, int current, bool blanked, IReadOnlyList<StripSegment>? reuse = null)
+    public static IReadOnlyList<StripSegment> Strip(IReadOnlyList<SlideStop> slides, int current, bool blanked)
     {
         var dense = slides.Count > 18;
         var gap = dense ? 2.0 : 3.0;
@@ -1215,11 +1231,8 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         var gaps = slides.Select((s, i) => i == 0 ? 0 : IsContinuationStop(s) ? 1 : gap).ToList();
         var unit = (StripWidth - gaps.Sum()) / units.Sum();
 
-        var segments = reuse is { } same && same.Count == slides.Count ? same : null;
-        var built = segments is null ? new List<StripSegment>(slides.Count) : null;
-        for (var i = 0; i < slides.Count; i++)
+        return slides.Select((stop, i) =>
         {
-            var stop = slides[i];
             var kind = stop.Kind switch
             {
                 SlideKind.Title => SegmentKind.Title,
@@ -1241,16 +1254,8 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
             }
 
             var joinsNext = i + 1 < slides.Count && IsContinuationStop(slides[i + 1]);
-            var segment = segments?[i] ?? new StripSegment(i, kind, gaps[i], kind == SegmentKind.Continuation, joinsNext);
-            segment.Label = label;
-            segment.Width = units[i] * unit;
-            segment.IsCurrent = i == current;
-            segment.IsPast = i < current;
-            segment.IsBlanked = blanked && i == current;
-            built?.Add(segment);
-        }
-
-        return (IReadOnlyList<StripSegment>?)built ?? segments!;
+            return new StripSegment(i, kind, label, units[i] * unit, gaps[i], i == current, i < current, blanked && i == current, kind == SegmentKind.Continuation, joinsNext);
+        }).ToList();
     }
 
     private static bool IsContinuationStop(SlideStop stop) =>
@@ -1581,39 +1586,8 @@ public enum SegmentKind
 /// <param name="Position">The stop it stands for (<see cref="MainWindowViewModel.GoToSlide"/>).</param>
 /// <param name="Gap">The space before it: 1 px when it continues the segment before.</param>
 /// <param name="JoinsNext">The next segment continues this one: square right corners.</param>
-/// <summary>
-/// One stop of the card's strip. What a press changes (current, past, blank, and in a dense strip the
-/// label and width) is observable, so a press updates the strip's buttons in place: rebuilding them
-/// re-templated and re-styled every button, 5-8 MB of allocations a press on a long hymn (D25).
-/// </summary>
-public sealed partial class StripSegment(int position, SegmentKind kind, double gap, bool joinsPrevious, bool joinsNext) : ObservableObject
+public sealed record StripSegment(int Position, SegmentKind Kind, string Label, double Width, double Gap, bool IsCurrent, bool IsPast, bool IsBlanked, bool JoinsPrevious, bool JoinsNext)
 {
-    public int Position { get; } = position;
-
-    public SegmentKind Kind { get; } = kind;
-
-    public double Gap { get; } = gap;
-
-    public bool JoinsPrevious { get; } = joinsPrevious;
-
-    public bool JoinsNext { get; } = joinsNext;
-
-    [ObservableProperty]
-    private string _label = "";
-
-    [ObservableProperty]
-    private double _width;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDot))]
-    private bool _isCurrent;
-
-    [ObservableProperty]
-    private bool _isPast;
-
-    [ObservableProperty]
-    private bool _isBlanked;
-
     public bool IsEnd => Kind == SegmentKind.End;
 
     public bool IsDot => Kind == SegmentKind.Continuation && !IsCurrent;

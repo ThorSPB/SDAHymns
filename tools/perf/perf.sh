@@ -40,14 +40,17 @@ if [ "${RECORD:-}" = 1 ]; then flags+=" -Record"; fi
 if [ "${KEEP_DATA:-}" = 1 ]; then flags+=" -KeepData"; fi
 if [ -n "${COMPOSITION:-}" ]; then flags+=" -Composition $COMPOSITION"; fi
 python3 ~/projects/pi-control/scripts/waitfor.py --name "sda-perf-quiet-$$" --timeout 3600 \
-  --cmd "ssh $host 'pwsh -NoProfile -File $work_w\\quiet.ps1 -Seconds 3' >/dev/null" >/dev/null
+  --cmd "ssh $host 'pwsh -NoProfile -File $work_w\\quiet.ps1 -Seconds 10' >/dev/null" >/dev/null
 ssh "$host" "pwsh -NoProfile -File $work_w\\quiet.ps1 -Seconds 5" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > "$out/quiet-before.txt" || true
 ssh "$host" "pwsh -NoProfile -File $work_w\\start.ps1 -Script $work_w\\$name -Seconds $seconds -Work $work_w -App $app$flags" >/dev/null
 python3 ~/projects/pi-control/scripts/waitfor.py --name "sda-perf-$$" --timeout $((seconds * 3 + 180)) \
   --cmd "ssh $host 'if (Test-Path $work_w\\run.done) { exit 0 } else { exit 1 }'" >/dev/null
 scp -q "$host:$work_u/${name%.*}.log" "$out/run.log"
 scp -q "$host:$work_u/samples.csv" "$out/samples.csv"
-for f in machine.csv others.csv conflicts.txt; do scp -q "$host:$work_u/$f" "$out/$f" 2>/dev/null || true; done
+rm -f "$out/conflicts.txt" "$out/builders.csv"
+for f in machine.csv others.csv conflicts.txt builders.csv; do scp -q "$host:$work_u/$f" "$out/$f" 2>/dev/null || true; done
 python3 "$here/machine.py" "$out" | tee "$out/machine.txt"
+# a run that had a build beside it is not evidence: exit 3 (batch.sh measures it again)
+if grep -q CONTAMINATED "$out/machine.txt"; then exit 3; fi
 if [ "${RECORD:-}" = 1 ]; then scp -q "$host:$work_u/out.mp4" "$out/run.mp4"; fi
 echo "$out/run.log $out/samples.csv"

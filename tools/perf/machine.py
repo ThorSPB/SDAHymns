@@ -10,6 +10,10 @@ import pathlib
 import sys
 
 
+# More build-tool CPU than this during a run (an idle MSBuild node uses none) means a build ran beside it.
+BUILD_LIMIT_MS = 1500
+
+
 def main(out):
     out = pathlib.Path(out)
     others = out / "others.csv"
@@ -47,12 +51,20 @@ def main(out):
     if users and wall > 0:
         top = sorted(users, key=lambda u: -u[2])[:5]
         print("  others: " + ", ".join(f"{n} {100 * ms / wall:.0f} %" for n, _, ms in top))
+    builds, used = out / "builders.csv", 0.0
+    if builds.exists():
+        rows = list(csv.reader(builds.open(encoding="utf-8-sig")))[1:]
+        used = sum(float(r[2]) for r in rows if len(r) >= 3)
+        for r in rows:
+            print(f"  build tool: {r[0]} {r[1]} used {float(r[2]) / 1000:.1f} s of CPU: {r[3] if len(r) > 3 else ''}")
     conflicts = out / "conflicts.txt"
     if conflicts.exists() and conflicts.read_text(encoding="utf-8-sig").strip():
         print("CONTAMINATED: another SDAHymns build ran during the run:")
         print(conflicts.read_text(encoding="utf-8-sig").strip())
+    elif used > BUILD_LIMIT_MS:
+        print(f"CONTAMINATED: build tools used {used / 1000:.1f} s of CPU during the run")
     else:
-        print("  no other SDAHymns build ran during the run")
+        print(f"  no build ran during the run ({used / 1000:.1f} s of build-tool CPU)")
 
 
 if __name__ == "__main__":

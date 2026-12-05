@@ -254,14 +254,14 @@ public class RemoteWidgetNavigationTests
         var (remote, _, _, _) = await Create();
         await Show(remote);
         var strip = remote.Segments;
-        var first = strip[0];
+        var untouched = strip[4];
 
         remote.NextCommand.Execute(null);
 
         remote.Segments.Should().BeSameAs(strip);
-        first.IsCurrent.Should().BeFalse();
-        first.IsPast.Should().BeTrue();
+        strip[0].IsPast.Should().BeTrue();
         strip[1].IsCurrent.Should().BeTrue();
+        strip[4].Should().BeSameAs(untouched);
     }
 
     [Fact]

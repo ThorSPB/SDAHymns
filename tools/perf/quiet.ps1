@@ -1,7 +1,7 @@
 # Is this machine quiet enough to measure on (D25)? Samples the whole machine's CPU for a few seconds and
-# names every other process that used CPU meanwhile. Not quiet (exit 1): a build or test of another
-# checkout of SDAHymns (a dotnet / MSBuild / testhost / compiler whose command line names C:\srv\SDAHymns\,
-# not this audit's own -perf clone), or any dotnet-family process using more than 20 % of a core.
+# names every other process that used CPU meanwhile. Not quiet (exit 1): any build or test (a dotnet /
+# MSBuild / testhost / compiler process using more than 20 % of a core, or one whose command line names
+# another SDAHymns checkout), or an earlier perf run's app still running.
 param([int]$Seconds = 5, [string]$Own = "C:\srv\sda-perf\")
 $ErrorActionPreference = "SilentlyContinue"
 $cores = [int]$env:NUMBER_OF_PROCESSORS
@@ -27,6 +27,7 @@ $users = foreach ($id in $after.Keys) {
   $pct = 100 * $used / $ms
   if ($pct -ge 1) { [pscustomobject]@{ Id = $id; Name = $after[$id][0]; Pct = $pct; Path = $after[$id][2] } }
 }
+if (Get-Process SDAHymns.Desktop | Where-Object { $_.Path -like "$Own*" }) { $busy += "an earlier perf run's app is still running" }
 foreach ($u in $users) {
   if ($builders -contains $u.Name -and $u.Pct -gt 20 -and -not ($u.Path -like "$Own*")) { $busy += "$($u.Name) $($u.Id) at $('{0:0}' -f $u.Pct) % of a core" }
 }

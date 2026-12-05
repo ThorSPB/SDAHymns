@@ -1,0 +1,17 @@
+# D25: does a clicker press move the slide in each state the remote's field can be in during a service?
+# Typed for real: digits typed anywhere go to the field, Enter shows.
+wait 2500
+perf-focus remote
+wait 300
+perf-press 3 8 6 enter
+wait 1500
+perf-keys pgdn 6 400 after Enter in the field
+perf-focus field
+perf-keys pgdn 6 400 the field clicked into
+perf-blur
+wait 200
+perf-press 1 2
+perf-keys pgdn 6 400 the next number typed, not shown
+perf-press escape
+perf-keys pgdn 6 400 after Esc
+quit
