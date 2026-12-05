@@ -242,6 +242,7 @@ jobs:
             --self-contained true `
             -p:PublishSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:PublishReadyToRun=true `
             -p:Version=${{ needs.create-release.outputs.version }} `
             -o ./publish/win-x64
 

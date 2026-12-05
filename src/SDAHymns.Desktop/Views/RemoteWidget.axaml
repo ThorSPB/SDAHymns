@@ -236,6 +236,12 @@
     <DataTemplate x:Key="SearchResults" x:DataType="vm:RemoteWidgetViewModel">
     <ScrollViewer Margin="-4,0" HorizontalScrollBarVisibility="Disabled">
       <ItemsControl ItemsSource="{Binding Results}">
+        <!-- only the rows in view are built: all 100 took ~0.8 s a keystroke (D25) -->
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
         <ItemsControl.DataTemplates>
           <DataTemplate DataType="vm:ResultHeader">
             <StackPanel Orientation="Horizontal" Spacing="6" Height="26" Margin="12,4,0,2">

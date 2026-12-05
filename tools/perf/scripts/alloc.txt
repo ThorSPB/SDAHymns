@@ -1,0 +1,15 @@
+# D25: what a press allocates (handler, restyle, the whole process), 863 and 386, per hymn.
+wait 2500
+type 863
+vm Show
+wait 1500
+perf-focus display
+wait 300
+perf-keys pgdn 30 400 863 per hymn
+type 386
+vm Show
+wait 1500
+perf-focus display
+wait 300
+perf-keys pgdn 30 400 386 per hymn
+quit

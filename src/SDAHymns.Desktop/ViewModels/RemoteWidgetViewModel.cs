@@ -968,6 +968,8 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private IReadOnlyList<StripSegment> _segments = [];
 
+    private (IReadOnlyList<SlideStop>? Slides, int Position, bool Blank) _stripKey;
+
     /// <summary>"STROFA 2 + REFREN".</summary>
     [ObservableProperty]
     private string _slideTag = "";
@@ -1048,6 +1050,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
             RaiseNextOffers();
             StatusText = Strings.Get("status.off");
             Segments = [];
+            _stripKey = default;
             LiveLine = LivePosition = PositionText = "";
             UpdateTransport();
             return;
@@ -1120,7 +1123,37 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
                 : Strings.Get("slide.name.end");
         }
 
-        Segments = Strip(slides, position, Status == RemoteStatus.Blank);
+        // The strip again only when it would differ, and then only the segments that changed (D25): a press
+        // reaches here once per changed property, and a new list rebuilt every button of the strip on
+        // screen (5-8 MB of allocations a press on a long hymn). A segment whose state changed is replaced:
+        // a new button, as before, so its colour changes at once (an update in place would fade it over
+        // the buttons' 120 ms brush transition). One that only moved or resized keeps its button.
+        var stripKey = (slides, position, Status == RemoteStatus.Blank);
+        if (!Equals(stripKey, _stripKey))
+        {
+            var sameSlides = ReferenceEquals(_stripKey.Slides, slides);
+            _stripKey = stripKey;
+            var strip = Strip(slides, position, Status == RemoteStatus.Blank);
+            if (sameSlides && Segments is ObservableCollection<StripSegment> shown && shown.Count == strip.Count)
+            {
+                for (var i = 0; i < strip.Count; i++)
+                {
+                    if (shown[i].SameButton(strip[i]))
+                    {
+                        shown[i].Width = strip[i].Width;
+                    }
+                    else
+                    {
+                        shown[i] = strip[i];
+                    }
+                }
+            }
+            else
+            {
+                Segments = new ObservableCollection<StripSegment>(strip);
+            }
+        }
+
         UpdateTransport();
     }
 
@@ -1558,9 +1591,40 @@ public enum SegmentKind
 /// <param name="Position">The stop it stands for (<see cref="MainWindowViewModel.GoToSlide"/>).</param>
 /// <param name="Gap">The space before it: 1 px when it continues the segment before.</param>
 /// <param name="JoinsNext">The next segment continues this one: square right corners.</param>
-public sealed record StripSegment(int Position, SegmentKind Kind, string Label, double Width, double Gap, bool IsCurrent, bool IsPast, bool IsBlanked, bool JoinsPrevious, bool JoinsNext)
+public sealed partial class StripSegment(int position, SegmentKind kind, string label, double width, double gap, bool isCurrent, bool isPast, bool isBlanked, bool joinsPrevious, bool joinsNext) : ObservableObject
 {
+    public int Position { get; } = position;
+
+    public SegmentKind Kind { get; } = kind;
+
+    public string Label { get; } = label;
+
+    /// <summary>
+    /// The one thing that changes on a segment that stays (D25): a dense strip's widths all shift when the
+    /// current stop's share does. A width has no transition, so it changes at once, as before.
+    /// </summary>
+    [ObservableProperty]
+    private double _width = width;
+
+    public double Gap { get; } = gap;
+
+    public bool IsCurrent { get; } = isCurrent;
+
+    public bool IsPast { get; } = isPast;
+
+    public bool IsBlanked { get; } = isBlanked;
+
+    public bool JoinsPrevious { get; } = joinsPrevious;
+
+    public bool JoinsNext { get; } = joinsNext;
+
     public bool IsEnd => Kind == SegmentKind.End;
 
     public bool IsDot => Kind == SegmentKind.Continuation && !IsCurrent;
+
+    /// <summary>Everything but the width is the same: the button on screen can stay.</summary>
+    public bool SameButton(StripSegment other) =>
+        Position == other.Position && Kind == other.Kind && Label == other.Label && Gap == other.Gap
+        && IsCurrent == other.IsCurrent && IsPast == other.IsPast && IsBlanked == other.IsBlanked
+        && JoinsPrevious == other.JoinsPrevious && JoinsNext == other.JoinsNext;
 }

@@ -35,7 +35,9 @@ public sealed class ScreenCheckOverlay : Control
     public ScreenCheckOverlay()
     {
         IsHitTestVisible = false;
-        _refresh = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => InvalidateVisual());
+        // Created stopped (the constructor that takes a callback starts it): it runs only while the check shows.
+        _refresh = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(250) };
+        _refresh.Tick += (_, _) => InvalidateVisual();
     }
 
     /// <summary>The slide it measures; every layout pass of it redraws the check (a new slide at once).</summary>

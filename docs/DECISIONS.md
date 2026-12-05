@@ -531,3 +531,50 @@ look of their own. Looks people already made keep their margins.
 
 **Verification.** The church's database, rendered through the app's own start: PowerPoint is 0/0/0/0
 and hymn 247 is 76 px, where it was 63 px with the old margins.
+
+## D25 — Performance audit: a press costs the same on every hymn and window; closed windows let go (2026-12-05)
+
+**Evidence.** The operator: "sometimes there's a delay when i click next … maybe it varies". Measured on
+ThorSPB's desktop with `tools/perf`: Release publish, real PageDown presses, every run guarded against
+builds beside it. The full report, with every table, is `docs/perf/2026-12-05-audit.md`.
+- **Echilibrat** re-measured every slide against every other on each press, four times a press, once per
+  projector window. An 18-slide hymn took 248 ms a press with one window and 417 ms with two; every press
+  was over 100 ms. The church runs it on three projectors.
+- **The remote's strip** was rebuilt on every press. That allocated 5–50 MB a press, with GC pauses of
+  6–56 ms per press, and made the p95 outliers.
+- **Closed projector windows** (one per hymn: each hymn ends by closing it) and closed main windows stayed
+  subscribed to the show. They re-laid out every slide on every press and were never freed. After ten
+  hymns a press restyled 48 slide views and its median rose from 30 to 50 ms. Each opening of the main
+  window kept ~35 MB.
+- **The remote's search results** built all ~100 rows per keystroke: 0.7–1.2 s, and a 590 MB peak.
+- **A clicker press while the remote's field has the keyboard** does nothing (0 of 6 moved the slide).
+  The main session fixes it on its own branch.
+
+**Decision.**
+- SlideView measures a hymn's fits once per refit; a slide change looks its fit up and restyles once.
+- A slide view follows the show only while it is on the visual tree. SettingsView and the look editor's
+  page let go of their models when they leave it.
+- The strip replaces only the segments whose state changed. A replaced segment is a new button, so it
+  changes at once as before; a segment that only resized keeps its button and takes the new width.
+  Updating state in place would add the buttons' 120 ms fade (60-fps recordings), a motion the operator
+  did not ask for.
+- The remote's results are virtualized.
+- `Screens` and `Slides` are built once per hymn and look. The screen check's timer starts stopped.
+- The Windows release is published with ReadyToRun: the remote opens in 2.5 s instead of 4.4–5.1 s, and
+  the exe grows from 124 to 188 MB.
+
+**Not done (proposals in the report).**
+- RedirectionSurface composition: idle CPU about half, but +12 ms a press. Next-slide latency comes first.
+- Trimming: Avalonia's XAML and the MVVM toolkit rely on reflection; it needs its own testing.
+- Every shipped look already has no slide transition.
+
+**Verification.**
+- Before and after, built from the PR's first and last commits, on a machine with no build running:
+  - key → frame is 13–17 ms median and ≤ 41 ms p95, on every hymn, mode and window count;
+  - no press over 100 ms; GC 1.6–2.7 ms paused per press;
+  - after ten hymns, 1 restyle a press;
+  - the GC heap after three main-window openings is 55 MB, was 122 MB;
+  - search results on screen in 0.22–0.32 s;
+  - the remote on screen 2.5 s after start with ReadyToRun.
+- The strip recorded at 60 fps before and after: the same one-frame colour changes.
+- Tests pass, including `A_press_updates_the_strip_in_place`.

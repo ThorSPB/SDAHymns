@@ -1,0 +1,16 @@
+# D25: one Windows composition mode, idle and pressing (run with COMPOSITION=winui|dcomp|redirect).
+wait 3000
+perf-blur
+wait 10000
+perf-mem idle remote
+perf-idle 15 remote only
+type 386
+vm Show
+wait 2000
+perf-mem display open
+perf-idle 10 display open
+perf-focus display
+wait 300
+perf-keys pgdn 40 400 386 per hymn
+perf-mem after presses
+quit

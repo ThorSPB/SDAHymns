@@ -1,0 +1,94 @@
+# D25: the other main flows, timed on the real desktop: showing a hymn with the display closed and open,
+# closing it, typing a search, the queue, the remote's own changes of shape, the main window (open, a
+# settings page, the look editor's preview, close) and the memory after each, and after 30 hymns.
+wait 2500
+perf-mem start
+perf-show 386
+wait 1500
+perf-mem one hymn
+perf-show 863
+wait 1200
+perf-show 386
+wait 1200
+perf-step vm CloseDisplay
+wait 1500
+perf-show 100
+wait 1200
+perf-step vm CloseDisplay
+wait 1500
+perf-search isus vine
+perf-type isus vine
+wait 500
+perf-type 4
+wait 500
+perf-type 45
+wait 500
+perf-type 456
+wait 500
+type 200
+perf-step vm AddToQueue
+wait 600
+type 300
+perf-step vm AddToQueue
+wait 600
+perf-step vm ToggleQueue
+wait 1200
+perf-step vm ToggleQueue
+wait 1200
+perf-step vm ShowNextQueued
+wait 1500
+perf-step vm ShowNextQueued
+wait 1500
+perf-step vm CloseDisplay
+wait 1200
+perf-step vm ToggleCard
+wait 1200
+perf-step vm ToggleCard
+wait 1200
+perf-step vm ToggleNumberPad
+wait 1200
+perf-step vm ToggleNumberPad
+wait 1200
+perf-step vm ToggleMenu
+wait 1200
+perf-step vm ToggleMenu
+wait 1200
+perf-gc before the main window
+perf-step open-app
+wait 2500
+perf-mem main window open
+perf-step settings-page essentials
+wait 1500
+perf-step settings-page profiles
+wait 2000
+perf-step profile-cmd Duplicate
+wait 1500
+wait 1000
+perf-step profile-set SafeLeft 10
+wait 600
+perf-step profile-set SafeLeft 0
+wait 600
+perf-step profile-set TitleNumberAbove true
+wait 600
+perf-mem editor open
+perf-step close-app
+wait 2500
+perf-gc main window closed once
+perf-step open-app
+wait 2500
+perf-step close-app
+wait 2500
+perf-step open-app
+wait 2500
+perf-step close-app
+wait 2500
+perf-gc main window closed three times
+perf-show 1 12 25 38 50 63 75 88 101 115 130 145 160 175 190 205 220 235 250 265 280 295 310 325 340 355 370 385 400 415
+wait 1200
+perf-mem 30 hymns
+perf-gc 30 hymns
+perf-step vm CloseDisplay
+wait 2500
+perf-gc display closed after 30 hymns
+perf-idle 10 remote only, after everything
+quit

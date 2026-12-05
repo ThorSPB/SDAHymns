@@ -1,0 +1,7 @@
+# D25: start-up. The log's first line is the time from the process start to the remote on screen; run it
+# twice with KEEP_DATA=1 (the first start makes the data folder and its database, the second is an
+# ordinary start), with and without R2R=1.
+wait 4000
+perf-mem settled
+perf-idle 10 remote only, after start
+quit

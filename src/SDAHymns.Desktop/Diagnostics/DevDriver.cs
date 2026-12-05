@@ -334,6 +334,9 @@ public static partial class DevDriver
             case "order":
                 await Log("queue " + string.Join(" ", vm.Queue.Items.Select(i => i.Number)));
                 break;
+            case var perf when perf.StartsWith("perf-", StringComparison.Ordinal):
+                await PerfStepAsync(window, vm, parts);
+                break;
             case "quit":
                 Dispatcher.UIThread.Post(() => (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown());
                 break;

@@ -157,6 +157,18 @@ public partial class DisplayWindow : Window
 
     private void DisplayWindow_KeyDown(object? sender, KeyEventArgs e)
     {
+        if (Diagnostics.PerfProbe.Active)
+        {
+            Diagnostics.PerfProbe.Key(() => DisplayWindowKeyDownCore(sender, e));
+        }
+        else
+        {
+            DisplayWindowKeyDownCore(sender, e);
+        }
+    }
+
+    private void DisplayWindowKeyDownCore(object? sender, KeyEventArgs e)
+    {
         if (DataContext is not MainWindowViewModel viewModel)
             return;
 
