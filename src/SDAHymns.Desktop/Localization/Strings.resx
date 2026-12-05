@@ -403,6 +403,7 @@
   <data name="remote.compact.resetHelp" xml:space="preserve"><value>Golește Deschiderea și Închiderea (Ctrl Z le aduce înapoi)</value></data>
   <data name="remote.compact.results" xml:space="preserve"><value>{n} rezultate</value></data>
   <data name="remote.compact.searchHint" xml:space="preserve"><value>↵ în Închidere · Esc înapoi</value></data>
+  <data name="remote.compact.searchHintOpening" xml:space="preserve"><value>↵ în Deschidere · Esc înapoi</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continuă cu {n}</value></data>
   <data name="remote.debug" xml:space="preserve"><value>DEPANARE</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Număr sau titlu</value></data>

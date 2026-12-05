@@ -223,5 +223,9 @@
   "keys.history": [
     "Istoricul imnurilor puse pe ecran",
     "The hymns put on screen"
+  ],
+  "remote.compact.searchHintOpening": [
+    "↵ în Deschidere · Esc înapoi",
+    "↵ into Opening · Esc back"
   ]
 }

@@ -144,14 +144,109 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
     public void Add(Hymn hymn)
     {
         Remember(null);
-        Items.Add(new QueueItem(hymn));
+        Append(new QueueItem(hymn));
         _ = SaveAsync();
     }
 
     public void Remove(QueueItem item)
     {
         Remember(Strings.Format("undo.queueRemoved", ("n", item.Number)));
+        if (ReferenceEquals(item, ClosingItem))
+        {
+            ClosingPinned = false;
+        }
+
         Items.Remove(item);
+        _ = SaveAsync();
+    }
+
+    // ------------------------------------------------------------------ the compact remote's two slots (D33)
+
+    /// <summary>
+    /// The last hymn is the closing hymn (the compact remote's ÎNCHIDERE): it stays last, and a hymn added any
+    /// other way goes before it. The opening hymn (DESCHIDERE) is simply the first (the operator, 2026-12-05).
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OpeningItem), nameof(ClosingItem), nameof(BetweenCount))]
+    private bool _closingPinned;
+
+    /// <summary>DESCHIDERE: the first hymn, unless the queue holds only the closing one.</summary>
+    public QueueItem? OpeningItem => ClosingPinned && Items.Count == 1 ? null : Items.FirstOrDefault();
+
+    /// <summary>ÎNCHIDERE: the last hymn, once one was set as the closing hymn.</summary>
+    public QueueItem? ClosingItem => ClosingPinned ? Items.LastOrDefault() : null;
+
+    /// <summary>The hymns between the two slots: the compact remote's "+N".</summary>
+    public int BetweenCount => Items.Count - (OpeningItem is null ? 0 : 1) - (ClosingItem is null ? 0 : 1);
+
+    private void Append(QueueItem item)
+    {
+        if (ClosingPinned && Items.Count > 0)
+        {
+            Items.Insert(Items.Count - 1, item);
+        }
+        else
+        {
+            Items.Add(item);
+        }
+    }
+
+    /// <summary>DESCHIDERE gets a hymn (typed in its slot); null empties the slot.</summary>
+    public void SetOpening(Hymn? hymn)
+    {
+        if (hymn?.Id == OpeningItem?.Hymn.Id)
+        {
+            return;
+        }
+
+        Remember(null);
+        if (OpeningItem is { } opening)
+        {
+            if (hymn is null)
+            {
+                Items.Remove(opening);
+            }
+            else
+            {
+                Items[Items.IndexOf(opening)] = new QueueItem(hymn);
+            }
+        }
+        else if (hymn is not null)
+        {
+            Items.Insert(0, new QueueItem(hymn));
+        }
+
+        _ = SaveAsync();
+    }
+
+    /// <summary>ÎNCHIDERE gets a hymn: it becomes the last one and stays last; null empties the slot.</summary>
+    public void SetClosing(Hymn? hymn)
+    {
+        if (hymn?.Id == ClosingItem?.Hymn.Id)
+        {
+            return;
+        }
+
+        Remember(null);
+        if (ClosingItem is { } closing)
+        {
+            if (hymn is null)
+            {
+                ClosingPinned = false;
+                Items.Remove(closing);
+            }
+            else
+            {
+                Items[^1] = new QueueItem(hymn);
+            }
+        }
+        else if (hymn is not null)
+        {
+            // pinned first: the change below is announced with the new hymn already the closing one
+            ClosingPinned = true;
+            Items.Add(new QueueItem(hymn));
+        }
+
         _ = SaveAsync();
     }
 
@@ -169,7 +264,7 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
 
     // ------------------------------------------------------------------ undo / redo (D32)
 
-    private sealed record Snapshot(IReadOnlyList<(Hymn Hymn, QueueState State)> Items);
+    private sealed record Snapshot(IReadOnlyList<(Hymn Hymn, QueueState State)> Items, bool ClosingPinned);
 
     private readonly List<Snapshot> _undo = [];
     private readonly List<Snapshot> _redo = [];
@@ -184,7 +279,7 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
 
     public bool CanRedo => _redo.Count > 0;
 
-    private Snapshot Current() => new(Items.Select(i => (i.Hymn, i.State)).ToList());
+    private Snapshot Current() => new(Items.Select(i => (i.Hymn, i.State)).ToList(), ClosingPinned);
 
     /// <summary>Notes the queue as it is, before a change; a new change forgets what was undone.</summary>
     private void Remember(string? what)
@@ -215,6 +310,7 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
         var snapshot = from[^1];
         from.RemoveAt(from.Count - 1);
         to.Add(Current());
+        ClosingPinned = snapshot.ClosingPinned;
         Items.Clear();
         foreach (var (hymn, state) in snapshot.Items)
         {
@@ -249,6 +345,7 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
             Remember(Strings.Get("undo.queueCleared"));
         }
 
+        ClosingPinned = false;
         Items.Clear();
         if (_store is not null)
         {
@@ -299,7 +396,7 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
 
         foreach (var hymn in hymns)
         {
-            Items.Add(new QueueItem(hymn));
+            Append(new QueueItem(hymn));
         }
 
         await SaveAsync();
@@ -461,6 +558,9 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
         OnPropertyChanged(nameof(CanGoBack));
         OnPropertyChanged(nameof(Previous));
         OnPropertyChanged(nameof(EndAnnouncement));
+        OnPropertyChanged(nameof(OpeningItem));
+        OnPropertyChanged(nameof(ClosingItem));
+        OnPropertyChanged(nameof(BetweenCount));
         Changed?.Invoke();
     }
 }

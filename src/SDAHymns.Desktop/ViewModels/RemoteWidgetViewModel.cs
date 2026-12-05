@@ -93,6 +93,15 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         Presentation = presentation;
         Queue = queue;
         Queue.Undoable += ShowUndoLine;
+        Queue.Changed += SyncSlots;
+        Queue.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ShowQueue.ClosingPinned) && Settings.ClosingPinned != Queue.ClosingPinned)
+            {
+                Settings.ClosingPinned = Queue.ClosingPinned;
+                SaveSettings();
+            }
+        };
         Presentation.PropertyChanged += OnPresentationChanged;
         Queue.PropertyChanged += OnQueueChanged;
         Strings.LanguageChanged += OnLanguageChanged;
@@ -167,6 +176,13 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         ShowNumberPad = Settings.ShowNumberPad;
         ShowCard = Settings.ShowCard;
         IsCollapsed = Settings.IsCollapsed;
+        Queue.ClosingPinned = Settings.ClosingPinned;
+        _isCompact = Settings.IsCompact;
+        OnPropertyChanged(nameof(IsCompact));
+        OnPropertyChanged(nameof(ShowsCompact));
+        OnPropertyChanged(nameof(ShowsFull));
+        OnPropertyChanged(nameof(RemoteWidth));
+        SyncSlots();
 
         var books = await Query(_hymns.GetBooksAsync);
         Books.Clear();
@@ -558,6 +574,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         }
 
         _historyLive = liveId;
+        SyncSlots();   // the compact remote's PE ECRAN follows the hymn on screen (only when it changes: no work per slide)
         if (IsHistoryOpen)
         {
             _ = ReloadHistoryLaterAsync();
@@ -602,18 +619,18 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     /// Where the open queue sits (SPEC §6, round 4): with the keypad it takes the keypad's place, at
     /// its height, so the remote keeps its size; without, a side panel slides out beside the remote.
     /// </summary>
-    public bool PadQueue => IsQueueOpen && ShowNumberPad && !IsSearching;
+    public bool PadQueue => IsQueueOpen && ShowNumberPad && !IsSearching && !IsCompact;
 
     /// <summary>The history in the keypad's place, or in the side panel (keypad off), like the queue (D31).</summary>
-    public bool PadHistory => IsHistoryOpen && ShowNumberPad && !IsSearching;
+    public bool PadHistory => IsHistoryOpen && ShowNumberPad && !IsSearching && !IsCompact;
 
-    public bool SideHistory => IsHistoryOpen && !ShowNumberPad && !IsSearching;
+    public bool SideHistory => IsHistoryOpen && !ShowNumberPad && !IsSearching && !IsCompact;
 
     /// <summary>The side panel holds the queue (keypad off).</summary>
-    public bool SideQueue => IsQueueOpen && !ShowNumberPad && !IsSearching;
+    public bool SideQueue => IsQueueOpen && !ShowNumberPad && !IsSearching && !IsCompact;
 
     /// <summary>The side panel holds the search results (keypad off: the compact remote has no room for them).</summary>
-    public bool SideSearch => IsSearching && !ShowNumberPad;
+    public bool SideSearch => IsSearching && !ShowNumberPad && !IsCompact;
 
     public bool IsSideOpen => SideQueue || SideSearch || SideHistory;
 
@@ -664,6 +681,10 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(SideQueue));
         OnPropertyChanged(nameof(PadHistory));
         OnPropertyChanged(nameof(SideHistory));
+        OnPropertyChanged(nameof(CompactPadVisible));
+        OnPropertyChanged(nameof(CompactQueue));
+        OnPropertyChanged(nameof(CompactHistory));
+        OnPropertyChanged(nameof(CompactSearching));
         OnPropertyChanged(nameof(SideSearch));
         OnPropertyChanged(nameof(IsSideOpen));
         OnPropertyChanged(nameof(SearchInPlace));
@@ -1052,6 +1073,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
         SelectedResult = rows.FirstOrDefault();
         ResultsText = Strings.Format("remote.searchResultsIn", ("results", Strings.Count("count.results", rows.Count)), ("book", book?.ShortName ?? ""));
+        OnPropertyChanged(nameof(CompactResultsText));
         SetHelper(HelperKind.Results, ResultsText);
     }
 
@@ -1532,6 +1554,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     private bool _showCard = true;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsCompact), nameof(RemoteWidth))]
     private bool _isCollapsed;
 
     [RelayCommand]

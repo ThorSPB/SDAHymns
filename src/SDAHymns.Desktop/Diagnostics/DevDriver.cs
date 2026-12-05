@@ -386,7 +386,21 @@ public static partial class DevDriver
                 }
 
                 break;
-            case "press-log":
+            case "shot":
+                // the remote window as drawn now, in logical pixels: shots/NAME.png beside the run's data
+                {
+                    var name = parts.Length > 1 ? parts[1] : "shot";
+                    var dir = Path.Combine(Core.Data.UserDatabase.DefaultDirectory(), "shots");
+                    Directory.CreateDirectory(dir);
+                    var size = new PixelSize((int)Math.Ceiling(window.Bounds.Width), (int)Math.Ceiling(window.Bounds.Height));
+                    using var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(size, new Vector(96, 96));
+                    bitmap.Render(window);
+                    bitmap.Save(Path.Combine(dir, name + ".png"));
+                    await Log($"shot {name} {size.Width}x{size.Height}");
+                }
+
+                break;
+                        case "press-log":
                 // the last N lines of presses.log (D27), after its writer has had a moment
                 await Task.Delay(300);
                 if (Services.PressLog.Current is { } pressLog && File.Exists(pressLog.FilePath))
@@ -632,6 +646,7 @@ public static partial class DevDriver
             "delete" => (byte)0x2E,
             "enter" => (byte)0x0D,
             "esc" => (byte)0x1B,
+            "tab" => (byte)0x09,
             "space" => (byte)0x20,
             "pagedown" => (byte)0x22,
             "pageup" => (byte)0x21,

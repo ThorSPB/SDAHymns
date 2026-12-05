@@ -74,3 +74,65 @@ public class ShowQueueUndoTests
         Numbers(queue).Should().Equal(24, 471, 386);
     }
 }
+
+/// <summary>The compact remote's slots (D33): DESCHIDERE is the first hymn, ÎNCHIDERE stays last.</summary>
+public class ShowQueueSlotTests
+{
+    private static Hymn H(int n) => new() { Id = n, Number = n, Title = $"Imn {n}" };
+
+    private static ShowQueue Queue()
+    {
+        Strings.Use("ro");
+        var display = new MainWindowViewModel(
+            Mock.Of<IHymnDisplayService>(), Mock.Of<IUpdateService>(), Mock.Of<ISearchService>(),
+            Mock.Of<IDisplayProfileService>(), Mock.Of<IAudioPlayerService>(), Mock.Of<ISettingsService>());
+        return new ShowQueue(display);
+    }
+
+    [Fact]
+    public void Hymns_added_any_other_way_go_between_the_opening_and_the_closing()
+    {
+        var queue = Queue();
+        queue.SetOpening(H(24));
+        queue.SetClosing(H(471));
+
+        queue.Add(H(386));
+        queue.Add(H(583));
+
+        queue.Items.Select(i => i.Number).Should().Equal(24, 386, 583, 471);
+        queue.OpeningItem!.Number.Should().Be(24);
+        queue.ClosingItem!.Number.Should().Be(471);
+        queue.BetweenCount.Should().Be(2);
+    }
+
+    [Fact]
+    public void A_slot_typed_again_replaces_its_hymn_in_place()
+    {
+        var queue = Queue();
+        queue.SetOpening(H(24));
+        queue.Add(H(386));
+        queue.SetClosing(H(471));
+
+        queue.SetOpening(H(1));
+        queue.SetClosing(H(2));
+
+        queue.Items.Select(i => i.Number).Should().Equal(1, 386, 2);
+    }
+
+    [Fact]
+    public void A_closing_hymn_alone_leaves_the_opening_empty_and_undo_keeps_the_pin()
+    {
+        var queue = Queue();
+        queue.SetClosing(H(471));
+
+        queue.OpeningItem.Should().BeNull();
+        queue.SetOpening(H(24));
+        queue.Items.Select(i => i.Number).Should().Equal(24, 471);
+
+        queue.Remove(queue.ClosingItem!);
+        queue.ClosingPinned.Should().BeFalse();
+        queue.Undo();
+        queue.ClosingPinned.Should().BeTrue();
+        queue.ClosingItem!.Number.Should().Be(471);
+    }
+}

@@ -310,8 +310,11 @@
           <Border Classes="group">
             <StackPanel>
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
-                <TextBlock Text="{l:Str settings.remoteSize}" VerticalAlignment="Center"/>
-                <Border Grid.Column="1" Classes="segmented">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.remoteSize}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remote.sizeHelp}" TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center">
                   <StackPanel Orientation="Horizontal" Spacing="2">
                     <Button Content="{l:Str settings.size.normal}" Classes.on="{Binding IsNormalRemote}" Command="{Binding SetRemoteSizeCommand}" CommandParameter="normal"/>
                     <Button Content="{l:Str settings.size.compact}" Classes.on="{Binding IsCompactRemote}" Command="{Binding SetRemoteSizeCommand}" CommandParameter="compact"/>
@@ -323,9 +326,10 @@
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{l:Str settings.remoteCard}"/>
-                  <TextBlock Classes="small" Text="{l:Str settings.remoteCardHelp}" Foreground="{DynamicResource Brush.Text3}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remoteCardHelp}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !IsCompactRemote}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remote.normalOnly}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsCompactRemote}"/>
                 </StackPanel>
-                <ToggleButton Theme="{StaticResource Switch}" Grid.Column="1" IsChecked="{Binding ShowCard}" VerticalAlignment="Center"/>
+                <ToggleButton Theme="{StaticResource Switch}" Grid.Column="1" IsChecked="{Binding ShowCard}" VerticalAlignment="Center" IsEnabled="{Binding !IsCompactRemote}"/>
               </Grid>
             </StackPanel>
           </Border>

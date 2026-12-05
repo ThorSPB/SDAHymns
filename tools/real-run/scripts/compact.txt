@@ -1,0 +1,50 @@
+# The compact remote (D33): two slots that are the queue's first and last hymns, the keypad types into the
+# slot used last, ▶ shows a slot's hymn, letters in a slot search the titles, Reset empties both.
+wait 2500
+vm ToggleCompact
+wait 1500
+mark compact-empty
+key 2
+key 4
+wait 1000
+order
+key tab
+key 4
+key 7
+key 1
+wait 1000
+order
+mark slots
+vm ShowOpening
+wait 1500
+activate
+wait 400
+mark opening-on-screen
+slide
+key pagedown
+wait 600
+slide
+vm ShowClosing
+wait 1500
+activate
+wait 400
+mark closing-on-screen
+slide
+key tab
+key c
+key a
+key n
+key t
+key a
+wait 1200
+mark search
+key down
+key enter
+wait 1200
+order
+mark picked
+vm ResetSlots
+wait 800
+order
+mark reset
+quit

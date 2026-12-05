@@ -606,4 +606,82 @@ public class RemoteWidgetNavigationTests
 
         remote.Queue.Items.Select(i => i.Number).Should().Equal(471);
     }
+
+    // ------------------------------------------------------------------ the compact remote (D33)
+
+    private static async Task Settle(RemoteWidgetViewModel remote)
+    {
+        // the slot's lookup and its (zero) delay run as continuations
+        for (var i = 0; i < 20; i++)
+        {
+            await Task.Yield();
+            await Task.Delay(5);
+        }
+    }
+
+    [Fact]
+    public async Task Numbers_typed_in_the_compact_slots_become_the_queues_first_and_last_hymns()
+    {
+        var (remote, _, _, _) = await Create();
+        remote.SlotDelay = TimeSpan.Zero;
+        remote.IsCompact = true;
+
+        remote.OpeningText = "24";
+        await Settle(remote);
+        remote.ClosingText = "471";
+        await Settle(remote);
+
+        remote.Queue.Items.Select(i => i.Number).Should().Equal(24, 471);
+        remote.Queue.ClosingPinned.Should().BeTrue();
+        remote.OpeningTitle.Should().Be(TheHymn.Title);
+        remote.ClosingTitle.Should().Be("Eu sunt un sol trimis");
+
+        // a hymn added the normal way goes between them
+        remote.Input = "583";
+        await Settle(remote);
+        await remote.AddToQueueCommand.ExecuteAsync(null);
+        remote.Queue.Items.Select(i => i.Number).Should().Equal(24, 583, 471);
+        remote.HasBetween.Should().BeTrue();
+        remote.BetweenText.Should().Be("+1");
+    }
+
+    [Fact]
+    public async Task The_slot_buttons_show_their_hymn_and_reset_empties_both()
+    {
+        var (remote, display, screen, _) = await Create();
+        remote.SlotDelay = TimeSpan.Zero;
+        remote.IsCompact = true;
+        remote.OpeningText = "24";
+        await Settle(remote);
+        remote.ClosingText = "471";
+        await Settle(remote);
+
+        await remote.ShowClosingCommand.ExecuteAsync(null);
+
+        screen.IsOpen.Should().BeTrue();
+        display.CurrentHymn!.Number.Should().Be(471);
+        remote.ClosingIsLive.Should().BeTrue();
+
+        await remote.ResetSlotsCommand.ExecuteAsync(null);
+        remote.Queue.Items.Should().BeEmpty();
+        remote.OpeningText.Should().BeEmpty();
+        remote.ClosingText.Should().BeEmpty();
+        remote.Queue.Undo();
+        remote.OpeningText.Should().Be("24");
+        remote.ClosingText.Should().Be("471");
+    }
+
+    [Fact]
+    public async Task A_number_that_is_not_a_hymn_does_not_touch_the_queue()
+    {
+        var (remote, _, _, _) = await Create();
+        remote.SlotDelay = TimeSpan.Zero;
+        remote.IsCompact = true;
+
+        remote.OpeningText = "24471";
+        await Settle(remote);
+
+        remote.Queue.Items.Should().BeEmpty();
+        remote.OpeningTitle.Should().Be("—");
+    }
 }
