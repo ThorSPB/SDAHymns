@@ -21,6 +21,7 @@
   <data name="app.filter.titles" xml:space="preserve"><value>Titles</value></data>
   <data name="app.forward" xml:space="preserve"><value>Forward (Alt →)</value></data>
   <data name="app.listToggle" xml:space="preserve"><value>Hide / show the list</value></data>
+  <data name="app.liveToPreview" xml:space="preserve"><value>Open in the preview, at the slide on screen</value></data>
   <data name="app.name" xml:space="preserve"><value>SDAHymns</value></data>
   <data name="app.openDisplay" xml:space="preserve"><value>Open display</value></data>
   <data name="app.openRemote" xml:space="preserve"><value>Open the remote</value></data>
@@ -626,6 +627,7 @@
   <data name="update.tip.downloading" xml:space="preserve"><value>Downloading SDAHymns {v} ({p} %). Keep working.</value></data>
   <data name="update.tip.ready" xml:space="preserve"><value>SDAHymns {v} is ready. It installs when you close the app; click to restart now.</value></data>
   <data name="update.window.autoStart" xml:space="preserve"><value>Starts by itself in {s} s</value></data>
+  <data name="update.window.checking" xml:space="preserve"><value>Getting the download ready…</value></data>
   <data name="update.window.failed" xml:space="preserve"><value>The update didn't work</value></data>
   <data name="update.window.failedHelp" xml:space="preserve"><value>Starting {from} now; it tries again next time.</value></data>
   <data name="update.window.installing" xml:space="preserve"><value>Installing · it starts by itself</value></data>

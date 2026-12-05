@@ -146,15 +146,87 @@ public partial class RemoteWidget : Window
 
     private bool Typing => Input.IsFocused || BarInput.IsFocused;
 
-    public void FocusField()
+    public void FocusField() => FocusField(keepCaret: false);
+
+    /// <summary>The field takes the keyboard; the caret goes to the end unless it was just placed.</summary>
+    private void FocusField(bool keepCaret)
     {
         Dispatcher.UIThread.Post(() =>
         {
             var field = ActiveField;
             field.Focus();
-            field.CaretIndex = field.Text?.Length ?? 0;
+            if (!keepCaret)
+            {
+                field.CaretIndex = field.Text?.Length ?? 0;
+            }
         }, DispatcherPriority.Loaded);
     }
+
+    /// <summary>
+    /// A digit (keypad or keyboard) goes into the field like typing into it: it replaces a selection,
+    /// else it goes in at the caret. Letters being searched are replaced by the number.
+    /// </summary>
+    private void TypeDigits(string digits)
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        var field = ActiveField;
+        var text = vm.IsSearching ? "" : field.Text ?? "";
+        var (start, end) = vm.IsSearching ? (0, 0) : Selection(field, text.Length);
+        field.Text = text[..start] + digits + text[end..];
+        field.CaretIndex = start + digits.Length;
+        field.ClearSelection();
+        if (!Typing)
+        {
+            FocusField(keepCaret: true);
+        }
+    }
+
+    /// <summary>The keypad's ⌫: the selection, else the digit before the caret.</summary>
+    private void DeleteBack()
+    {
+        var field = ActiveField;
+        var text = field.Text ?? "";
+        var (start, end) = Selection(field, text.Length);
+        if (start == end)
+        {
+            if (start == 0)
+            {
+                return;
+            }
+
+            start--;
+        }
+
+        field.Text = text[..start] + text[end..];
+        field.CaretIndex = start;
+        field.ClearSelection();
+    }
+
+    private static (int Start, int End) Selection(TextBox field, int length)
+    {
+        var a = Math.Clamp(Math.Min(field.SelectionStart, field.SelectionEnd), 0, length);
+        var b = Math.Clamp(Math.Max(field.SelectionStart, field.SelectionEnd), 0, length);
+        if (a == b)
+        {
+            a = b = Math.Clamp(field.CaretIndex, 0, length);
+        }
+
+        return (a, b);
+    }
+
+    private void PadDigit_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string digit })
+        {
+            TypeDigits(digit);
+        }
+    }
+
+    private void PadBack_Click(object? sender, RoutedEventArgs e) => DeleteBack();
 
     private void ReleaseField() => Root.Focus();
 
@@ -165,11 +237,10 @@ public partial class RemoteWidget : Window
             return;
         }
 
-        // Digits typed anywhere start a number; other text is shortcuts (handled as keys).
+        // Digits typed anywhere go into the number (at its caret); other text is shortcuts (handled as keys).
         if (e.Text.All(char.IsAsciiDigit))
         {
-            vm.Input = vm.IsSearching ? e.Text : vm.Input + e.Text;
-            FocusField();
+            TypeDigits(e.Text);
         }
 
         e.Handled = true;
@@ -254,8 +325,9 @@ public partial class RemoteWidget : Window
                     return;
             }
 
-            // In the field only shortcuts with a modifier (or F-keys) act; plain keys type.
-            if (e.KeyModifiers == KeyModifiers.None && e.Key is not (>= Key.F1 and <= Key.F24))
+            // In the field only shortcuts with a modifier, F-keys and a clicker's Page Down / Page Up act;
+            // other plain keys type. (Page keys used to stay in the field: a clicker press did nothing.)
+            if (e.KeyModifiers == KeyModifiers.None && e.Key is not ((>= Key.F1 and <= Key.F24) or Key.PageDown or Key.PageUp))
             {
                 return;
             }
@@ -838,6 +910,15 @@ public partial class RemoteWidget : Window
     private void Close_Click(object? sender, RoutedEventArgs e) => Close();
 
     private bool _quitting;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsVisibleProperty)
+        {
+            App.RaiseRemoteShown(IsVisible);
+        }
+    }
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {

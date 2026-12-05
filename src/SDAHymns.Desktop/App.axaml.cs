@@ -110,6 +110,25 @@ public partial class App : Application
     /// The remote, made once and shown again whenever asked: at every start, from the main window's
     /// title bar or Ctrl M, and by a second start of the app (D16).
     /// </summary>
+    /// <summary>The main window's remote button: hides the remote when it is on screen, else opens it.</summary>
+    public static void ToggleRemote(IServiceProvider services)
+    {
+        if (_remote is { IsVisible: true } remote)
+        {
+            remote.Close();   // with the main window open, closing only hides it (D16)
+            return;
+        }
+
+        OpenRemote(services);
+    }
+
+    /// <summary>The remote came on screen (true) or left it.</summary>
+    public static event Action<bool>? RemoteShownChanged;
+
+    internal static void RaiseRemoteShown(bool shown) => RemoteShownChanged?.Invoke(shown);
+
+    public static bool RemoteShown => _remote is { IsVisible: true };
+
     public static RemoteWidget OpenRemote(IServiceProvider services, bool show = true)
     {
         if (_remote is null)

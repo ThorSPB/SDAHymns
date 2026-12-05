@@ -296,15 +296,26 @@
         <!-- the live cluster -->
         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsLive}" Classes="fade">
-            <Border Width="58" Height="34" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Brush.Live}" ClipToBounds="True">
-              <Viewbox Stretch="Uniform">
-                <v:SlideView DataContext="{Binding Live}"/>
-              </Viewbox>
-            </Border>
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock Classes="micro" Text="{Binding LiveStatus}" Foreground="{DynamicResource Brush.LiveText}"/>
-              <TextBlock Classes="small-strong" Text="{Binding LiveLine}" MaxWidth="200" TextTrimming="CharacterEllipsis"/>
-            </StackPanel>
+            <!-- the live hymn: a click opens it in the preview, at the slide on screen -->
+            <Button Classes="ghost live-chip" Padding="0" Background="Transparent" BorderThickness="0" Command="{Binding PreviewLiveCommand}"
+                    ToolTip.Tip="{l:Str app.liveToPreview}">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <!-- the picture clipped to the rounded rectangle, the red edge drawn over it (drawn under it, the
+                     clip cut its corners) -->
+                <Panel Width="58" Height="34">
+                  <Border CornerRadius="4" ClipToBounds="True" Background="Black">
+                    <Viewbox Stretch="Uniform">
+                      <v:SlideView DataContext="{Binding Live}"/>
+                    </Viewbox>
+                  </Border>
+                  <Border CornerRadius="4" BorderThickness="1.5" BorderBrush="{DynamicResource Brush.Live}" IsHitTestVisible="False"/>
+                </Panel>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Classes="micro" Text="{Binding LiveStatus}" Foreground="{DynamicResource Brush.LiveText}"/>
+                  <TextBlock Classes="small-strong" Text="{Binding LiveLine}" MaxWidth="200" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </StackPanel>
+            </Button>
             <Border Width="1" Height="24" Margin="4,0" Background="{DynamicResource Brush.Border}"/>
             <Button Classes="secondary" Height="32" Padding="10,0" Classes.warn="{Binding IsBlanked}" Command="{Binding ToggleBlankCommand}">
               <StackPanel Orientation="Horizontal" Spacing="8">
@@ -344,7 +355,7 @@
 
         <!-- the remote (closing it while this window is open only hides it), then settings -->
         <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4" Margin="10,0,0,0" VerticalAlignment="Center">
-          <Button Classes="icon" Width="34" Height="32"
+          <Button Name="RemoteButton" Classes="icon" Width="34" Height="32"
                   Click="OpenRemote_Click">
             <ToolTip.Tip>
               <StackPanel Orientation="Horizontal" Spacing="8">
@@ -742,6 +753,15 @@
             </StackPanel>
           </Button>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <!-- ÎN DIRECT / PREVIZUALIZARE: here, not over the slide (with no margins the text reaches its edge) -->
+            <Border Classes="chip" VerticalAlignment="Center" Classes.live="{Binding StageIsLive}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Live}" IsVisible="{Binding StageIsLive}"/>
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.AccentText}" IsVisible="{Binding !StageIsLive}"/>
+                <TextBlock Text="{l:Str status.live}" IsVisible="{Binding StageIsLive}"/>
+                <TextBlock Text="{l:Str status.preview}" IsVisible="{Binding !StageIsLive}"/>
+              </StackPanel>
+            </Border>
             <TextBlock Classes="body-strong" Text="{Binding StageSlideName}"/>
             <TextBlock Classes="small" Text="{Binding StageCounter}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
           </StackPanel>
@@ -753,24 +773,19 @@
           </Button>
         </Grid>
 
-        <!-- the preview: the real slide, red-framed when it is the one on screen -->
-        <Border Margin="0,12,0,0" CornerRadius="10" BorderThickness="2" ClipToBounds="True" Background="Black"
+        <!-- the preview: the real slide, red-framed when it is the one on screen; the frame has the projector's
+             own shape (16:9 or 4:3), centred in the space -->
+        <c:AspectBox Margin="0,12,0,0" Ratio="{Binding StageAspect}" IsVisible="{Binding HasPreview}">
+        <Border CornerRadius="10" BorderThickness="2" ClipToBounds="True" Background="Black"
                 BorderBrush="{DynamicResource Brush.Border}" Classes.live="{Binding StageIsLive}" IsVisible="{Binding HasPreview}"
                 Name="StageFrame">
           <Panel>
             <Viewbox Stretch="Uniform">
               <v:SlideView DataContext="{Binding StageSource}"/>
             </Viewbox>
-            <Border Classes="chip" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Top" Classes.live="{Binding StageIsLive}">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Live}" IsVisible="{Binding StageIsLive}"/>
-                <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.AccentText}" IsVisible="{Binding !StageIsLive}"/>
-                <TextBlock Text="{l:Str status.live}" IsVisible="{Binding StageIsLive}"/>
-                <TextBlock Text="{l:Str status.preview}" IsVisible="{Binding !StageIsLive}"/>
-              </StackPanel>
-            </Border>
           </Panel>
         </Border>
+        </c:AspectBox>
       </DockPanel>
     </Grid>
 

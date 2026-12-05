@@ -255,7 +255,7 @@ public partial class SettingsViewModel : ViewModelBase
     private bool _ceilingOn;
 
     [ObservableProperty]
-    private int _ceiling = 96;
+    private int _ceiling = 86;
 
     partial void OnSizeModeChanged(string value) => ApplyTextSize();
 

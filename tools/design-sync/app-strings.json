@@ -211,5 +211,13 @@
   "settings.versionDev": [
     "Versiunea {v} · dezvoltare",
     "Version {v} · development"
+  ],
+  "app.liveToPreview": [
+    "Deschide în previzualizare, la slide-ul de pe ecran",
+    "Open in the preview, at the slide on screen"
+  ],
+  "update.window.checking": [
+    "Se pregătește descărcarea…",
+    "Getting the download ready…"
   ]
 }

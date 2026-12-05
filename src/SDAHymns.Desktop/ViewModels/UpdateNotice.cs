@@ -30,16 +30,25 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     private volatile bool _restartWhenReady;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsFound), nameof(IsDownloading), nameof(IsReady), nameof(IsFailed), nameof(IsShown), nameof(Tip), nameof(ShowsDownloading), nameof(ShowsReady), nameof(ShowsWindowDownloading))]
+    [NotifyPropertyChangedFor(nameof(IsFound), nameof(IsDownloading), nameof(IsReady), nameof(IsFailed), nameof(IsShown), nameof(Tip), nameof(ShowsDownloading), nameof(ShowsReady), nameof(ShowsWindowDownloading), nameof(IsPreparing), nameof(WindowProgressText))]
     private UpdateStage _stage;
 
     /// <summary>The startup window's download finished: installing, the new version opens by itself.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsWindowDownloading))]
+    [NotifyPropertyChangedFor(nameof(ShowsWindowDownloading), nameof(IsPreparing), nameof(WindowProgressText))]
     private bool _isInstalling;
 
     /// <summary>The startup window shows the download (from before Velopack has answered).</summary>
     public bool ShowsWindowDownloading => !IsInstalling && !IsFailed;
+
+    /// <summary>
+    /// Velopack is still reading the release list (a few seconds): the startup window shows a moving bar
+    /// and "Se pregătește descărcarea…" instead of a 0 % that looks stuck.
+    /// </summary>
+    public bool IsPreparing => ShowsWindowDownloading && TotalBytes == 0 && Progress == 0;
+
+    /// <summary>The line under the startup window's bar.</summary>
+    public string WindowProgressText => IsPreparing ? Strings.Get("update.window.checking") : ProgressText;
 
     /// <summary>"Pornește acum cu 0.17.0; încearcă din nou data viitoare."</summary>
     public string FailedHelp => Strings.Format("update.window.failedHelp", ("from", CurrentVersion ?? "?"));
@@ -57,7 +66,7 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
 
     /// <summary>The download's size in bytes (0 when Velopack did not say).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ProgressText))]
+    [NotifyPropertyChangedFor(nameof(ProgressText), nameof(IsPreparing), nameof(WindowProgressText))]
     private long _totalBytes;
 
     /// <summary>"0.17.1".</summary>
@@ -67,7 +76,7 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
 
     /// <summary>The download, 0–100.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HeaderText), nameof(ProgressText), nameof(Tip))]
+    [NotifyPropertyChangedFor(nameof(HeaderText), nameof(ProgressText), nameof(Tip), nameof(IsPreparing), nameof(WindowProgressText))]
     private int _progress;
 
     public bool IsFound => Stage is UpdateStage.Downloading or UpdateStage.Ready or UpdateStage.Failed;

@@ -1087,19 +1087,19 @@
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueuePanel}"
                                 c:Reveal.IsOpen="{Binding PadQueue}" c:Reveal.From="translateY(8px)" c:Reveal.OpenMs="180" c:Reveal.CloseMs="100" c:Reveal.OpenDelayMs="100"/>
                 <Grid ColumnDefinitions="*,7,*,7,*" RowDefinitions="44,6,44,6,44,6,44" c:Reveal.IsOpen="{Binding PadVisible}" c:Reveal.OpenMs="140" c:Reveal.CloseMs="100" c:Reveal.OpenDelayMs="100">
-                  <Button Grid.Row="0" Grid.Column="0" Classes="key" Content="7" Command="{Binding PadDigitCommand}" CommandParameter="7"/>
-                  <Button Grid.Row="0" Grid.Column="2" Classes="key" Content="8" Command="{Binding PadDigitCommand}" CommandParameter="8"/>
-                  <Button Grid.Row="0" Grid.Column="4" Classes="key" Content="9" Command="{Binding PadDigitCommand}" CommandParameter="9"/>
-                  <Button Grid.Row="2" Grid.Column="0" Classes="key" Content="4" Command="{Binding PadDigitCommand}" CommandParameter="4"/>
-                  <Button Grid.Row="2" Grid.Column="2" Classes="key" Content="5" Command="{Binding PadDigitCommand}" CommandParameter="5"/>
-                  <Button Grid.Row="2" Grid.Column="4" Classes="key" Content="6" Command="{Binding PadDigitCommand}" CommandParameter="6"/>
-                  <Button Grid.Row="4" Grid.Column="0" Classes="key" Content="1" Command="{Binding PadDigitCommand}" CommandParameter="1"/>
-                  <Button Grid.Row="4" Grid.Column="2" Classes="key" Content="2" Command="{Binding PadDigitCommand}" CommandParameter="2"/>
-                  <Button Grid.Row="4" Grid.Column="4" Classes="key" Content="3" Command="{Binding PadDigitCommand}" CommandParameter="3"/>
-                  <Button Grid.Row="6" Grid.Column="0" Classes="key back" Command="{Binding PadBackspaceCommand}">
+                  <Button Grid.Row="0" Grid.Column="0" Classes="key" Content="7" Click="PadDigit_Click" Tag="7"/>
+                  <Button Grid.Row="0" Grid.Column="2" Classes="key" Content="8" Click="PadDigit_Click" Tag="8"/>
+                  <Button Grid.Row="0" Grid.Column="4" Classes="key" Content="9" Click="PadDigit_Click" Tag="9"/>
+                  <Button Grid.Row="2" Grid.Column="0" Classes="key" Content="4" Click="PadDigit_Click" Tag="4"/>
+                  <Button Grid.Row="2" Grid.Column="2" Classes="key" Content="5" Click="PadDigit_Click" Tag="5"/>
+                  <Button Grid.Row="2" Grid.Column="4" Classes="key" Content="6" Click="PadDigit_Click" Tag="6"/>
+                  <Button Grid.Row="4" Grid.Column="0" Classes="key" Content="1" Click="PadDigit_Click" Tag="1"/>
+                  <Button Grid.Row="4" Grid.Column="2" Classes="key" Content="2" Click="PadDigit_Click" Tag="2"/>
+                  <Button Grid.Row="4" Grid.Column="4" Classes="key" Content="3" Click="PadDigit_Click" Tag="3"/>
+                  <Button Grid.Row="6" Grid.Column="0" Classes="key back" Click="PadBack_Click">
                     <c:Icon Classes="lg" Data="{StaticResource Icon.Delete}"/>
                   </Button>
-                  <Button Grid.Row="6" Grid.Column="2" Classes="key" Content="0" Command="{Binding PadDigitCommand}" CommandParameter="0"/>
+                  <Button Grid.Row="6" Grid.Column="2" Classes="key" Content="0" Click="PadDigit_Click" Tag="0"/>
                   <Button Grid.Row="6" Grid.Column="4" Classes="key primary" Command="{Binding ShowCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <c:Icon Data="{StaticResource Icon.CornerDownLeft}"/>

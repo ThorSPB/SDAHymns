@@ -80,7 +80,7 @@ finally
     File.Delete(scratchDb);
 }
 
-internal sealed record Options(string Command, string Category, int Number, string Out, string? Profile, int Width, int Height, int Presses, bool FourByThree, string SizeMode = "", bool Check = false)
+internal sealed record Options(string Command, string Category, int Number, string Out, string? Profile, int Width, int Height, int Presses, bool FourByThree, string SizeMode = "", bool Check = false, string Format = "")
 {
     public static Options? Parse(string[] args)
     {
@@ -103,7 +103,7 @@ internal sealed record Options(string Command, string Category, int Number, stri
 
         return new Options(args[0], category, n, outDir, Value("--profile"),
             int.Parse(size[0]), int.Parse(size[1]), int.Parse(Value("--presses") ?? "4"),
-            Value("--aspect") == "4:3", Value("--size-mode") ?? "", args.Contains("--check"));
+            Value("--aspect") == "4:3", Value("--size-mode") ?? "", args.Contains("--check"), Value("--format") ?? "");
     }
 }
 
@@ -138,6 +138,11 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         }
 
         SDAHymns.Desktop.Services.DisplayHost.ScreenCheck = options.Check;
+        // --format auto|16:9|4:3: the projector format, as ⋯ › Format sets it (D19).
+        if (options.Format is { Length: > 0 } format)
+        {
+            SDAHymns.Desktop.Services.DisplayHost.AspectMode = format;
+        }
         var display = new DisplayWindow { DataContext = presentation, Width = options.Width, Height = options.Height };
         display.Show();
         if (presentation.ActiveProfile is not null)

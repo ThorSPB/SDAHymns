@@ -429,15 +429,16 @@ public class RemoteWidgetNavigationTests
         await Queue(remote, "471");
 
         display.CurrentHymn!.Number.Should().Be(24);
-        remote.Queue.Items.Select(i => i.Number).Should().Equal(471);
-        remote.Queue.Items[0].State.Should().Be(QueueState.Next);
+        remote.Queue.Items.Select(i => i.Number).Should().Equal([24, 471], "24 joined the empty queue when it was shown (D25)");
+        remote.Queue.Items[0].State.Should().Be(QueueState.Now);
+        remote.Queue.Items[1].State.Should().Be(QueueState.Next);
         remote.HelperText.Should().Be("471 e în coadă · 24 rămâne pe ecran");
         remote.Input.Should().BeEmpty();
         remote.QueueNextText.Should().Be("471 · Eu sunt un sol trimis");
     }
 
     [Fact]
-    public async Task Enter_shows_now_and_queues_nothing()
+    public async Task Enter_with_nothing_waiting_shows_now_and_the_hymn_joins_the_queue()
     {
         var (remote, display, _, _) = await Create();
         await Show(remote);
@@ -445,7 +446,34 @@ public class RemoteWidgetNavigationTests
         await Show(remote, "471");
 
         display.CurrentHymn!.Number.Should().Be(471);
-        remote.Queue.HasItems.Should().BeFalse();
+        remote.Queue.Items.Select(i => (i.Number, i.State)).Should().Equal((24, QueueState.Sung), (471, QueueState.Now));
+    }
+
+    [Fact]
+    public async Task A_hymn_added_while_a_shown_hymn_plays_follows_it_back_to_back()
+    {
+        var (remote, display, _, _) = await Create();
+        remote.Queue.AutoContinue = true;
+        await Show(remote);
+        await Queue(remote, "471");
+
+        PressUntilEnd(remote);
+
+        remote.Queue.CanContinue.Should().BeTrue("24 joined the queue when it was shown, so 471 comes next");
+        remote.NextCommand.Execute(null);
+        await Task.Yield();
+        display.CurrentHymn!.Number.Should().Be(471);
+    }
+
+    [Fact]
+    public async Task A_hymn_typed_beside_a_waiting_queue_does_not_join_it()
+    {
+        var (remote, _, _, _) = await Create();
+        await Queue(remote, "471");
+
+        await Show(remote);
+
+        remote.Queue.Items.Select(i => i.Number).Should().Equal(471);
     }
 
     [Fact]
