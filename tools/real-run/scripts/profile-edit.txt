@@ -1,0 +1,27 @@
+# The look editor and the projector (2026-12-05 report from church): change a look of one's own and see
+# what the projector uses, before and after Salvează. Run with KEEP_DATA=1 on a copy of the church's
+# hymns.db (its "Clasic (copy)" is the active look).
+wait 2500
+settings-page profiles
+wait 1500
+profile Clasic (copy)
+type 247
+vm Show
+wait 1200
+vm Next
+vm ToggleScreenCheck
+wait 1500
+mark before
+profile-state
+profile-set SafeLeft 10
+profile-set SafeRight 10
+profile-set TitleNumberAbove true
+wait 1500
+mark edited-unsaved
+profile-state
+profile-cmd Save
+wait 2500
+mark saved
+profile-state
+wait 1500
+quit

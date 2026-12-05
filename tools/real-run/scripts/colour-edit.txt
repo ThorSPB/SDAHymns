@@ -1,0 +1,27 @@
+# The look editor's colours (2026-12-04 report): pick a colour from a colour field's palette with the
+# real mouse; the field, the draft and the preview must take it. Run with KEEP_DATA=1 on the church's db.
+wait 2500
+settings-page profiles
+wait 1500
+profile Clasic (copy)
+profile-set Tab colours
+wait 1500
+profile-state
+mark open-background
+app-color 0
+wait 900
+mark pick
+app-color-swatch 21
+wait 1200
+profile-state
+mark pick-again
+app-color 0
+wait 900
+app-color-swatch 17
+wait 1200
+profile-state
+mark save
+profile-cmd Save
+wait 1500
+profile-state
+quit

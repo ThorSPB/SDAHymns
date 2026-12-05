@@ -264,6 +264,73 @@ public static partial class DevDriver
                 }
 
                 break;
+            case "profile":
+            case "profile-set":
+            case "profile-cmd":
+            case "profile-state":
+                // The look editor (Profiluri de afișare): select a look of one's own by name, set a field
+                // as its control would, run a command (Save, Use, Revert), and log what the show uses.
+                if (window is Views.RemoteWidget { Services: { } editorServices })
+                {
+                    var editor = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<SDAHymns.Desktop.ViewModels.Settings.ProfilesViewModel>(editorServices);
+                    switch (parts[0])
+                    {
+                        case "profile":
+                            await editor.LoadAsync();
+                            var wanted = string.Join(' ', parts.Skip(1));
+                            editor.Select(editor.Mine.FirstOrDefault(i => i.Name == wanted));
+                            break;
+                        case "profile-set":
+                            var property = editor.GetType().GetProperty(parts[1])!;
+                            object value = property.PropertyType == typeof(bool) ? bool.Parse(parts[2])
+                                : property.PropertyType == typeof(double) ? double.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture)
+                                : parts[2];
+                            property.SetValue(editor, value);
+                            break;
+                        case "profile-cmd":
+                            if (editor.GetType().GetProperty(parts[1] + "Command")?.GetValue(editor) is System.Windows.Input.ICommand editorCommand)
+                            {
+                                editorCommand.Execute(null);
+                            }
+
+                            break;
+                    }
+
+                    var draft = editor.Draft;
+                    var live = vm.Presentation.ActiveProfile;
+                    await Log($"editor: '{draft.Name}' #{draft.Id} margins {draft.MarginLeft}/{draft.MarginTop} number above {draft.TitleNumberSeparateLine} background {draft.BackgroundColor}, unsaved {editor.IsDirty}; " +
+                              $"projector: '{live?.Name}' #{live?.Id} margins {live?.MarginLeft}/{live?.MarginTop} number above {live?.TitleNumberSeparateLine} background {live?.BackgroundColor}");
+                }
+
+                break;
+            case "app-color":
+                // the Nth colour field of the main window (reading order): click its swatch, as a hand would
+                if ((Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?
+                    .Windows.OfType<Views.AppWindow>().FirstOrDefault() is { } colourWindow)
+                {
+                    var fields = colourWindow.GetVisualDescendants().OfType<Views.Settings.ColorField>().Where(Shown)
+                        .OrderBy(c => Math.Round(c.TranslatePoint(default, colourWindow)?.Y ?? 0)).ToList();
+                    _openColour = fields[int.Parse(parts[1])];
+                    MoveTo(_openColour.FindControl<Button>("Swatch")!);
+                    await Task.Delay(80);
+                    Click();
+                    await Log($"colour field {parts[1]} of {fields.Count}: {_openColour.Value}");
+                }
+
+                break;
+            case "app-color-swatch":
+                // the Kth colour of the open colour field's palette (in its flyout)
+                if (_openColour?.FindControl<ItemsControl>("Palette") is { } palette)
+                {
+                    var swatch = palette.GetVisualDescendants().OfType<Button>().ElementAt(int.Parse(parts[1]));
+                    MoveTo(swatch);
+                    await Task.Delay(80);
+                    Click();
+                    await Task.Delay(300);
+                    await Log($"colour field now {_openColour.Value}");
+                }
+
+                break;
             case "order":
                 await Log("queue " + string.Join(" ", vm.Queue.Items.Select(i => i.Number)));
                 break;
@@ -274,6 +341,7 @@ public static partial class DevDriver
     }
 
     private static string? _log;
+    private static Views.Settings.ColorField? _openColour;
     private static Views.UpdateWindow? _updateWindow;
     private static DispatcherTimer? _tracer;
 
@@ -431,11 +499,16 @@ public static partial class DevDriver
             .OrderBy(c => c.TranslatePoint(default, window)?.Y ?? 0)
             .ToList();
 
-    private static void MoveTo(Window window, Control control)
+    private static void MoveTo(Window window, Control control) => MoveTo(control);
+
+    /// <summary>The real cursor onto a control in any top level (a window, or a flyout's popup).</summary>
+    private static void MoveTo(Control control)
     {
+        var top = TopLevel.GetTopLevel(control) ?? throw new InvalidOperationException("not on screen");
+        var window = top;
         var centre = new Point(control.Bounds.Width / 2, control.Bounds.Height / 2);
-        var inWindow = control.TranslatePoint(centre, window) ?? centre;
-        var screen = window.PointToScreen(inWindow);
+        var inWindow = control.TranslatePoint(centre, top) ?? centre;
+        var screen = top.PointToScreen(inWindow);
         _ = Log($"pointer at {screen.X},{screen.Y} on {control.GetType().Name} {control.Bounds.Width * window.RenderScaling:0}x{control.Bounds.Height * window.RenderScaling:0}");
         MoveCursor(screen);
     }
