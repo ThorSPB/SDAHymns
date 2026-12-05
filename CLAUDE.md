@@ -26,6 +26,10 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
   card options, only the ⋯ menu grows it; its window never resizes while anything moves (D13, D15).
 - Anything that moves is checked on a real desktop with `tools/real-run` (60-fps recording measured per
   frame), not only headless renders (D15).
+- Performance is measured with `tools/perf` on ThorSPB's desktop (Release publish, real key presses, before
+  and after from their commits, runs with a build beside them re-measured). A slide change does no
+  per-hymn work and allocates no new controls; a view that subscribes to a long-lived object lets go when
+  it leaves the visual tree; long lists are virtualized (D25).
 - One app per user and one queue switch (`ShowQueue.AutoContinue`); UI exceptions go to `errors.log`, the
   app keeps running (D15).
 - Every start opens the remote; each window closes by itself and the app ends when none is left; Continuă
