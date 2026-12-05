@@ -249,6 +249,22 @@ public class RemoteWidgetNavigationTests
     }
 
     [Fact]
+    public async Task A_press_updates_the_strip_in_place()
+    {
+        var (remote, _, _, _) = await Create();
+        await Show(remote);
+        var strip = remote.Segments;
+        var first = strip[0];
+
+        remote.NextCommand.Execute(null);
+
+        remote.Segments.Should().BeSameAs(strip);
+        first.IsCurrent.Should().BeFalse();
+        first.IsPast.Should().BeTrue();
+        strip[1].IsCurrent.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task A_stanza_and_its_refrain_on_one_deck_slide_are_one_stop()
     {
         var verses = TheVerses;

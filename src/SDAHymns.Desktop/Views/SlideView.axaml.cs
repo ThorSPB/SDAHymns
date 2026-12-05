@@ -44,10 +44,30 @@ public partial class SlideView : UserControl
     public SlideView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) => Attach(DataContext as ISlideSource);
-        AttachedToVisualTree += (_, _) => TextSize.Changed += Refit;
-        DetachedFromVisualTree += (_, _) => TextSize.Changed -= Refit;
+        DataContextChanged += (_, _) => Attach(_detached ? null : DataContext as ISlideSource);
+        AttachedToVisualTree += (_, _) =>
+        {
+            TextSize.Changed += Refit;
+            if (_detached)
+            {
+                // back on screen: follow the show again, catching up with what changed meanwhile
+                _detached = false;
+                Attach(DataContext as ISlideSource);
+            }
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            TextSize.Changed -= Refit;
+            // Off screen (its window closed): let go of the show. The show lives as long as the app, so
+            // a closed projector or main window kept following it, re-laying out every slide, and was
+            // never freed (D25).
+            _detached = true;
+            Attach(null);
+        };
     }
+
+    /// <summary>Taken off the visual tree since it was last on it; it follows no show meanwhile.</summary>
+    private bool _detached;
 
     /// <summary>The font size the current hymn's lyrics are drawn at (for tests and the renderer).</summary>
     public double LyricsFontSize => _fit.FontSize;
@@ -158,19 +178,7 @@ public partial class SlideView : UserControl
             case nameof(ISlideSource.CurrentVerseContent):
             case nameof(ISlideSource.ShowVerseContent):
             case nameof(ISlideSource.IsOnEndingSlide):
-                if (e.PropertyName is nameof(ISlideSource.CurrentScreen) or nameof(ISlideSource.IsOnEndingSlide))
-                {
-                    QueueTransition();
-                }
-
-                if (_profile is { } p && TextSize.VariesFor(p))
-                {
-                    Refit();
-                }
-                else
-                {
-                    ApplySlideStyles();
-                }
+                ScheduleSlide(transition: e.PropertyName is nameof(ISlideSource.CurrentScreen) or nameof(ISlideSource.IsOnEndingSlide));
                 break;
         }
     }
@@ -221,6 +229,7 @@ public partial class SlideView : UserControl
         var safeHeight = Math.Max(100, canvasHeight - profile.MarginTop - profile.MarginBottom);
         var family = ProjectionFonts.Resolve(profile.FontFamily);
         var measurer = new AvaloniaTextMeasurer(new Typeface(family, FontStyle.Normal, ParseFontWeight(profile.FontWeight)), profile.LetterSpacing);
+        ResetFits(profile, safeWidth, safeHeight, measurer);
 
         if (!profile.AutoFitText)
         {
@@ -229,7 +238,7 @@ public partial class SlideView : UserControl
         else
         {
             // One size for the hymn, per slide, or balanced between them (D21).
-            _fit = FitFor(_viewModel?.CurrentScreen ?? [], profile, safeWidth, safeHeight, measurer);
+            _fit = FitFor(_viewModel?.CurrentScreen ?? [], profile);
         }
 
         _safeWidth = safeWidth;
@@ -329,7 +338,7 @@ public partial class SlideView : UserControl
 
     private Size HymnBox(DisplayProfile profile, FontFamily family, double safeWidth, double safeHeight, AvaloniaTextMeasurer measurer)
     {
-        var screens = _viewModel?.Screens ?? [];
+        var screens = _screens;
         var perSlide = profile.AutoFitText && TextSize.VariesFor(profile);
         var keep = _fit;
         double width = 0, height = 0;
@@ -339,7 +348,7 @@ public partial class SlideView : UserControl
             {
                 if (perSlide)
                 {
-                    _fit = FitFor(screen, profile, safeWidth, safeHeight, measurer);
+                    _fit = FitFor(screen, profile);
                 }
 
                 var panel = BuildScreen(screen, profile, family);
@@ -364,26 +373,91 @@ public partial class SlideView : UserControl
     /// <item>balanced: this screen's, but at most <see cref="TextSize.BalancedGrowth"/> above the hymn's.</item>
     /// </list>
     /// </summary>
-    private FitResult FitFor(IReadOnlyList<Verse> screen, DisplayProfile profile, double safeWidth, double safeHeight, AvaloniaTextMeasurer measurer)
+    // D25: the hymn's fits are measured once per refit (a new hymn, look, canvas or text-size choice),
+    // then a slide change only looks its fit up. Before, Echilibrat measured every slide of the hymn
+    // against every other on each press, four times per press and once per projector window: 205 ms a
+    // press on an 18-slide hymn with one window, 356 ms with two.
+    private FitSettings? _fitSettings;
+    private AvaloniaTextMeasurer? _measurer;
+    private IReadOnlyList<IReadOnlyList<Verse>> _screens = [];
+    private FitResult? _uniformFit;
+    private readonly Dictionary<Verse, FitResult> _ownFits = new(ReferenceEqualityComparer.Instance);
+
+    private void ResetFits(DisplayProfile profile, double safeWidth, double safeHeight, AvaloniaTextMeasurer measurer)
     {
-        var settings = Settings(profile, safeWidth, safeHeight);
+        _fitSettings = Settings(profile, safeWidth, safeHeight);
+        _measurer = measurer;
+        _screens = _viewModel?.Screens ?? [];
+        _uniformFit = null;
+        _ownFits.Clear();
+    }
+
+    private FitResult FitFor(IReadOnlyList<Verse> screen, DisplayProfile profile)
+    {
+        var settings = _fitSettings!;
+        var measurer = _measurer!;
         IReadOnlyList<SlideText> Texts(IReadOnlyList<Verse> s) => s.Select(v => SlideFor(v, profile)).ToList();
-        var hymn = _viewModel?.Screens ?? [];
+        FitResult Uniform() => _uniformFit ??= LyricsFitter.FitScreens(_screens.Select(Texts), settings, measurer);
         if (TextSize.UniformFor(profile) && !TextSize.Balanced || screen.Count == 0)
         {
-            return LyricsFitter.FitScreens(hymn.Select(Texts), settings, measurer);
+            return Uniform();
         }
 
-        var own = LyricsFitter.FitScreens([Texts(screen)], settings, measurer);
+        if (!_ownFits.TryGetValue(screen[0], out var own))
+        {
+            own = LyricsFitter.FitScreens([Texts(screen)], settings, measurer);
+            _ownFits[screen[0]] = own;
+        }
+
         if (!TextSize.Balanced || !profile.UniformSizePerHymn)
         {
             return own;
         }
 
-        var uniform = LyricsFitter.FitScreens(hymn.Select(Texts), settings, measurer);
+        var uniform = Uniform();
         return own.FontSize <= uniform.FontSize * (1 + TextSize.BalancedGrowth)
             ? own
             : new FitResult(Math.Floor(uniform.FontSize * (1 + TextSize.BalancedGrowth)), own.Wrap);
+    }
+
+    // D25: one update per press. A press changes four of the source's properties (the screen, its
+    // label and content, whether lyrics show), and each restyled (or, per slide, refitted) the slide.
+    private bool _slidePending;
+    private bool _transitionAfter;
+
+    private void ScheduleSlide(bool transition)
+    {
+        _transitionAfter |= transition;
+        if (_slidePending)
+        {
+            return;
+        }
+
+        _slidePending = true;
+        Avalonia.Threading.Dispatcher.UIThread.Post(FlushSlide, Avalonia.Threading.DispatcherPriority.Send);
+    }
+
+    private void FlushSlide()
+    {
+        _slidePending = false;
+        if (_viewModel is null)
+        {
+            _transitionAfter = false;
+            return;
+        }
+
+        if (_transitionAfter)
+        {
+            _transitionAfter = false;
+            QueueTransition();
+        }
+
+        if (_profile is { AutoFitText: true } profile && TextSize.VariesFor(profile) && _fitSettings is not null)
+        {
+            _fit = FitFor(_viewModel?.CurrentScreen ?? [], profile);
+        }
+
+        ApplySlideStyles();
     }
 
     private StackPanel BuildScreen(IReadOnlyList<Verse> screen, DisplayProfile profile, FontFamily family)

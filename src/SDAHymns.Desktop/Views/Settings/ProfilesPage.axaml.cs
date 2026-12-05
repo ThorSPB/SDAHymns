@@ -29,6 +29,11 @@ public partial class ProfilesPage : UserControl
         DataContextChanged += (_, _) => Attach(DataContext as ProfilesViewModel);
         AttachedToVisualTree += async (_, _) =>
         {
+            if (_vm is null)
+            {
+                Attach(DataContext as ProfilesViewModel);
+            }
+
             _top = TopLevel.GetTopLevel(this);
             _top?.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
             if (_vm is { } vm)
@@ -45,6 +50,9 @@ public partial class ProfilesPage : UserControl
         {
             _top?.RemoveHandler(KeyDownEvent, OnKeyDown);
             _top = null;
+            // The editor's model lives as long as the app: a page no longer shown lets go of it, or the
+            // page, its previews and its window are never freed (D25).
+            Attach(null);
         };
         Root.SizeChanged += (_, _) => Lay();
         PreviewColumn.SizeChanged += (_, _) => SizePreview();

@@ -30,6 +30,16 @@ public partial class SettingsView : UserControl
                     i + 1, s.DisplayName ?? "", s.Bounds.X, s.Bounds.Y, s.Bounds.Width, s.Bounds.Height, s.IsPrimary)).ToList());
             }
         };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            // The settings live as long as the app: a closed main window must not stay hooked to them,
+            // or it is never freed (D25).
+            if (DataContext is SettingsViewModel vm)
+            {
+                vm.EditProfilesRequested -= OpenProfiles;
+                vm.PropertyChanged -= OnPageChanged;
+            }
+        };
     }
 
     /// <summary>Profiles, shortcuts, audio: their own views (Views/Settings), hosted here.</summary>

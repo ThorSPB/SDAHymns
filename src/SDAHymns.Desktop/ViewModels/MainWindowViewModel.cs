@@ -392,11 +392,19 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable, ISlideSou
         }
     }
 
-    /// <summary>Every screen of the hymn, as lists of sections, in order.</summary>
+    /// <summary>
+    /// Every screen of the hymn, as lists of sections, in order. Built once per hymn and look (D25:
+    /// every press read it several times, each read a new list of lists).
+    /// </summary>
     public IReadOnlyList<IReadOnlyList<Verse>> Screens
     {
         get
         {
+            if (ReferenceEquals(_screensFor.Verses, Verses) && ReferenceEquals(_screensFor.Profile, ActiveProfile) && _screens is { } known)
+            {
+                return known;
+            }
+
             var screens = new List<IReadOnlyList<Verse>>();
             for (var start = 0; start < Verses.Count; start = NextScreenStart(start) ?? Verses.Count)
             {
@@ -404,9 +412,16 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable, ISlideSou
                 screens.Add(Verses.GetRange(start, end - start));
             }
 
+            _screensFor = (Verses, ActiveProfile);
+            _screens = screens;
             return screens;
         }
     }
+
+    private (List<Verse>? Verses, DisplayProfile? Profile) _screensFor;
+    private IReadOnlyList<IReadOnlyList<Verse>>? _screens;
+    private (List<Verse>? Verses, DisplayProfile? Profile) _slidesFor;
+    private IReadOnlyList<SlideStop>? _slides;
 
     private int ScreenStartOf(int index)
     {
@@ -1139,7 +1154,19 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable, ISlideSou
     /// screen of lyrics, the end slide (when it has one). What a remote's strip draws and
     /// what <see cref="GoToSlide"/> jumps to.
     /// </summary>
-    public IReadOnlyList<SlideStop> Slides => SlidePlan.Build(Verses, ActiveProfile);
+    public IReadOnlyList<SlideStop> Slides
+    {
+        get
+        {
+            if (ReferenceEquals(_slidesFor.Verses, Verses) && ReferenceEquals(_slidesFor.Profile, ActiveProfile) && _slides is { } known)
+            {
+                return known;
+            }
+
+            _slidesFor = (Verses, ActiveProfile);
+            return _slides = SlidePlan.Build(Verses, ActiveProfile);
+        }
+    }
 
     /// <summary>Where the show is, as an index into <see cref="Slides"/>.</summary>
     public int SlidePosition
