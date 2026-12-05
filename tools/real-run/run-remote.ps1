@@ -7,7 +7,8 @@ param(
   [string]$Work = "C:\srv\sda-test",
   [string]$App = "C:\srv\SDAHymns\src\SDAHymns.Desktop\bin\Debug\net10.0\SDAHymns.Desktop.exe",
   [string]$Ffmpeg = "C:\srv\tools\ffmpeg.exe",
-  [switch]$KeepData)
+  [switch]$KeepData,
+  [switch]$Full)
 $ErrorActionPreference = "Continue"
 $Out = Join-Path $Work "out.mp4"
 $data = Join-Path $Work "data"
@@ -31,7 +32,7 @@ Start-Sleep -Milliseconds 1500
 # whole screen; gfxcapture only sends frames on change and stalled).
 $ff = Start-Process $Ffmpeg -PassThru -WindowStyle Hidden -ArgumentList @(
   "-y", "-timelimit", "$($Seconds + 60)", "-f", "lavfi", "-t", "$Seconds",
-  "-i", "ddagrab=output_idx=0:framerate=60:draw_mouse=1:offset_x=960:offset_y=0:video_size=960x1080",
+  "-i", $(if ($Full) { "ddagrab=output_idx=0:framerate=60:draw_mouse=1" } else { "ddagrab=output_idx=0:framerate=60:draw_mouse=1:offset_x=960:offset_y=0:video_size=960x1080" }),
   "-vf", "hwdownload,format=bgra", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p", $Out) -RedirectStandardError (Join-Path $Work "ffmpeg.log")
 Start-Sleep -Milliseconds 1500
 $app = Start-Process $App -PassThru

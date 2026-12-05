@@ -30,6 +30,8 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
   and after from their commits, runs with a build beside them re-measured). A slide change does no
   per-hymn work and allocates no new controls; a view that subscribes to a long-lived object lets go when
   it leaves the visual tree; long lists are virtualized (D25).
+- The compact remote's DESCHIDERE / ÎNCHIDERE are the queue's first and last hymns; ÎNCHIDERE stays last and
+  anything added goes between (D33). Title slides break by `TitleLayout`, never by TextWrapping (D28).
 - Every press is timed on the machine in `presses.log` beside the user's database (D27): a delay he felt at
   church is read with `tools/installed/press-report.py --host winbox`, not guessed at.
 - One app per user and one queue switch (`ShowQueue.AutoContinue`); UI exceptions go to `errors.log`, the

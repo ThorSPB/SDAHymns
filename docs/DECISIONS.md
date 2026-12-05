@@ -673,3 +673,104 @@ delay is still felt, the time is there.
 
 The first run credited typed keys with the next press's change; superseding fixed it. Tests: line format,
 percentiles, which keys count as typing.
+
+## D28 — Title slides break by a rule (2026-12-05)
+
+**Request (the operator).** Titles should go on several lines by a rule, not wherever the width runs out.
+
+**Decision.** `Rendering/TitleLayout` follows the design's `titleLayout` (SPEC §8):
+- A title stays on one line while it fits at 96 px.
+- Otherwise it takes two lines, or three when that is at least 15 % bigger and the title has five or more
+  words.
+- Breaks are scored: punctuation, before a dash / "(" / a joining word / a pronoun of God; never after the
+  number, inside "( )", or leaving a lone short word.
+- All lines share one size, drawn up to the app's 120 px; the TextBlock no longer wraps by itself.
+
+Two departures from the design, both written back into its SPEC and slide.js:
+- Evenness weighs 0.4, not 0.1: with 0.1, the real fonts broke "316. Când val / de durere mă poartă spre cer".
+- Breaks are scored against 96 px even though the app draws up to 120 px. Scored against 120, a bigger
+  two-line layout beat the natural break ("49. Slavă și glorie lui / Dumnezeu! (canon)").
+
+**Verification.** Renders of 24, 49, 75, 316, 333, 386, 487 and 605 at 1920 × 1080 and 1600 × 1200 match
+the design's breaks. Tests cover the design's examples.
+
+## D29 — The sidebar folds in one motion (2026-12-05)
+
+**Request (the operator).** The category icons "teleported" when the sidebar folded.
+
+**Decision.**
+- The width animates 232 → 56 in 200 ms, cubic-bezier(0.2, 0, 0, 1).
+- Every icon's centre is at x 28 in both states, with one padding.
+- Section titles sit in a 30-px row that becomes a divider.
+- Labels fade (out over the first 90 ms, in over the last 90 ms) instead of vanishing.
+
+**Verification.** A full-screen recording (`FULL=1 tools/real-run/run.sh scripts/sidebar.txt`): the icon's
+left edge is on the same pixel in every frame, and the edge moves 290 → 70 px in about 12 frames.
+
+## D30 — Hovering a slide in the remote's strip previews it (2026-12-05)
+
+**Decision (design round 6).** The card's slide row shows the hovered slide's tag and first line; the next
+row says "Clic: îl pune pe ecran". The rows crossfade in 120 ms in place, and nothing moves. The live segment
+previews nothing, and a click ends the preview.
+
+## D31 — Istoric: the hymns put on screen, by service (2026-12-05)
+
+**Decision.**
+- `Services/PlayHistory` reads the usage log (D21). A gap of 90 minutes starts a new service; the newest
+  service comes first, its hymns in sung order. A year is kept.
+- The same hymn shown again straight after is one row with the total time. On the church's database, 247
+  was put up seven times in 20 minutes when the display was closed and reopened.
+- Main window: COLECȚII › Istoric (Ctrl H).
+  - Each service has a day, a time span and a count.
+  - Each row has time, number, title and how long it stayed; the hymn on screen shows ÎN DIRECT.
+  - Hovering a row shows ▶ and +; the service's ⋯ queues it or copies it.
+  - The search field filters the history.
+- Remote: ⋯ › Istoric opens in the keypad's place, as the queue does.
+
+**Verification.** The church's database on ThorSPB's desktop, in both windows.
+
+## D32 — The queue's changes can be undone (2026-12-05)
+
+**Decision.**
+- `ShowQueue` keeps the list before each change (50 steps; a new change drops what was undone).
+- A removal, a move or a clear says so: the main window shows a calm toast for 8 s with "Anulează · Ctrl Z";
+  the remote shows an undo line as the queue's last row. There are no confirmation dialogs.
+- Ctrl Z / Ctrl Y act outside text fields.
+- The look editor's undo / redo (D26) got its buttons at the footer's left.
+- Undo in Setări (the design's third history) is not built yet.
+
+**Verification.** `undo.txt` on the desktop: a clear in the remote and in the main window, each undone. Tests
+cover removal, move, clear and redo.
+
+## D33 — The compact remote: the old Imnuri AZS face (2026-12-05)
+
+**Request (the operator).** A compact remote modelled on Imnuri Creștine, with everything it had plus what
+the app does better. Its two fields are part of the queue: "it should be first and the last basically, others
+added would fall in between".
+
+**Decision.**
+- Setări › Telecomanda › Mărime: Normală · Compactă · Bară. A ⋯ tile switches between them too.
+- The compact remote is 196 wide:
+  - two slots, DESCHIDERE and ÎNCHIDERE: the queue's first hymn, and its last, pinned
+    (`ShowQueue.ClosingPinned`; hymns added any other way go before it; kept in the prefs);
+  - each slot's title under it;
+  - the live line, with × to close the display;
+  - ‹ · Ecran negru · ›;
+  - a keypad that types into the slot used last, with Reset (undoable);
+  - one ▶ button per slot (PE ECRAN while it is on);
+  - letters typed in a slot list the titles in the keys' place (↑ ↓ Enter, or a click, puts one in the slot);
+  - the queue and the history open in the keys' place;
+  - its ⋯ menu leaves out the keypad and card tiles and the shortcut hints, and adds Coada (N).
+- A typed number goes into the queue 600 ms after the last key; a number that is no hymn leaves the queue
+  alone and shows "—".
+- Not built (the design's optional extras, off by default): hiding to the tray on close, and showing both
+  hymns as one show.
+
+**Verification (ThorSPB desktop).**
+- `compact.txt`: 24 typed into Deschidere, Tab, 471 into Închidere → the queue is 24 471. ▶ shows each,
+  "canta" ↓ Enter puts 768 into a slot, and Reset empties both.
+- `compact-menu.txt`, with the driver's new `shot` step (the window rendered to PNG): the ⋯ menu and the
+  book picker at 196 wide.
+- Tests: the slot rules, insertion between the slots, undo keeping the pin.
+- The "normal remote" seen behind the compact one in the recordings is ThorSPB's installed copy of the app,
+  which has been running since 2026-12-04.

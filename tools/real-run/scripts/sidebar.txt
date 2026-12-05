@@ -1,0 +1,13 @@
+# The sidebar folding to its rail and back (D29): the icons must not move; the list slides with the width.
+wait 2500
+open-app
+wait 2000
+app-cmd ToggleSidebar
+wait 900
+app-cmd ToggleSidebar
+wait 900
+app-cmd ToggleSidebar
+wait 900
+app-cmd ToggleSidebar
+wait 600
+quit

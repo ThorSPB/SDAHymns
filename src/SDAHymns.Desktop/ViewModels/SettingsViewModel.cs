@@ -117,6 +117,14 @@ public partial class SettingsViewModel : ViewModelBase
         Live = live;
         if (remote is not null)
         {
+            // The ⋯ tiles change the size too: Mărime follows.
+            remote.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(RemoteWidgetViewModel.IsCompact) or nameof(RemoteWidgetViewModel.IsCollapsed))
+                {
+                    RemoteSize = RemoteSizeNow();
+                }
+            };
             remote.Queue.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(ShowQueue.AutoContinue))
@@ -157,7 +165,7 @@ public partial class SettingsViewModel : ViewModelBase
             Language = _prefs.Language;
             Advanced = _prefs.AdvancedSettings;
             ShowCard = _remote?.ShowCard ?? _prefs.ShowCard;
-            RemoteSize = _remote is { IsCollapsed: true } ? "bar" : _remote is { ShowNumberPad: false } ? "compact" : "normal";
+            RemoteSize = RemoteSizeNow();
             await LoadStylesAsync();
         }
         finally
@@ -402,7 +410,10 @@ public partial class SettingsViewModel : ViewModelBase
 
     // ------------------------------------------------------------------ Telecomanda
 
-    /// <summary>"normal", "compact" (no number pad), "bar".</summary>
+    /// <summary>The remote's size as it is: the bar, the compact remote (D33), or the normal one.</summary>
+    private string RemoteSizeNow() => _remote is { IsCollapsed: true } ? "bar" : _remote is { IsCompact: true } ? "compact" : "normal";
+
+    /// <summary>"normal", "compact" (the old Imnuri AZS face, D33), "bar".</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNormalRemote), nameof(IsCompactRemote), nameof(IsBarRemote))]
     private string _remoteSize = "normal";
@@ -422,19 +433,15 @@ public partial class SettingsViewModel : ViewModelBase
             return;
         }
 
-        // Bar → compact: the keypad is set while the remote is still a bar (hidden drawers take their
-        // place at once), then the remote opens already compact. Into the bar: collapse first.
+        // Into the bar: collapse. Out of it: the size is set while the remote is still a bar, then it opens
+        // already in that size.
         if (size == "bar")
         {
             _remote.SetCollapsed(true);
             return;
         }
 
-        if ((size == "compact") == _remote.ShowNumberPad)
-        {
-            _remote.ToggleNumberPadCommand.Execute(null);
-        }
-
+        _remote.IsCompact = size == "compact";
         _remote.SetCollapsed(false);
     }
 

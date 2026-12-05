@@ -1,0 +1,21 @@
+# The strip's hover preview (D30): 24 on screen, the pointer on segment 4, then on the live one, then away.
+wait 2500
+key 2
+key 4
+key enter
+wait 1500
+key pagedown
+key pagedown
+wait 600
+activate
+wait 500
+hover-class seg 4
+wait 700
+hover-class seg 2
+wait 700
+hover-class key 4
+wait 700
+click-class seg 4
+wait 700
+slide
+quit

@@ -57,9 +57,11 @@ public partial class AppShellViewModel : ViewModelBase
         IDisplayHost? display = null,
         SettingsViewModel? settings = null,
         UpdateNotice? update = null,
-        IQueueStore? queues = null)
+        IQueueStore? queues = null,
+        PlayHistory? history = null)
     {
         _queues = queues;
+        PlayHistory = history;
         Strings.LanguageChanged += OnLanguageChanged;
         if (settings is not null)
         {
@@ -83,6 +85,7 @@ public partial class AppShellViewModel : ViewModelBase
         _display = display;
         Live = live;
         Queue = queue;
+        Queue.Undoable += ShowUndoToast;
         Live.PropertyChanged += OnLiveChanged;
         Queue.PropertyChanged += (_, e) =>
         {
@@ -97,6 +100,12 @@ public partial class AppShellViewModel : ViewModelBase
             if (e.PropertyName == nameof(ShowQueue.HasItems))
             {
                 _ = LoadKeptQueuesAsync();
+            }
+
+            if (e.PropertyName == nameof(ShowQueue.Count))
+            {
+                // the list's header ("Coadă 3 imnuri") follows the queue (it stayed at the old count after Golește)
+                OnPropertyChanged(nameof(ListCount));
             }
         };
         if (_display is not null)
@@ -268,7 +277,7 @@ public partial class AppShellViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(SidebarWidth))]
     private bool _isSidebarCollapsed;
 
-    public double SidebarWidth => IsSidebarCollapsed ? 60 : 232;
+    public double SidebarWidth => IsSidebarCollapsed ? 56 : 232;
 
     /// <summary>The list folds away, and the stage takes the room.</summary>
     [ObservableProperty]
@@ -307,7 +316,8 @@ public partial class AppShellViewModel : ViewModelBase
     private BookItem? _book;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBookView), nameof(IsFavoritesView), nameof(IsHistoryView), nameof(IsQueueView))]
+    [NotifyPropertyChangedFor(nameof(IsBookView), nameof(IsFavoritesView), nameof(IsHistoryView), nameof(IsQueueView),
+        nameof(IsSearching), nameof(SearchWatermark), nameof(ShowsHymnList), nameof(HistoryIsEmpty))]
     private LibraryView _view = LibraryView.Book;
 
     public bool IsBookView => View == LibraryView.Book;
@@ -315,6 +325,9 @@ public partial class AppShellViewModel : ViewModelBase
     public bool IsFavoritesView => View == LibraryView.Favorites;
 
     public bool IsHistoryView => View == LibraryView.History;
+
+    /// <summary>A book or the favourites: the plain hymn list (not the history, the queue or search results).</summary>
+    public bool ShowsHymnList => !IsSearching && !IsQueueView && !IsHistoryView;
 
     public bool IsQueueView => View == LibraryView.Queue;
 
@@ -438,9 +451,12 @@ public partial class AppShellViewModel : ViewModelBase
         _ => Book is null ? "" : Strings.Get("app.book." + Book.Slug),
     };
 
-    public string ListCount => View == LibraryView.Queue
-        ? Strings.Count("count.hymns", Queue.Count)
-        : Strings.Count("count.hymns", Hymns.Count);
+    public string ListCount => View switch
+    {
+        LibraryView.Queue => Strings.Count("count.hymns", Queue.Count),
+        LibraryView.History => Strings.Get("history.sub"),
+        _ => Strings.Count("count.hymns", Hymns.Count),
+    };
 
     private async Task LoadListAsync()
     {
@@ -458,8 +474,9 @@ public partial class AppShellViewModel : ViewModelBase
         }
         else if (View == LibraryView.History)
         {
-            var list = await Data(() => _search.GetRecentHymnsAsync(50));
-            rows = list.Select(h => new HymnRow(h.Id, h.Number, h.Title, h.Category?.Slug ?? "crestine", BookShort(h.Category?.Slug), h.IsFavorite)).ToList();
+            // Istoric has its own list, grouped by service (D31).
+            rows = [];
+            await LoadHistoryAsync();
         }
         else
         {
@@ -492,7 +509,122 @@ public partial class AppShellViewModel : ViewModelBase
     [ObservableProperty]
     private string _query = "";
 
-    public bool IsSearching => !string.IsNullOrWhiteSpace(Query);
+    /// <summary>A query searches the books, except in Istoric, where it filters the history (D31).</summary>
+    public bool IsSearching => !IsHistoryView && !string.IsNullOrWhiteSpace(Query);
+
+    public string SearchWatermark => Strings.Get(IsHistoryView ? "history.search" : "app.search.placeholder");
+
+    // ------------------------------------------------------------------ the queue's undo (D32)
+
+    /// <summary>"Coada a fost golită": the calm toast at the bottom right, 8 s, with Anulează · Ctrl Z.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUndoToast))]
+    private string? _undoToast;
+
+    public bool HasUndoToast => UndoToast is not null;
+
+    private int _toastTicket;
+
+    private async void ShowUndoToast(string? what)
+    {
+        UndoToast = what;
+        if (what is null)
+        {
+            return;
+        }
+
+        var ticket = ++_toastTicket;
+        await Task.Delay(TimeSpan.FromSeconds(8));
+        if (ticket == _toastTicket)
+        {
+            UndoToast = null;
+        }
+    }
+
+    [RelayCommand]
+    private void UndoQueue()
+    {
+        Queue.Undo();
+        UndoToast = null;
+    }
+
+    // ------------------------------------------------------------------ Istoric (D31)
+
+    /// <summary>Loads the history; set by the app (tests run without it).</summary>
+    public PlayHistory? PlayHistory { get; set; }
+
+    private IReadOnlyList<PlayedService> _played = [];
+
+    /// <summary>The history as rows: a header per service, its hymns under it.</summary>
+    public ObservableCollection<HistoryItem> HistoryItems { get; } = [];
+
+    public bool HistoryIsEmpty => IsHistoryView && HistoryItems.Count == 0;
+
+    private async Task LoadHistoryAsync()
+    {
+        if (PlayHistory is { } history)
+        {
+            _played = await history.LoadAsync();
+        }
+
+        FillHistory();
+    }
+
+    private void FillHistory()
+    {
+        HistoryItems.Clear();
+        foreach (var item in HistoryList.Build(_played, Query, DateTime.Now))
+        {
+            HistoryItems.Add(item);
+        }
+
+        MarkLive();
+        OnPropertyChanged(nameof(HistoryIsEmpty));
+    }
+
+    /// <summary>A hymn went on or off the screen: the history has a new row or a duration (after its write).</summary>
+    private async Task RefreshHistoryLaterAsync()
+    {
+        await Task.Delay(400);
+        if (IsHistoryView)
+        {
+            await LoadHistoryAsync();
+        }
+    }
+
+    /// <summary>▶ on a history row: that hymn, on screen now.</summary>
+    [RelayCommand]
+    private async Task ShowPlayedAsync(HistoryRow row)
+    {
+        await StageAsync(row.Row.HymnId, row.Number, row.Row.CategorySlug, null);
+        if (ShowOnScreenCommand.CanExecute(null))
+        {
+            await ShowOnScreenAsync();
+        }
+    }
+
+    /// <summary>+ on a history row: that hymn, at the end of the queue.</summary>
+    [RelayCommand]
+    private async Task QueuePlayedAsync(HistoryRow row)
+    {
+        if (await Data(() => _hymns.GetHymnByNumberAsync(row.Number, row.Row.CategorySlug)) is { } hymn)
+        {
+            Queue.Add(hymn);
+        }
+    }
+
+    /// <summary>A service's ⋯ › Pune slujba în coadă: its hymns, in the order they were sung.</summary>
+    [RelayCommand]
+    private async Task QueueServiceAsync(HistoryHeader header)
+    {
+        foreach (var played in header.Service.Hymns)
+        {
+            if (await Data(() => _hymns.GetHymnByNumberAsync(played.Number, played.Book)) is { } hymn)
+            {
+                Queue.Add(hymn);
+            }
+        }
+    }
 
     public ObservableCollection<ResultItem> Results { get; } = [];
 
@@ -514,6 +646,13 @@ public partial class AppShellViewModel : ViewModelBase
     partial void OnQueryChanged(string value)
     {
         OnPropertyChanged(nameof(IsSearching));
+        OnPropertyChanged(nameof(ShowsHymnList));
+        if (IsHistoryView)
+        {
+            FillHistory();
+            return;
+        }
+
         _ = SearchAsync();
     }
 
@@ -1088,7 +1227,16 @@ public partial class AppShellViewModel : ViewModelBase
         {
             row.IsLive = row.HymnId == liveId;
         }
+
+        HistoryList.MarkLive(HistoryItems, liveId);
+        if (liveId != _historyLive)
+        {
+            _historyLive = liveId;
+            _ = RefreshHistoryLaterAsync();
+        }
     }
+
+    private int? _historyLive;
 
     [RelayCommand(CanExecute = nameof(IsLive))]
     private void ToggleBlank() => Live.ToggleBlank();

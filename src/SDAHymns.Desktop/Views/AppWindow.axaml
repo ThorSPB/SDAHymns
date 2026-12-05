@@ -56,20 +56,36 @@
   </Window.Resources>
 
   <Window.Styles>
-    <!-- the sidebar as a rail: icons only -->
+    <!-- the sidebar as a rail (D29, design round 6): one width animation, nothing else moves. Every icon's centre is
+         at x 28 in both states (margin 8 + padding 12 + half of 16), labels and counts fade (AppWindow.FadeSidebar) and
+         are clipped by the narrowing panel, section titles turn into dividers in a row of the same height. -->
     <Style Selector="Border.rail :is(Control).wide">
+      <Setter Property="Opacity" Value="0"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+    <Style Selector="Panel.sidehead">
+      <Setter Property="Height" Value="30"/>
+    </Style>
+    <Style Selector="Border.divider">
+      <Setter Property="Height" Value="1"/>
+      <Setter Property="Margin" Value="12,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.BorderSubtle}"/>
+      <Setter Property="Opacity" Value="0"/>
+    </Style>
+    <Style Selector="Border.rail Border.divider">
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
+
+    <!-- Istoric's rows (D31): on hover ▶ and + take the duration's place -->
+    <Style Selector="Grid.played-row StackPanel.actions">
       <Setter Property="IsVisible" Value="False"/>
     </Style>
-    <Style Selector="Border.railgap">
-      <Setter Property="Height" Value="0"/>
+    <Style Selector="ListBoxItem:pointerover Grid.played-row StackPanel.actions">
+      <Setter Property="IsVisible" Value="True"/>
     </Style>
-    <Style Selector="Border.rail Border.railgap">
-      <Setter Property="Height" Value="12"/>
-    </Style>
-    <Style Selector="Border.rail Button.nav">
-      <Setter Property="Padding" Value="8,0"/>
-      <Setter Property="Width" Value="44"/>
-      <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Style Selector="ListBoxItem:pointerover Grid.played-row TextBlock.duration">
+      <Setter Property="Opacity" Value="0"/>
     </Style>
 
     <!-- kept-queue rows (history, saved): on hover the actions; the queue's own rows are styled in Controls.axaml -->
@@ -141,7 +157,7 @@
       <Setter Property="Height" Value="36"/>
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="Padding" Value="12,0"/>
       <Setter Property="FontWeight" Value="Normal"/>
       <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
       <Setter Property="BorderThickness" Value="0"/>
@@ -394,17 +410,24 @@
     <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding IsLibrary}">
 
       <!-- sidebar: folds to a rail of icons -->
-      <Border Width="{Binding SidebarWidth}" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0"
+      <Border x:Name="Sidebar" Width="{Binding SidebarWidth}" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0"
               ClipToBounds="True" Classes.rail="{Binding IsSidebarCollapsed}">
         <Border.Transitions>
           <Transitions>
-            <DoubleTransition Property="Width" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+            <!-- the design's motion.drawer: 200 ms, cubic-bezier(0.2, 0, 0, 1) -->
+            <DoubleTransition Property="Width" Duration="0:0:0.2">
+              <DoubleTransition.Easing>
+                <SplineEasing X1="0.2" Y1="0" X2="0" Y2="1"/>
+              </DoubleTransition.Easing>
+            </DoubleTransition>
           </Transitions>
         </Border.Transitions>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="8,0,8,12">
-            <TextBlock Classes="section wide" Text="{l:Str app.side.books}"/>
-            <Border Classes="railgap"/>
+            <Panel Classes="sidehead">
+              <TextBlock Classes="section wide" Text="{l:Str app.side.books}" Margin="12,0,10,6" VerticalAlignment="Bottom"/>
+              <Border Classes="divider"/>
+            </Panel>
             <ItemsControl ItemsSource="{Binding Books}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:BookItem">
@@ -421,8 +444,10 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock Classes="section wide" Text="{l:Str app.side.collections}"/>
-            <Border Classes="railgap"/>
+            <Panel Classes="sidehead">
+              <TextBlock Classes="section wide" Text="{l:Str app.side.collections}" Margin="12,0,10,6" VerticalAlignment="Bottom"/>
+              <Border Classes="divider"/>
+            </Panel>
             <Button Classes="nav" Classes.on="{Binding IsFavoritesView}" Command="{Binding ShowFavoritesCommand}" ToolTip.Tip="{l:Str app.side.favourites}">
               <Grid ColumnDefinitions="26,*,Auto">
                 <c:Icon Data="{StaticResource Icon.Star}" HorizontalAlignment="Left"/>
@@ -483,7 +508,7 @@
         </Border.Transitions>
         <DockPanel Width="368" HorizontalAlignment="Left">
           <Panel DockPanel.Dock="Top" Margin="16,16,16,0">
-            <TextBox Name="Search" Classes="search" Text="{Binding Query}" Watermark="{l:Str app.search.placeholder}"/>
+            <TextBox Name="Search" Classes="search" Text="{Binding Query}" Watermark="{Binding SearchWatermark}"/>
             <c:Icon Data="{StaticResource Icon.Search}" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
             <Border Classes="kbd" HorizontalAlignment="Right" Margin="0,0,8,0" IsVisible="{Binding !IsSearching}"><TextBlock Text="Ctrl F"/></Border>
             <Button Classes="icon" HorizontalAlignment="Right" Margin="0,0,4,0" IsVisible="{Binding IsSearching}" Click="ClearSearch_Click">
@@ -492,10 +517,11 @@
           </Panel>
           <Border DockPanel.Dock="Top" Height="44" Margin="0,8,0,0" Padding="18,0,16,0" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,0,1">
             <Panel>
-              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding !IsSearching}">
+              <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center" IsVisible="{Binding !IsSearching}">
                 <TextBlock Classes="body-strong" Text="{Binding ListTitle}"/>
-                <TextBlock Classes="small" Text="{Binding ListCount}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
-              </StackPanel>
+                <TextBlock Grid.Column="1" Classes="small" Text="{Binding ListCount}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource Brush.Text3}" ToolTip.Tip="{Binding ListCount}"/>
+              </Grid>
               <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsSearching}">
                 <TextBlock Classes="body-strong" Text="{Binding ResultCountText}" VerticalAlignment="Center"/>
                 <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center">
@@ -511,13 +537,8 @@
 
           <Panel>
             <!-- a book, the favourites, the history -->
-            <ListBox Name="HymnList" Classes="rows fade" ItemsSource="{Binding Hymns}" SelectionChanged="HymnList_SelectionChanged">
-              <ListBox.IsVisible>
-                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                  <Binding Path="!IsSearching"/>
-                  <Binding Path="!IsQueueView"/>
-                </MultiBinding>
-              </ListBox.IsVisible>
+            <ListBox Name="HymnList" Classes="rows fade" ItemsSource="{Binding Hymns}" SelectionChanged="HymnList_SelectionChanged"
+                     IsVisible="{Binding ShowsHymnList}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:HymnRow">
                   <Grid Height="44" ColumnDefinitions="46,*,Auto,Auto,Auto" Margin="10,0">
@@ -536,6 +557,62 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
+
+            <!-- Istoric (D31): every hymn put on screen, grouped by service, newest first -->
+            <ListBox Name="HistoryList" Classes="rows fade" ItemsSource="{Binding HistoryItems}" SelectionChanged="HistoryList_SelectionChanged"
+                     IsVisible="{Binding IsHistoryView}">
+              <ListBox.DataTemplates>
+                <DataTemplate DataType="vm:HistoryHeader">
+                  <Grid ColumnDefinitions="*,Auto,Auto" Height="34" Margin="10,8,0,0">
+                    <TextBlock Classes="label" Text="{Binding Label}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}" IsHitTestVisible="False"/>
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding Span}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}" IsHitTestVisible="False"/>
+                    <Button Grid.Column="2" Classes="icon" Margin="6,0,0,0">
+                      <c:Icon Classes="sm" Data="{StaticResource Icon.Ellipsis}"/>
+                      <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                          <MenuItem Header="{l:Str history.queueAll}" Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).QueueServiceCommand}" CommandParameter="{Binding}"/>
+                          <MenuItem Header="{l:Str history.copyList}" Click="CopyService_Click"/>
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+                <DataTemplate DataType="vm:HistoryRow">
+                  <Grid Classes="played-row" Height="40" ColumnDefinitions="46,40,*,Auto" Margin="10,0">
+                    <Border Width="3" Margin="-10,8,0,8" HorizontalAlignment="Left" CornerRadius="2" Background="{DynamicResource Brush.Live}" IsVisible="{Binding IsLive}"/>
+                    <TextBlock Classes="small" Text="{Binding Time}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+                    <TextBlock Grid.Column="1" Classes="num" Text="{Binding Number}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text2}"/>
+                    <TextBlock Grid.Column="2" Classes="rowtitle" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Panel Grid.Column="3" Margin="8,0,0,0" VerticalAlignment="Center">
+                      <Border Classes="chip live" IsVisible="{Binding IsLive}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Live}"/>
+                          <TextBlock Text="{l:Str status.live}"/>
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Classes="small duration" Text="{Binding Duration}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"
+                                 IsVisible="{Binding !IsLive}"/>
+                      <StackPanel Classes="actions" Orientation="Horizontal" Spacing="2">
+                        <Button Classes="icon primary" ToolTip.Tip="{l:Str history.showNow}"
+                                Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).ShowPlayedCommand}" CommandParameter="{Binding}">
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+                        </Button>
+                        <Button Classes="icon" ToolTip.Tip="{l:Str app.stage.queue}"
+                                Command="{Binding $parent[Window].((vm:AppShellViewModel)DataContext).QueuePlayedCommand}" CommandParameter="{Binding}">
+                          <c:Icon Classes="sm" Data="{StaticResource Icon.Plus}"/>
+                        </Button>
+                      </StackPanel>
+                    </Panel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.DataTemplates>
+            </ListBox>
+            <StackPanel IsVisible="{Binding HistoryIsEmpty}" Margin="24,40,24,0" Spacing="6" HorizontalAlignment="Center">
+              <c:Icon Data="{StaticResource Icon.History}" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.Text3}"/>
+              <TextBlock Classes="body-strong" Text="{l:Str history.empty}" HorizontalAlignment="Center" TextAlignment="Center"/>
+              <TextBlock Classes="small" Text="{l:Str history.emptyHint}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                         Foreground="{DynamicResource Brush.Text3}"/>
+            </StackPanel>
 
             <!-- search: titles, then lyrics -->
             <ListBox Name="ResultList" Classes="rows fade" ItemsSource="{Binding Results}" SelectionChanged="ResultList_SelectionChanged" IsVisible="{Binding IsSearching}">
@@ -791,5 +868,22 @@
 
     <!-- ================================================================ settings -->
     <ContentControl Grid.Row="1" Name="SettingsHost" IsVisible="{Binding IsSettings}"/>
+
+    <!-- the queue's undo (D32): a calm toast at the bottom right for 8 s; no confirmation dialogs anywhere -->
+    <Border Grid.Row="1" Classes="toast" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,20" Padding="14,0,6,0" Height="44"
+            CornerRadius="10" Background="{DynamicResource Brush.Raised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+            BoxShadow="{DynamicResource Elevation.ELift}"
+            c:Reveal.IsOpen="{Binding HasUndoToast}" c:Reveal.From="translateY(8px)" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="{Binding UndoToast}" VerticalAlignment="Center"/>
+        <Button Classes="ghost" Height="32" Padding="10,0" Command="{Binding UndoQueueCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:Icon Classes="sm" Data="{StaticResource Icon.Undo2}"/>
+            <TextBlock Text="{l:Str undo.undo}" VerticalAlignment="Center"/>
+            <Border Classes="kbd"><TextBlock Text="Ctrl Z"/></Border>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Border>
   </Grid>
 </Window>

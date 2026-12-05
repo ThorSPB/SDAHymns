@@ -1,0 +1,33 @@
+# The queue's undo (D32): the remote's undo line after a clear, then the main window's toast and Ctrl Z.
+wait 2500
+type 24
+vm AddToQueue
+wait 300
+type 471
+vm AddToQueue
+wait 300
+type 386
+vm AddToQueue
+wait 300
+type
+vm ToggleQueue
+wait 800
+vm ClearQueue
+wait 1200
+mark undo-line
+order
+vm UndoQueue
+wait 800
+order
+open-app
+wait 3500
+app-cmd ShowQueueView
+wait 800
+app-cmd ClearQueue
+wait 1500
+mark toast
+order
+key ctrl+z
+wait 1000
+order
+quit

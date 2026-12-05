@@ -42,7 +42,11 @@ public partial class RemoteWidget : Window
         AddHandler(PointerPressedEvent, OnKeypadPressed, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(Button.ClickEvent, OnAnyClick, RoutingStrategies.Bubble, handledEventsToo: true);
         Header.PointerPressed += Drag;
+        CompactHeader.PointerPressed += Drag;
         Bar.PointerPressed += Drag;
+        // The compact remote's slots (D33): the one used last is the one the keypad types into.
+        OpeningSlot.GotFocus += (_, _) => { if (ViewModel is { } vm) { vm.ClosingFocused = false; } };
+        ClosingSlot.GotFocus += (_, _) => { if (ViewModel is { } vm) { vm.ClosingFocused = true; } };
         // The side panel is as tall as the remote, never the other way round.
         Frame.SizeChanged += (_, e) =>
         {
@@ -71,6 +75,12 @@ public partial class RemoteWidget : Window
         if (ViewModel is { } vm)
         {
             vm.FieldReleased += ReleaseField;
+            // Normal ↔ compact: the window is laid out again around the new width, the corner kept.
+            vm.CompactChanged += () => Dispatcher.UIThread.Post(() =>
+            {
+                PlaceEnvelope(FrameCorner());
+                UpdateRegionSoon();
+            }, DispatcherPriority.Loaded);
             vm.MenuFits = MenuFits;
             var waiting = vm.QueueWaiting;
             vm.PropertyChanged += (_, args) =>
@@ -144,7 +154,18 @@ public partial class RemoteWidget : Window
 
     // ------------------------------------------------------------------ keyboard
 
-    private TextBox ActiveField => ViewModel?.IsCollapsed == true ? BarInput : Input;
+    private TextBox ActiveField => ViewModel switch
+    {
+        { IsCollapsed: true } => BarInput,
+        { IsCompact: true } vm => vm.ClosingFocused ? ClosingSlot : OpeningSlot,
+        _ => Input,
+    };
+
+    // The strip's hover preview (D30).
+    private void Segment_PointerEntered(object? sender, PointerEventArgs e) =>
+        ViewModel?.PreviewSegment((sender as Control)?.DataContext as StripSegment);
+
+    private void Segment_PointerExited(object? sender, PointerEventArgs e) => ViewModel?.PreviewSegment(null);
 
     /// <summary>The field's selection and caret as a keypad press began.</summary>
     private (TextBox Field, int Start, int End, int Caret)? _beforeKeypad;
@@ -187,7 +208,7 @@ public partial class RemoteWidget : Window
         }
     }
 
-    private bool Typing => Input.IsFocused || BarInput.IsFocused;
+    private bool Typing => Input.IsFocused || BarInput.IsFocused || OpeningSlot.IsFocused || ClosingSlot.IsFocused;
 
     public void FocusField() => FocusField(keepCaret: false);
 
@@ -319,9 +340,25 @@ public partial class RemoteWidget : Window
             return;
         }
 
-        if (e.Key == Key.Escape && (vm.IsMenuOpen || vm.IsBookPickerOpen))
+        // The queue's undo (D32), when the field does not have the keyboard (there Ctrl Z is the field's own).
+        if (e.Key is Key.Z or Key.Y && e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Source is not TextBox)
         {
-            vm.IsMenuOpen = vm.IsBookPickerOpen = false;
+            if (e.Key == Key.Y || e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                vm.Queue.Redo();
+            }
+            else
+            {
+                vm.UndoQueueCommand.Execute(null);
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Escape && (vm.IsMenuOpen || vm.IsBookPickerOpen || vm.IsHistoryOpen))
+        {
+            vm.IsMenuOpen = vm.IsBookPickerOpen = vm.IsHistoryOpen = false;
             e.Handled = true;
             return;
         }
@@ -345,6 +382,35 @@ public partial class RemoteWidget : Window
         var action = _services?.GetService<IHotKeyManager>() is { } keys
             ? Settings.ShortcutKeys.Action(keys, e, ViewModels.Settings.ShortcutScope.Remote)
             : null;
+
+        if (Typing && vm.ShowsCompact)
+        {
+            // A slot: Enter puts the title found into it, or shows its hymn; Esc gives up the search.
+            switch (e.Key)
+            {
+                case Key.Enter when e.KeyModifiers == KeyModifiers.None:
+                    if (vm.IsSearching)
+                    {
+                        _ = vm.PickIntoSlotAsync();
+                    }
+                    else
+                    {
+                        Run(vm.ClosingFocused ? vm.ShowClosingCommand : vm.ShowOpeningCommand);
+                    }
+
+                    e.Handled = true;
+                    return;
+                case Key.Escape:
+                    vm.CancelSlotEdit();
+                    ReleaseField();
+                    e.Handled = true;
+                    return;
+                case Key.Tab when e.KeyModifiers == KeyModifiers.None:
+                    (vm.ClosingFocused ? OpeningSlot : ClosingSlot).Focus();
+                    e.Handled = true;
+                    return;
+            }
+        }
 
         if (Typing)
         {
@@ -391,6 +457,7 @@ public partial class RemoteWidget : Window
             "CollapseRemote" => Do(() => vm.SetCollapsed(!vm.IsCollapsed)),
             "ToggleQueue" => Run(vm.ToggleQueueCommand),
             "BookPicker" => Run(vm.ToggleBookPickerCommand),
+            "ShowHistory" => Run(vm.ToggleHistoryCommand),
             "ToggleDisplay" => Run(vm.IsLive ? vm.CloseDisplayCommand : vm.ShowCommand),
             "SwitchWindow" => Do(OpenApp),
             "OpenSettings" => Do(OpenSettings),

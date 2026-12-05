@@ -100,6 +100,12 @@ public class RemoteWidgetSettings
     /// <summary>Whether the remote is collapsed to its one-line bar.</summary>
     public bool IsCollapsed { get; set; } = false;
 
+    /// <summary>The compact remote (D33): the old Imnuri AZS face, two slots and a keypad.</summary>
+    public bool IsCompact { get; set; }
+
+    /// <summary>The queue's last hymn is the closing one (ÎNCHIDERE), kept last (D33).</summary>
+    public bool ClosingPinned { get; set; }
+
     /// <summary>Continuă cu următorul imn: the end slide names the queue's next hymn and a press shows it (D7; off by default, D13).</summary>
     public bool QueueGoesOn { get; set; }
 

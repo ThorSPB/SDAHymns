@@ -61,9 +61,11 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         MainWindowViewModel presentation,
         ShowQueue queue,
         IDisplayHost? display = null,
-        UpdateNotice? update = null)
+        UpdateNotice? update = null,
+        PlayHistory? history = null)
     {
         Update = update;
+        PlayHistory = history;
         if (update is not null)
         {
             update.PropertyChanged += (_, e) =>
@@ -90,6 +92,16 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         };
         Presentation = presentation;
         Queue = queue;
+        Queue.Undoable += ShowUndoLine;
+        Queue.Changed += SyncSlots;
+        Queue.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ShowQueue.ClosingPinned) && Settings.ClosingPinned != Queue.ClosingPinned)
+            {
+                Settings.ClosingPinned = Queue.ClosingPinned;
+                SaveSettings();
+            }
+        };
         Presentation.PropertyChanged += OnPresentationChanged;
         Queue.PropertyChanged += OnQueueChanged;
         Strings.LanguageChanged += OnLanguageChanged;
@@ -164,6 +176,13 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         ShowNumberPad = Settings.ShowNumberPad;
         ShowCard = Settings.ShowCard;
         IsCollapsed = Settings.IsCollapsed;
+        Queue.ClosingPinned = Settings.ClosingPinned;
+        _isCompact = Settings.IsCompact;
+        OnPropertyChanged(nameof(IsCompact));
+        OnPropertyChanged(nameof(ShowsCompact));
+        OnPropertyChanged(nameof(ShowsFull));
+        OnPropertyChanged(nameof(RemoteWidth));
+        SyncSlots();
 
         var books = await Query(_hymns.GetBooksAsync);
         Books.Clear();
@@ -451,21 +470,169 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         IsQueueOpen = !IsQueueOpen;
     }
 
-    partial void OnIsQueueOpenChanged(bool value) => RaiseLayout();
+    partial void OnIsQueueOpenChanged(bool value)
+    {
+        if (value)
+        {
+            IsHistoryOpen = false;
+        }
+
+        RaiseLayout();
+    }
+
+    // ------------------------------------------------------------------ the queue's undo line (D32)
+
+    /// <summary>"Coada a fost golită · ↶ Anulează": the queue panel's last row, for 8 s or until the next change.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUndoLine))]
+    private string? _undoLine;
+
+    public bool HasUndoLine => UndoLine is not null;
+
+    private int _undoTicket;
+
+    private async void ShowUndoLine(string? what)
+    {
+        UndoLine = what;
+        if (what is null)
+        {
+            return;
+        }
+
+        var ticket = ++_undoTicket;
+        await Task.Delay(TimeSpan.FromSeconds(8));
+        if (ticket == _undoTicket)
+        {
+            UndoLine = null;
+        }
+    }
+
+    [RelayCommand]
+    private void UndoQueue()
+    {
+        Queue.Undo();
+        UndoLine = null;
+    }
+
+    // ------------------------------------------------------------------ Istoric (D31)
+
+    /// <summary>Loads the history; injected by the app (tests run without it).</summary>
+    public PlayHistory? PlayHistory { get; set; }
+
+    /// <summary>⋯ › Istoric (Ctrl H): the hymns put on screen, where the queue opens.</summary>
+    [ObservableProperty]
+    private bool _isHistoryOpen;
+
+    public ObservableCollection<HistoryItem> HistoryItems { get; } = [];
+
+    public bool HistoryIsEmpty => HistoryItems.Count == 0;
+
+    private int? _historyLive;
+
+    [RelayCommand]
+    private async Task ToggleHistoryAsync()
+    {
+        IsBookPickerOpen = false;
+        IsMenuOpen = false;
+        IsHistoryOpen = !IsHistoryOpen;
+        if (IsHistoryOpen)
+        {
+            await LoadHistoryAsync();
+        }
+    }
+
+    partial void OnIsHistoryOpenChanged(bool value)
+    {
+        if (value)
+        {
+            IsQueueOpen = false;
+        }
+
+        RaiseLayout();
+    }
+
+    private async Task LoadHistoryAsync()
+    {
+        var played = PlayHistory is { } history ? await history.LoadAsync() : [];
+        HistoryItems.Clear();
+        foreach (var item in HistoryList.Build(played, null, DateTime.Now))
+        {
+            HistoryItems.Add(item);
+        }
+
+        HistoryList.MarkLive(HistoryItems, _historyLive);
+        OnPropertyChanged(nameof(HistoryIsEmpty));
+    }
+
+    /// <summary>The hymn on screen changed: mark its row; an open history reloads (after the usage log's write).</summary>
+    private void MarkHistoryLive(int? liveId)
+    {
+        HistoryList.MarkLive(HistoryItems, liveId);
+        if (liveId == _historyLive)
+        {
+            return;
+        }
+
+        _historyLive = liveId;
+        SyncSlots();   // the compact remote's PE ECRAN follows the hymn on screen (only when it changes: no work per slide)
+        if (IsHistoryOpen)
+        {
+            _ = ReloadHistoryLaterAsync();
+        }
+
+        async Task ReloadHistoryLaterAsync()
+        {
+            await Task.Delay(400);
+            if (IsHistoryOpen)
+            {
+                await LoadHistoryAsync();
+            }
+        }
+    }
+
+    /// <summary>▶ on a history row: that hymn on screen now.</summary>
+    [RelayCommand]
+    private async Task ShowPlayedAsync(HistoryRow row)
+    {
+        if (await Query(() => _hymns.GetHymnByNumberAsync(row.Number, row.Row.CategorySlug)) is not { } hymn)
+        {
+            return;
+        }
+
+        await Queue.ShowAsync(hymn);
+        _display?.Open();
+        FieldReleased?.Invoke();
+        RefreshLive();
+    }
+
+    /// <summary>+ on a history row: that hymn at the end of the queue.</summary>
+    [RelayCommand]
+    private async Task QueuePlayedAsync(HistoryRow row)
+    {
+        if (await Query(() => _hymns.GetHymnByNumberAsync(row.Number, row.Row.CategorySlug)) is { } hymn)
+        {
+            Queue.Add(hymn);
+        }
+    }
 
     /// <summary>
     /// Where the open queue sits (SPEC §6, round 4): with the keypad it takes the keypad's place, at
     /// its height, so the remote keeps its size; without, a side panel slides out beside the remote.
     /// </summary>
-    public bool PadQueue => IsQueueOpen && ShowNumberPad && !IsSearching;
+    public bool PadQueue => IsQueueOpen && ShowNumberPad && !IsSearching && !IsCompact;
+
+    /// <summary>The history in the keypad's place, or in the side panel (keypad off), like the queue (D31).</summary>
+    public bool PadHistory => IsHistoryOpen && ShowNumberPad && !IsSearching && !IsCompact;
+
+    public bool SideHistory => IsHistoryOpen && !ShowNumberPad && !IsSearching && !IsCompact;
 
     /// <summary>The side panel holds the queue (keypad off).</summary>
-    public bool SideQueue => IsQueueOpen && !ShowNumberPad && !IsSearching;
+    public bool SideQueue => IsQueueOpen && !ShowNumberPad && !IsSearching && !IsCompact;
 
     /// <summary>The side panel holds the search results (keypad off: the compact remote has no room for them).</summary>
-    public bool SideSearch => IsSearching && !ShowNumberPad;
+    public bool SideSearch => IsSearching && !ShowNumberPad && !IsCompact;
 
-    public bool IsSideOpen => SideQueue || SideSearch;
+    public bool IsSideOpen => SideQueue || SideSearch || SideHistory;
 
     /// <summary>With the keypad the results take the card, transport and keypad's place (the same height).</summary>
     public bool SearchInPlace => IsSearching && ShowNumberPad;
@@ -474,7 +641,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     public bool ShowsNormal => !SearchInPlace;
 
     /// <summary>The number pad shows: on, and the queue is not in its place.</summary>
-    public bool PadVisible => ShowNumberPad && !IsQueueOpen;
+    public bool PadVisible => ShowNumberPad && !IsQueueOpen && !IsHistoryOpen;
 
     /// <summary>The side panel comes out towards the middle of the screen; the window tells which way.</summary>
     [ObservableProperty]
@@ -512,6 +679,12 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     {
         OnPropertyChanged(nameof(PadQueue));
         OnPropertyChanged(nameof(SideQueue));
+        OnPropertyChanged(nameof(PadHistory));
+        OnPropertyChanged(nameof(SideHistory));
+        OnPropertyChanged(nameof(CompactPadVisible));
+        OnPropertyChanged(nameof(CompactQueue));
+        OnPropertyChanged(nameof(CompactHistory));
+        OnPropertyChanged(nameof(CompactSearching));
         OnPropertyChanged(nameof(SideSearch));
         OnPropertyChanged(nameof(IsSideOpen));
         OnPropertyChanged(nameof(SearchInPlace));
@@ -900,6 +1073,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
         SelectedResult = rows.FirstOrDefault();
         ResultsText = Strings.Format("remote.searchResultsIn", ("results", Strings.Count("count.results", rows.Count)), ("book", book?.ShortName ?? ""));
+        OnPropertyChanged(nameof(CompactResultsText));
         SetHelper(HelperKind.Results, ResultsText);
     }
 
@@ -967,6 +1141,40 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     private IReadOnlyList<StripSegment> _segments = [];
+
+    /// <summary>A strip segment is hovered: the card's slide row shows that slide (D30, round-6 hover preview).</summary>
+    [ObservableProperty]
+    private bool _isPreviewing;
+
+    [ObservableProperty]
+    private string _previewTag = "";
+
+    [ObservableProperty]
+    private string _previewText = "";
+
+    /// <summary>
+    /// The pointer is on a segment of the strip (null: it left). The card shows that slide's tag and first line
+    /// as if it were on, and the next row says what a click does; the segment on screen previews nothing.
+    /// </summary>
+    public void PreviewSegment(StripSegment? segment)
+    {
+        var slides = Presentation.Slides;
+        if (segment is null || segment.IsCurrent || segment.Position < 0 || segment.Position >= slides.Count)
+        {
+            IsPreviewing = false;
+            return;
+        }
+
+        var stop = slides[segment.Position];
+        PreviewTag = Tag(stop);
+        PreviewText = stop.Kind switch
+        {
+            SlideKind.Title => Strings.Get("remote.card.titleNow"),
+            SlideKind.End => Strings.Get("remote.card.endNow"),
+            _ => FirstLine(stop),
+        };
+        IsPreviewing = true;
+    }
 
     private (IReadOnlyList<SlideStop>? Slides, int Position, bool Blank) _stripKey;
 
@@ -1044,6 +1252,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     {
         var hymn = Presentation.CurrentHymn;
         var slides = Presentation.Slides;
+        MarkHistoryLive(hymn is not null && slides.Count > 0 && DisplayIsOpen ? hymn.Id : null);
         if (hymn is null || slides.Count == 0 || !DisplayIsOpen)
         {
             Status = RemoteStatus.Off;
@@ -1051,6 +1260,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
             StatusText = Strings.Get("status.off");
             Segments = [];
             _stripKey = default;
+            IsPreviewing = false;
             LiveLine = LivePosition = PositionText = "";
             UpdateTransport();
             return;
@@ -1267,7 +1477,12 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         stop.Kind == SlideKind.Lyrics && stop.Sections.Count > 0 && stop.Sections[0].IsContinuation;
 
     [RelayCommand]
-    private void GoToSlide(StripSegment segment) => Presentation.GoToSlide(segment.Position);
+    private void GoToSlide(StripSegment segment)
+    {
+        // the slide clicked is on screen now: the card goes back to showing what is on
+        IsPreviewing = false;
+        Presentation.GoToSlide(segment.Position);
+    }
 
     // ------------------------------------------------------------------ transport
 
@@ -1339,6 +1554,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     private bool _showCard = true;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsCompact), nameof(RemoteWidth))]
     private bool _isCollapsed;
 
     [RelayCommand]

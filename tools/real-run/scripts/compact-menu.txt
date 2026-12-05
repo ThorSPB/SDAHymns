@@ -1,0 +1,16 @@
+# The compact remote's ⋯ (it grows the remote) and its book picker (D33); shots/*.png in the data folder.
+wait 2500
+vm ToggleCompact
+wait 1200
+shot compact
+vm ToggleMenu
+wait 1200
+shot menu
+vm ToggleMenu
+wait 800
+vm ToggleBookPicker
+wait 1000
+shot books
+vm ToggleBookPicker
+wait 600
+quit

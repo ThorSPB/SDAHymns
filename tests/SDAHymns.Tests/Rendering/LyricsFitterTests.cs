@@ -96,23 +96,6 @@ public class LyricsFitterTests
     }
 
     [Fact]
-    public void A_title_that_fits_on_one_line_stays_on_one_line()
-    {
-        var fit = LyricsFitter.FitTitle("24. Măriți pe Isus prin cântare", 1720, 120, 72, Measure);
-
-        fit.Wrap.Should().BeFalse();
-        fit.FontSize.Should().BeLessThanOrEqualTo(120);
-    }
-
-    [Fact]
-    public void A_long_title_wraps_rather_than_shrinking_past_the_floor()
-    {
-        var fit = LyricsFitter.FitTitle(new string('x', 90), 1720, 120, 72, Measure);
-
-        fit.Should().Be(new FitResult(72, true));
-    }
-
-    [Fact]
     public void Blank_lines_do_not_count_as_lines()
     {
         var spaced = LyricsFitter.FitHymn([new SlideText(null, "a\n\n\nb")], Area(), Measure);
