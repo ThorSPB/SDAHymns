@@ -75,6 +75,19 @@
   <data name="empty.favHint" xml:space="preserve"><value>Marchează un imn cu steaua din antet sau cu Ctrl+D.</value></data>
   <data name="field.nameExists" xml:space="preserve"><value>Există deja un profil cu acest nume</value></data>
   <data name="field.profileName" xml:space="preserve"><value>Numele profilului</value></data>
+  <data name="history.copyList" xml:space="preserve"><value>Copiază lista</value></data>
+  <data name="history.empty" xml:space="preserve"><value>Niciun imn pus pe ecran încă</value></data>
+  <data name="history.emptyHint" xml:space="preserve"><value>Fiecare imn afișat apare aici, cu ora lui.</value></data>
+  <data name="history.keep" xml:space="preserve"><value>Păstrează istoricul</value></data>
+  <data name="history.keepValue" xml:space="preserve"><value>Un an</value></data>
+  <data name="history.lessThanMinute" xml:space="preserve"><value>&lt; 1 min</value></data>
+  <data name="history.minutes" xml:space="preserve"><value>{m} min</value></data>
+  <data name="history.queueAll" xml:space="preserve"><value>Pune slujba în coadă</value></data>
+  <data name="history.search" xml:space="preserve"><value>Caută în istoric</value></data>
+  <data name="history.showNow" xml:space="preserve"><value>Afișează acum</value></data>
+  <data name="history.sub" xml:space="preserve"><value>Imnurile puse pe ecran, cu ora și cât au stat</value></data>
+  <data name="history.today" xml:space="preserve"><value>Azi</value></data>
+  <data name="history.yesterday" xml:space="preserve"><value>Ieri</value></data>
   <data name="hymn.count" xml:space="preserve"><value>{n} imnuri</value></data>
   <data name="hymn.plusRefrain" xml:space="preserve"><value>+ refren</value></data>
   <data name="hymn.slides" xml:space="preserve"><value>{n} slide-uri</value></data>
@@ -377,9 +390,18 @@
   <data name="remote.card.next" xml:space="preserve"><value>URMEAZĂ</value></data>
   <data name="remote.card.nothing" xml:space="preserve"><value>Nimic pe ecran</value></data>
   <data name="remote.card.nothingHint" xml:space="preserve"><value>Scrie numărul imnului și apasă Enter.</value></data>
+  <data name="remote.card.previewHint" xml:space="preserve"><value>Clic: îl pune pe ecran</value></data>
   <data name="remote.card.reshow" xml:space="preserve"><value>Reafișează</value></data>
   <data name="remote.card.titleNow" xml:space="preserve"><value>Numărul și titlul</value></data>
   <data name="remote.closeDisplay" xml:space="preserve"><value>Închide ecranul</value></data>
+  <data name="remote.compact.closing" xml:space="preserve"><value>Închidere</value></data>
+  <data name="remote.compact.onScreen" xml:space="preserve"><value>Pe ecran</value></data>
+  <data name="remote.compact.opening" xml:space="preserve"><value>Deschidere</value></data>
+  <data name="remote.compact.queue" xml:space="preserve"><value>Coada ({n})</value></data>
+  <data name="remote.compact.reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="remote.compact.resetHelp" xml:space="preserve"><value>Golește Deschiderea și Închiderea (Ctrl Z le aduce înapoi)</value></data>
+  <data name="remote.compact.results" xml:space="preserve"><value>{n} rezultate</value></data>
+  <data name="remote.compact.searchHint" xml:space="preserve"><value>↵ în Închidere · Esc înapoi</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continuă cu {n}</value></data>
   <data name="remote.debug" xml:space="preserve"><value>DEPANARE</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Număr sau titlu</value></data>
@@ -399,6 +421,7 @@
   <data name="remote.menu.close" xml:space="preserve"><value>Închide ecranul</value></data>
   <data name="remote.menu.collapse" xml:space="preserve"><value>Restrânge la bară</value></data>
   <data name="remote.menu.display" xml:space="preserve"><value>ECRAN</value></data>
+  <data name="remote.menu.history" xml:space="preserve"><value>Istoric</value></data>
   <data name="remote.menu.keys" xml:space="preserve"><value>Scurtături de tastatură</value></data>
   <data name="remote.menu.lock" xml:space="preserve"><value>Blochează poziția</value></data>
   <data name="remote.menu.onTop" xml:space="preserve"><value>Mereu deasupra</value></data>
@@ -416,6 +439,9 @@
   <data name="remote.section.lyrics" xml:space="preserve"><value>VERSURI</value></data>
   <data name="remote.section.titles" xml:space="preserve"><value>TITLURI</value></data>
   <data name="remote.show" xml:space="preserve"><value>Afișează</value></data>
+  <data name="remote.size.bar" xml:space="preserve"><value>Bară</value></data>
+  <data name="remote.size.compact" xml:space="preserve"><value>Compactă</value></data>
+  <data name="remote.size.normal" xml:space="preserve"><value>Normală</value></data>
   <data name="remote.strip.refrain" xml:space="preserve"><value>R</value></data>
   <data name="remote.strip.title" xml:space="preserve"><value>T</value></data>
   <data name="remote.tile.bar" xml:space="preserve"><value>Bară</value></data>
@@ -423,6 +449,8 @@
   <data name="remote.tile.lock" xml:space="preserve"><value>Fixată</value></data>
   <data name="remote.tile.onTop" xml:space="preserve"><value>Deasupra</value></data>
   <data name="remote.tile.pad" xml:space="preserve"><value>Tastatură</value></data>
+  <data name="remote.tile.toCompact" xml:space="preserve"><value>Telecomanda compactă</value></data>
+  <data name="remote.tile.toNormal" xml:space="preserve"><value>Telecomanda normală</value></data>
   <data name="remote.unblank" xml:space="preserve"><value>Reafișează</value></data>
   <data name="screenCheck.canvas" xml:space="preserve"><value>Imagine {w}×{h} · {mode}</value></data>
   <data name="screenCheck.card" xml:space="preserve"><value>Imagine de test: cercul trebuie să fie rotund, toate cele patru colțuri vizibile, fiecare treaptă de gri distinctă.</value></data>
@@ -554,6 +582,10 @@
   <data name="settings.queue.run" xml:space="preserve"><value>ÎN TIMPUL SLUJBEI</value></data>
   <data name="settings.queue.sub" xml:space="preserve"><value>Cum merge o coadă de imnuri și ce se păstrează.</value></data>
   <data name="settings.remote" xml:space="preserve"><value>Telecomanda</value></data>
+  <data name="settings.remote.normalOnly" xml:space="preserve"><value>Doar pentru telecomanda normală.</value></data>
+  <data name="settings.remote.size" xml:space="preserve"><value>Mărime</value></data>
+  <data name="settings.remote.sizeHelp" xml:space="preserve"><value>Compactă: ca vechiul program Imnuri AZS — imnul de deschidere și cel de închidere, tastatura și butoanele lor — plus ecranul negru, slide-ul următor și ce e pe ecran. Normală: toate opțiunile.</value></data>
+  <data name="settings.remote.title" xml:space="preserve"><value>Telecomanda</value></data>
   <data name="settings.remoteCard" xml:space="preserve"><value>Cardul „Acum pe ecran”</value></data>
   <data name="settings.remoteCardHelp" xml:space="preserve"><value>Arată ce e pe ecran și ce urmează. Pornit implicit.</value></data>
   <data name="settings.remoteSection" xml:space="preserve"><value>TELECOMANDA</value></data>
@@ -613,6 +645,15 @@
   <data name="toast.verified" xml:space="preserve"><value>Imnuri creștine verificat</value></data>
   <data name="toast.verifiedBody" xml:space="preserve"><value>920 de înregistrări, nicio problemă.</value></data>
   <data name="tooltip.builtin" xml:space="preserve"><value>Stil inclus: duplică-l ca să-l schimbi</value></data>
+  <data name="undo.autosaved" xml:space="preserve"><value>Se salvează singur · Ctrl Z anulează ultima schimbare</value></data>
+  <data name="undo.queueCleared" xml:space="preserve"><value>Coada a fost golită</value></data>
+  <data name="undo.queueClearedBody" xml:space="preserve"><value>{n} imnuri scoase. Ctrl Z le aduce înapoi.</value></data>
+  <data name="undo.queueMoved" xml:space="preserve"><value>Ordinea cozii s-a schimbat</value></data>
+  <data name="undo.queueRemoved" xml:space="preserve"><value>{n} a fost scos din coadă</value></data>
+  <data name="undo.redo" xml:space="preserve"><value>Refă</value></data>
+  <data name="undo.redoWhat" xml:space="preserve"><value>Refă: {what}</value></data>
+  <data name="undo.undo" xml:space="preserve"><value>Anulează</value></data>
+  <data name="undo.undoWhat" xml:space="preserve"><value>Anulează: {what}</value></data>
   <data name="update.confirm.body" xml:space="preserve"><value>Ecranul de proiecție se închide până repornește aplicația (câteva secunde).</value></data>
   <data name="update.confirm.later" xml:space="preserve"><value>Mai târziu</value></data>
   <data name="update.confirm.title" xml:space="preserve"><value>Repornești acum?</value></data>

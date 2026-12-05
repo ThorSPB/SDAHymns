@@ -75,6 +75,19 @@
   <data name="empty.favHint" xml:space="preserve"><value>Star a hymn in its header, or press Ctrl+D.</value></data>
   <data name="field.nameExists" xml:space="preserve"><value>A profile with this name exists</value></data>
   <data name="field.profileName" xml:space="preserve"><value>Profile name</value></data>
+  <data name="history.copyList" xml:space="preserve"><value>Copy the list</value></data>
+  <data name="history.empty" xml:space="preserve"><value>No hymn shown yet</value></data>
+  <data name="history.emptyHint" xml:space="preserve"><value>Every hymn you show appears here, with its time.</value></data>
+  <data name="history.keep" xml:space="preserve"><value>Keep the history</value></data>
+  <data name="history.keepValue" xml:space="preserve"><value>One year</value></data>
+  <data name="history.lessThanMinute" xml:space="preserve"><value>&lt; 1 min</value></data>
+  <data name="history.minutes" xml:space="preserve"><value>{m} min</value></data>
+  <data name="history.queueAll" xml:space="preserve"><value>Queue the whole service</value></data>
+  <data name="history.search" xml:space="preserve"><value>Search the history</value></data>
+  <data name="history.showNow" xml:space="preserve"><value>Show now</value></data>
+  <data name="history.sub" xml:space="preserve"><value>The hymns put on screen, with the time and how long they stayed</value></data>
+  <data name="history.today" xml:space="preserve"><value>Today</value></data>
+  <data name="history.yesterday" xml:space="preserve"><value>Yesterday</value></data>
   <data name="hymn.count" xml:space="preserve"><value>{n} hymns</value></data>
   <data name="hymn.plusRefrain" xml:space="preserve"><value>+ refrain</value></data>
   <data name="hymn.slides" xml:space="preserve"><value>{n} slides</value></data>
@@ -377,9 +390,18 @@
   <data name="remote.card.next" xml:space="preserve"><value>NEXT</value></data>
   <data name="remote.card.nothing" xml:space="preserve"><value>Nothing on screen</value></data>
   <data name="remote.card.nothingHint" xml:space="preserve"><value>Type a hymn number and press Enter.</value></data>
+  <data name="remote.card.previewHint" xml:space="preserve"><value>Click: puts it on screen</value></data>
   <data name="remote.card.reshow" xml:space="preserve"><value>Show again</value></data>
   <data name="remote.card.titleNow" xml:space="preserve"><value>Number and title</value></data>
   <data name="remote.closeDisplay" xml:space="preserve"><value>Close display</value></data>
+  <data name="remote.compact.closing" xml:space="preserve"><value>Closing</value></data>
+  <data name="remote.compact.onScreen" xml:space="preserve"><value>On screen</value></data>
+  <data name="remote.compact.opening" xml:space="preserve"><value>Opening</value></data>
+  <data name="remote.compact.queue" xml:space="preserve"><value>Queue ({n})</value></data>
+  <data name="remote.compact.reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="remote.compact.resetHelp" xml:space="preserve"><value>Clears Opening and Closing (Ctrl Z brings them back)</value></data>
+  <data name="remote.compact.results" xml:space="preserve"><value>{n} results</value></data>
+  <data name="remote.compact.searchHint" xml:space="preserve"><value>↵ into Closing · Esc back</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continue with {n}</value></data>
   <data name="remote.debug" xml:space="preserve"><value>DEBUG</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Number or title</value></data>
@@ -399,6 +421,7 @@
   <data name="remote.menu.close" xml:space="preserve"><value>Close display</value></data>
   <data name="remote.menu.collapse" xml:space="preserve"><value>Collapse to bar</value></data>
   <data name="remote.menu.display" xml:space="preserve"><value>DISPLAY</value></data>
+  <data name="remote.menu.history" xml:space="preserve"><value>History</value></data>
   <data name="remote.menu.keys" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="remote.menu.lock" xml:space="preserve"><value>Lock position</value></data>
   <data name="remote.menu.onTop" xml:space="preserve"><value>Always on top</value></data>
@@ -416,6 +439,9 @@
   <data name="remote.section.lyrics" xml:space="preserve"><value>LYRICS</value></data>
   <data name="remote.section.titles" xml:space="preserve"><value>TITLES</value></data>
   <data name="remote.show" xml:space="preserve"><value>Show</value></data>
+  <data name="remote.size.bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="remote.size.compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="remote.size.normal" xml:space="preserve"><value>Normal</value></data>
   <data name="remote.strip.refrain" xml:space="preserve"><value>R</value></data>
   <data name="remote.strip.title" xml:space="preserve"><value>T</value></data>
   <data name="remote.tile.bar" xml:space="preserve"><value>Bar</value></data>
@@ -423,6 +449,8 @@
   <data name="remote.tile.lock" xml:space="preserve"><value>Locked</value></data>
   <data name="remote.tile.onTop" xml:space="preserve"><value>On top</value></data>
   <data name="remote.tile.pad" xml:space="preserve"><value>Keypad</value></data>
+  <data name="remote.tile.toCompact" xml:space="preserve"><value>Compact remote</value></data>
+  <data name="remote.tile.toNormal" xml:space="preserve"><value>Normal remote</value></data>
   <data name="remote.unblank" xml:space="preserve"><value>Unblank</value></data>
   <data name="screenCheck.canvas" xml:space="preserve"><value>Picture {w}×{h} · {mode}</value></data>
   <data name="screenCheck.card" xml:space="preserve"><value>Test card: the circle must be round, all four corners visible, every grey step distinct.</value></data>
@@ -554,6 +582,10 @@
   <data name="settings.queue.run" xml:space="preserve"><value>DURING THE SERVICE</value></data>
   <data name="settings.queue.sub" xml:space="preserve"><value>How a queue of hymns runs and what is kept.</value></data>
   <data name="settings.remote" xml:space="preserve"><value>Remote</value></data>
+  <data name="settings.remote.normalOnly" xml:space="preserve"><value>For the normal remote only.</value></data>
+  <data name="settings.remote.size" xml:space="preserve"><value>Size</value></data>
+  <data name="settings.remote.sizeHelp" xml:space="preserve"><value>Compact: like the old Imnuri AZS program — the opening and closing hymns, the keypad and their buttons — plus blank, next slide and what is on screen. Normal: every option.</value></data>
+  <data name="settings.remote.title" xml:space="preserve"><value>Remote</value></data>
   <data name="settings.remoteCard" xml:space="preserve"><value>“Now showing” card</value></data>
   <data name="settings.remoteCardHelp" xml:space="preserve"><value>Shows what is on screen and what comes next. On by default.</value></data>
   <data name="settings.remoteSection" xml:space="preserve"><value>REMOTE</value></data>
@@ -613,6 +645,15 @@
   <data name="toast.verified" xml:space="preserve"><value>Imnuri creștine verified</value></data>
   <data name="toast.verifiedBody" xml:space="preserve"><value>920 recordings, no problems.</value></data>
   <data name="tooltip.builtin" xml:space="preserve"><value>Built-in style: duplicate it to change it</value></data>
+  <data name="undo.autosaved" xml:space="preserve"><value>Saves by itself · Ctrl Z undoes the last change</value></data>
+  <data name="undo.queueCleared" xml:space="preserve"><value>The queue was cleared</value></data>
+  <data name="undo.queueClearedBody" xml:space="preserve"><value>{n} hymns removed. Ctrl Z brings them back.</value></data>
+  <data name="undo.queueMoved" xml:space="preserve"><value>The queue's order changed</value></data>
+  <data name="undo.queueRemoved" xml:space="preserve"><value>{n} was removed from the queue</value></data>
+  <data name="undo.redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="undo.redoWhat" xml:space="preserve"><value>Redo: {what}</value></data>
+  <data name="undo.undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="undo.undoWhat" xml:space="preserve"><value>Undo: {what}</value></data>
   <data name="update.confirm.body" xml:space="preserve"><value>The projector screen closes until the app is back (a few seconds).</value></data>
   <data name="update.confirm.later" xml:space="preserve"><value>Later</value></data>
   <data name="update.confirm.title" xml:space="preserve"><value>Restart now?</value></data>

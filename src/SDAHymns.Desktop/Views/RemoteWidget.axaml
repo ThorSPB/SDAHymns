@@ -440,6 +440,33 @@
       <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
     </Style>
 
+    <!-- the hover preview's crossfade (D30) -->
+    <Style Selector="StackPanel :is(Control).nowrow, StackPanel :is(Control).peekrow">
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.12"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="StackPanel :is(Control).peekrow">
+      <Setter Property="Opacity" Value="0"/>
+    </Style>
+    <Style Selector="StackPanel.previewing :is(Control).peekrow">
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
+    <Style Selector="StackPanel.previewing :is(Control).nowrow">
+      <Setter Property="Opacity" Value="0"/>
+    </Style>
+    <Style Selector="Border.tag.neutral">
+      <Setter Property="Background" Value="{DynamicResource Brush.Pressed}"/>
+    </Style>
+    <Style Selector="Border.tag.neutral TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+    </Style>
+    <Style Selector="Button.seg:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+    </Style>
+
     <Style Selector="Border.kbd.on-accent">
       <Setter Property="Background" Value="#29FFFFFF"/>
       <Setter Property="BorderThickness" Value="0"/>
@@ -982,6 +1009,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:StripSegment">
                       <Button Classes="seg" Width="{Binding Width}" Margin="{Binding Gap, Converter={x:Static c:Gap.Left}}"
+                              PointerEntered="Segment_PointerEntered" PointerExited="Segment_PointerExited"
                               Classes.current="{Binding IsCurrent}" Classes.past="{Binding IsPast}"
                               Classes.blanked="{Binding IsBlanked}" Classes.joinsNext="{Binding JoinsNext}"
                               Classes.joinsPrevious="{Binding JoinsPrevious}"
@@ -999,14 +1027,27 @@
                 <!-- the slide tag + first line, and URMEAZĂ; or, when the next queued hymn will not start by
                      itself, the ▶ Pornește button in their place -->
                 <Panel Height="52" Margin="0,12,0,0">
-                  <StackPanel IsVisible="{Binding !OffersNext}">
-                  <Grid ColumnDefinitions="Auto,*">
+                  <!-- hovering a segment shows that slide in these rows (D30): the live and the previewed rows sit in
+                       the same places and crossfade in 120 ms; nothing moves -->
+                  <StackPanel IsVisible="{Binding !OffersNext}" Classes.previewing="{Binding IsPreviewing}">
+                  <Panel>
+                  <Grid Classes="nowrow" ColumnDefinitions="Auto,*">
                     <Border Classes="tag" Classes.blank="{Binding IsBlanked}">
                       <TextBlock Text="{Binding SlideTag}"/>
                     </Border>
                     <TextBlock Grid.Column="1" Text="{Binding NowText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                   </Grid>
-                    <Grid ColumnDefinitions="Auto,*" Margin="0,8,0,0">
+                  <Grid Classes="peekrow" ColumnDefinitions="Auto,*">
+                    <Border Classes="tag neutral">
+                      <TextBlock Text="{Binding PreviewTag}"/>
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="{Binding PreviewText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Brush.Text2}"/>
+                  </Grid>
+                  </Panel>
+                    <Panel Margin="0,8,0,0">
+                    <TextBlock Classes="small peekrow" Text="{l:Str remote.card.previewHint}" Foreground="{DynamicResource Brush.Text3}"/>
+                    <Grid Classes="nowrow" ColumnDefinitions="Auto,*">
                       <TextBlock Classes="label" Text="{l:Str remote.card.next}" Foreground="{DynamicResource Brush.Text3}"/>
                       <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
                                  Foreground="{DynamicResource Brush.Text3}">
@@ -1022,6 +1063,7 @@
                       <TextBlock Grid.Column="1" Classes="small" Text="{Binding NextText}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis"
                                  Foreground="{DynamicResource Brush.WarnText}" IsVisible="{Binding NextIsWarning}"/>
                     </Grid>
+                    </Panel>
                   </StackPanel>
                   <Button Classes="primary" Height="28" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,0"
                           IsVisible="{Binding OffersNext}" Command="{Binding ShowNextQueuedCommand}" VerticalAlignment="Bottom">

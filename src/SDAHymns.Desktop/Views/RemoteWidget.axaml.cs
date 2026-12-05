@@ -146,6 +146,12 @@ public partial class RemoteWidget : Window
 
     private TextBox ActiveField => ViewModel?.IsCollapsed == true ? BarInput : Input;
 
+    // The strip's hover preview (D30).
+    private void Segment_PointerEntered(object? sender, PointerEventArgs e) =>
+        ViewModel?.PreviewSegment((sender as Control)?.DataContext as StripSegment);
+
+    private void Segment_PointerExited(object? sender, PointerEventArgs e) => ViewModel?.PreviewSegment(null);
+
     /// <summary>The field's selection and caret as a keypad press began.</summary>
     private (TextBox Field, int Start, int End, int Caret)? _beforeKeypad;
 

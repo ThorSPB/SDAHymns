@@ -968,6 +968,40 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private IReadOnlyList<StripSegment> _segments = [];
 
+    /// <summary>A strip segment is hovered: the card's slide row shows that slide (D30, round-6 hover preview).</summary>
+    [ObservableProperty]
+    private bool _isPreviewing;
+
+    [ObservableProperty]
+    private string _previewTag = "";
+
+    [ObservableProperty]
+    private string _previewText = "";
+
+    /// <summary>
+    /// The pointer is on a segment of the strip (null: it left). The card shows that slide's tag and first line
+    /// as if it were on, and the next row says what a click does; the segment on screen previews nothing.
+    /// </summary>
+    public void PreviewSegment(StripSegment? segment)
+    {
+        var slides = Presentation.Slides;
+        if (segment is null || segment.IsCurrent || segment.Position < 0 || segment.Position >= slides.Count)
+        {
+            IsPreviewing = false;
+            return;
+        }
+
+        var stop = slides[segment.Position];
+        PreviewTag = Tag(stop);
+        PreviewText = stop.Kind switch
+        {
+            SlideKind.Title => Strings.Get("remote.card.titleNow"),
+            SlideKind.End => Strings.Get("remote.card.endNow"),
+            _ => FirstLine(stop),
+        };
+        IsPreviewing = true;
+    }
+
     private (IReadOnlyList<SlideStop>? Slides, int Position, bool Blank) _stripKey;
 
     /// <summary>"STROFA 2 + REFREN".</summary>
@@ -1051,6 +1085,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
             StatusText = Strings.Get("status.off");
             Segments = [];
             _stripKey = default;
+            IsPreviewing = false;
             LiveLine = LivePosition = PositionText = "";
             UpdateTransport();
             return;
@@ -1267,7 +1302,12 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         stop.Kind == SlideKind.Lyrics && stop.Sections.Count > 0 && stop.Sections[0].IsContinuation;
 
     [RelayCommand]
-    private void GoToSlide(StripSegment segment) => Presentation.GoToSlide(segment.Position);
+    private void GoToSlide(StripSegment segment)
+    {
+        // the slide clicked is on screen now: the card goes back to showing what is on
+        IsPreviewing = false;
+        Presentation.GoToSlide(segment.Position);
+    }
 
     // ------------------------------------------------------------------ transport
 
