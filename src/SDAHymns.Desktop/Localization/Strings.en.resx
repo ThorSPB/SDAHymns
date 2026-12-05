@@ -585,6 +585,12 @@
   <data name="settings.queue.sub" xml:space="preserve"><value>How a queue of hymns runs and what is kept.</value></data>
   <data name="settings.remote" xml:space="preserve"><value>Remote</value></data>
   <data name="settings.remote.normalOnly" xml:space="preserve"><value>For the normal remote only.</value></data>
+  <data name="settings.remote.panels" xml:space="preserve"><value>Queue and history</value></data>
+  <data name="settings.remote.panelsBeside" xml:space="preserve"><value>Beside</value></data>
+  <data name="settings.remote.panelsHelp" xml:space="preserve"><value>They open beside the remote, with more room, or in the keypad's place. The compact remote always opens them beside it.</value></data>
+  <data name="settings.remote.panelsPad" xml:space="preserve"><value>Keypad's place</value></data>
+  <data name="settings.remote.scale" xml:space="preserve"><value>Remote scale</value></data>
+  <data name="settings.remote.scaleHelp" xml:space="preserve"><value>Shrinks the whole remote evenly; nothing else changes.</value></data>
   <data name="settings.remote.size" xml:space="preserve"><value>Size</value></data>
   <data name="settings.remote.sizeHelp" xml:space="preserve"><value>Compact: like the old Imnuri AZS program — the opening and closing hymns, the keypad and their buttons — plus blank, next slide and what is on screen. Normal: every option.</value></data>
   <data name="settings.remote.title" xml:space="preserve"><value>Remote</value></data>

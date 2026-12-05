@@ -110,7 +110,31 @@ public static partial class DevDriver
             case "hover-class":
                 MoveTo(window, WithClass(window, parts[1])[int.Parse(parts[2])]);
                 break;
-            case "hover-row":
+            case "hover-gap":
+                // the pointer in the gap after the Nth control with the class (between two strip segments)
+                {
+                    var items = WithClass(window, parts[1]);
+                    var n = int.Parse(parts[2]);
+                    var left = items[n];
+                    var right = items[n + 1];
+                    var edge = left.TranslatePoint(new Point(left.Bounds.Width, left.Bounds.Height / 2), window) ?? default;
+                    var next = right.TranslatePoint(new Point(0, right.Bounds.Height / 2), window) ?? edge;
+                    var gap = new Point((edge.X + next.X) / 2, edge.Y);
+                    _ = Log($"gap {next.X - edge.X:0.#} px wide");
+                    MoveCursor(window.PointToScreen(gap));
+                }
+
+                break;
+            case "preview":
+                await Log($"preview {(vm.IsPreviewing ? vm.PreviewTag : "-")}; book picker {(vm.IsBookPickerOpen ? "open" : "closed")}; queue {(vm.IsQueueOpen ? (vm.SideQueue ? "beside" : vm.PadQueue ? "in the pad" : "open") : "closed")}");
+                break;
+            case "scale":
+                vm.SetScale(int.Parse(parts[1]));
+                break;
+            case "panels":
+                vm.SetPanelsBeside(parts[1] == "beside");
+                break;
+                        case "hover-row":
                 MoveTo(window, Rows(window)[int.Parse(parts[1])]);
                 break;
             case "click-row":

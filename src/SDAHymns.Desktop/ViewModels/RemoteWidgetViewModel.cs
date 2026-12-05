@@ -619,17 +619,23 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     /// Where the open queue sits (SPEC §6, round 4): with the keypad it takes the keypad's place, at
     /// its height, so the remote keeps its size; without, a side panel slides out beside the remote.
     /// </summary>
-    public bool PadQueue => IsQueueOpen && ShowNumberPad && !IsSearching && !IsCompact;
+    public bool PadQueue => IsQueueOpen && !PanelsBeside && !IsSearching;
 
-    /// <summary>The history in the keypad's place, or in the side panel (keypad off), like the queue (D31).</summary>
-    public bool PadHistory => IsHistoryOpen && ShowNumberPad && !IsSearching && !IsCompact;
+    /// <summary>The history in the keypad's place, or in the side panel, like the queue (D31).</summary>
+    public bool PadHistory => IsHistoryOpen && !PanelsBeside && !IsSearching;
 
-    public bool SideHistory => IsHistoryOpen && !ShowNumberPad && !IsSearching && !IsCompact;
+    public bool SideHistory => IsHistoryOpen && PanelsBeside && !IsSearching;
 
-    /// <summary>The side panel holds the queue (keypad off).</summary>
-    public bool SideQueue => IsQueueOpen && !ShowNumberPad && !IsSearching && !IsCompact;
+    /// <summary>The side panel holds the queue.</summary>
+    public bool SideQueue => IsQueueOpen && PanelsBeside && !IsSearching;
 
-    /// <summary>The side panel holds the search results (keypad off: the compact remote has no room for them).</summary>
+    /// <summary>
+    /// The queue and the history open in the side panel, beside the remote (D34): always in the compact remote
+    /// and without the keypad; with it, as Setări › Telecomanda says (beside by default: the keypad's place was
+    /// too small for them, the operator, 2026-12-06).
+    /// </summary>
+    public bool PanelsBeside => IsCompact || !ShowNumberPad || Settings.PanelsBeside;
+
     public bool SideSearch => IsSearching && !ShowNumberPad && !IsCompact;
 
     public bool IsSideOpen => SideQueue || SideSearch || SideHistory;
@@ -641,7 +647,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     public bool ShowsNormal => !SearchInPlace;
 
     /// <summary>The number pad shows: on, and the queue is not in its place.</summary>
-    public bool PadVisible => ShowNumberPad && !IsQueueOpen && !IsHistoryOpen;
+    public bool PadVisible => ShowNumberPad && !PadQueue && !PadHistory;
 
     /// <summary>The side panel comes out towards the middle of the screen; the window tells which way.</summary>
     [ObservableProperty]
@@ -650,15 +656,33 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
     partial void OnSideOnLeftChanged(bool value) => RaiseLayout();
 
     // The opener's arrow says where the queue opens, and points back once it is open.
-    public bool OpenerArrowOnLeft => !ShowNumberPad && SideOnLeft;
+    public bool OpenerArrowOnLeft => PanelsBeside && SideOnLeft;
 
-    public bool ArrowDown => ShowNumberPad && !IsQueueOpen;
+    public bool ArrowDown => !PanelsBeside && !IsQueueOpen;
 
-    public bool ArrowUp => ShowNumberPad && IsQueueOpen;
+    public bool ArrowUp => !PanelsBeside && IsQueueOpen;
 
-    public bool ArrowLeft => !ShowNumberPad && SideOnLeft != IsQueueOpen;
+    public bool ArrowLeft => PanelsBeside && SideOnLeft != IsQueueOpen;
 
-    public bool ArrowRight => !ShowNumberPad && SideOnLeft == IsQueueOpen;
+    public bool ArrowRight => PanelsBeside && SideOnLeft == IsQueueOpen;
+
+    /// <summary>Setări › Telecomanda › Mărimea telecomenzii (D35): the window scales everything in it evenly.</summary>
+    public void SetScale(int percent)
+    {
+        Settings.Scale = Math.Clamp(percent, 50, 100);
+        SaveSettings();
+        ScaleChanged?.Invoke();
+    }
+
+    public event Action? ScaleChanged;
+
+    /// <summary>Setări › Telecomanda › Coada și istoricul: beside the remote, or in the keypad's place (D34).</summary>
+    public void SetPanelsBeside(bool beside)
+    {
+        Settings.PanelsBeside = beside;
+        SaveSettings();
+        RaiseLayout();
+    }
 
     /// <summary>The hymns still waiting (not the live one, not those sung): the opener's badge.</summary>
     public int QueueWaiting => Queue.Items.Count(i => i.State is QueueState.Queued or QueueState.Next);
@@ -681,9 +705,8 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(SideQueue));
         OnPropertyChanged(nameof(PadHistory));
         OnPropertyChanged(nameof(SideHistory));
+        OnPropertyChanged(nameof(PanelsBeside));
         OnPropertyChanged(nameof(CompactPadVisible));
-        OnPropertyChanged(nameof(CompactQueue));
-        OnPropertyChanged(nameof(CompactHistory));
         OnPropertyChanged(nameof(CompactSearching));
         OnPropertyChanged(nameof(SideSearch));
         OnPropertyChanged(nameof(IsSideOpen));

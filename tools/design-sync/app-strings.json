@@ -227,5 +227,29 @@
   "remote.compact.searchHintOpening": [
     "↵ în Deschidere · Esc înapoi",
     "↵ into Opening · Esc back"
+  ],
+  "settings.remote.panels": [
+    "Coada și istoricul",
+    "Queue and history"
+  ],
+  "settings.remote.panelsHelp": [
+    "Se deschid lângă telecomandă, cu mai mult loc, sau în locul tastaturii. Telecomanda compactă le deschide mereu lângă ea.",
+    "They open beside the remote, with more room, or in the keypad's place. The compact remote always opens them beside it."
+  ],
+  "settings.remote.panelsBeside": [
+    "Lângă",
+    "Beside"
+  ],
+  "settings.remote.panelsPad": [
+    "În locul tastaturii",
+    "Keypad's place"
+  ],
+  "settings.remote.scale": [
+    "Mărimea telecomenzii",
+    "Remote scale"
+  ],
+  "settings.remote.scaleHelp": [
+    "Micșorează toată telecomanda, la fel; nimic altceva nu se schimbă.",
+    "Shrinks the whole remote evenly; nothing else changes."
   ]
 }

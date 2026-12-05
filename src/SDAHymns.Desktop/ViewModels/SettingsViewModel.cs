@@ -445,6 +445,61 @@ public partial class SettingsViewModel : ViewModelBase
         _remote.SetCollapsed(false);
     }
 
+    /// <summary>Coada și istoricul: beside the remote, or in the keypad's place (D34).</summary>
+    public bool PanelsBeside => _remote?.Settings.PanelsBeside ?? _prefs.PanelsBeside;
+
+    public bool PanelsInPad => !PanelsBeside;
+
+    [RelayCommand]
+    private void SetPanelsBeside(string where)
+    {
+        var beside = where == "beside";
+        if (_remote is not null)
+        {
+            _remote.SetPanelsBeside(beside);
+        }
+        else
+        {
+            _prefs.PanelsBeside = beside;
+            SavePrefs();
+        }
+
+        OnPropertyChanged(nameof(PanelsBeside));
+        OnPropertyChanged(nameof(PanelsInPad));
+    }
+
+    /// <summary>Mărimea telecomenzii (D35): the whole remote scaled evenly, 100 / 90 / 80 / 70 %.</summary>
+    public int RemoteScale => _remote?.Settings.Scale ?? _prefs.Scale;
+
+    public bool IsScale100 => RemoteScale >= 100;
+
+    public bool IsScale90 => RemoteScale == 90;
+
+    public bool IsScale80 => RemoteScale == 80;
+
+    public bool IsScale70 => RemoteScale == 70;
+
+    [RelayCommand]
+    private void SetRemoteScale(string percent)
+    {
+        var scale = int.Parse(percent, System.Globalization.CultureInfo.InvariantCulture);
+        if (_remote is not null)
+        {
+            _remote.SetScale(scale);
+        }
+        else
+        {
+            _prefs.Scale = scale;
+            SavePrefs();
+        }
+
+        OnPropertyChanged(nameof(RemoteScale));
+        OnPropertyChanged(nameof(IsScale100));
+        OnPropertyChanged(nameof(IsScale90));
+        OnPropertyChanged(nameof(IsScale80));
+        OnPropertyChanged(nameof(IsScale70));
+    }
+
     [ObservableProperty]
     private bool _showCard = true;
 

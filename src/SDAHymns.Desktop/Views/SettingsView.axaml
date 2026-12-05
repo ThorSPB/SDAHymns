@@ -325,6 +325,34 @@
               <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.remote.panels}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remote.panelsHelp}" TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Content="{l:Str settings.remote.panelsBeside}" Classes.on="{Binding PanelsBeside}" Command="{Binding SetPanelsBesideCommand}" CommandParameter="beside"/>
+                    <Button Content="{l:Str settings.remote.panelsPad}" Classes.on="{Binding PanelsInPad}" Command="{Binding SetPanelsBesideCommand}" CommandParameter="pad"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.remote.scale}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remote.scaleHelp}" TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Content="100%" Classes.on="{Binding IsScale100}" Command="{Binding SetRemoteScaleCommand}" CommandParameter="100"/>
+                    <Button Content="90%" Classes.on="{Binding IsScale90}" Command="{Binding SetRemoteScaleCommand}" CommandParameter="90"/>
+                    <Button Content="80%" Classes.on="{Binding IsScale80}" Command="{Binding SetRemoteScaleCommand}" CommandParameter="80"/>
+                    <Button Content="70%" Classes.on="{Binding IsScale70}" Command="{Binding SetRemoteScaleCommand}" CommandParameter="70"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{l:Str settings.remoteCard}"/>
                   <TextBlock Classes="small" Text="{l:Str settings.remoteCardHelp}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding !IsCompactRemote}"/>
                   <TextBlock Classes="small" Text="{l:Str settings.remote.normalOnly}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsCompactRemote}"/>
