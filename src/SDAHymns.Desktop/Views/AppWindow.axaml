@@ -56,20 +56,25 @@
   </Window.Resources>
 
   <Window.Styles>
-    <!-- the sidebar as a rail: icons only -->
+    <!-- the sidebar as a rail (D29, design round 6): one width animation, nothing else moves. Every icon's centre is
+         at x 28 in both states (margin 8 + padding 12 + half of 16), labels and counts fade (AppWindow.FadeSidebar) and
+         are clipped by the narrowing panel, section titles turn into dividers in a row of the same height. -->
     <Style Selector="Border.rail :is(Control).wide">
-      <Setter Property="IsVisible" Value="False"/>
+      <Setter Property="Opacity" Value="0"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
     </Style>
-    <Style Selector="Border.railgap">
-      <Setter Property="Height" Value="0"/>
+    <Style Selector="Panel.sidehead">
+      <Setter Property="Height" Value="30"/>
     </Style>
-    <Style Selector="Border.rail Border.railgap">
-      <Setter Property="Height" Value="12"/>
+    <Style Selector="Border.divider">
+      <Setter Property="Height" Value="1"/>
+      <Setter Property="Margin" Value="12,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.BorderSubtle}"/>
+      <Setter Property="Opacity" Value="0"/>
     </Style>
-    <Style Selector="Border.rail Button.nav">
-      <Setter Property="Padding" Value="8,0"/>
-      <Setter Property="Width" Value="44"/>
-      <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Style Selector="Border.rail Border.divider">
+      <Setter Property="Opacity" Value="1"/>
     </Style>
 
     <!-- kept-queue rows (history, saved): on hover the actions; the queue's own rows are styled in Controls.axaml -->
@@ -141,7 +146,7 @@
       <Setter Property="Height" Value="36"/>
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="Padding" Value="12,0"/>
       <Setter Property="FontWeight" Value="Normal"/>
       <Setter Property="Foreground" Value="{DynamicResource Brush.Text2}"/>
       <Setter Property="BorderThickness" Value="0"/>
@@ -394,17 +399,24 @@
     <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding IsLibrary}">
 
       <!-- sidebar: folds to a rail of icons -->
-      <Border Width="{Binding SidebarWidth}" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0"
+      <Border x:Name="Sidebar" Width="{Binding SidebarWidth}" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,1,0"
               ClipToBounds="True" Classes.rail="{Binding IsSidebarCollapsed}">
         <Border.Transitions>
           <Transitions>
-            <DoubleTransition Property="Width" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+            <!-- the design's motion.drawer: 200 ms, cubic-bezier(0.2, 0, 0, 1) -->
+            <DoubleTransition Property="Width" Duration="0:0:0.2">
+              <DoubleTransition.Easing>
+                <SplineEasing X1="0.2" Y1="0" X2="0" Y2="1"/>
+              </DoubleTransition.Easing>
+            </DoubleTransition>
           </Transitions>
         </Border.Transitions>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="8,0,8,12">
-            <TextBlock Classes="section wide" Text="{l:Str app.side.books}"/>
-            <Border Classes="railgap"/>
+            <Panel Classes="sidehead">
+              <TextBlock Classes="section wide" Text="{l:Str app.side.books}" Margin="12,0,10,6" VerticalAlignment="Bottom"/>
+              <Border Classes="divider"/>
+            </Panel>
             <ItemsControl ItemsSource="{Binding Books}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:BookItem">
@@ -421,8 +433,10 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock Classes="section wide" Text="{l:Str app.side.collections}"/>
-            <Border Classes="railgap"/>
+            <Panel Classes="sidehead">
+              <TextBlock Classes="section wide" Text="{l:Str app.side.collections}" Margin="12,0,10,6" VerticalAlignment="Bottom"/>
+              <Border Classes="divider"/>
+            </Panel>
             <Button Classes="nav" Classes.on="{Binding IsFavoritesView}" Command="{Binding ShowFavoritesCommand}" ToolTip.Tip="{l:Str app.side.favourites}">
               <Grid ColumnDefinitions="26,*,Auto">
                 <c:Icon Data="{StaticResource Icon.Star}" HorizontalAlignment="Left"/>

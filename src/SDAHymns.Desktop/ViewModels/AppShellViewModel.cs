@@ -268,7 +268,7 @@ public partial class AppShellViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(SidebarWidth))]
     private bool _isSidebarCollapsed;
 
-    public double SidebarWidth => IsSidebarCollapsed ? 60 : 232;
+    public double SidebarWidth => IsSidebarCollapsed ? 56 : 232;
 
     /// <summary>The list folds away, and the stage takes the room.</summary>
     [ObservableProperty]

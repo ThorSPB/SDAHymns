@@ -49,9 +49,49 @@ public partial class AppWindow : Window
         {
             if (DataContext is AppShellViewModel vm)
             {
+                vm.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(AppShellViewModel.IsSidebarCollapsed))
+                    {
+                        FadeSidebar(vm.IsSidebarCollapsed);
+                    }
+                };
                 await vm.InitializeAsync();
             }
         };
+    }
+
+    /// <summary>
+    /// The sidebar folding (D29): its width animates for 200 ms (the XAML's transition); labels and counts fade out
+    /// over the first 90 ms of a collapse and in over the last 90 ms of an expand, the dividers the other way round.
+    /// The styles hold the end state, so rows made later (a new recent hymn) are right without an animation.
+    /// </summary>
+    private void FadeSidebar(bool collapsed)
+    {
+        var fade = TimeSpan.FromMilliseconds(90);
+        var late = TimeSpan.FromMilliseconds(110);
+        foreach (var control in Sidebar.GetVisualDescendants().OfType<Control>())
+        {
+            var label = control.Classes.Contains("wide");
+            if (!label && !control.Classes.Contains("divider"))
+            {
+                continue;
+            }
+
+            var show = label ? !collapsed : collapsed;
+            var animation = new Avalonia.Animation.Animation
+            {
+                Duration = fade,
+                Delay = show ? late : TimeSpan.Zero,
+                FillMode = Avalonia.Animation.FillMode.Backward,
+                Children =
+                {
+                    new Avalonia.Animation.KeyFrame { Cue = new Avalonia.Animation.Cue(0), Setters = { new Avalonia.Styling.Setter(OpacityProperty, show ? 0.0 : 1.0) } },
+                    new Avalonia.Animation.KeyFrame { Cue = new Avalonia.Animation.Cue(1), Setters = { new Avalonia.Styling.Setter(OpacityProperty, show ? 1.0 : 0.0) } },
+                },
+            };
+            _ = animation.RunAsync(control);
+        }
     }
 
     private AppShellViewModel? ViewModel => DataContext as AppShellViewModel;

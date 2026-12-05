@@ -17,6 +17,8 @@ if ! grep -q "exit=0" <<<"$build"; then echo "$build"; exit 1; fi
 name=$(basename "$script")
 # KEEP_DATA=1: run on the data folder as it is (e.g. a user's hymns.db copied into C:\srv\sda-test\data first).
 keep=""; [ "${KEEP_DATA:-}" = 1 ] && keep=" -KeepData"
+# FULL=1: record the whole screen (the main window), not only its right half (the remote).
+[ "${FULL:-}" = 1 ] && keep="$keep -Full"
 ssh "$host" "pwsh -NoProfile -File $work\\start-task.ps1 -Script $work\\$name -Seconds $seconds$keep" >/dev/null
 python3 ~/projects/pi-control/scripts/waitfor.py --name "sda-real-run-$$" --timeout $((seconds * 4 + 120)) \
   --cmd "ssh $host 'if (Test-Path $work\\run.done) { exit 0 } else { exit 1 }'" >/dev/null
