@@ -9,7 +9,8 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
 ## Product rules
 
 - The default projection must look like the PowerPoint decks (Georgia, left-aligned, inline stanza number,
-  gold title); any other look is a preset or setting, never the default (D2).
+  gold title), but with no margins: the text uses the whole picture (D2, D24); any other look is a preset
+  or setting, never the default.
 - New features are opt-in: the default experience stays as simple as today (D2).
 - The show ends like PowerPoint: end slide, then the next press closes the display; Blank is separate (D3).
 - Romanian is the default UI language; every user-facing string goes through the string table (D4).

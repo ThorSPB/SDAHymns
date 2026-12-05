@@ -516,3 +516,18 @@ church PC and every machine I test on on it.
 - `profile-edit.txt`: after Salvează the show has margins 144/0 and the number above the title, at once.
 - `colour-edit.txt`: #0B1A33, then #5458E8 stick in the field and the draft. After Salvează the show has
   background #5458E8.
+
+## D24 — The default look has no margins (2026-12-05)
+
+**Decision (the operator, after seeing his margins-0 copy on the church screens).** The PowerPoint look's safe
+area is 0 % on all four sides: the text uses the whole picture by default, and people add margins in a
+look of their own. Looks people already made keep their margins.
+
+**How.**
+- The seed for profile 7 is changed, and migration `DefaultLookFillsTheScreen` updates it in every
+  user's database at start (`UserDatabase.Prepare`). `Resources/hymns.db` is migrated too.
+- The render tool's `--db` now goes through the same start, so a render of a user's database shows
+  what the updated app projects.
+
+**Verification.** The church's database, rendered through the app's own start: PowerPoint is 0/0/0/0
+and hymn 247 is 76 px, where it was 63 px with the old margins.

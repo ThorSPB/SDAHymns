@@ -40,9 +40,21 @@ AppBuilder.Configure<App>()
     .SetupWithoutStarting();
 
 var scratchDb = Path.Combine(Path.GetTempPath(), $"sdahymns-render-{Environment.ProcessId}.db");
-// --db PATH: a user's database (a copy: it is never written back), e.g. to see what a church PC projects.
+// --db PATH: a user's database (a copy: it is never written back), brought up to date the way the app
+// does at start (migrations, shipped hymns merged in), e.g. to see what a church PC projects after an update.
 var dbArg = args.SkipWhile(a => a != "--db").Skip(1).FirstOrDefault();
-File.Copy(dbArg ?? Paths.ShippedDatabase(), scratchDb, overwrite: true);
+if (dbArg is not null)
+{
+    var dataDir = Path.Combine(Path.GetTempPath(), $"sdahymns-render-{Environment.ProcessId}");
+    Directory.CreateDirectory(dataDir);
+    File.Copy(dbArg, Path.Combine(dataDir, SDAHymns.Core.Data.UserDatabase.FileName), overwrite: true);
+    File.Copy(SDAHymns.Core.Data.UserDatabase.Prepare(Paths.ShippedDatabase(), dataDir), scratchDb, overwrite: true);
+    Directory.Delete(dataDir, recursive: true);
+}
+else
+{
+    File.Copy(Paths.ShippedDatabase(), scratchDb, overwrite: true);
+}
 
 var services = new ServiceCollection();
 App.ConfigureServices(services, scratchDb);
