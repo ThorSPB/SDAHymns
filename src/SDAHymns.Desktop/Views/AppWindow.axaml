@@ -297,7 +297,7 @@
         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsLive}" Classes="fade">
             <!-- the live hymn: a click opens it in the preview, at the slide on screen -->
-            <Button Classes="ghost live-chip" Padding="0" Background="Transparent" BorderThickness="0" Command="{Binding PreviewLiveCommand}"
+            <Button Name="LiveChip" Classes="ghost live-chip" Padding="0" Background="Transparent" BorderThickness="0" Command="{Binding PreviewLiveCommand}"
                     ToolTip.Tip="{l:Str app.liveToPreview}">
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <!-- the picture clipped to the rounded rectangle, the red edge drawn over it (drawn under it, the

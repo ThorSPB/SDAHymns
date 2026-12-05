@@ -429,7 +429,7 @@ public class RemoteWidgetNavigationTests
         await Queue(remote, "471");
 
         display.CurrentHymn!.Number.Should().Be(24);
-        remote.Queue.Items.Select(i => i.Number).Should().Equal([24, 471], "24 joined the empty queue when it was shown (D25)");
+        remote.Queue.Items.Select(i => i.Number).Should().Equal([24, 471], "24 joined the empty queue when it was shown (D26)");
         remote.Queue.Items[0].State.Should().Be(QueueState.Now);
         remote.Queue.Items[1].State.Should().Be(QueueState.Next);
         remote.HelperText.Should().Be("471 e în coadă · 24 rămâne pe ecran");

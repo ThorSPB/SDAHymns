@@ -40,7 +40,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable, ISlideSou
     private string _statusMessage = "Enter a hymn number and click Load";
 
     [ObservableProperty]
-    private bool _isAspectRatio43 = true;
+    private bool _isAspectRatio43;   // 16:9 until the projector's shape is known (D26; it was 4:3)
 
     [ObservableProperty]
     private bool _isDisplayWindowOpen = false;

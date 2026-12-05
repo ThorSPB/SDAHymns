@@ -1,0 +1,22 @@
+# The operator (2026-12-05): on a 16:9 screen, Auto showed bigger text than forced 16:9. Log every slide view
+# (projector, preview, thumbnails) in each format, the main window open from the start, switched from the
+# remote and from the main window.
+wait 2500
+open-app
+wait 1500
+type 247
+vm Show
+wait 1500
+vm Next
+wait 1500
+mark auto
+slideviews
+vm SetAspect 16:9
+wait 1500
+mark remote-16-9
+slideviews
+app-aspect auto
+wait 1500
+mark app-auto
+slideviews
+quit

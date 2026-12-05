@@ -578,3 +578,52 @@ builds beside it. The full report, with every table, is `docs/perf/2026-12-05-au
   - the remote on screen 2.5 s after start with ReadyToRun.
 - The strip recorded at 60 fps before and after: the same one-frame colour changes.
 - Tests pass, including `A_press_updates_the_strip_in_place`.
+
+## D26 — The operator's 2026-12-05 batch: input at the caret, clicker keys, main-window fixes, Auto's shape (2026-12-05)
+
+**Requests (the operator, after two hymns at church on 0.21.x).**
+- The remote's digits ignored the caret and a selection, and the field's ring blinked on every keypad press.
+- A hymn shown with an empty queue should join it, so one added while it plays follows it.
+- In the main window: arrow keys should move slides; the remote button should toggle the remote; the live
+  thumbnail should open its hymn in the preview; the red frame's corners were cut; the preview should have the
+  screen's shape; a book clicked with the list folded should show its hymns.
+- Undo / redo in the look editor.
+- "Niciodată mai mare de" on at 86 px by default.
+- The startup update window should say it is looking, not sit at 0 %.
+- On a 16:9 screen, Automat made the text bigger than forced 16:9.
+
+**Decision.**
+- Digits (keypad and keyboard) go in at the caret and replace a selection.
+- A keypad press never leaves the field. Avalonia gives the keyboard to the nearest focusable ancestor
+  (the remote's frame) when a press reaches a key, and the field's selection was cleared on the way.
+  `RemoteWidget.OnKeypadPress` (tunnel) notes the field's state; `OnKeypadPressed` (bubble, after focus has
+  moved) hands it back inside the same press, before a frame is drawn.
+- Page Down / Page Up (a clicker) drive the slides even while the field has the keyboard.
+- Main window:
+  - Page Down / Page Up always drive the slides, and ← → do while the search is empty;
+  - the remote button toggles the remote and is lit while it is shown;
+  - the live chip opens the hymn in the preview at the slide on screen;
+  - the red frame is drawn over the picture, not clipped with it;
+  - the preview frame has the projector's shape (`AspectBox`);
+  - choosing a book unfolds the hymn list.
+- `ShowQueue.ShowAsync`: a hymn shown with nothing Queued/Next joins the queue.
+- Look editor: Ctrl Z / Ctrl Y / Ctrl Shift Z, per look, typing coalesced (700 ms); Revert can be undone.
+- Prefs v5 turns the ceiling on at 86 px once, over whatever was there.
+- The update window shows a moving bar and "Se pregătește descărcarea…" until the size is known.
+- Automat's shape with one screen:
+  - Cause: `DisplayHost.FourByThree` looked only for a chosen or non-primary screen; with a single screen
+    it found none and returned null. The main window's shared 4:3 flag then kept its default (true), so
+    its preview laid the slide out 4:3 on a 16:9 screen, and the lyrics got bigger than with 16:9 forced.
+  - Fix: `FourByThree` uses `TargetScreens` (chosen, else second, else the only screen); the flag starts at
+    16:9; Settings' `Projector` falls back to the only screen.
+
+**Verification (real desktop, ThorSPB, `tools/real-run`).**
+- `keypad-selection.txt`: '123' selected, keypad 4 → '4'. The recording shows the ring lit in every frame
+  across the press.
+- `verify-batch.txt`:
+  - Home + 9 → '9123'; keypad ⌫ → '';
+  - '5' in the field, then Page Down twice → slides 0 → 1 → 2 of 471;
+  - the main window's remote button hides and shows the remote;
+  - the live chip stages 471 in the preview at slide 2.
+- `aspect-text.txt`: with one 16:9 screen, the canvas is 1920 × 1080 in Automat and in 16:9.
+- Tests: queue joining, prefs v5, undo / redo, book unfolds the list.

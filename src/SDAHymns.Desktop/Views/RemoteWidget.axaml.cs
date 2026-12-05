@@ -38,6 +38,8 @@ public partial class RemoteWidget : Window
         Opened += OnOpened;
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, OnKeypadPress, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerPressedEvent, OnKeypadPressed, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(Button.ClickEvent, OnAnyClick, RoutingStrategies.Bubble, handledEventsToo: true);
         Header.PointerPressed += Drag;
         Bar.PointerPressed += Drag;
@@ -143,6 +145,47 @@ public partial class RemoteWidget : Window
     // ------------------------------------------------------------------ keyboard
 
     private TextBox ActiveField => ViewModel?.IsCollapsed == true ? BarInput : Input;
+
+    /// <summary>The field's selection and caret as a keypad press began.</summary>
+    private (TextBox Field, int Start, int End, int Caret)? _beforeKeypad;
+
+    /// <summary>
+    /// A press on a keypad key: the key never takes the keyboard, but Avalonia hands it to the nearest
+    /// focusable ancestor (the remote's frame) when the press reaches the key, which cleared the field's
+    /// selection and blinked its ring. On the way down the field's state is noted; on the way back up (focus
+    /// has moved by then) the field gets the keyboard back with that state, inside the same press, before
+    /// anything is drawn.
+    /// </summary>
+    private void OnKeypadPress(object? sender, PointerPressedEventArgs e)
+    {
+        _beforeKeypad = null;
+        if (e.Source is Visual source && source.GetSelfAndVisualAncestors().OfType<Button>().FirstOrDefault() is { } key
+            && key.Classes.Contains("key") && ActiveField is { IsFocused: true } field)
+        {
+            _beforeKeypad = (field, field.SelectionStart, field.SelectionEnd, field.CaretIndex);
+        }
+    }
+
+    private void OnKeypadPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_beforeKeypad is not { } before)
+        {
+            return;
+        }
+
+        _beforeKeypad = null;
+        if (!before.Field.IsFocused)
+        {
+            before.Field.Focus();
+        }
+
+        before.Field.SelectionStart = before.Start;
+        before.Field.SelectionEnd = before.End;
+        if (before.Start == before.End)
+        {
+            before.Field.CaretIndex = before.Caret;
+        }
+    }
 
     private bool Typing => Input.IsFocused || BarInput.IsFocused;
 

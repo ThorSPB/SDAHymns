@@ -282,7 +282,7 @@ public sealed partial class ProfilesViewModel : ObservableObject
         RaiseUndo();
     }
 
-    // ------------------------------------------------------------------ undo / redo (D25)
+    // ------------------------------------------------------------------ undo / redo (D26)
 
     /// <summary>Each look's history of drafts: what Ctrl Z goes back to, what Ctrl Y goes forward to.</summary>
     private readonly Dictionary<int, (Stack<DisplayProfile> Undo, Stack<DisplayProfile> Redo)> _history = [];

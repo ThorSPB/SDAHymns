@@ -262,7 +262,7 @@ public sealed partial class ShowQueue : ObservableObject, IShowContinuation
         _trail.Add(hymn);
         _at = _trail.Count - 1;
 
-        // Nothing waiting in the queue: the hymn shown joins it (D25), so a hymn added while it is on
+        // Nothing waiting in the queue: the hymn shown joins it (D26), so a hymn added while it is on
         // screen follows it back to back (with Continuă on). A queue with hymns waiting is left alone: a
         // hymn typed beside it ends like PowerPoint (D16). Kept only once the queue holds something
         // else, so a lone typed hymn never fills the history with one-hymn queues.

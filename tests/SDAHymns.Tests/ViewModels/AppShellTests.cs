@@ -59,6 +59,19 @@ public class AppShellTests
     }
 
     [Fact]
+    public async Task Choosing_a_book_with_the_list_folded_unfolds_it()
+    {
+        var shell = await Create();
+        shell.ToggleListCommand.Execute(null);
+        shell.IsListCollapsed.Should().BeTrue();
+
+        shell.SelectBookCommand.Execute(shell.Books[0]);
+
+        shell.IsListCollapsed.Should().BeFalse("a click on a book shows its hymns, even the book already open");
+        shell.IsBookView.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Back_and_forward_walk_the_places_visited()
     {
         var shell = await Create();

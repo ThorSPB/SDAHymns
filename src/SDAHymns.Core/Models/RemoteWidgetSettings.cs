@@ -71,7 +71,7 @@ public class RemoteWidgetSettings
     }
 
     /// <summary>
-    /// Version 5 (D25): "Niciodată mai mare de" on at 86 px, the operator's starting point after the church
+    /// Version 5 (D26): "Niciodată mai mare de" on at 86 px, the operator's starting point after the church
     /// test (he will tune it); set once over whatever was there.
     /// </summary>
     private void UpgradeTo5()
@@ -136,7 +136,7 @@ public class RemoteWidgetSettings
     /// <summary>The text-size mode in effect.</summary>
     public string EffectiveTextSizeMode => TextSizeMode ?? (TextSizePerSlide ? "slide" : "hymn");
 
-    /// <summary>Never bigger than <see cref="TextCeiling"/> px (D6; on at 86 px by default since D25).</summary>
+    /// <summary>Never bigger than <see cref="TextCeiling"/> px (D6; on at 86 px by default since D26).</summary>
     public bool TextCeilingOn { get; set; } = true;
 
     public int TextCeiling { get; set; } = 86;
