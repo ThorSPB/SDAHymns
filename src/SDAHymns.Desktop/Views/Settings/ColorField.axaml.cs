@@ -28,8 +28,20 @@ public partial class ColorField : UserControl
     {
         InitializeComponent();
         Palette.ItemsSource = Swatches;
-        Swatch.Flyout!.Opened += (_, _) => Hex.Text = Value;
+        Swatch.Flyout!.Opened += (_, _) =>
+        {
+            Hex.Text = Value;
+            _typed = false;
+        };
+        Hex.TextChanged += (_, _) => _typed = Hex.IsFocused;
     }
+
+    /// <summary>
+    /// The hex box holds text the user typed since the flyout opened. Only that is applied when it loses
+    /// the focus. Otherwise a swatch click, which takes the focus from the box, was undone by the box
+    /// applying the colour it was opened with: the look was marked changed and the colour stayed (D23).
+    /// </summary>
+    private bool _typed;
 
     public string? Value
     {
@@ -41,6 +53,8 @@ public partial class ColorField : UserControl
     {
         if (sender is Button { Tag: string hex })
         {
+            _typed = false;
+            Hex.Text = hex;
             Value = hex;
             Swatch.Flyout?.Hide();
         }
@@ -56,7 +70,13 @@ public partial class ColorField : UserControl
         }
     }
 
-    private void Hex_LostFocus(object? sender, RoutedEventArgs e) => Apply();
+    private void Hex_LostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (_typed)
+        {
+            Apply();
+        }
+    }
 
     /// <summary>"ffdd4b", "#FD4" and "#FFDD4B" are the same colour; anything else is ignored.</summary>
     private void Apply()
@@ -71,5 +91,7 @@ public partial class ColorField : UserControl
         {
             Value = color.A == 255 ? $"#{color.R:X2}{color.G:X2}{color.B:X2}" : $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
         }
+
+        _typed = false;
     }
 }

@@ -478,3 +478,41 @@ church PC and every machine I test on on it.
 - Dev build v0.21.1-dev.45: the beacon announced it to 1 app (ThorSPB). The app found it 2 s later,
   downloaded it in 6 s, and started no updater (D18).
 - `UpdateBeaconTests` and `UpdateNoticeTests` cover the channel.
+
+## D23 — A look saved in the editor reaches the show at once; colour picks stick (2026-12-05)
+
+**Reports.**
+- At church on Saturday the operator set his own look's margins to 0 and the stanza number above the
+  title. Hymn 247 looked the same as with the PowerPoint look: "it's like the setting didn't get saved
+  at all".
+- The evening before, picking a colour in the look editor didn't change it, yet the look was marked
+  unsaved.
+
+**Evidence.**
+- The church's database had the copy active (`ActiveDisplayProfileId` = 10) with margins 0. Rendered
+  from that database, 247 is 76 px with it and 63 px with PowerPoint. So the save reached the database
+  but not the running show.
+- Reproduced on ThorSPB with that database (`tools/real-run/scripts/profile-edit.txt`, `KEEP_DATA=1`):
+  after Salvează the editor had the new values and the show's active look still had the old ones.
+- The show (`MainWindowViewModel`, a singleton) holds one `DisplayProfileService`, and so one
+  `HymnsContext`, for its whole life. Its tracked queries hand back the instances first read, even after
+  the editor's own context saved new values. Only a restart showed them. Personalizează copied the same
+  stale values.
+- Colours (`colour-edit.txt`, the real mouse on a palette swatch): the field stayed #000000 while the
+  look was marked unsaved. The hex box re-applied the colour it was opened with when the swatch click
+  took its focus.
+
+**Decision.**
+- `DisplayProfileService` reads never track: `AsNoTracking`. Only an update or a delete loads the row it
+  writes.
+- `ColorField`: a swatch click also writes the hex box, and the box applies only text typed since the
+  flyout opened.
+- The render tool takes `--db` (a user's database copy) and prints the active look. `real-run` takes
+  `KEEP_DATA=1`. Driver steps: `profile`, `profile-set`, `profile-cmd`, `profile-state`, `app-color`,
+  `app-color-swatch`.
+
+**Verification.**
+- `DisplayProfileFreshnessTests`.
+- `profile-edit.txt`: after Salvează the show has margins 144/0 and the number above the title, at once.
+- `colour-edit.txt`: #0B1A33, then #5458E8 stick in the field and the draft. After Salvează the show has
+  background #5458E8.

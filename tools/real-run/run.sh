@@ -15,7 +15,9 @@ scp -q "$out/changes.tgz" "$here/build.ps1" "$here/run-remote.ps1" "$here/start-
 build=$(ssh "$host" "pwsh -NoProfile -File $work\\build.ps1" 2>&1 | sed 's/\x1b\[[0-9;]*m//g')
 if ! grep -q "exit=0" <<<"$build"; then echo "$build"; exit 1; fi
 name=$(basename "$script")
-ssh "$host" "pwsh -NoProfile -File $work\\start-task.ps1 -Script $work\\$name -Seconds $seconds" >/dev/null
+# KEEP_DATA=1: run on the data folder as it is (e.g. a user's hymns.db copied into C:\srv\sda-test\data first).
+keep=""; [ "${KEEP_DATA:-}" = 1 ] && keep=" -KeepData"
+ssh "$host" "pwsh -NoProfile -File $work\\start-task.ps1 -Script $work\\$name -Seconds $seconds$keep" >/dev/null
 python3 ~/projects/pi-control/scripts/waitfor.py --name "sda-real-run-$$" --timeout $((seconds * 4 + 120)) \
   --cmd "ssh $host 'if (Test-Path $work\\run.done) { exit 0 } else { exit 1 }'" >/dev/null
 scp -q "$host:$remote_work/out.mp4" "$out/run.mp4"

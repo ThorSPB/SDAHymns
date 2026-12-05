@@ -40,7 +40,9 @@ AppBuilder.Configure<App>()
     .SetupWithoutStarting();
 
 var scratchDb = Path.Combine(Path.GetTempPath(), $"sdahymns-render-{Environment.ProcessId}.db");
-File.Copy(Paths.ShippedDatabase(), scratchDb, overwrite: true);
+// --db PATH: a user's database (a copy: it is never written back), e.g. to see what a church PC projects.
+var dbArg = args.SkipWhile(a => a != "--db").Skip(1).FirstOrDefault();
+File.Copy(dbArg ?? Paths.ShippedDatabase(), scratchDb, overwrite: true);
 
 var services = new ServiceCollection();
 App.ConfigureServices(services, scratchDb);
@@ -160,7 +162,8 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         }
 
         var slide = display.FindControl<SlideView>("Slide");
-        Console.WriteLine($"{index + 1} slides -> {options.Out}  (lyrics {slide?.LyricsFontSize:0}px, profile '{presentation.ActiveProfile?.Name}')");
+        var active = presentation.ActiveProfile;
+        Console.WriteLine($"{index + 1} slides -> {options.Out}  (lyrics {slide?.LyricsFontSize:0}px, profile '{active?.Name}' #{active?.Id}, margins {active?.MarginLeft}/{active?.MarginTop}/{active?.MarginRight}/{active?.MarginBottom}, number above title {active?.TitleNumberSeparateLine})");
         return ok ? 0 : 2;
     }
 
