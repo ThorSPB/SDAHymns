@@ -314,6 +314,12 @@ public partial class App : Application
 
             services0.GetRequiredService<UpdateBeacon>().Channel = updates.Channel;
 
+            // Where the time of each press goes, kept on the machine for a delay felt in a service (D27).
+            if (services0.GetRequiredService<IDisplayHost>() is DisplayHost host)
+            {
+                PressLog.Start(services0.GetRequiredService<MainWindowViewModel>(), host, $"{updates.CurrentVersion ?? "dev"} ({updates.Channel})");
+            }
+
             // The remote always; with --advanced the main window too, in front (D16). Each window
             // closes by itself; the app ends when none is left (QuitIfNothingOpen).
             desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;

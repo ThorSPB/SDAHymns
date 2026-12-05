@@ -17,7 +17,13 @@ returns False. Run a script there with `start-any.ps1` (a one-shot Interactive s
 - `close-installed.ps1` closes it like the window's ×. With the main window open it takes two runs, because
   each window closes on its own (D16).
 
+A delay felt in a service (D27): `press-report.py --host winbox` fetches that machine's `presses.log` and lists
+each show with its press times (median / p95 / max), the presses that changed nothing, stalls, the moments
+another program had the keyboard, and every press slower than `--slow` (default 80 ms) with where its time
+went. `--since 2026-12-06`, `--all` for every press. The docstring explains the fields.
+
 Evidence on the machine:
+- `%APPDATA%\SDAHymns\presses.log` (+ `presses.1.log`): every press, timed (D27).
 - `%LOCALAPPDATA%\SDAHymns\velopack.log`: checks and downloads.
 - `%LOCALAPPDATA%\velopack\velopack_SDAHymns.log`: Update.exe's apply, waits and kills.
 - `%LOCALAPPDATA%\SDAHymns\current\sq.version`: the installed version and channel.
