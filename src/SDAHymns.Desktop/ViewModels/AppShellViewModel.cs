@@ -76,6 +76,7 @@ public partial class AppShellViewModel : ViewModelBase
             OnPropertyChanged(nameof(Aspect169));
             OnPropertyChanged(nameof(Aspect43));
             OnPropertyChanged(nameof(IsFourByThree));
+            OnPropertyChanged(nameof(StageAspect));
         };
         _hymns = hymns;
         _search = search;
@@ -368,6 +369,12 @@ public partial class AppShellViewModel : ViewModelBase
         Remember();
         Tab = ShellTab.Library;
         ShowBook(book);
+
+        // A book chosen with the hymn list folded away (the same book included) unfolds the list.
+        if (IsListCollapsed)
+        {
+            ToggleList();
+        }
     }
 
     [RelayCommand]
@@ -604,6 +611,9 @@ public partial class AppShellViewModel : ViewModelBase
     /// <summary>What the stage's slide view draws: the live show, or the preview.</summary>
     public ISlideSource? StageSource => StageIsLive ? Live : Preview;
 
+    /// <summary>The preview frame's shape: the projector's (width ÷ height of the slide being shown).</summary>
+    public double StageAspect => StageSource is { DisplayHeight: > 0 } source ? source.DisplayWidth / source.DisplayHeight : 16.0 / 9;
+
     public int StagePosition => StageIsLive ? Live.SlidePosition : Preview?.Position ?? 0;
 
     public int StageCount => StageIsLive ? Live.Slides.Count : Preview?.Slides.Count ?? 0;
@@ -628,6 +638,20 @@ public partial class AppShellViewModel : ViewModelBase
     [RelayCommand]
     private Task Select(HymnRow row) => StageAsync(row.HymnId, row.Number, row.CategorySlug, null);
 
+    /// <summary>The title bar's live hymn, clicked: it opens in the preview, at the slide on screen.</summary>
+    [RelayCommand]
+    private async Task PreviewLiveAsync()
+    {
+        if (Live.CurrentHymn is not { } hymn)
+        {
+            return;
+        }
+
+        Remember();
+        Tab = ShellTab.Library;
+        await StageAsync(hymn.Id, hymn.Number, hymn.Category?.Slug ?? Live.SelectedCategory ?? Book?.Slug ?? "crestine", null, Live.SlidePosition);
+    }
+
     [RelayCommand]
     private Task SelectResult(ResultRow row)
     {
@@ -643,7 +667,7 @@ public partial class AppShellViewModel : ViewModelBase
     public Task PreviewRecentAsync(int index) =>
         index >= 0 && index < Recent.Count ? Select(Recent[index]) : Task.CompletedTask;
 
-    private async Task StageAsync(int hymnId, int number, string slug, string? matchedLine)
+    private async Task StageAsync(int hymnId, int number, string slug, string? matchedLine, int? atSlide = null)
     {
         foreach (var row in Hymns.Concat(Recent))
         {
@@ -659,7 +683,8 @@ public partial class AppShellViewModel : ViewModelBase
         var verses = hymn.Verses.OrderBy(v => v.DisplayOrder).ToList();
         var plan = SlidePlan.Build(verses, Live.ActiveProfile);
         // A lyrics hit previews the slide that matched.
-        var start = matchedLine is null ? 0 : Math.Max(0, plan.FindIndex(s => s.Sections.Any(v => v.Content.Contains(matchedLine, StringComparison.Ordinal))));
+        var start = atSlide is { } at && at >= 0 && at < plan.Count ? at
+            : matchedLine is null ? 0 : Math.Max(0, plan.FindIndex(s => s.Sections.Any(v => v.Content.Contains(matchedLine, StringComparison.Ordinal))));
 
         StageHymn = hymn;
         Preview = new SlidePreview(hymn, verses, Live.ActiveProfile, Live.IsAspectRatio43, start);
@@ -709,6 +734,7 @@ public partial class AppShellViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(StageIsLive));
         OnPropertyChanged(nameof(StageSource));
+        OnPropertyChanged(nameof(StageAspect));
         OnPropertyChanged(nameof(StagePosition));
         OnPropertyChanged(nameof(StageCount));
         OnPropertyChanged(nameof(StageSlideName));
@@ -1035,6 +1061,7 @@ public partial class AppShellViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsLive));
         OnPropertyChanged(nameof(IsBlanked));
         OnPropertyChanged(nameof(IsFourByThree));
+        OnPropertyChanged(nameof(StageAspect));
         var slides = Live.Slides;
         if (IsLive && slides.Count > 0 && Live.CurrentHymn is { } hymn)
         {

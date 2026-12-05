@@ -331,6 +331,66 @@ public static partial class DevDriver
                 }
 
                 break;
+            case "slideviews":
+                // every slide drawn anywhere (projectors, the preview, thumbnails): its window, canvas and text size
+                foreach (var top in (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Windows ?? [])
+                {
+                    foreach (var slide in top.GetVisualDescendants().OfType<Views.SlideView>().Where(v => v.IsEffectivelyVisible))
+                    {
+                        await Log($"slideview in {top.GetType().Name} {top.ClientSize.Width:0}x{top.ClientSize.Height:0} {top.WindowState}: canvas {slide.Canvas.Width:0}x{slide.Canvas.Height:0} (set {slide.CanvasWidth:0}), text {slide.LyricsFontSize:0.#} px, on screen {slide.Bounds.Width:0}x{slide.Bounds.Height:0}, source {slide.DataContext?.GetType().Name}");
+                    }
+                }
+
+                await Log($"format {Services.DisplayHost.AspectMode}, 4:3 flag {vm.Presentation.IsAspectRatio43}, display width {vm.Presentation.DisplayWidth}");
+                break;
+            case "app-aspect":
+                // the main window's title-bar Auto | 16:9 | 4:3
+                if (window is Views.RemoteWidget { Services: { } aspectServices })
+                {
+                    Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<AppShellViewModel>(aspectServices).SetAspectCommand.Execute(parts[1]);
+                }
+
+                break;
+            case "click-class":
+                // the Nth visible control with a class (reading order), clicked with the real mouse
+                MoveTo(window, WithClass(window, parts[1])[int.Parse(parts[2])]);
+                await Task.Delay(60);
+                Click();
+                break;
+            case "app-click":
+                // a named control of the main window, clicked with the real mouse
+                if ((Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?
+                    .Windows.OfType<Views.AppWindow>().FirstOrDefault() is { } clickWindow)
+                {
+                    MoveTo(clickWindow, Find(clickWindow, parts[1]));
+                    await Task.Delay(60);
+                    Click();
+                }
+
+                break;
+            case "app-cmd":
+                // a command of the main window's view model (no parameter)
+                if (window is Views.RemoteWidget { Services: { } cmdServices }
+                    && Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<AppShellViewModel>(cmdServices) is { } shellVm
+                    && shellVm.GetType().GetProperty(parts[1] + "Command")?.GetValue(shellVm) is System.Windows.Input.ICommand shellCommand)
+                {
+                    shellCommand.Execute(null);
+                }
+
+                break;
+            case "app-state":
+                if (window is Views.RemoteWidget { Services: { } stateServices }
+                    && Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<AppShellViewModel>(stateServices) is { } appShell)
+                {
+                    await Log($"app: list folded {appShell.IsListCollapsed}, staged {appShell.StageHymn?.Number.ToString() ?? "-"}, preview at {appShell.Preview?.Position.ToString() ?? "-"}, live slide {vm.Presentation.SlidePosition}, remote shown {App.RemoteShown}");
+                }
+
+                break;
+            case "field":
+                // the remote's number field: its text, caret, selection and whether it has the keyboard
+                var field = window.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == (vm.IsCollapsed ? "BarInput" : "Input"));
+                await Log($"field '{field?.Text}' caret {field?.CaretIndex} selection {field?.SelectionStart}-{field?.SelectionEnd} focused {field?.IsFocused}; focus on {TopLevel.GetTopLevel(window)?.FocusManager?.GetFocusedElement()?.GetType().Name ?? "-"}");
+                break;
             case "order":
                 await Log("queue " + string.Join(" ", vm.Queue.Items.Select(i => i.Number)));
                 break;
@@ -557,6 +617,10 @@ public static partial class DevDriver
             "enter" => (byte)0x0D,
             "esc" => (byte)0x1B,
             "space" => (byte)0x20,
+            "pagedown" => (byte)0x22,
+            "pageup" => (byte)0x21,
+            "home" => (byte)0x24,
+            "end" => (byte)0x23,
             _ when k.Length == 1 => (byte)char.ToUpperInvariant(k[0]),
             _ => throw new ArgumentException($"unknown key {k}"),
         }).ToList();

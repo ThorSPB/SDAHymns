@@ -1,0 +1,59 @@
+# 2026-12-05 batch, on the real desktop: digits at the caret / over a selection (keyboard and keypad), the
+# keypad never takes the focus, the clicker's Page Down with the field focused, the remote toggle from the
+# main window, the live thumbnail into the preview.
+wait 2500
+key 1
+key 2
+key 3
+wait 300
+field
+key home
+key 9
+wait 200
+field
+key ctrl+a
+wait 200
+field
+mark keypad-over-selection
+click-class key 3
+wait 300
+field
+click-class key 9
+wait 200
+field
+key ctrl+a
+key 4
+key 7
+key 1
+wait 300
+field
+key enter
+wait 1500
+slide
+mark clicker-with-field-focused
+key 5
+wait 300
+field
+key pagedown
+wait 600
+slide
+key pagedown
+wait 600
+slide
+mark remote-toggle
+open-app
+wait 1500
+app-click RemoteButton
+wait 800
+windows
+app-state
+app-click RemoteButton
+wait 800
+windows
+app-state
+mark live-chip
+app-click LiveChip
+wait 1200
+app-state
+key esc
+quit

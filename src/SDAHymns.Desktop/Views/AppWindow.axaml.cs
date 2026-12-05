@@ -26,6 +26,9 @@ public partial class AppWindow : Window
 #endif
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(PointerPressedEvent, OnSideButton, RoutingStrategies.Tunnel);
+        ShowRemoteState(App.RemoteShown);
+        App.RemoteShownChanged += ShowRemoteState;
+        Closed += (_, _) => App.RemoteShownChanged -= ShowRemoteState;
         TitleBar.PointerPressed += OnTitleBarPressed;
         TitleBar.DoubleTapped += (_, e) =>
         {
@@ -180,6 +183,22 @@ public partial class AppWindow : Window
 
         if (!vm.IsLibrary)
         {
+            // The look editor: Ctrl Z undoes, Ctrl Y / Ctrl Shift Z redoes (a text field keeps its own).
+            if (e.Key is Key.Z or Key.Y && e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Source is not TextBox
+                && Services?.GetService<SettingsViewModel>() is { IsProfilesPage: true }
+                && Services.GetService<ViewModels.Settings.ProfilesViewModel>() is { } editor)
+            {
+                var redo = e.Key == Key.Y || e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+                var command = redo ? editor.RedoCommand : editor.UndoCommand;
+                if (command.CanExecute(null))
+                {
+                    command.Execute(null);
+                }
+
+                e.Handled = true;
+                return;
+            }
+
             if (e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key is Key.Left or Key.Right)
             {
                 if (e.Key == Key.Left)
@@ -253,7 +272,11 @@ public partial class AppWindow : Window
                     return;
             }
 
-            if (e.KeyModifiers == KeyModifiers.None && e.Key is not (>= Key.F1 and <= Key.F24))
+            // Plain keys type, except F-keys, a clicker's Page Down / Page Up, and ← → while the field is
+            // empty (nothing to move the caret through): those drive the slides.
+            var drives = e.Key is (>= Key.F1 and <= Key.F24) or Key.PageDown or Key.PageUp
+                || (e.Key is Key.Left or Key.Right && string.IsNullOrEmpty(Search.Text));
+            if (e.KeyModifiers == KeyModifiers.None && !drives)
             {
                 return;
             }
@@ -318,7 +341,17 @@ public partial class AppWindow : Window
         }
     }
 
-    private void OpenRemote_Click(object? sender, RoutedEventArgs e) => FocusRemote();
+    /// <summary>The title bar's remote button: opens the remote, or hides it when it is open.</summary>
+    private void OpenRemote_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_services is not null)
+        {
+            App.ToggleRemote(_services);
+        }
+    }
+
+    /// <summary>The remote button is lit while the remote is on screen.</summary>
+    private void ShowRemoteState(bool shown) => RemoteButton.Classes.Set("on", shown);
 
     private static bool Do(Action action)
     {

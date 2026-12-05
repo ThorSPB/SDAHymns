@@ -49,8 +49,8 @@
 
         <!-- 1 · downloading -->
         <StackPanel Grid.Row="2" Grid.RowSpan="2" c:Reveal.IsOpen="{Binding ShowsWindowDownloading}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
-          <c:LineProgress Value="{Binding Progress}" Foreground="{DynamicResource Brush.Accent}" Track="{DynamicResource Brush.Raised}"/>
-          <TextBlock Classes="small" Margin="0,8,0,0" Text="{Binding ProgressText}" Foreground="{DynamicResource Brush.Text3}"/>
+          <c:LineProgress Value="{Binding Progress}" IsIndeterminate="{Binding IsPreparing}" Foreground="{DynamicResource Brush.Accent}" Track="{DynamicResource Brush.Raised}"/>
+          <TextBlock Classes="small" Margin="0,8,0,0" Text="{Binding WindowProgressText}" Foreground="{DynamicResource Brush.Text3}"/>
         </StackPanel>
         <Button Grid.Row="3" Classes="secondary" Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalAlignment="Bottom"
                 Content="{l:Str update.window.skip}" Click="Skip_Click" IsEnabled="{Binding ShowsWindowDownloading}"

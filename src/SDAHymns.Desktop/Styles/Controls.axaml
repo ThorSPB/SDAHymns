@@ -297,8 +297,18 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.WarnText}"/>
   </Style>
 
-  <!-- number-pad key 94 × 44 -->
+  <!-- an icon button that is on (the title bar's remote button while the remote is open): the accent box -->
+  <Style Selector=".ds Button.icon.on">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+  </Style>
+
+  <!-- number-pad key 94 × 44; it never takes the keyboard: the field keeps its focus, caret and selection
+       (taking it made the field's ring go off and on with every digit) -->
   <Style Selector=".ds Button.key">
+    <Setter Property="Focusable" Value="False"/>
     <Setter Property="Height" Value="44"/>
     <Setter Property="HorizontalAlignment" Value="Stretch"/>
     <Setter Property="CornerRadius" Value="8"/>

@@ -21,6 +21,7 @@
   <data name="app.filter.titles" xml:space="preserve"><value>Titluri</value></data>
   <data name="app.forward" xml:space="preserve"><value>Înainte (Alt →)</value></data>
   <data name="app.listToggle" xml:space="preserve"><value>Ascunde / arată lista</value></data>
+  <data name="app.liveToPreview" xml:space="preserve"><value>Deschide în previzualizare, la slide-ul de pe ecran</value></data>
   <data name="app.name" xml:space="preserve"><value>Imnuri Creștine</value></data>
   <data name="app.openDisplay" xml:space="preserve"><value>Deschide ecranul</value></data>
   <data name="app.openRemote" xml:space="preserve"><value>Deschide telecomanda</value></data>
@@ -626,6 +627,7 @@
   <data name="update.tip.downloading" xml:space="preserve"><value>Se descarcă Imnuri Creștine {v} ({p} %). Poți lucra mai departe.</value></data>
   <data name="update.tip.ready" xml:space="preserve"><value>Imnuri Creștine {v} e gata. Se instalează când închizi aplicația; clic ca să repornești acum.</value></data>
   <data name="update.window.autoStart" xml:space="preserve"><value>Pornește singură în {s} s</value></data>
+  <data name="update.window.checking" xml:space="preserve"><value>Se pregătește descărcarea…</value></data>
   <data name="update.window.failed" xml:space="preserve"><value>Actualizarea nu a reușit</value></data>
   <data name="update.window.failedHelp" xml:space="preserve"><value>Pornește acum cu {from}; încearcă din nou data viitoare.</value></data>
   <data name="update.window.installing" xml:space="preserve"><value>Se instalează · pornește singură</value></data>

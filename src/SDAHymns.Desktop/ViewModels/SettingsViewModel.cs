@@ -255,7 +255,7 @@ public partial class SettingsViewModel : ViewModelBase
     private bool _ceilingOn;
 
     [ObservableProperty]
-    private int _ceiling = 96;
+    private int _ceiling = 86;
 
     partial void OnSizeModeChanged(string value) => ApplyTextSize();
 
@@ -286,7 +286,7 @@ public partial class SettingsViewModel : ViewModelBase
     public const double MapHeight = 150;
 
     /// <summary>The first chosen screen (its shape decides "Automat").</summary>
-    public ProjectorChoice? Projector => Projectors.FirstOrDefault(p => p.IsSelected) ?? Projectors.FirstOrDefault(p => !p.IsPrimary);
+    public ProjectorChoice? Projector => Projectors.FirstOrDefault(p => p.IsSelected) ?? Projectors.FirstOrDefault(p => !p.IsPrimary) ?? Projectors.FirstOrDefault();
 
     /// <summary>The window lists the screens it can see; they are laid out to scale, as Windows shows them.</summary>
     public void SetScreens(IReadOnlyList<ProjectorChoice> screens)

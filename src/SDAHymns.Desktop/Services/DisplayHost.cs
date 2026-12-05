@@ -279,8 +279,10 @@ public sealed class DisplayHost : IDisplayHost
             return aspectMode == "4:3";
         }
 
-        var projector = screens.All.FirstOrDefault(s => PreferredScreens.Contains(Bounds(s))) ?? screens.All.FirstOrDefault(s => !s.IsPrimary);
-        if (projector is null)
+        // The screen the show opens on (D26): the chosen one, else a second screen, else the only one. With
+        // one screen this used to find none, and the shared 4:3 flag kept its old value (true by default):
+        // the main window's preview was laid out 4:3 on a 16:9 screen, bigger than with 16:9 forced.
+        if (TargetScreens(screens).FirstOrDefault() is not { } projector)
         {
             return null;
         }

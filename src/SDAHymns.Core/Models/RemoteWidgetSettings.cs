@@ -39,9 +39,15 @@ public class RemoteWidgetSettings
     /// </summary>
     public bool Upgrade()
     {
-        if (PrefsVersion >= 4)
+        if (PrefsVersion >= 5)
         {
             return false;
+        }
+
+        if (PrefsVersion >= 4)
+        {
+            UpgradeTo5();
+            return true;
         }
 
         if (PrefsVersion < 3)
@@ -60,8 +66,19 @@ public class RemoteWidgetSettings
         // 4:3 or 16:9 was the only way to suit one projector before, and it put black bars on every
         // screen of the other shape, so it goes back to Automat once.
         AspectMode = "auto";
-        PrefsVersion = 4;
+        UpgradeTo5();
         return true;
+    }
+
+    /// <summary>
+    /// Version 5 (D26): "Niciodată mai mare de" on at 86 px, the operator's starting point after the church
+    /// test (he will tune it); set once over whatever was there.
+    /// </summary>
+    private void UpgradeTo5()
+    {
+        TextCeilingOn = true;
+        TextCeiling = 86;
+        PrefsVersion = 5;
     }
 
     /// <summary>
@@ -119,10 +136,10 @@ public class RemoteWidgetSettings
     /// <summary>The text-size mode in effect.</summary>
     public string EffectiveTextSizeMode => TextSizeMode ?? (TextSizePerSlide ? "slide" : "hymn");
 
-    /// <summary>Never bigger than <see cref="TextCeiling"/> px (D6; off by default).</summary>
-    public bool TextCeilingOn { get; set; }
+    /// <summary>Never bigger than <see cref="TextCeiling"/> px (D6; on at 86 px by default since D26).</summary>
+    public bool TextCeilingOn { get; set; } = true;
 
-    public int TextCeiling { get; set; } = 96;
+    public int TextCeiling { get; set; } = 86;
 
     /// <summary>The screen the display opens on (its bounds, "x,y,w,h"); null = the first screen that is not the primary one.</summary>
     public string? ProjectorScreen { get; set; }

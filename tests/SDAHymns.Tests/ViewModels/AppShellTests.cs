@@ -59,6 +59,19 @@ public class AppShellTests
     }
 
     [Fact]
+    public async Task Choosing_a_book_with_the_list_folded_unfolds_it()
+    {
+        var shell = await Create();
+        shell.ToggleListCommand.Execute(null);
+        shell.IsListCollapsed.Should().BeTrue();
+
+        shell.SelectBookCommand.Execute(shell.Books[0]);
+
+        shell.IsListCollapsed.Should().BeFalse("a click on a book shows its hymns, even the book already open");
+        shell.IsBookView.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Back_and_forward_walk_the_places_visited()
     {
         var shell = await Create();
@@ -123,11 +136,12 @@ public class RemotePreferencesTests
     [Fact]
     public void Upgraded_preferences_are_left_alone()
     {
-        var prefs = new RemoteWidgetSettings { PrefsVersion = 4, IsLocked = false, AlwaysOnTop = true, PositionX = 900, PositionY = 700, AspectMode = "4:3" };
+        var prefs = new RemoteWidgetSettings { PrefsVersion = 5, IsLocked = false, AlwaysOnTop = true, PositionX = 900, PositionY = 700, AspectMode = "4:3", TextCeilingOn = false };
 
         prefs.Upgrade().Should().BeFalse();
 
         prefs.AspectMode.Should().Be("4:3", "chosen after the upgrade: kept");
+        prefs.TextCeilingOn.Should().BeFalse("turned off after the upgrade: kept");
         prefs.IsLocked.Should().BeFalse("the user unlocked it after the upgrade");
         prefs.AlwaysOnTop.Should().BeTrue();
         prefs.PositionX.Should().Be(900);
@@ -145,7 +159,20 @@ public class RemotePreferencesTests
         prefs.AspectMode.Should().Be("auto");
         prefs.PositionX.Should().Be(1904, "version 3 positions are already the remote's corner");
         prefs.IsLocked.Should().BeFalse();
-        prefs.PrefsVersion.Should().Be(4);
+        prefs.PrefsVersion.Should().Be(5);
+    }
+
+    [Fact]
+    public void Version_4_turns_the_ceiling_on_at_86_once()
+    {
+        var prefs = new RemoteWidgetSettings { PrefsVersion = 4, TextCeilingOn = false, TextCeiling = 84, AspectMode = "16:9" };
+
+        prefs.Upgrade().Should().BeTrue();
+
+        prefs.TextCeilingOn.Should().BeTrue();
+        prefs.TextCeiling.Should().Be(86);
+        prefs.AspectMode.Should().Be("16:9", "chosen after version 4: kept");
+        prefs.Upgrade().Should().BeFalse();
     }
 
     [Fact]
