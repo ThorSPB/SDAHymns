@@ -331,6 +331,21 @@ internal sealed class Renderer(IServiceProvider provider, Options options)
         vm.ToggleNumberPadCommand.Execute(null);
         vm.ToggleQueueCommand.Execute(null);
         ok &= Capture(remote, "remote-27-queue-in-pad-place");
+        vm.ToggleQueueCommand.Execute(null);
+
+        // The compact remote (D33): its two slots, then one plain field (D36).
+        vm.IsCompact = true;
+        ok &= Capture(remote, "remote-28-slots");
+        vm.SetCompactSingle(true);
+        Type(vm, "");
+        ok &= Capture(remote, "remote-29-single-field");
+        Type(vm, "24");
+        ok &= Capture(remote, "remote-30-single-field-typed");
+        Type(vm, "isus");
+        ok &= Capture(remote, "remote-31-single-field-search");
+        Type(vm, "");
+        vm.ToggleMenuCommand.Execute(null);
+        ok &= Capture(remote, "remote-32-compact-menu");
         return ok ? 0 : 2;
     }
 

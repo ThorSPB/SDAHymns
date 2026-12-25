@@ -24,7 +24,7 @@ preview
 shot normal-queue-beside
 vm ToggleQueue
 wait 600
-vm ToggleCompact
+remote-size compact
 wait 1200
 vm ToggleQueue
 wait 900
@@ -42,7 +42,7 @@ preview
 scale 80
 wait 1200
 shot compact-80
-vm ToggleCompact
+remote-size normal
 wait 1200
 shot normal-80
 scale 100

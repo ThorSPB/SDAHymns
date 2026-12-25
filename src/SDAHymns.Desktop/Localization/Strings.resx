@@ -404,6 +404,8 @@
   <data name="remote.compact.results" xml:space="preserve"><value>{n} rezultate</value></data>
   <data name="remote.compact.searchHint" xml:space="preserve"><value>↵ în Închidere · Esc înapoi</value></data>
   <data name="remote.compact.searchHintOpening" xml:space="preserve"><value>↵ în Deschidere · Esc înapoi</value></data>
+  <data name="remote.compact.searchHintSingle" xml:space="preserve"><value>↵ Afișează · Esc înapoi</value></data>
+  <data name="remote.compact.single" xml:space="preserve"><value>Imn</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continuă cu {n}</value></data>
   <data name="remote.debug" xml:space="preserve"><value>DEPANARE</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Număr sau titlu</value></data>
@@ -569,6 +571,8 @@
   <data name="settings.openOnStartHelp" xml:space="preserve"><value>Telecomanda e controlul de zi cu zi; aplicația e la un clic.</value></data>
   <data name="settings.primary" xml:space="preserve"><value>principal</value></data>
   <data name="settings.projector" xml:space="preserve"><value>Proiector</value></data>
+  <data name="settings.projectorAltTab" xml:space="preserve"><value>Proiectorul în Alt+Tab</value></data>
+  <data name="settings.projectorAltTabHelp" xml:space="preserve"><value>Un singur ecran proiectat apare în Alt+Tab și în bara de activități. Fără el, doar telecomanda și fereastra principală.</value></data>
   <data name="settings.projectorHelp" xml:space="preserve"><value>Fereastra de afișare se deschide pe tot ecranul acesta.</value></data>
   <data name="settings.projectorWindow" xml:space="preserve"><value>Fereastră de proiecție</value></data>
   <data name="settings.projectorWindowHelp" xml:space="preserve"><value>Și o fereastră separată, de capturat în OBS sau într-o transmisie.</value></data>
@@ -591,6 +595,8 @@
   <data name="settings.remote.panelsPad" xml:space="preserve"><value>În locul tastaturii</value></data>
   <data name="settings.remote.scale" xml:space="preserve"><value>Mărimea telecomenzii</value></data>
   <data name="settings.remote.scaleHelp" xml:space="preserve"><value>Micșorează toată telecomanda, la fel; nimic altceva nu se schimbă.</value></data>
+  <data name="settings.remote.single" xml:space="preserve"><value>Un singur câmp</value></data>
+  <data name="settings.remote.singleHelp" xml:space="preserve"><value>Fără Închidere: numărul scris se afișează direct, nu intră în coadă.</value></data>
   <data name="settings.remote.size" xml:space="preserve"><value>Mărime</value></data>
   <data name="settings.remote.sizeHelp" xml:space="preserve"><value>Compactă: ca vechiul program Imnuri AZS — imnul de deschidere și cel de închidere, tastatura și butoanele lor — plus ecranul negru, slide-ul următor și ce e pe ecran. Normală: toate opțiunile.</value></data>
   <data name="settings.remote.title" xml:space="preserve"><value>Telecomanda</value></data>

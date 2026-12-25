@@ -87,6 +87,10 @@ public partial class RemoteWidget : Window
             {
                 switch (args.PropertyName)
                 {
+                    // what the Alt+Tab picture shows: the hymn and slide on screen, the number typed
+                    case nameof(RemoteWidgetViewModel.LiveLine) or nameof(RemoteWidgetViewModel.StatusText) or nameof(RemoteWidgetViewModel.Input):
+                        AltTabPicture.Changed(this);
+                        break;
                     case nameof(RemoteWidgetViewModel.SearchInPlace) when vm.SearchInPlace:
                         // The results take the card, transport and keypad's place: exactly their height.
                         SearchPanel.Height = Normal.Bounds.Height;
@@ -137,6 +141,9 @@ public partial class RemoteWidget : Window
             : DefaultCorner());
         Screens.Changed += (_, _) => Dispatcher.UIThread.Post(() => PlaceEnvelope(FrameCorner()));
 
+        // Alt+Tab shows the remote as it is, not its mostly empty window (D37).
+        AltTabPicture.Attach(this, AltTabPart);
+
         // Shown once it is in its place (it opens hidden: see the frame's Opacity in the XAML).
         Dispatcher.UIThread.Post(() => Frame.Opacity = 1, DispatcherPriority.Render);
         Dispatcher.UIThread.Post(WarmUp, DispatcherPriority.Background);
@@ -159,6 +166,7 @@ public partial class RemoteWidget : Window
     private TextBox ActiveField => ViewModel switch
     {
         { IsCollapsed: true } => BarInput,
+        { IsCompact: true, CompactSingle: true } => SingleField,
         { IsCompact: true } vm => vm.ClosingFocused ? ClosingSlot : OpeningSlot,
         _ => Input,
     };
@@ -253,7 +261,16 @@ public partial class RemoteWidget : Window
         }
     }
 
-    private bool Typing => Input.IsFocused || BarInput.IsFocused || OpeningSlot.IsFocused || ClosingSlot.IsFocused;
+    private bool Typing => Input.IsFocused || BarInput.IsFocused || OpeningSlot.IsFocused || ClosingSlot.IsFocused || SingleField.IsFocused;
+
+    /// <summary>
+    /// Keys that would do nothing in the field drive the slides of a show that is open (D36): the arrows and
+    /// Space with the field empty (or, in a compact slot, holding its hymn). Coming back to the remote with
+    /// Alt+Tab puts the keyboard in the field, and Space there did nothing (the church, 9 December 2026).
+    /// </summary>
+    private bool DrivesFromField(RemoteWidgetViewModel vm, Key key) =>
+        vm.IsLive && !vm.IsSearching && key is Key.Space or Key.Left or Key.Right or Key.Up or Key.Down
+        && (OpeningSlot.IsFocused || ClosingSlot.IsFocused || string.IsNullOrEmpty(ActiveField.Text));
 
     public void FocusField() => FocusField(keepCaret: false);
 
@@ -428,7 +445,7 @@ public partial class RemoteWidget : Window
             ? Settings.ShortcutKeys.Action(keys, e, ViewModels.Settings.ShortcutScope.Remote)
             : null;
 
-        if (Typing && vm.ShowsCompact)
+        if (Typing && vm.ShowsCompact && !vm.CompactSingle)
         {
             // A slot: Enter puts the title found into it, or shows its hymn; Esc gives up the search.
             switch (e.Key)
@@ -481,7 +498,8 @@ public partial class RemoteWidget : Window
 
             // In the field only shortcuts with a modifier, F-keys and a clicker's Page Down / Page Up act;
             // other plain keys type. (Page keys used to stay in the field: a clicker press did nothing.)
-            if (e.KeyModifiers == KeyModifiers.None && e.Key is not ((>= Key.F1 and <= Key.F24) or Key.PageDown or Key.PageUp))
+            if (e.KeyModifiers == KeyModifiers.None && e.Key is not ((>= Key.F1 and <= Key.F24) or Key.PageDown or Key.PageUp)
+                && !DrivesFromField(vm, e.Key))
             {
                 return;
             }
@@ -906,6 +924,7 @@ public partial class RemoteWidget : Window
         {
             _region = region;
             WindowBounds.SetRegion(this, region);
+            AltTabPicture.Changed(this);
             Diagnostics.DevDriver.Note($"region {region.X},{region.Y} {region.Width}x{region.Height}");
         }
     }
@@ -1067,6 +1086,9 @@ public partial class RemoteWidget : Window
             }
         }
     }
+
+    /// <summary>What Alt+Tab shows of this window: the remote, with its side panel while that is open.</summary>
+    internal Rect AltTabPart() => LaidOutInWindow(ViewModel?.IsSideOpen == true ? Assembly : Frame);
 
     /// <summary>Repornește on the update chip: at once, or after asking while the projector is open (SPEC §6).</summary>
     private void UpdateRestart_Click(object? sender, RoutedEventArgs e)

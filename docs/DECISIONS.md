@@ -815,3 +815,70 @@ literally just scales up or down what is in the remote", with a few options to c
 
 **Verification.** `round6b.txt`: the normal and the compact remote rendered at 80 % (`shot`), and on screen
 in their corner.
+
+## D36 — After three weeks of services: the decks' own mistakes, a setting that did not stay (2026-12-25)
+
+**What happened.** During prayer week hymn 434 was projected as 1 · 2 · R · 3 · R · 4 · R (10 and 11 December):
+no refrain after the first stanza, and a stanza too many. Its PowerPoint has the slide with "1." twice, the
+first copy without its refrain. Our numbering took the copy for stanza 2 and pushed the rest up.
+
+**Decision.** `HymnStructureParser` puts a deck's own mistakes right with rules that cover every deck, not
+with edits to a hymn. All 1,254 hymns were gone through for each; 324 changed:
+- **The same stanza on two slides in a row is shown once** (434 is the only one). Two different stanzas with one
+  number both stay (366).
+- **The 2013 decks (737–920):** the footer ("737/920", "IMNURI CREȘTINE 2013") was projected as lyrics on 184
+  hymns. "R." is a refrain and "1 ." is a number; 53 of these hymns had the refrain run into the stanza.
+- **The first stanza's "1."** was missing on about 130 hymns, mostly Licurici and Exploratori: PowerPoint draws
+  it as an automatic number, which is not in the slide's text.
+- **A refrain the deck shows after some stanzas only** is added after the others (Companioni 51; Tineret 6, 12,
+  14, 54), when the hymn has one refrain and it follows the first stanza. 910 has two different refrains and
+  Exploratori 48 opens with its own: both stay as the deck has them.
+- **A label at the end of a line, "Refren final:"** (Tineret 5 and 34; 713); **a deck holding its hymn twice**
+  (Tineret 2); **slides of stanzas 2 and 1 swapped** (721).
+- Left as the decks have them, for a person to judge: Companioni 63 (stanzas 3 and 4 identical), Licurici 81
+  (stanzas 1 and 2 identical), Tineret 21 (a closing "Amin" counted as stanza 4).
+
+**"Niciodată mai mare de 86" switched itself off.** The settings page loads with the main window. With Echilibrat
+saved, setting the size mode while loading ran `ApplyTextSize` before the saved ceiling had been read, and saved
+"off". Applying does nothing while the page loads. Preferences version 6 puts the ceiling back on once where
+the mode is not "per imn", and makes 90 % the remote's size for whoever still had 100 %.
+
+**Compact remote.** Setări › Un singur câmp: one plain field instead of Deschidere / Închidere; what is typed is
+shown and never enters the queue. The compact / normal tile left the remote's ⋯ menu; the choice is in Setări.
+
+**Verification.**
+- `verify_decks.py` against LibreOffice on the changed decks: no differences. The numbers worked out for the
+  unnumbered first stanzas agree with PowerPoint's automatic numbers on all 131 decks. 721 only changes order: the same words.
+- `Resources/hymns.db` equals the golden files for all 1,254 hymns. Merged into a copy of the church's database it
+  delivers every verse; the history, looks and settings there are unchanged. 434 is the only changed hymn that
+  had been projected at church.
+- Speed at church, from its `presses.log` (D27): 172 slide changes, median 16 ms, 95 % under 33 ms. The slowest
+  (229 ms) waited for the show to open.
+
+## D37 — Alt+Tab shows the remote and the main window, not the projector (2026-12-25)
+
+**Request (the operator).** Alt+Tab should offer only the remote and the main window, whichever is open; with
+either in front, the arrows and the rest must move the slides; maybe a setting to keep one projector there; the
+remote's tile should show the remote at its real size (it was small and odd).
+
+**Decision.**
+- **The projector windows leave Alt+Tab and the taskbar** through their owner: an empty, visible tool window
+  (`WindowBounds.LeaveAltTab`). Alt+Tab stands an owned window for its owner and skips tool windows. Avalonia's own
+  hidden owner is not enough: Alt+Tab passes over hidden owners.
+- **Not the tool-window style on the projector itself**, the usual way: OBS's Window Capture leaves those windows
+  out, and the church has a source on this one. Its title, "SDA Hymns - Display", stays for the same reason.
+- Setări › Ecran › Proiectorul în Alt+Tab keeps the first projector there (off by default).
+- **The remote's tile** is a picture the app draws (DWM's iconic thumbnail, `AltTabPicture`): the remote, with its
+  side panel while that is open. Its window is as big as the remote can get and mostly empty (D15), so Windows' own
+  picture was a small remote in a large blank.
+- **Keys:** with a show open and the field empty, Space and the arrows move the slides; in the main window's search
+  field too. On 9 December Space did nothing right after coming back to the remote: the keyboard was in its field.
+- **Not done: taking the arrows and Space when another program is in front.** A global hook could, but it cannot
+  tell when that program needs them (a video, a browser, PowerPoint).
+
+**Verification (ThorSPB desktop, Windows 11).**
+- `alt-tab.txt`: the projector is not in Alt+Tab; Space, → and ← move the slides from the remote and the main window.
+- OBS 33.0.3 beside the app, `obs-capture.txt`: it lists the projector window both ways, and Window Capture with the
+  "Windows 10" method and title matching shows the lyrics with the projector out of Alt+Tab. The "Automatic" method
+  gets a black picture from this app with or without the change, and a source without title matching finds the
+  window only until it is closed: Avalonia gives each window a new class name.

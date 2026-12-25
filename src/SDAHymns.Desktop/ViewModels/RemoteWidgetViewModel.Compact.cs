@@ -41,6 +41,12 @@ public partial class RemoteWidgetViewModel
     [RelayCommand]
     private async Task PickResultIntoSlotAsync(ResultRow row)
     {
+        if (CompactSingle)
+        {
+            Input = row.Number.ToString(CultureInfo.InvariantCulture);
+            return;
+        }
+
         SelectedResult = row;
         await PickIntoSlotAsync();
     }
@@ -61,8 +67,23 @@ public partial class RemoteWidgetViewModel
     /// <summary>The window lays itself out again around the new width.</summary>
     public event Action? CompactChanged;
 
-    [RelayCommand]
-    private void ToggleCompact() => IsCompact = !IsCompact;
+    /// <summary>
+    /// One plain field instead of the two slots (D36): the normal remote's field in the compact face. What is
+    /// typed is shown with ▶ or Enter and never becomes a queue slot, so nothing goes on by itself after it.
+    /// </summary>
+    public bool CompactSingle => Settings.CompactSingle;
+
+    public bool CompactSlots => !CompactSingle;
+
+    public void SetCompactSingle(bool single)
+    {
+        Settings.CompactSingle = single;
+        SaveSettings();
+        CancelSlotEdit();
+        OnPropertyChanged(nameof(CompactSingle));
+        OnPropertyChanged(nameof(CompactSlots));
+        OnPropertyChanged(nameof(SlotSearchHint));
+    }
 
     // ------------------------------------------------------------------ the two slots
 
@@ -287,11 +308,16 @@ public partial class RemoteWidgetViewModel
         ++_slotTicket;
         _pendingSlot = null;
         Input = "";
+        if (CompactSingle)
+        {
+            return;   // the field is all there is to reset; the queue is not its business
+        }
+
         await Queue.ClearAsync();
         SyncSlots();
     }
 
-    public string SlotSearchHint => Strings.Get(ClosingFocused ? "remote.compact.searchHint" : "remote.compact.searchHintOpening");
+    public string SlotSearchHint => Strings.Get(CompactSingle ? "remote.compact.searchHintSingle" : ClosingFocused ? "remote.compact.searchHint" : "remote.compact.searchHintOpening");
 
     partial void OnClosingFocusedChanged(bool value) => OnPropertyChanged(nameof(SlotSearchHint));
 }

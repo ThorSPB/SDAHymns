@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
+using SDAHymns.Desktop.Controls;
 using SDAHymns.Desktop.ViewModels;
 using SDAHymns.Desktop.Views;
 
@@ -35,6 +36,9 @@ public sealed class DisplayHost : IDisplayHost
     private static event Action? ScreensChanged;
 
     public bool IsOpen => _windows.Count > 0;
+
+    /// <summary>Setări › Proiectoare: one projector window stays in Alt+Tab (off by default, D37).</summary>
+    public static bool ProjectorInAltTab { get; set; }
 
     /// <summary>The projector windows open now.</summary>
     public IReadOnlyList<Window> Windows => _windows;
@@ -177,6 +181,11 @@ public sealed class DisplayHost : IDisplayHost
     private void OpenOn(Avalonia.Platform.Screen screen, DisplayWindow? window)
     {
         window ??= new DisplayWindow();
+
+        // Not in Alt+Tab or the taskbar (D37): the remote and the main window drive the show. Setări can keep
+        // the first one in.
+        var listed = ProjectorInAltTab && _screenOf.Count == 0;
+        window.ShowInTaskbar = listed;
         window.FullScreenTarget = true;
         window.DataContext = _presentation;
         window.WindowStartupLocation = WindowStartupLocation.Manual;
@@ -186,6 +195,10 @@ public sealed class DisplayHost : IDisplayHost
         Track(window);
         window.Show();
         window.WindowState = WindowState.FullScreen;
+        if (!listed)
+        {
+            WindowBounds.LeaveAltTab(window);
+        }
     }
 
     /// <summary>The projector in a window of its own (for OBS or a stream).</summary>

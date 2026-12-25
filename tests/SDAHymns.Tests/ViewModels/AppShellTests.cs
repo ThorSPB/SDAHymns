@@ -136,7 +136,7 @@ public class RemotePreferencesTests
     [Fact]
     public void Upgraded_preferences_are_left_alone()
     {
-        var prefs = new RemoteWidgetSettings { PrefsVersion = 5, IsLocked = false, AlwaysOnTop = true, PositionX = 900, PositionY = 700, AspectMode = "4:3", TextCeilingOn = false };
+        var prefs = new RemoteWidgetSettings { PrefsVersion = 6, IsLocked = false, AlwaysOnTop = true, PositionX = 900, PositionY = 700, AspectMode = "4:3", TextCeilingOn = false };
 
         prefs.Upgrade().Should().BeFalse();
 
@@ -159,7 +159,7 @@ public class RemotePreferencesTests
         prefs.AspectMode.Should().Be("auto");
         prefs.PositionX.Should().Be(1904, "version 3 positions are already the remote's corner");
         prefs.IsLocked.Should().BeFalse();
-        prefs.PrefsVersion.Should().Be(5);
+        prefs.PrefsVersion.Should().Be(6);
     }
 
     [Fact]
@@ -173,6 +173,34 @@ public class RemotePreferencesTests
         prefs.TextCeiling.Should().Be(86);
         prefs.AspectMode.Should().Be("16:9", "chosen after version 4: kept");
         prefs.Upgrade().Should().BeFalse();
+    }
+
+    /// <summary>D36: 90 % after three weeks of services, unless a smaller size was chosen.</summary>
+    [Theory]
+    [InlineData(100, 90)]
+    [InlineData(80, 80)]
+    public void Version_5_gets_the_remote_at_90_percent_once(int saved, int now)
+    {
+        var prefs = new RemoteWidgetSettings { PrefsVersion = 5, Scale = saved };
+
+        prefs.Upgrade().Should().BeTrue();
+
+        prefs.Scale.Should().Be(now);
+        prefs.Upgrade().Should().BeFalse();
+        new RemoteWidgetSettings().Scale.Should().Be(90);
+    }
+
+    /// <summary>The settings page switched the ceiling off by itself with Echilibrat; per hymn, off was a choice.</summary>
+    [Theory]
+    [InlineData("balanced", true)]
+    [InlineData("hymn", false)]
+    public void Version_5_gets_back_a_ceiling_the_app_itself_switched_off(string mode, bool on)
+    {
+        var prefs = new RemoteWidgetSettings { PrefsVersion = 5, TextSizeMode = mode, TextCeilingOn = false };
+
+        prefs.Upgrade();
+
+        prefs.TextCeilingOn.Should().Be(on);
     }
 
     [Fact]

@@ -1,0 +1,27 @@
+# The remote's tile in Alt+Tab, state after state (D37): alone, with its panel, on another slide, nothing on screen
+wait 2500
+alt-tab 900
+wait 300
+key 2
+key 4
+key enter
+wait 1500
+alt-tab 900
+wait 300
+activate
+vm ToggleQueue
+wait 600
+alt-tab 900
+wait 300
+vm ToggleQueue
+wait 600
+alt-tab 900
+wait 300
+vm Next
+alt-tab 900
+wait 300
+vm CloseDisplay
+wait 700
+alt-tab 900
+wait 300
+quit

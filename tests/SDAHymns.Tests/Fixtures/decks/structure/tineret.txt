@@ -14,7 +14,7 @@ Peste neguri cerul să crească,
 Să fiu în beznă o stea
 Numi vocea Ta fie plăcerea mea.
 ### 002.PPT | #2 | Iată-mă, trimite-mă! | title-from=LegacyIndex
-note: 1 stanza number(s) reassigned; the deck repeats or reverses them
+note: the deck holds the hymn twice; the second copy left out
 --- 1 Verse 1
 Iubirea lui Hristos ne-a adunat
 Și ne-a trimis în sfântă cruciadă,
@@ -65,51 +65,6 @@ Sunt gata-n fiecare clipă!
 Din zori mă voi scula să-mi caut frații,
 Cu Biblia în mâna mea,
 Și eu în mâna Ta!
---- 6 Continuation
-IATĂ-MĂ, TRIMITE-MĂ
---- 7 Verse 6
-IUBIREA LUI HRISTOS NE-A ADUNAT
-ȘI NE-A TRIMIS ÎN SFÂNTĂ CRUCIADĂ
-LA CEI PIERDUȚI ÎN VALURI DE PĂCAT
-LA CEI CE AU UITAT DE MULT SĂ CREADĂ
-Iată-mă trimite-mă
-sunt gata-n fiecare clipă
-din zori mă voi scula să-mi caut frații
-cu Biblia în mâna mea,
-iar eu în mâna Ta.
---- 8 Continuation
-VOM CĂUTA PE FRAȚII NOȘTRI AZI
-ÎN ORICE NEAM ȘI-N MARILE BISERICI
-ȘI-I VOM SALVA RĂBDÂND ORICE NECAZ
-DE-ATÂȚIA ZEI TEREȘTRI LUCIFERICI.
-Iată-mă trimite-mă
-sunt gata-n fiecare clipă
-din zori mă voi scula să-mi caut frații
-cu Biblia în mâna mea,
-iar eu în mâna Ta.
---- 9 Continuation
-AVEM UN ZEL MAI APRIG CA ORICÂND
-ȘI SPIRIT SFÂNT NI-I DAT FĂRĂ MĂSURĂ
-SĂ NU RĂMÂNĂ PALMĂ DE PĂMÂNT
-NECERCETATĂ ASTĂZI DE SCRIPTURĂ.
---- 10 Refrain +same-slide
-IATĂ-MĂ, TRIMITE-MĂ
-SUNT GATA-N FIECARE CLIPĂ
-DIN ZORI MĂ VOI SCULA SĂ-MI CAUT FRAȚII
-CU BIBLIA ÎN MÂNA MEA,
-IAR EU ÎN MÂNA TA.
---- 11 Continuation
-HRISTOS E GATA SĂ SE-ARATE-N ZORI
-POTOP DE FOC E GATA SA SE-NCINGA
-DAR NOI SUNTEM CU EL CĂUTĂTORI
-ȘI NU-I PE LUME FORȚA SĂ
-NE-NVINGĂ.
---- 12 Refrain +same-slide
-Iată-mă trimite-mă
-sunt gata-n fiecare clipă
-din zori mă voi scula să-mi caut frații
-cu Biblia în mâna mea,
-iar eu în mâna Ta.
 ### 003.PPT | #3 | Azi trâmbiți sună mântuirea | title-from=LegacyIndex
 --- 1 Verse 1
 Azi, trâmbiți sună mântuirea
@@ -194,12 +149,14 @@ La luptă vă cheamă Isus!
 Eroi ai credinței, ne-nvinși de furtună,
 Ce-n viață nimic n-au avut de temut,
 Hristos le va da o eternă cunună,
-Căci pentru credință la post au căzut! Refren:
+Căci pentru credință la post au căzut!
+--- 6 Refrain +same-slide
 Voi, tineri, la fel ca valdenzii să fiți,
 Urcați pe-nălțimi tot mai sus!
 Credința cea dreaptă, ca ei, s-o păstrați,
 La luptă vă cheamă Isus!
 ### 006.PPT | #6 | E timpul marii treziri! | title-from=LegacyIndex
+note: refrain added after stanza 2; the deck shows it only after some
 --- 1 Verse 1
 E timpul marii treziri,
 E ultimul ceas de lucrat!
@@ -218,12 +175,20 @@ Cei slabi lucrând s-au călit,
 Cei fără talent au succes!
 Chemarea sfântă-au primit,
 Dar tu ce loc, ce destin ți-ai ales?
---- 4 Verse 3
+--- 4 Refrain
+Trezește-te!
+E timpul marii hotărâri!
+Trezește-te!
+Nu vrei să fii tu pregătit?
+Apocalipsa - o trăim acum,
+și-n curând Se-ntoarce Domnul
+și totul s-a sfârșit!
+--- 5 Verse 3
 Coroane-așteaptă în cer
 Mulțime de stele și frunți,
 Vrei azi să fii mesager,
 Să strigi cu noi vestea bună pe munți?
---- 5 Refrain
+--- 6 Refrain
 Trezește-te!
 E timpul marii hotărâri!
 Trezește-te!
@@ -385,7 +350,9 @@ Ne unește inima !
 Fă-ne una în lucrare,
 Să fim puternici în mâna Ta!
 ### 012.ppt | #12 | În ultim ceas | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+note: refrain added after stanza 2, 3, 4; the deck shows it only after some
+--- 1 Verse 1 (inferred)
 În lupta semnelor târzii
 În clipa marilor strigări
 Mă cheamă zări de veșnicii
@@ -400,16 +367,31 @@ Să fii o pildă orișicui
 Să uiți a fi delăsător
 Ia seama cu iubești și spui
 Să fii biruitor
---- 4 Verse 3
+--- 4 Refrain
+Orice dar, orice har
+Vom trezi în ceasul de sfârșit
+Peste mine, peste tine
+Veșnicia a venit.
+--- 5 Verse 3
 Aleargă îngeri spre zenit
 Aleargă azi și tu cu ei
 Aprinde darul netrezit
 Și viața cu temei
---- 5 Verse 4
+--- 6 Refrain
+Orice dar, orice har
+Vom trezi în ceasul de sfârșit
+Peste mine, peste tine
+Veșnicia a venit.
+--- 7 Verse 4
 E timp de risipit comori
 E vremea ultimei slujiri
 Aprindeți inima spre zări,
 Alină neiubiri.
+--- 8 Refrain
+Orice dar, orice har
+Vom trezi în ceasul de sfârșit
+Peste mine, peste tine
+Veșnicia a venit.
 ### 013.PPT | #13 | Chemați la lucru | title-from=LegacyIndex
 --- 1 Refrain
 Chemați la lucru de iubirea Ta
@@ -437,7 +419,9 @@ Stăm în prosternare
 Să ne-ntărești Isuse, inima
 Tu s-o faci roditoare!
 ### 014.ppt | #14 | Chemare | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+note: refrain added after stanza 2, 3; the deck shows it only after some
+--- 1 Verse 1 (inferred)
 Stă potopul de îngeri în zare
 Stă Hristos pregătit de sfârșit
 Numai oamenii dorm fiecare
@@ -452,11 +436,21 @@ Dumnezeu se apleacă spre mine
 Vrea să-mi spună că are un loc
 Unde eu por sluji cel mai bine
 Dacă viața nu-mi stă sub obroc.
---- 4 Verse 3
+--- 4 Refrain
+Bate clipa spre zori de vecie
+Trâmbiți sună chemări peste noi
+Este vremea să fim bucurie
+Să culegem comori din noroi
+--- 5 Verse 3
 Stăm în prag de lumină cerească
 Rostul meu și al tău este clar
 Este vremea în inimi să crească
 Bucuria slujirii în har.
+--- 6 Refrain
+Bate clipa spre zori de vecie
+Trâmbiți sună chemări peste noi
+Este vremea să fim bucurie
+Să culegem comori din noroi
 ### 015.PPT | #15 | Domul este ceresc Împărat | title-from=LegacyIndex
 --- 1 Verse 1
 Domnul este ceresc Împărat,
@@ -994,11 +988,13 @@ Pentru iubirea Sa, slavă Osana!
 --- 3 Verse 2
 Slăviți pe Domnul,
 pe Cel ce ne-a salvat,
-Miel divin, Mare Preot și-mpărat! Refren:
+Miel divin, Mare Preot și-mpărat!
+--- 4 Refrain +same-slide
 El să fie preamărit în veșnicie
 Pentru iubirea Sa, slavă Osana!
 ### 035.PPT | #35 | Cântul meu | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 CÂNTUL MEU ESTE DOAR PENTRU TINE
 BUCURIA ȘI LACRIMA MEA
 PRINTRE NORI SAU ÎN NOPȚI MAI SENINE,
@@ -1100,7 +1096,8 @@ Drum de slavă îmi arată,
 E puțin, chiar de mi-ai cere,
 Viața toată...
 ### 040.PPT | #40 | Cu Tine vreau | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 CU TINE VREAU ISUSE
 SĂ MERG ÎN ORICE ZI
 TE CHEM ÎN RUGĂCIUNE,
@@ -1510,7 +1507,9 @@ Pornim într-un gând,
 Al nsotru e cerul !
 Rămas bun, pământ !
 ### 054.ppt | #54 | De la stânci | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+note: refrain added after stanza 2, 3; the deck shows it only after some
+--- 1 Verse 1 (inferred)
 De la stânci am învățat să urcăm spre soare
 De la cerul înstelat pacea-n încercare...
 --- 2 Refrain
@@ -1521,9 +1520,19 @@ Pe oriunde mergem
 --- 3 Verse 2
 De la ape-am învățat să privim 'nainte
 De la mărul încărcat dragostea fierbinte...
---- 4 Verse 3
+--- 4 Refrain
+Doamne-ajută să-nțeleg
+Tot ce azi vom vedea
+Să vedem iubire ta
+Pe oriunde mergem
+--- 5 Verse 3
 De la flori am învățat cât e de frumoasă
 Viața care ni s-a dat, inima voioasă...
+--- 6 Refrain
+Doamne-ajută să-nțeleg
+Tot ce azi vom vedea
+Să vedem iubire ta
+Pe oriunde mergem
 ### 055.PPT | #55 | Ferice în veci de-acel cămin | title-from=LegacyIndex
 --- 1 Verse 1
 Ferice în veci de-acel cămin

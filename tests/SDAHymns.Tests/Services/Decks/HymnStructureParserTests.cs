@@ -117,8 +117,9 @@ public class HymnStructureParserTests
             "300. Titlu",
             "1. Prima strofă\nRefren:\nRefrenul imnului\n2. A doua strofă"));
 
+        // (the last refrain is the one every stanza gets, D36)
         hymn.Sections.Select(s => s.Kind).Should().Equal(
-            SectionKind.Verse, SectionKind.Refrain, SectionKind.Verse);
+            SectionKind.Verse, SectionKind.Refrain, SectionKind.Verse, SectionKind.Refrain);
     }
 
     /// <summary>A stanza split over two slides stays one stanza followed by its continuation.</summary>
@@ -329,7 +330,7 @@ public class HymnStructureParserTests
     {
         var hymn = Parse(Deck("600.PPT", "600. Titlu", "1. Una", "Refren:\nCântăm mereu", "2. Două"));
 
-        hymn.Sections.Select(s => s.DisplayOrder).Should().Equal(1, 2, 3);
+        hymn.Sections.Select(s => s.DisplayOrder).Should().Equal(1, 2, 3, 4);
     }
 
     // ---------- title and number ----------
@@ -449,5 +450,107 @@ public class HymnStructureParserTests
         File.WriteAllText(Path.Combine(directory, "index.xml"),
             $"<Imnuri><Imn><Numar>{number}</Numar><Titlu>{title}</Titlu></Imn></Imnuri>");
         return directory;
+    }
+
+    // ---------- what the church met in December 2026 (D36) ----------
+
+    private static string Shape(ParsedHymn hymn) =>
+        string.Join(' ', hymn.Sections.Select(s => s.Kind switch { SectionKind.Refrain => "R", SectionKind.Verse => s.Number.ToString(), _ => "c" }));
+
+    /// <summary>Hymn 434: "1." on two slides in a row, the first without its refrain.</summary>
+    [Fact]
+    public void A_stanza_slide_copied_by_mistake_is_shown_once()
+    {
+        var hymn = Parse(Deck("434.PPT", "434. Când Dumnezeu te cheamă",
+            "1. Când Dumnezeu te cheamă\nîn lucrare", "1. Când Dumnezeu te cheamă\nîn lucrare", "Refren:\nTe-ajută Domnul",
+            "2. Semănător de dragoste", "Refren:\nTe-ajută Domnul", "3. Lui Dumnezeu slujește", "Refren:\nTe-ajută Domnul"));
+
+        Shape(hymn).Should().Be("1 R 2 R 3 R");
+        hymn.Notes.Should().Contain(n => n.Contains("two slides in a row"));
+    }
+
+    /// <summary>A mistyped number is another matter (366: two different stanzas, both "4.").</summary>
+    [Fact]
+    public void Two_different_stanzas_with_one_number_both_stay()
+    {
+        var hymn = Parse(Deck("366.PPT", "366. Titlu", "1. Unu", "2. Doi", "2. Tot ce în noi ai început"));
+
+        Shape(hymn).Should().Be("1 2 3");
+    }
+
+    /// <summary>Hymn 721: the deck has the slide with "2." before the one with "1.".</summary>
+    [Fact]
+    public void Stanzas_whose_slides_were_swapped_are_put_in_order()
+    {
+        var hymn = Parse(Deck("721.PPT", "721. Domnul vine!",
+            "2. Și copiii\nRefren:\nStrăluci-vor", "1. Domnul vine\nRefren:\nStrăluci-vor", "3. Deci veniți\nRefren:\nStrăluci-vor"));
+
+        Shape(hymn).Should().Be("1 R 2 R 3 R");
+        hymn.Sections[0].Content.Should().Be("Domnul vine");
+        hymn.Sections[1].SharesSlideWithPrevious.Should().BeTrue();
+        hymn.Sections[2].SharesSlideWithPrevious.Should().BeFalse();
+    }
+
+    /// <summary>PowerPoint's automatic "1." is not in the slide's text.</summary>
+    [Theory]
+    [InlineData("1 2 3", "Toți copiii", "2. Iubiți", "3. Păziți")]
+    [InlineData("1 2 3", "Unu", "Doi", "3. Trei")]
+    [InlineData("1 c 2", "Dacă vântul", "De mână ne-am prins", "2. Ziduri")]
+    public void A_stanza_whose_number_the_deck_does_not_state_gets_it(string shape, params string[] slides)
+    {
+        var hymn = Parse(Deck("025.PPT", ["25. Titlu", .. slides]));
+
+        Shape(hymn).Should().Be(shape);
+        hymn.Sections[0].WasNumbered.Should().BeFalse("the number is worked out, not read");
+    }
+
+    /// <summary>The 2013 decks (737-920): a grey footer on every slide, "R." for the refrain, "1 ." for a number.</summary>
+    [Fact]
+    public void The_2013_decks_lose_their_footer_and_their_R_is_a_refrain()
+    {
+        const string footer = "\n818/920\nIMNURI CREȘTINE 2013";
+        var hymn = Parse(Deck("818.PPT", "Imnul 818\nPlin e de iubire",
+            "1 . Plin e de iubire\nR .(:Isus mă ia:)" + footer, "2 . Când copilărește\nR .(:Isus mă ia:)" + footer));
+
+        Shape(hymn).Should().Be("1 R 2 R");
+        hymn.Sections.Select(s => s.Content).Should().Equal("Plin e de iubire", "(:Isus mă ia:)", "Când copilărește", "(:Isus mă ia:)");
+        hymn.Sections[1].SharesSlideWithPrevious.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("Căci pentru credință la post au căzut! Refren:\nVoi, tineri", "Căci pentru credință la post au căzut!")]
+    [InlineData("Ca să merg pe drumul bun.\nRefren final:\nVoi, tineri", "Ca să merg pe drumul bun.")]
+    public void A_label_at_the_end_of_a_line_or_a_final_refrain_is_still_a_label(string slide, string stanza)
+    {
+        var hymn = Parse(Deck("005.PPT", "5. Titlu", "1. " + slide));
+
+        Shape(hymn).Should().Be("1 R");
+        hymn.Sections[0].Content.Should().Be(stanza);
+        hymn.Sections[1].Content.Should().Be("Voi, tineri");
+    }
+
+    [Fact]
+    public void A_refrain_the_deck_shows_after_some_stanzas_comes_after_all()
+    {
+        var hymn = Parse(Deck("006.PPT", "6. Titlu", "1. Unu", "Refren:\nTrezește-te!", "2. Doi", "3. Trei", "Refren:\nTrezește-te!"));
+
+        Shape(hymn).Should().Be("1 R 2 R 3 R");
+        hymn.Notes.Should().Contain(n => n.Contains("refrain added after stanza 2"));
+    }
+
+    /// <summary>A hymn that opens with its refrain, or has two, keeps the deck's order.</summary>
+    [Theory]
+    [InlineData("R 1 R 2", "Refren:\nNe grăbim", "1. Unu", "Refren:\nNe grăbim", "2. Doi")]
+    [InlineData("1 R 2 R 3", "1. Unu", "Refren:\nPrimul", "2. Doi", "Refren:\nAl doilea", "3. Trei")]
+    public void An_order_that_is_not_plainly_stanza_refrain_is_left_alone(string shape, params string[] slides) =>
+        Shape(Parse(Deck("048.PPT", ["48. Titlu", .. slides]))).Should().Be(shape);
+
+    [Fact]
+    public void A_deck_that_holds_its_hymn_twice_is_shown_once()
+    {
+        var hymn = Parse(Deck("002.PPT", "2. Iată-mă, trimite-mă!", "1. Iubirea lui Hristos\nne-a adunat", "2. Vom căuta",
+            "IATĂ-MĂ, TRIMITE-MĂ", "1. IUBIREA LUI HRISTOS\nNE-A ADUNAT", "VOM CĂUTA"));
+
+        Shape(hymn).Should().Be("1 2");
     }
 }

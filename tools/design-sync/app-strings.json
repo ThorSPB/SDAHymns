@@ -251,5 +251,29 @@
   "settings.remote.scaleHelp": [
     "Micșorează toată telecomanda, la fel; nimic altceva nu se schimbă.",
     "Shrinks the whole remote evenly; nothing else changes."
+  ],
+  "remote.compact.single": [
+    "Imn",
+    "Hymn"
+  ],
+  "remote.compact.searchHintSingle": [
+    "↵ Afișează · Esc înapoi",
+    "↵ Show · Esc back"
+  ],
+  "settings.remote.single": [
+    "Un singur câmp",
+    "One field"
+  ],
+  "settings.remote.singleHelp": [
+    "Fără Închidere: numărul scris se afișează direct, nu intră în coadă.",
+    "No Closing: the number typed is shown directly and does not go into the queue."
+  ],
+  "settings.projectorAltTab": [
+    "Proiectorul în Alt+Tab",
+    "The projector in Alt+Tab"
+  ],
+  "settings.projectorAltTabHelp": [
+    "Un singur ecran proiectat apare în Alt+Tab și în bara de activități. Fără el, doar telecomanda și fereastra principală.",
+    "One projected screen shows in Alt+Tab and the taskbar. Without it, only the remote and the main window do."
   ]
 }

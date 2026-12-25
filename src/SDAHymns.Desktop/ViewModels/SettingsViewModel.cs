@@ -276,6 +276,14 @@ public partial class SettingsViewModel : ViewModelBase
 
     private void ApplyTextSize()
     {
+        // While the page loads, these properties are filled one by one: writing back then put the ones not
+        // filled yet over the saved ones. The size mode came first, so opening the main window with
+        // Echilibrat on switched "Niciodată mai mare de" off, every time (D36).
+        if (_loading)
+        {
+            return;
+        }
+
         TextSize.Set(SizeMode, CeilingOn ? Math.Clamp(Ceiling, 24, 400) : 0);
         _prefs.TextSizeMode = SizeMode;
         _prefs.TextSizePerSlide = PerSlide;
@@ -376,6 +384,19 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    /// <summary>One projector window kept in Alt+Tab and the taskbar, from the next show on (D37).</summary>
+    public bool ProjectorInAltTab
+    {
+        get => _prefs.ProjectorInAltTab;
+        set
+        {
+            _prefs.ProjectorInAltTab = value;
+            Services.DisplayHost.ProjectorInAltTab = value;
+            OnPropertyChanged();
+            Save();
+        }
+    }
+
     /// <summary>"auto", "16:9", "4:3".</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsAutoAspect), nameof(Is169), nameof(Is43))]
@@ -443,6 +464,31 @@ public partial class SettingsViewModel : ViewModelBase
 
         _remote.IsCompact = size == "compact";
         _remote.SetCollapsed(false);
+    }
+
+    /// <summary>The compact remote with one plain field instead of Deschidere / Închidere (D36).</summary>
+    public bool CompactSingle
+    {
+        get => _remote?.CompactSingle ?? _prefs.CompactSingle;
+        set
+        {
+            if (value == CompactSingle)
+            {
+                return;
+            }
+
+            if (_remote is not null)
+            {
+                _remote.SetCompactSingle(value);
+            }
+            else
+            {
+                _prefs.CompactSingle = value;
+                SavePrefs();
+            }
+
+            OnPropertyChanged();
+        }
     }
 
     /// <summary>Coada și istoricul: beside the remote, or in the keypad's place (D34).</summary>

@@ -404,6 +404,8 @@
   <data name="remote.compact.results" xml:space="preserve"><value>{n} results</value></data>
   <data name="remote.compact.searchHint" xml:space="preserve"><value>↵ into Closing · Esc back</value></data>
   <data name="remote.compact.searchHintOpening" xml:space="preserve"><value>↵ into Opening · Esc back</value></data>
+  <data name="remote.compact.searchHintSingle" xml:space="preserve"><value>↵ Show · Esc back</value></data>
+  <data name="remote.compact.single" xml:space="preserve"><value>Hymn</value></data>
   <data name="remote.continueTo" xml:space="preserve"><value>Continue with {n}</value></data>
   <data name="remote.debug" xml:space="preserve"><value>DEBUG</value></data>
   <data name="remote.field.placeholder" xml:space="preserve"><value>Number or title</value></data>
@@ -569,6 +571,8 @@
   <data name="settings.openOnStartHelp" xml:space="preserve"><value>The remote is the everyday control; the app is one click away.</value></data>
   <data name="settings.primary" xml:space="preserve"><value>main</value></data>
   <data name="settings.projector" xml:space="preserve"><value>Projector screen</value></data>
+  <data name="settings.projectorAltTab" xml:space="preserve"><value>The projector in Alt+Tab</value></data>
+  <data name="settings.projectorAltTabHelp" xml:space="preserve"><value>One projected screen shows in Alt+Tab and the taskbar. Without it, only the remote and the main window do.</value></data>
   <data name="settings.projectorHelp" xml:space="preserve"><value>The display window opens full screen here.</value></data>
   <data name="settings.projectorWindow" xml:space="preserve"><value>Projector window</value></data>
   <data name="settings.projectorWindowHelp" xml:space="preserve"><value>Also a separate window, to capture in OBS or a stream.</value></data>
@@ -591,6 +595,8 @@
   <data name="settings.remote.panelsPad" xml:space="preserve"><value>Keypad's place</value></data>
   <data name="settings.remote.scale" xml:space="preserve"><value>Remote scale</value></data>
   <data name="settings.remote.scaleHelp" xml:space="preserve"><value>Shrinks the whole remote evenly; nothing else changes.</value></data>
+  <data name="settings.remote.single" xml:space="preserve"><value>One field</value></data>
+  <data name="settings.remote.singleHelp" xml:space="preserve"><value>No Closing: the number typed is shown directly and does not go into the queue.</value></data>
   <data name="settings.remote.size" xml:space="preserve"><value>Size</value></data>
   <data name="settings.remote.sizeHelp" xml:space="preserve"><value>Compact: like the old Imnuri AZS program — the opening and closing hymns, the keypad and their buttons — plus blank, next slide and what is on screen. Normal: every option.</value></data>
   <data name="settings.remote.title" xml:space="preserve"><value>Remote</value></data>

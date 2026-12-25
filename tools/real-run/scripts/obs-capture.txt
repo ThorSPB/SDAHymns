@@ -1,0 +1,24 @@
+# OBS (Window Capture, as at the church) looks at the projector window: first kept in Alt+Tab (as up to 0.24),
+# then out of it (D37). OBS runs beside it and is asked from outside.
+wait 2500
+projector-alt-tab on
+key 2
+key 4
+key enter
+wait 1500
+vm Next
+mark listed
+windows-list
+wait 9000
+vm CloseDisplay
+wait 2500
+projector-alt-tab off
+key 2
+key 5
+key enter
+wait 1500
+vm Next
+mark hidden
+windows-list
+wait 9000
+quit

@@ -131,6 +131,9 @@ public static partial class DevDriver
             case "scale":
                 vm.SetScale(int.Parse(parts[1]));
                 break;
+            case "compact-single":
+                vm.SetCompactSingle(parts[1] == "on");
+                break;
             case "panels":
                 vm.SetPanelsBeside(parts[1] == "beside");
                 break;
@@ -424,7 +427,42 @@ public static partial class DevDriver
                 }
 
                 break;
-                        case "press-log":
+            case "alt-tab":
+                // Alt+Tab held open for MS, then dismissed (Esc), or let go with "alt-tab MS switch"
+                keybd_event(0x12, 0, 0, 0);
+                keybd_event(0x09, 0, 0, 0);
+                keybd_event(0x09, 0, KeyUp, 0);
+                await Task.Delay(int.Parse(parts[1]));
+                if (parts.Length < 3)
+                {
+                    keybd_event(0x1B, 0, 0, 0);
+                    keybd_event(0x1B, 0, KeyUp, 0);
+                }
+
+                keybd_event(0x12, 0, KeyUp, 0);
+                break;
+            case "alt-tab-shot":
+                // the picture Alt+Tab would get now, at up to 400x400: shots/NAME.png
+                if (window is Views.RemoteWidget remote && Controls.AltTabPicture.Draw(remote, remote.AltTabPart(), 400, 400) is { } drawn)
+                {
+                    var folder = Path.Combine(Core.Data.UserDatabase.DefaultDirectory(), "shots");
+                    Directory.CreateDirectory(folder);
+                    drawn.Save(Path.Combine(folder, parts[1] + ".png"));
+                    drawn.Dispose();
+                }
+
+                break;
+            case "projector-alt-tab":
+                Services.DisplayHost.ProjectorInAltTab = parts[1] == "on";
+                break;
+            case "windows-list":
+                foreach (var w in TopWindows())
+                {
+                    await Log("window " + w);
+                }
+
+                break;
+            case "press-log":
                 // the last N lines of presses.log (D27), after its writer has had a moment
                 await Task.Delay(300);
                 if (Services.PressLog.Current is { } pressLog && File.Exists(pressLog.FilePath))
@@ -690,6 +728,51 @@ public static partial class DevDriver
             keybd_event(key, 0, KeyUp, 0);
         }
     }
+
+    /// <summary>
+    /// This app's visible top-level windows, front to back, and whether OBS's Window Capture would list each
+    /// (the check in its window-helpers.c: visible, no tool-window style, not a child, not empty).
+    /// </summary>
+    private static List<string> TopWindows()
+    {
+        var found = new List<string>();
+        var title = new char[128];
+        for (var h = GetWindow(GetDesktopWindow(), 5); h != 0; h = GetWindow(h, 2))
+        {
+            _ = GetWindowThreadProcessId(h, out var pid);
+            if (pid != Environment.ProcessId || !IsWindowVisible(h))
+            {
+                continue;
+            }
+
+            var ex = GetWindowLongPtrW(h, -20).ToInt64();
+            var style = GetWindowLongPtrW(h, -16).ToInt64();
+            var length = GetWindowTextW(h, title, title.Length);
+            var obs = (ex & 0x80) == 0 && (style & 0x40000000) == 0;
+            found.Add($"'{new string(title, 0, Math.Max(0, length))}' ex=0x{ex:X} owner={(GetWindow(h, 4) != 0 ? "yes" : "no")} obs={(obs ? "listed" : "HIDDEN")}");
+        }
+
+        return found;
+    }
+
+    [LibraryImport("user32.dll")]
+    private static partial nint GetDesktopWindow();
+
+    [LibraryImport("user32.dll")]
+    private static partial nint GetWindow(nint window, uint which);
+
+    [LibraryImport("user32.dll")]
+    private static partial uint GetWindowThreadProcessId(nint window, out int process);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsWindowVisible(nint window);
+
+    [LibraryImport("user32.dll")]
+    private static partial nint GetWindowLongPtrW(nint window, int index);
+
+    [LibraryImport("user32.dll")]
+    private static partial int GetWindowTextW(nint window, [Out, MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U2)] char[] text, int max);
 
     private const uint KeyUp = 0x0002;
 

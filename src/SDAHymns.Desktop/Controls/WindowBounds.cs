@@ -51,6 +51,46 @@ public static partial class WindowBounds
     public static bool Hits(Window window, PixelPoint point) =>
         Handle(window) is { } hwnd && GetAncestor(WindowFromPoint(new Point32 { X = point.X, Y = point.Y }), GetRoot) == hwnd;
 
+    /// <summary>
+    /// Takes an open window out of Alt+Tab (its taskbar button goes with <c>ShowInTaskbar = false</c>): Alt+Tab
+    /// stands an owned window for its owner, and here that is an empty visible tool window, which it skips.
+    /// Avalonia's own owner for such windows is hidden, and Alt+Tab passes over hidden owners. The window
+    /// itself never gets the tool-window style: OBS leaves those out of Window Capture, and the church's
+    /// stream captures the projector (D37).
+    /// </summary>
+    public static void LeaveAltTab(Window window)
+    {
+        if (Handle(window) is not { } hwnd)
+        {
+            return;
+        }
+
+        var owner = CreateWindowExW(ToolWindow | NoActivateStyle, "Static", null, Popup | Visible, -32000, -32000, 1, 1, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        if (owner == IntPtr.Zero)
+        {
+            return;
+        }
+
+        SetWindowLongPtrW(hwnd, OwnerIndex, owner);
+        window.Closed += (_, _) => DestroyWindow(owner);
+    }
+
+    private const uint ToolWindow = 0x00000080;
+    private const uint NoActivateStyle = 0x08000000;
+    private const uint Popup = 0x80000000;
+    private const uint Visible = 0x10000000;
+    private const int OwnerIndex = -8;
+
+    [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
+    private static partial IntPtr CreateWindowExW(uint exStyle, string className, string? title, uint style, int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    private static partial IntPtr SetWindowLongPtrW(IntPtr hwnd, int index, IntPtr value);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool DestroyWindow(IntPtr hwnd);
+
     private static IntPtr? Handle(Window window) =>
         OperatingSystem.IsWindows() && window.TryGetPlatformHandle()?.Handle is { } hwnd && hwnd != IntPtr.Zero ? hwnd : null;
 

@@ -32,6 +32,10 @@ CATEGORIES = {"companioni": "Imnuri companioni", "crestine": "Imnuri crestine",
 # and "(continuare – 1)" move into a section's caption, which is counted as shown.
 NAVIGATION = re.compile(r"^\d{1,3}\s*-\s*\d{1,3}$")       # "1-30" hyperlink buttons
 
+# INTENTIONAL (D36): what the projection leaves out or adds on purpose.
+FOOTER = re.compile(r"^(?:\d{1,3}\s*/\s*\d{3}|IMNURI CRE[SȘŞ]TINE(?:\s+\d{4})?)$", re.I)     # 737-920: "845/920"
+LABEL = re.compile(r"(?im)(?:^|(?<=\s))(?:refren(?:ul)?(?:\s+final)?\s*:|(?-i:(?<!\S)R\s?[.:]))")  # moves into the caption
+
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
@@ -110,6 +114,56 @@ def projected_words(head, body):
     return shown
 
 
+def lyrics(slide):
+    """A deck slide's words as they should be projected: no footer, no refrain label."""
+    kept = [l for l in re.split(r"[\r\n\v]+", slide) if not FOOTER.match(l.strip())]
+    return words(LABEL.sub(" ", "\n".join(kept)))
+
+
+def sections(body):
+    """(kind, number, content) of every section in a structure snapshot."""
+    out = []
+    for chunk in re.split(r"^--- ", body, flags=re.M)[1:]:
+        caption, _, content = chunk.partition("\n")
+        parts = caption.split()
+        out.append((parts[1], parts[2] if len(parts) > 2 and parts[2].isdigit() else "", content))
+    return out
+
+
+def deliberate(sbody, slides, title_words):
+    """The notes the parser leaves when it departs from the deck: (slides to compare, words added)."""
+    added = collections.Counter()
+    if "the second copy left out" in sbody:
+        again = next(i for i in range(1, len(slides)) if words(slides[i]) == title_words)
+        slides = slides[:again]
+    if m := re.search(r"stanza (\d+) is on two slides in a row", sbody):
+        stanza = next(c for k, n, c in sections(sbody) if k == "Verse" and n == m.group(1))
+        added -= collections.Counter()      # the deck's extra copy counts as shown
+        added.subtract(words(stanza))
+    if m := re.search(r"refrain added after stanza ([\d, ]+);", sbody):
+        refrain = words(next(c for k, _, c in sections(sbody) if k == "Refrain"))
+        for _ in m.group(1).split(","):
+            added.update(refrain)
+    return slides, added
+
+
+def auto_numbers(pptx):
+    """Per slide, the automatic list number PowerPoint draws before its first text ("1."), or None. It is
+    not in the slide's text, so this is the check on the stanza numbers the parser works out."""
+    ns, out = {"a": A[1:-1]}, []
+    z = zipfile.ZipFile(pptx)
+    count = len([n for n in z.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", n)])
+    for i in range(1, count + 1):
+        root, found = ET.fromstring(z.read(f"ppt/slides/slide{i}.xml")), None
+        for para in root.iter(f"{A}p"):
+            if "".join(t.text or "" for t in para.iter(f"{A}t")).strip():
+                auto = para.find("a:pPr/a:buAutoNum", ns)
+                if auto is not None and found is None:
+                    found = int(auto.get("startAt", "1"))
+        out.append(found)
+    return out
+
+
 def diff(expected, actual):
     return dict(expected - actual), dict(actual - expected)
 
@@ -119,6 +173,7 @@ def main():
     ap.add_argument("--oracle", required=True, type=pathlib.Path)
     ap.add_argument("--fixtures", required=True, type=pathlib.Path)
     ap.add_argument("--report", required=True, type=pathlib.Path, help="output path without extension")
+    ap.add_argument("--only-converted", action="store_true", help="skip decks the oracle folder does not have (a partial run)")
     args = ap.parse_args()
 
     results = []
@@ -130,6 +185,8 @@ def main():
                 continue   # the app's scratch file, not a hymn
             pptx = args.oracle / folder / (pathlib.Path(name).stem + ".pptx")
             r = {"category": slug, "deck": name, "problems": []}
+            if not pptx.exists() and args.only_converted:
+                continue
             if not pptx.exists():
                 r["problems"].append({"kind": "no-oracle", "detail": "LibreOffice produced no output"})
                 results.append(r); continue
@@ -142,9 +199,11 @@ def main():
                     r["problems"].append({"kind": "reader", "slide": i, "missing": missing, "extra": extra})
             if name in structure:
                 shead, sbody = structure[name]
+                compared, added = deliberate(sbody, theirs, words(theirs[0]) if theirs else collections.Counter())
                 deck_words = collections.Counter()
-                for s in theirs:
-                    deck_words += words(s)
+                for s in compared:
+                    deck_words += lyrics(s)
+                deck_words.update(added)
                 deck_words.pop("refren", None); deck_words.pop("refrenul", None)
                 shown = projected_words(shead, sbody); shown.pop("refren", None)
                 # The title slide comes from index.xml where it exists, so its words are
@@ -154,7 +213,10 @@ def main():
                 lyrics_first = "first slide treated as lyrics" in sbody
                 if lyrics_first:
                     r["review"] = "no title slide: slide 1 is projected as lyrics"
-                title_words = words(theirs[0]) if theirs and not lyrics_first else collections.Counter()
+                numbers = [int(n) for n in re.findall(r"unnumbered slide treated as stanza (\d+)", sbody)]
+                if numbers and (autos := {n for n in auto_numbers(pptx) if n}):
+                    r["auto_numbers"] = "agree" if set(numbers) <= autos else f"parser {numbers}, PowerPoint {sorted(autos)}"
+                title_words = lyrics(theirs[0]) if theirs and not lyrics_first else collections.Counter()
                 missing, extra = diff(deck_words - title_words, shown - words(shead.split(" | ")[2]))
                 if missing or extra:
                     r["problems"].append({"kind": "projection", "missing": missing, "extra": extra})
@@ -174,6 +236,8 @@ def main():
         print(f"   {v:>5}  {k}")
     for line in review:
         print(f"   review  {line}")
+    autos = collections.Counter(r["auto_numbers"] for r in results if "auto_numbers" in r)
+    print(f"stanza numbers worked out, checked against PowerPoint's automatic ones: {dict(autos)}")
     print(f"report: {args.report.with_suffix('.html')}")
     return 0 if not bad else 1
 
