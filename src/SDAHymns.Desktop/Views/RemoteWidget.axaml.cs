@@ -89,7 +89,7 @@ public partial class RemoteWidget : Window
                 {
                     // what the Alt+Tab picture shows: the hymn and slide on screen, the number typed
                     case nameof(RemoteWidgetViewModel.LiveLine) or nameof(RemoteWidgetViewModel.StatusText) or nameof(RemoteWidgetViewModel.Input):
-                        AltTabPicture.Changed(this);
+                        _altTab?.Changed();
                         break;
                     case nameof(RemoteWidgetViewModel.SearchInPlace) when vm.SearchInPlace:
                         // The results take the card, transport and keypad's place: exactly their height.
@@ -142,7 +142,7 @@ public partial class RemoteWidget : Window
         Screens.Changed += (_, _) => Dispatcher.UIThread.Post(() => PlaceEnvelope(FrameCorner()));
 
         // Alt+Tab shows the remote as it is, not its mostly empty window (D37).
-        AltTabPicture.Attach(this, AltTabPart);
+        _altTab = AltTabPicture.Attach(this, AltTabPart);
 
         // Shown once it is in its place (it opens hidden: see the frame's Opacity in the XAML).
         Dispatcher.UIThread.Post(() => Frame.Opacity = 1, DispatcherPriority.Render);
@@ -924,7 +924,7 @@ public partial class RemoteWidget : Window
         {
             _region = region;
             WindowBounds.SetRegion(this, region);
-            AltTabPicture.Changed(this);
+            _altTab?.Changed();
             Diagnostics.DevDriver.Note($"region {region.X},{region.Y} {region.Width}x{region.Height}");
         }
     }
@@ -1086,6 +1086,8 @@ public partial class RemoteWidget : Window
             }
         }
     }
+
+    private AltTabPicture? _altTab;
 
     /// <summary>What Alt+Tab shows of this window: the remote, with its side panel while that is open.</summary>
     internal Rect AltTabPart() => LaidOutInWindow(ViewModel?.IsSideOpen == true ? Assembly : Frame);

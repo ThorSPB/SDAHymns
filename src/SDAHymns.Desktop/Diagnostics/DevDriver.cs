@@ -443,7 +443,7 @@ public static partial class DevDriver
                 break;
             case "alt-tab-shot":
                 // the picture Alt+Tab would get now, at up to 400x400: shots/NAME.png
-                if (window is Views.RemoteWidget remote && Controls.AltTabPicture.Draw(remote, remote.AltTabPart(), 400, 400) is { } drawn)
+                if (window is Views.RemoteWidget remote && Controls.AltTabPicture.Draw(remote, remote.AltTabPart(), new PixelSize(400, 400)) is { } drawn)
                 {
                     var folder = Path.Combine(Core.Data.UserDatabase.DefaultDirectory(), "shots");
                     Directory.CreateDirectory(folder);

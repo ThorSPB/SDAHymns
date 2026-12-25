@@ -872,14 +872,18 @@ remote's tile should show the remote at its real size (it was small and odd).
 - Setări › Ecran › Proiectorul în Alt+Tab keeps the first projector there (off by default).
 - **The remote's tile** is a picture the app draws (DWM's iconic thumbnail, `AltTabPicture`): the remote, with its
   side panel while that is open. Its window is as big as the remote can get and mostly empty (D15), so Windows' own
-  picture was a small remote in a large blank.
+  picture was a small remote in a large blank. The app hands a new picture over once the remote has stood still for
+  0.4 s after a change. Drawing it when Windows asks, the documented way, left the tile black about one time in three.
 - **Keys:** with a show open and the field empty, Space and the arrows move the slides; in the main window's search
   field too. On 9 December Space did nothing right after coming back to the remote: the keyboard was in its field.
 - **Not done: taking the arrows and Space when another program is in front.** A global hook could, but it cannot
   tell when that program needs them (a video, a browser, PowerPoint).
 
 **Verification (ThorSPB desktop, Windows 11).**
-- `alt-tab.txt`: the projector is not in Alt+Tab; Space, → and ← move the slides from the remote and the main window.
+- `alt-tab.txt`: the projector is not in Alt+Tab, and is with the setting on; Space, → and ← move the slides from the
+  remote and from the main window, with the search field or the list clicked last.
+- `alt-tab-tiles.txt`: the tile drawn in 19 of 19 openings, in the states where it had been black 4 times out of 12.
+  A picture takes 5 to 17 ms.
 - OBS 33.0.3 beside the app, `obs-capture.txt`: it lists the projector window both ways, and Window Capture with the
   "Windows 10" method and title matching shows the lyrics with the projector out of Alt+Tab. The "Automatic" method
   gets a black picture from this app with or without the change, and a source without title matching finds the

@@ -30,11 +30,24 @@ key left
 wait 400
 slide
 field
-# the main window: Space and the arrows move the slides from there too
+# the main window: Space and the arrows move the slides from there too, whatever in it was clicked last
 open-app
 wait 2500
 windows-list
-alt-tab 1500
+alt-tab 900
+wait 300
+key space
+wait 300
+slide
+app-click Search
+wait 200
+key space
+wait 300
+slide
+key left
+wait 300
+slide
+app-click HymnList
 wait 400
 key space
 wait 300
@@ -42,4 +55,14 @@ slide
 key right
 wait 300
 slide
+vm CloseDisplay
+wait 600
+# Setări › Proiectorul în Alt+Tab
+projector-alt-tab on
+activate
+key 2
+key 5
+key enter
+wait 1200
+windows-list
 quit
