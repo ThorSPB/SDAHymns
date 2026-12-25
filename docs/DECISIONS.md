@@ -888,3 +888,42 @@ remote's tile should show the remote at its real size (it was small and odd).
   "Windows 10" method and title matching shows the lyrics with the projector out of Alt+Tab. The "Automatic" method
   gets a black picture from this app with or without the change, and a source without title matching finds the
   window only until it is closed: Avalonia gives each window a new class name.
+
+## D38 — Our own installer and update window, Velopack out of sight (2026-12-25)
+
+**Request (the operator).** The update's own window is nice; what Velopack shows for the first install and while it
+installs an update is ugly and cannot be changed, and it does not let one choose where the app goes ("it'd default to
+the user folder or appdata and i wasnt a fan of that"). Keep Velopack for what it is good at.
+
+**What Velopack does (tried on ThorSPB with a throwaway app, Velopack 0.0.1298, vpk 1.2.161).**
+- `--silent` shows no window at all, for an install and for an update. The dialog during an update came from
+  `ApplyUpdatesAndRestart`, which has no silent form; `WaitExitThenApplyUpdates(silent, restart)` does the same work.
+- `--installto` accepts any folder, and updates go on working there.
+- **Into a folder that holds anything, it deletes everything in it without a word.** Test files were lost that way.
+- Installed elsewhere a second time, it leaves the first copy behind.
+- Over an installed copy it renames the app's folder first, which needs rights over the folder that one is in: in
+  Program Files it fails.
+
+**Decision.**
+- **Updating** (`UpdateCover`): while the app is replaced, a copy of its exe in the temp folder shows the same update
+  window in the same place, until the new version's remote is on screen. Two named events tie them together; a version
+  that knows nothing of the cover is noticed by its window. The copy is made while the update downloads. Without a
+  cover (no copy, blocked, too slow) the update goes on silently.
+- **Installing** (`src/SDAHymns.Setup`): one page (where, a desktop icon, Instalează), then the bar, then Deschide.
+  Velopack's setup is carried at the end of the file (`SetupPayload`), so there is one file and no internet needed.
+- **Where:** Program Files at first, `SDAHymns` in whatever folder is picked otherwise; an installed copy's own place
+  when there is one. In Program Files, Windows asks for an administrator once: that makes the folder and gives this
+  user rights in it, so updates never ask. Refused: "Doar pentru mine" installs in the user's own folder.
+- **Folders are guarded by `InstallFolder`**: always a folder of the app's own, refused when it holds anything that is
+  not the app's, checked again right before Velopack is started.
+- **The old copy is set aside, not removed** (`AppSwap`), whether it is replaced in place or the app moves; if
+  anything fails it goes back. Files in use are waited for up to 8 s: Windows' virus scan holds fresh ones.
+- `--silent [--installto FOLDER]` does the same without a window, for scripts (`tools/installed/install-dev.ps1`).
+- The release makes the installer with `tools/setup/make-setup.ps1` and tries it with `try-setup.ps1` before uploading
+  it: window, install, install over itself, a folder with files refused, uninstall.
+
+**Not done.** Replacing Velopack: its packages, swap and restart are the part that must not break. Signing: Windows still
+warns about an unknown publisher on a first install. macOS keeps Velopack's own installer. Removing the app from
+Windows' settings still shows Velopack's dialog.
+
+**The first update to a version with this still shows the old dialog**: the version already installed runs it.

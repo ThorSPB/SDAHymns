@@ -12,6 +12,14 @@ sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // The window that stands in while an update replaces the app: a copy of this exe, not an app (D38).
+        if (Services.UpdateCover.IsCover(args))
+        {
+            VelopackStarted = true;
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+            return;
+        }
+
         // Velopack's install and update hooks come first: they run with their own arguments and exit.
         VelopackApp.Build().Run();
         VelopackStarted = true;

@@ -189,6 +189,7 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
                 TotalBytes = update.TargetFullRelease.Size;
                 Stage = UpdateStage.Downloading;
             });
+            PrepareCover(version);
             var progress = new Progress<int>(p => PostToUi(() => Progress = Math.Clamp(p, 0, 100)));
             if (!await updates.DownloadUpdatesAsync(update, progress))
             {
@@ -238,6 +239,15 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
             return;
         }
 
+        // The same window, in a process of its own, stays while this one is replaced (D38).
+        await Cover(CurrentVersion, Version);
+        if (!_restartWhenReady)
+        {
+            Services.UpdateCover.Done();
+            await OnUi(() => IsInstalling = IsRestarting = false);
+            return;
+        }
+
         try
         {
             _applying = true;
@@ -248,6 +258,7 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
             // Velopack could not start its updater: say so (the startup window then starts this
             // version by itself; the ⋯ menu offers another try) instead of "installing" for ever.
             _applying = false;
+            Services.UpdateCover.Done();
             LogError("update restart", ex);
             await OnUi(() =>
             {
@@ -283,6 +294,16 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     }
 
     private volatile bool _applying;
+
+    /// <summary>Puts the cover up and waits for it (set by the app; none in tests).</summary>
+    internal Func<string?, string, Task> Cover { get; set; } = (_, _) => Task.CompletedTask;
+
+    /// <summary>Gets the cover ready while the update downloads (set by the app).</summary>
+    internal Action<string> PrepareCover { get; set; } = _ => { };
+
+    /// <summary>What the cover shows: "0.24.0 → 0.25.0", installing.</summary>
+    internal static UpdateNotice Installing(IUpdateService updates, string to) =>
+        new(updates) { Version = to, Progress = 100, Stage = UpdateStage.Ready, IsInstalling = true };
 
     /// <summary>Where errors the app survived go (tests: not the real user's errors.log).</summary>
     internal Action<string, Exception> LogError { get; set; } = ErrorLog.Write;

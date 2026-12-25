@@ -626,6 +626,35 @@
   <data name="settings.versionDev" xml:space="preserve"><value>Version {v} · development</value></data>
   <data name="settings.versionHelp" xml:space="preserve"><value>Checked today at 09:12. Updates download in the background.</value></data>
   <data name="settings.versionNow" xml:space="preserve"><value>Version {v}</value></data>
+  <data name="setup.asking" xml:space="preserve"><value>Waiting for Windows' permission…</value></data>
+  <data name="setup.change" xml:space="preserve"><value>Change…</value></data>
+  <data name="setup.close" xml:space="preserve"><value>Close</value></data>
+  <data name="setup.desktopIcon" xml:space="preserve"><value>Desktop icon</value></data>
+  <data name="setup.done" xml:space="preserve"><value>Imnuri Creștine is installed</value></data>
+  <data name="setup.failed" xml:space="preserve"><value>It was not installed</value></data>
+  <data name="setup.failed.damaged" xml:space="preserve"><value>The downloaded file is not whole. Download it again.</value></data>
+  <data name="setup.failed.denied" xml:space="preserve"><value>Windows did not get permission for this place. Try again, or install just for you, without an administrator.</value></data>
+  <data name="setup.failed.inUse" xml:space="preserve"><value>The app, or one of its files, is still open. Close it and try again.</value></data>
+  <data name="setup.failed.other" xml:space="preserve"><value>What was installed is unchanged. The details are in {path}.</value></data>
+  <data name="setup.folder" xml:space="preserve"><value>Where it is installed</value></data>
+  <data name="setup.install" xml:space="preserve"><value>Install</value></data>
+  <data name="setup.installing" xml:space="preserve"><value>Installing… {p} %</value></data>
+  <data name="setup.installingHelp" xml:space="preserve"><value>It takes a few seconds.</value></data>
+  <data name="setup.justMe" xml:space="preserve"><value>Just for me</value></data>
+  <data name="setup.note.admin" xml:space="preserve"><value>Windows asks for an administrator once.</value></data>
+  <data name="setup.note.moves" xml:space="preserve"><value>It moves here from {path}. History and settings stay.</value></data>
+  <data name="setup.note.older" xml:space="preserve"><value>You already have a newer version, {v}. This replaces it.</value></data>
+  <data name="setup.note.replaces" xml:space="preserve"><value>Replaces version {v}. History and settings stay.</value></data>
+  <data name="setup.note.running" xml:space="preserve"><value>The app is open: it closes when the installation starts.</value></data>
+  <data name="setup.open" xml:space="preserve"><value>Open</value></data>
+  <data name="setup.pick" xml:space="preserve"><value>Choose where to install</value></data>
+  <data name="setup.problem.files" xml:space="preserve"><value>Other files are already here ({names}). Choose another place.</value></data>
+  <data name="setup.problem.space" xml:space="preserve"><value>Not enough room on the drive: {mb} MB are needed.</value></data>
+  <data name="setup.problem.unsuitable" xml:space="preserve"><value>It cannot be installed here. Choose a place on this computer's drive.</value></data>
+  <data name="setup.retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="setup.title" xml:space="preserve"><value>Setup</value></data>
+  <data name="setup.update" xml:space="preserve"><value>Update</value></data>
+  <data name="setup.version" xml:space="preserve"><value>Version {v}</value></data>
   <data name="slide.continuation" xml:space="preserve"><value>(continued – {n})</value></data>
   <data name="slide.end" xml:space="preserve"><value>End of slide show, press any key to exit.</value></data>
   <data name="slide.endNext" xml:space="preserve"><value>Next: {n} · {t} — press to continue.</value></data>

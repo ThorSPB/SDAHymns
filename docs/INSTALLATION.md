@@ -12,7 +12,7 @@ Download the file for your operating system:
 
 | Platform | File | Size |
 |----------|------|------|
-| **Windows** | `SDAHymns-vX.X.X-windows-x64.zip` | ~90 MB |
+| **Windows** | `SDAHymns-Windows-Setup.exe` | ~105 MB |
 | **macOS (Apple Silicon)** | `SDAHymns-vX.X.X-macos-arm64.zip` | ~80 MB |
 | **macOS (Intel)** | `SDAHymns-vX.X.X-macos-x64.zip` | ~80 MB |
 | **Linux** | `SDAHymns-vX.X.X-linux-x64.tar.gz` | ~80 MB |
@@ -27,25 +27,21 @@ Download the file for your operating system:
 
 ### Windows
 
-1. **Download** `SDAHymns-vX.X.X-windows-x64.zip`
+1. **Download** `SDAHymns-Windows-Setup.exe` and open it (no internet is needed from here on)
 
-2. **Extract** the ZIP file
-   - Right-click → "Extract All..."
-   - Choose a location (e.g., `C:\Program Files\SDAHymns`)
-
-3. **Run** the application
-   - Open the extracted folder
-   - Double-click `SDAHymns.Desktop.exe`
-
-4. **(First Time) Windows Security Warning**
+2. **(First Time) Windows Security Warning**
    - Windows may show "Windows protected your PC"
    - Click **"More info"** → **"Run anyway"**
-   - This happens because the app is not signed (coming in future release)
+   - This happens because the installer is not signed
 
-5. **Create Desktop Shortcut** (Optional)
-   - Right-click `SDAHymns.Desktop.exe`
-   - Select "Create shortcut"
-   - Move shortcut to Desktop
+3. **Choose where** it goes and press **Instalează**
+   - `C:\Program Files\SDAHymns` is offered; **Schimbă…** picks another place, where it gets a folder of its own
+   - For Program Files, Windows asks for an administrator, once. Without one: **Doar pentru mine**
+   - A copy already installed is replaced, or moved to the new place. The history and settings stay
+
+4. **Deschide.** From then on the app updates itself
+
+A ZIP (`SDAHymns-vX.X.X-windows-x64.zip`) runs from any folder without installing, and does not update itself.
 
 **No .NET installation required!** The app is self-contained.
 
@@ -244,7 +240,7 @@ A future version will include automatic updates:
 ### Windows
 
 1. Close the application
-2. Delete the application folder
+2. Windows Settings → Apps → SDAHymns → Uninstall (a ZIP copy: delete its folder)
 3. (Optional) Delete user data:
    - `%APPDATA%\SDAHymns`
 

@@ -275,5 +275,121 @@
   "settings.projectorAltTabHelp": [
     "Un singur ecran proiectat apare în Alt+Tab și în bara de activități. Fără el, doar telecomanda și fereastra principală.",
     "One projected screen shows in Alt+Tab and the taskbar. Without it, only the remote and the main window do."
+  ],
+  "setup.title": [
+    "Instalare",
+    "Setup"
+  ],
+  "setup.version": [
+    "Versiunea {v}",
+    "Version {v}"
+  ],
+  "setup.folder": [
+    "Unde se instalează",
+    "Where it is installed"
+  ],
+  "setup.change": [
+    "Schimbă…",
+    "Change…"
+  ],
+  "setup.pick": [
+    "Alege unde se instalează",
+    "Choose where to install"
+  ],
+  "setup.note.admin": [
+    "Windows îți cere o singură dată permisiunea de administrator.",
+    "Windows asks for an administrator once."
+  ],
+  "setup.note.moves": [
+    "Se mută aici din {path}. Istoricul și setările rămân.",
+    "It moves here from {path}. History and settings stay."
+  ],
+  "setup.note.replaces": [
+    "Înlocuiește versiunea {v}. Istoricul și setările rămân.",
+    "Replaces version {v}. History and settings stay."
+  ],
+  "setup.note.older": [
+    "Ai deja o versiune mai nouă, {v}. O înlocuiește pe aceea.",
+    "You already have a newer version, {v}. This replaces it."
+  ],
+  "setup.note.running": [
+    "Aplicația e deschisă: se închide când începe instalarea.",
+    "The app is open: it closes when the installation starts."
+  ],
+  "setup.problem.files": [
+    "Aici sunt deja alte fișiere ({names}). Alege alt loc.",
+    "Other files are already here ({names}). Choose another place."
+  ],
+  "setup.problem.unsuitable": [
+    "Aici nu se poate instala. Alege un loc de pe discul calculatorului.",
+    "It cannot be installed here. Choose a place on this computer's drive."
+  ],
+  "setup.problem.space": [
+    "Nu e destul loc pe disc: trebuie {mb} MB liberi.",
+    "Not enough room on the drive: {mb} MB are needed."
+  ],
+  "setup.desktopIcon": [
+    "Pictogramă pe desktop",
+    "Desktop icon"
+  ],
+  "setup.install": [
+    "Instalează",
+    "Install"
+  ],
+  "setup.update": [
+    "Actualizează",
+    "Update"
+  ],
+  "setup.asking": [
+    "Se așteaptă permisiunea Windows…",
+    "Waiting for Windows' permission…"
+  ],
+  "setup.installing": [
+    "Se instalează… {p} %",
+    "Installing… {p} %"
+  ],
+  "setup.installingHelp": [
+    "Durează câteva secunde.",
+    "It takes a few seconds."
+  ],
+  "setup.done": [
+    "Imnuri Creștine e instalat",
+    "Imnuri Creștine is installed"
+  ],
+  "setup.open": [
+    "Deschide",
+    "Open"
+  ],
+  "setup.close": [
+    "Închide",
+    "Close"
+  ],
+  "setup.failed": [
+    "Nu s-a instalat",
+    "It was not installed"
+  ],
+  "setup.failed.denied": [
+    "Windows nu a primit permisiunea pentru acest loc. Încearcă din nou sau instalează doar pentru tine, fără administrator.",
+    "Windows did not get permission for this place. Try again, or install just for you, without an administrator."
+  ],
+  "setup.failed.inUse": [
+    "Aplicația sau un fișier al ei e încă deschis. Închide-l și încearcă din nou.",
+    "The app, or one of its files, is still open. Close it and try again."
+  ],
+  "setup.failed.damaged": [
+    "Fișierul descărcat nu e întreg. Descarcă-l din nou.",
+    "The downloaded file is not whole. Download it again."
+  ],
+  "setup.failed.other": [
+    "Ce era instalat a rămas la fel. Detaliile sunt în {path}.",
+    "What was installed is unchanged. The details are in {path}."
+  ],
+  "setup.retry": [
+    "Încearcă din nou",
+    "Try again"
+  ],
+  "setup.justMe": [
+    "Doar pentru mine",
+    "Just for me"
   ]
 }

@@ -57,7 +57,7 @@ services.AddScoped<SearchCommandHandler>();
 var serviceProvider = services.BuildServiceProvider();
 
 // Parse command-line arguments and execute
-return await Parser.Default.ParseArguments<ImportOptions, ImportOrphanPptCommand, TestPptCommand, TestVerseExtractionCommand, ImportVersesCommand, SnapshotDecksCommand, SearchCommand>(args)
+return await Parser.Default.ParseArguments<ImportOptions, ImportOrphanPptCommand, TestPptCommand, TestVerseExtractionCommand, ImportVersesCommand, SnapshotDecksCommand, SearchCommand, AttachSetupCommand>(args)
     .MapResult(
         async (ImportOptions opts) =>
         {
@@ -71,6 +71,7 @@ return await Parser.Default.ParseArguments<ImportOptions, ImportOrphanPptCommand
             var handler = scope.ServiceProvider.GetRequiredService<ImportOrphanPptCommandHandler>();
             return await handler.ExecuteAsync(cmd);
         },
+        (AttachSetupCommand cmd) => Task.FromResult(new AttachSetupCommandHandler().Execute(cmd)),
         async (TestPptCommand cmd) =>
         {
             using var scope = serviceProvider.CreateScope();

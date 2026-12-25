@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 $setup = Join-Path $Dir "SDAHymns-Windows-Setup-dev.exe"
 Invoke-WebRequest "https://github.com/ThorSPB/SDAHymns/releases/download/$Tag/SDAHymns-Windows-Setup-dev.exe" -OutFile $setup -UseBasicParsing
 "downloaded: $((Get-Item $setup).Length) bytes"
-Get-Process SDAHymns.Desktop -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "*AppData\Local\SDAHymns*" } | ForEach-Object { "closing the installed app ($($_.Id))"; $_.CloseMainWindow() | Out-Null; Start-Sleep -Seconds 3; if (!$_.HasExited) { Stop-Process -Id $_.Id } }
+# (the installer closes a running copy itself, and installs over the one there is, wherever it is: D38)
 $name = "SDAHymns dev setup (ThorSPi)"
 Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue
 $action = New-ScheduledTaskAction -Execute $setup -Argument "--silent"

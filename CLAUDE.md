@@ -50,6 +50,12 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
 - Every projector window lays the slide out for its own screen's shape (Automat); a forced 4:3 / 16:9 is only
   for a projector that reports the wrong shape (D19). ⋯ › Verifică ecranele draws edges, safe area and text box (D20).
 - A downloaded update is handed to Velopack only as the app exits: its updater kills a running app after 60 s (D18).
+- Velopack never shows a window: updates go through `UpdateService.ApplyUpdatesAndRestart` (silent) under
+  `UpdateCover`, installs through `src/SDAHymns.Setup`. Its setup deletes whatever is in the folder it is given: only
+  a folder passed by `InstallFolder.Check` right before may be handed to it (D38).
+- `src/SDAHymns.Setup` is trimmed and shares the app's styles, strings and controls as linked files. After changing
+  any of those or the setup, run `tools/setup/pack-local.ps1` on a Windows desktop and open the result: a build does
+  not show what trimming or the XAML broke (D38).
 - Stable release = `[patch]`/`[minor]` in the squash subject on main. A test build for the machines on the
   developer channel: `gh workflow run release.yml --ref <branch> -f bump_type=dev` (Windows, GitHub
   pre-release, `SDAHymns-Windows-Setup-dev.exe` joins a machine) (D22).
@@ -187,6 +193,7 @@ SDAHymns/
 ├── src/
 │   ├── SDAHymns.Core/            # Shared business logic library
 │   ├── SDAHymns.Desktop/         # Avalonia GUI application
+│   ├── SDAHymns.Setup/           # The Windows installer's window; carries Velopack's setup (D38)
 │   └── SDAHymns.CLI/             # Command-line interface
 └── tests/
     └── SDAHymns.Tests/           # Unit and integration tests (xUnit)

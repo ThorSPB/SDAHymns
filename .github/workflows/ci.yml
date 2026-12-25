@@ -47,6 +47,33 @@ jobs:
         reporter: dotnet-trx
         fail-on-error: true
 
+  # The finished installer, made and tried as a release does it, and published nowhere (D38): what trimming or the
+  # window's XAML breaks does not show in a build or a test.
+  windows-installer:
+    name: Windows installer
+    runs-on: windows-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Install Velopack
+      run: dotnet tool install -g vpk
+
+    - name: Pack the app and its installer
+      shell: pwsh
+      run: ./tools/setup/pack-local.ps1 -Version 0.0.1-ci.${{ github.run_number }} -Out "$env:RUNNER_TEMP/pack"
+
+    - name: Try the installer
+      shell: pwsh
+      run: ./tools/setup/try-setup.ps1 -Setup "$env:RUNNER_TEMP/pack/SDAHymns-Setup-0.0.1-ci.${{ github.run_number }}.exe" -Version 0.0.1-ci.${{ github.run_number }}
+
   code-quality:
     name: Code Quality Analysis
     runs-on: ubuntu-latest
@@ -72,14 +99,14 @@ jobs:
 
   build-summary:
     name: Build Summary
-    needs: [build-and-test, code-quality]
+    needs: [build-and-test, code-quality, windows-installer]
     runs-on: ubuntu-latest
     if: always()
 
     steps:
     - name: Check build status
       run: |
-        if [ "${{ needs.build-and-test.result }}" == "failure" ] || [ "${{ needs.code-quality.result }}" == "failure" ]; then
+        if [ "${{ needs.build-and-test.result }}" == "failure" ] || [ "${{ needs.code-quality.result }}" == "failure" ] || [ "${{ needs.windows-installer.result }}" == "failure" ]; then
           echo "Build or tests failed!"
           exit 1
         fi

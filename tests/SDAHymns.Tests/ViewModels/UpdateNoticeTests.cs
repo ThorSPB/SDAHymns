@@ -111,6 +111,42 @@ public class UpdateNoticeTests
         _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Once);
     }
 
+    /// <summary>The cover is up before the app goes, so there is never a moment with nothing on screen (D38).</summary>
+    [Fact]
+    public async Task Restart_PutsTheCoverUpFirst()
+    {
+        var order = new List<string>();
+        Offers("0.18.1");
+        _notice.Cover = (_, to) =>
+        {
+            order.Add("cover " + to);
+            return Task.CompletedTask;
+        };
+        _updates.Setup(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>())).Callback(() => order.Add("install"));
+
+        await _notice.UpdateNowAsync("0.18.1");
+
+        order.Should().Equal("cover 0.18.1", "install");
+    }
+
+    /// <summary>Alt+F4 on the update window while the cover starts: this version opens, nothing is installed under it.</summary>
+    [Fact]
+    public async Task Restart_CalledOffWhileTheCoverStarts_InstallsNothing()
+    {
+        Offers("0.18.1");
+        _notice.Cover = (_, _) =>
+        {
+            _notice.DoNotRestart();
+            return Task.CompletedTask;
+        };
+
+        await _notice.UpdateNowAsync("0.18.1");
+
+        _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Never);
+        _notice.IsInstalling.Should().BeFalse();
+        _notice.IsReady.Should().BeTrue("it installs when the app closes");
+    }
+
     [Fact]
     public async Task StartupWindow_ShowsTheAnnouncedVersionAtOnce()
     {
