@@ -917,13 +917,29 @@ the user folder or appdata and i wasnt a fan of that"). Keep Velopack for what i
 - **Folders are guarded by `InstallFolder`**: always a folder of the app's own, refused when it holds anything that is
   not the app's, checked again right before Velopack is started.
 - **The old copy is set aside, not removed** (`AppSwap`), whether it is replaced in place or the app moves; if
-  anything fails it goes back. Files in use are waited for up to 8 s: Windows' virus scan holds fresh ones.
+  anything fails it goes back. Each part of it is whole somewhere at every moment, and a journal says what is under
+  way: an installation cut short (power, a kill) is undone when the installer is next opened. Files in use are waited
+  for up to 8 s: Windows' virus scan holds fresh ones.
+- An app with an update waiting hands it to Velopack's updater as it closes: the installer waits for that to finish.
+- Velopack no longer applies a left-over download by itself at start (`SetAutoApplyOnStartup(false)`): it did so behind
+  its dialog. The check at start finds it, already downloaded.
 - `--silent [--installto FOLDER]` does the same without a window, for scripts (`tools/installed/install-dev.ps1`).
-- The release makes the installer with `tools/setup/make-setup.ps1` and tries it with `try-setup.ps1` before uploading
-  it: window, install, install over itself, a folder with files refused, uninstall.
+- The release makes the installers with `tools/setup/make-setup.ps1` and tries them with `try-setup.ps1` (window, install,
+  install over itself, a folder with files refused, uninstall) before anything is uploaded. CI does the same on every
+  pull request.
 
 **Not done.** Replacing Velopack: its packages, swap and restart are the part that must not break. Signing: Windows still
 warns about an unknown publisher on a first install. macOS keeps Velopack's own installer. Removing the app from
 Windows' settings still shows Velopack's dialog.
 
 **The first update to a version with this still shows the old dialog**: the version already installed runs it.
+
+**Verification (ThorSPB desktop, versions packed with `tools/setup/pack-local.ps1`).**
+- Moved a copy from AppData to a picked folder and to Program Files: 5 to 9 s, both shortcuts follow, nothing left.
+- An update from click to the new remote: 11 s, one of our windows on screen all along, no other one.
+- A file held open: refused, the old copy whole, trying again works. The permission question unanswered: "Doar pentru
+  mine" installs in AppData. An app with an update waiting: replaced after its updater. Both setups killed half way:
+  opening the installer again put the old version back.
+- Not seen for real: pressing "Da" at Windows' permission question, which only a person can. What it starts
+  (`--prepare`) was run as administrator by itself; it refuses Program Files itself and folders with files in them.
+- `InstallTests`: a power cut, a full drive and held files, with the temp folder on the same drive and on another.
