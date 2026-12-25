@@ -52,15 +52,19 @@ public sealed class Installer
 
     private static readonly string Work = Path.Combine(Path.GetTempPath(), "SDAHymns-setup");
 
-    private Installer(SetupPayload? payload, InstalledApp? existing)
+    private Installer(SetupPayload? payload, InstalledApp? existing, string? broken)
     {
         Payload = payload;
         Existing = existing;
+        BrokenFolder = broken;
     }
 
     public SetupPayload? Payload { get; }
 
     public InstalledApp? Existing { get; }
+
+    /// <summary>With no working copy: where what is left of one is, to be repaired.</summary>
+    public string? BrokenFolder { get; }
 
     /// <summary>Kept after the setup has ended, for whoever is asked why it did not work.</summary>
     public static string LogFile { get; } = Path.Combine(Path.GetTempPath(), "SDAHymns-setup.log");
@@ -97,7 +101,11 @@ public sealed class Installer
             Log(ex.ToString());   // tried again when installing
         }
 
-        return new Installer(payload, Find());
+        var existing = Find();
+        var broken = existing is null
+            ? new[] { ListedFolder(), ProgramsFolder, UserFolder }.OfType<string>().FirstOrDefault(f => InstallFolder.IsLeftover(f) && InstallFolder.Check(f).IsOk)
+            : null;
+        return new Installer(payload, existing, broken);
     }
 
     /// <summary>The room it needs: the app, its package kept for updates, and the old copy meanwhile.</summary>
@@ -108,15 +116,21 @@ public sealed class Installer
     /// <summary>The installed copy, from Windows' list of programs; checked on disk.</summary>
     private static InstalledApp? Find()
     {
+        return ListedFolder() is { } folder && InstallFolder.InstalledVersion(folder) is { } version
+            ? new InstalledApp(folder, version)
+            : InstallFolder.InstalledVersion(UserFolder) is { } there ? new InstalledApp(UserFolder, there) : null;
+    }
+
+    /// <summary>Where Windows' list of programs says it is.</summary>
+    private static string? ListedFolder()
+    {
         if (!OperatingSystem.IsWindows())
         {
             return null;
         }
 
         using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + InstallFolder.Name);
-        return key?.GetValue("InstallLocation") is string { Length: > 0 } folder && InstallFolder.InstalledVersion(folder) is { } version
-            ? new InstalledApp(Path.TrimEndingDirectorySeparator(folder), version)
-            : InstallFolder.InstalledVersion(UserFolder) is { } there ? new InstalledApp(UserFolder, there) : null;
+        return key?.GetValue("InstallLocation") is string { Length: > 0 } folder ? Path.TrimEndingDirectorySeparator(folder) : null;
     }
 
     /// <param name="folder">The app's own folder (<see cref="InstallFolder.Within"/>).</param>

@@ -626,33 +626,39 @@
   <data name="settings.versionDev" xml:space="preserve"><value>Version {v} · development</value></data>
   <data name="settings.versionHelp" xml:space="preserve"><value>Checked today at 09:12. Updates download in the background.</value></data>
   <data name="settings.versionNow" xml:space="preserve"><value>Version {v}</value></data>
-  <data name="setup.asking" xml:space="preserve"><value>Waiting for Windows' permission…</value></data>
+  <data name="setup.asking" xml:space="preserve"><value>Waiting for Windows permission…</value></data>
   <data name="setup.change" xml:space="preserve"><value>Change…</value></data>
   <data name="setup.close" xml:space="preserve"><value>Close</value></data>
-  <data name="setup.desktopIcon" xml:space="preserve"><value>Desktop icon</value></data>
-  <data name="setup.done" xml:space="preserve"><value>Imnuri Creștine is installed</value></data>
-  <data name="setup.failed" xml:space="preserve"><value>It was not installed</value></data>
-  <data name="setup.failed.damaged" xml:space="preserve"><value>The downloaded file is not whole. Download it again.</value></data>
-  <data name="setup.failed.denied" xml:space="preserve"><value>Windows did not get permission for this place. Try again, or install just for you, without an administrator.</value></data>
-  <data name="setup.failed.inUse" xml:space="preserve"><value>The app, or one of its files, is still open. Close it and try again.</value></data>
-  <data name="setup.failed.notUndone" xml:space="preserve"><value>The previous version could not be put back yet. Press Try again: it starts with that.</value></data>
-  <data name="setup.failed.other" xml:space="preserve"><value>What was installed is unchanged. The details are in {path}.</value></data>
-  <data name="setup.failed.room" xml:space="preserve"><value>Not enough room on {drive}: {mb} MB are needed while it installs.</value></data>
-  <data name="setup.folder" xml:space="preserve"><value>Where it is installed</value></data>
+  <data name="setup.desktopIcon" xml:space="preserve"><value>Desktop shortcut</value></data>
+  <data name="setup.done" xml:space="preserve"><value>SDAHymns is installed</value></data>
+  <data name="setup.failed" xml:space="preserve"><value>Installation didn't finish</value></data>
+  <data name="setup.failed.damaged" xml:space="preserve"><value>This download is incomplete. Please download it again.</value></data>
+  <data name="setup.failed.denied" xml:space="preserve"><value>Windows didn't get permission for this location. Try again, or install it just for you, which needs no administrator.</value></data>
+  <data name="setup.failed.inUse" xml:space="preserve"><value>The app or one of its files is still open. Close it and try again.</value></data>
+  <data name="setup.failed.notUndone" xml:space="preserve"><value>The previous version couldn't be restored yet. Press Try again to restore it and continue.</value></data>
+  <data name="setup.failed.other" xml:space="preserve"><value>Nothing was changed. Details: {path}</value></data>
+  <data name="setup.failed.room" xml:space="preserve"><value>Not enough free space on {drive}: {mb} MB needed during installation.</value></data>
+  <data name="setup.folder" xml:space="preserve"><value>Install location</value></data>
   <data name="setup.install" xml:space="preserve"><value>Install</value></data>
   <data name="setup.installing" xml:space="preserve"><value>Installing… {p} %</value></data>
-  <data name="setup.installingHelp" xml:space="preserve"><value>It takes a few seconds.</value></data>
+  <data name="setup.installingHelp" xml:space="preserve"><value>This takes a few seconds.</value></data>
   <data name="setup.justMe" xml:space="preserve"><value>Just for me</value></data>
-  <data name="setup.note.admin" xml:space="preserve"><value>Windows asks for an administrator once.</value></data>
-  <data name="setup.note.moves" xml:space="preserve"><value>It moves here from {path}. History and settings stay.</value></data>
-  <data name="setup.note.older" xml:space="preserve"><value>You already have a newer version, {v}. This replaces it.</value></data>
-  <data name="setup.note.replaces" xml:space="preserve"><value>Replaces version {v}. History and settings stay.</value></data>
-  <data name="setup.note.running" xml:space="preserve"><value>The app is open: it closes when the installation starts.</value></data>
+  <data name="setup.move" xml:space="preserve"><value>Move</value></data>
+  <data name="setup.note.admin" xml:space="preserve"><value>Windows will ask for administrator permission once.</value></data>
+  <data name="setup.note.broken" xml:space="preserve"><value>There is a broken installation here. Repair makes it whole again. Your history and settings are kept.</value></data>
+  <data name="setup.note.moves" xml:space="preserve"><value>Moves here from {path}. Your history and settings are kept.</value></data>
+  <data name="setup.note.older" xml:space="preserve"><value>A newer version ({v}) is already installed. This one replaces it.</value></data>
+  <data name="setup.note.replaces" xml:space="preserve"><value>Replaces version {v}. Your history and settings are kept.</value></data>
+  <data name="setup.note.running" xml:space="preserve"><value>The app is open and will close when you continue.</value></data>
+  <data name="setup.note.same" xml:space="preserve"><value>Version {v} is already installed here. Repair puts its files back. Your history and settings are kept.</value></data>
   <data name="setup.open" xml:space="preserve"><value>Open</value></data>
   <data name="setup.pick" xml:space="preserve"><value>Choose where to install</value></data>
-  <data name="setup.problem.files" xml:space="preserve"><value>Other files are already here ({names}). Choose another place.</value></data>
-  <data name="setup.problem.space" xml:space="preserve"><value>Not enough room on the drive: {mb} MB are needed.</value></data>
-  <data name="setup.problem.unsuitable" xml:space="preserve"><value>It cannot be installed here. Choose a place on this computer's drive.</value></data>
+  <data name="setup.problem.files" xml:space="preserve"><value>There are other files here ({names}). Choose another location.</value></data>
+  <data name="setup.problem.space" xml:space="preserve"><value>Not enough free space: {mb} MB needed.</value></data>
+  <data name="setup.problem.unsuitable" xml:space="preserve"><value>The app can't be installed here. Choose a folder on this computer.</value></data>
+  <data name="setup.repair" xml:space="preserve"><value>Repair</value></data>
+  <data name="setup.repaired" xml:space="preserve"><value>SDAHymns is repaired</value></data>
+  <data name="setup.repairing" xml:space="preserve"><value>Repairing… {p} %</value></data>
   <data name="setup.retry" xml:space="preserve"><value>Try again</value></data>
   <data name="setup.title" xml:space="preserve"><value>Setup</value></data>
   <data name="setup.update" xml:space="preserve"><value>Update</value></data>

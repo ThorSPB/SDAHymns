@@ -13,6 +13,15 @@ public enum SetupStage
     Failed,
 }
 
+/// <summary>What the main button does.</summary>
+public enum SetupAction
+{
+    Install,
+    Update,
+    Move,
+    Repair,
+}
+
 /// <summary>The setup window: where, install, done (D38).</summary>
 public sealed partial class SetupViewModel : ObservableObject
 {
@@ -24,7 +33,7 @@ public sealed partial class SetupViewModel : ObservableObject
         _desktopIcon = installer.Existing is null || Installer.HasDesktopIcon;
         _isRunning = Installer.IsRunning;
         _folder = "";
-        Choose(installer.Existing?.Folder ?? Installer.ProgramsFolder);
+        Choose(installer.Existing?.Folder ?? installer.BrokenFolder ?? Installer.ProgramsFolder);
         if (installer.Payload is null)
         {
             Fail(SetupFailure.Damaged);
@@ -69,8 +78,20 @@ public sealed partial class SetupViewModel : ObservableObject
 
     private readonly bool _isRunning;
 
-    /// <summary>"Actualizează" over another version; the same one again, or none, is "Instalează".</summary>
-    public string InstallText => Strings.Get(_installer.Existing is { } old && old.Version != _installer.Payload?.Version ? "setup.update" : "setup.install");
+    /// <summary>What the button does in the folder shown.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InstallText), nameof(ProgressText), nameof(DoneText))]
+    private SetupAction _action;
+
+    public string InstallText => Strings.Get(Action switch
+    {
+        SetupAction.Update => "setup.update",
+        SetupAction.Move => "setup.move",
+        SetupAction.Repair => "setup.repair",
+        _ => "setup.install",
+    });
+
+    public string DoneText => Strings.Get(Action == SetupAction.Repair ? "setup.repaired" : "setup.done");
 
     /// <summary>A folder picked in Windows' dialog (or the first one offered).</summary>
     public void Choose(string picked)
@@ -78,6 +99,7 @@ public sealed partial class SetupViewModel : ObservableObject
         Folder = InstallFolder.Within(picked);
         var check = InstallFolder.Check(Folder, _installer.BytesNeeded);
         IsFolderOk = check.IsOk;
+        Action = ActionIn(Folder);
         Note = check.Problem switch
         {
             FolderProblem.HoldsFiles => Strings.Format("setup.problem.files", ("names", string.Join(", ", check.Strangers))),
@@ -87,16 +109,31 @@ public sealed partial class SetupViewModel : ObservableObject
         };
     }
 
-    /// <summary>What pressing Instalează does here beyond installing, most surprising first.</summary>
+    /// <summary>Repairs this version's copy or a broken one, updates another version, moves this one, else installs.</summary>
+    private SetupAction ActionIn(string folder) =>
+        InstallFolder.InstalledVersion(folder) is { } here
+            ? here == _installer.Payload?.Version ? SetupAction.Repair : SetupAction.Update
+            : InstallFolder.IsLeftover(folder) ? SetupAction.Repair
+            : _installer.Existing is { } old ? old.Version == _installer.Payload?.Version ? SetupAction.Move : SetupAction.Update
+            : SetupAction.Install;
+
+    /// <summary>What pressing the button does here, most surprising first.</summary>
     private string Plan()
     {
         var notes = new List<string>();
-        if (_installer.Existing is { } old)
+        if (InstallFolder.InstalledVersion(Folder) is { } here)
         {
-            var same = string.Equals(old.Folder, Folder, StringComparison.OrdinalIgnoreCase);
-            var newer = _installer.Payload is { } p && IsNewer(old.Version, p.Version);
-            notes.Add(!same ? Strings.Format("setup.note.moves", ("path", old.Folder))
-                : Strings.Format(newer ? "setup.note.older" : "setup.note.replaces", ("v", old.Version)));
+            var newer = _installer.Payload is { } p && IsNewer(here, p.Version);
+            notes.Add(Strings.Format(Action == SetupAction.Repair ? "setup.note.same" : newer ? "setup.note.older" : "setup.note.replaces", ("v", here)));
+        }
+        else if (InstallFolder.IsLeftover(Folder))
+        {
+            notes.Add(Strings.Get("setup.note.broken"));
+        }
+
+        if (_installer.Existing is { } old && !string.Equals(old.Folder, Folder, StringComparison.OrdinalIgnoreCase))
+        {
+            notes.Add(Strings.Format("setup.note.moves", ("path", old.Folder)));
         }
 
         if (!InstallFolder.CanWrite(Folder))
@@ -126,7 +163,7 @@ public sealed partial class SetupViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ProgressText))]
     private bool _isAsking;
 
-    public string ProgressText => IsAsking ? Strings.Get("setup.asking") : Strings.Format("setup.installing", ("p", (int)Math.Round(Progress)));
+    public string ProgressText => IsAsking ? Strings.Get("setup.asking") : Strings.Format(Action == SetupAction.Repair ? "setup.repairing" : "setup.installing", ("p", (int)Math.Round(Progress)));
 
     [RelayCommand(CanExecute = nameof(IsFolderOk))]
     private async Task InstallAsync()

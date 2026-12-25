@@ -11,7 +11,7 @@
         x:DataType="s:SetupViewModel"
         Title="{l:Str app.name}"
         Icon="/Assets/app.ico"
-        Width="456" Height="328"
+        Width="456" Height="342"
         CanResize="False"
         SystemDecorations="None"
         TransparencyLevelHint="Transparent"
@@ -34,7 +34,7 @@
         </Grid>
 
         <!-- 1 · where -->
-        <Grid Grid.Row="2" RowDefinitions="Auto,8,36,6,34,8,Auto,*,40" c:Reveal.IsOpen="{Binding IsReady}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160" IsEnabled="{Binding IsReady}">
+        <Grid Grid.Row="2" RowDefinitions="Auto,8,36,6,50,6,Auto,*,40" c:Reveal.IsOpen="{Binding IsReady}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160" IsEnabled="{Binding IsReady}">
           <TextBlock Classes="small-strong" Text="{l:Str setup.folder}"/>
           <Grid Grid.Row="2" ColumnDefinitions="*,8,Auto">
             <Border CornerRadius="8" Background="{DynamicResource Brush.Raised}" Padding="10,0">
@@ -42,7 +42,7 @@
             </Border>
             <Button Name="Change" Grid.Column="2" Classes="secondary" Height="36" Padding="12,0" Content="{l:Str setup.change}" Click="Change_Click"/>
           </Grid>
-          <TextBlock Grid.Row="4" Classes="small" Text="{Binding Note}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+          <TextBlock Grid.Row="4" Classes="small" Text="{Binding Note}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"
                      ToolTip.Tip="{Binding Note}" Classes.bad="{Binding !IsFolderOk}"/>
           <Grid Grid.Row="6" ColumnDefinitions="*,Auto">
             <TextBlock Classes="body" Text="{l:Str setup.desktopIcon}" VerticalAlignment="Center"/>
@@ -64,7 +64,7 @@
           <StackPanel VerticalAlignment="Center" Spacing="6" Margin="0,0,0,12">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <c:Icon Classes="lg" Data="{StaticResource Icon.CircleCheck}" Foreground="{DynamicResource Brush.Ok}" VerticalAlignment="Center"/>
-              <TextBlock Classes="heading" Text="{l:Str setup.done}" VerticalAlignment="Center"/>
+              <TextBlock Classes="heading" Text="{Binding DoneText}" VerticalAlignment="Center"/>
             </StackPanel>
             <TextBlock Classes="small" Text="{Binding Folder}" TextTrimming="PrefixCharacterEllipsis" Foreground="{DynamicResource Brush.Text3}"/>
           </StackPanel>

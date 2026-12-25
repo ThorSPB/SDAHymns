@@ -32,7 +32,7 @@ internal static class Program
             return Silent(args);
         }
 
-        Strings.Use("ro");   // as the app opens the first time, whatever language Windows is in (D4)
+        Strings.Use("en");   // the operator's choice: one language and no switch (D38); the app itself opens in Romanian (D4)
         AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace().StartWithClassicDesktopLifetime(args);
         return 0;
     }
@@ -41,7 +41,7 @@ internal static class Program
     {
         var installer = Installer.Create();
         var at = Array.IndexOf(args, "--installto");
-        var folder = at >= 0 && at + 1 < args.Length ? InstallFolder.Within(args[at + 1]) : installer.Existing?.Folder ?? Installer.UserFolder;
+        var folder = at >= 0 && at + 1 < args.Length ? InstallFolder.Within(args[at + 1]) : installer.Existing?.Folder ?? installer.BrokenFolder ?? Installer.UserFolder;
         try
         {
             installer.InstallAsync(folder, desktopIcon: null, askAdministrator: false, new Progress<double>()).GetAwaiter().GetResult();

@@ -286,7 +286,7 @@
   ],
   "setup.folder": [
     "Unde se instalează",
-    "Where it is installed"
+    "Install location"
   ],
   "setup.change": [
     "Schimbă…",
@@ -298,39 +298,39 @@
   ],
   "setup.note.admin": [
     "Windows îți cere o singură dată permisiunea de administrator.",
-    "Windows asks for an administrator once."
+    "Windows will ask for administrator permission once."
   ],
   "setup.note.moves": [
     "Se mută aici din {path}. Istoricul și setările rămân.",
-    "It moves here from {path}. History and settings stay."
+    "Moves here from {path}. Your history and settings are kept."
   ],
   "setup.note.replaces": [
     "Înlocuiește versiunea {v}. Istoricul și setările rămân.",
-    "Replaces version {v}. History and settings stay."
+    "Replaces version {v}. Your history and settings are kept."
   ],
   "setup.note.older": [
     "Ai deja o versiune mai nouă, {v}. O înlocuiește pe aceea.",
-    "You already have a newer version, {v}. This replaces it."
+    "A newer version ({v}) is already installed. This one replaces it."
   ],
   "setup.note.running": [
     "Aplicația e deschisă: se închide când începe instalarea.",
-    "The app is open: it closes when the installation starts."
+    "The app is open and will close when you continue."
   ],
   "setup.problem.files": [
     "Aici sunt deja alte fișiere ({names}). Alege alt loc.",
-    "Other files are already here ({names}). Choose another place."
+    "There are other files here ({names}). Choose another location."
   ],
   "setup.problem.unsuitable": [
     "Aici nu se poate instala. Alege un loc de pe discul calculatorului.",
-    "It cannot be installed here. Choose a place on this computer's drive."
+    "The app can't be installed here. Choose a folder on this computer."
   ],
   "setup.problem.space": [
     "Nu e destul loc pe disc: trebuie {mb} MB liberi.",
-    "Not enough room on the drive: {mb} MB are needed."
+    "Not enough free space: {mb} MB needed."
   ],
   "setup.desktopIcon": [
     "Pictogramă pe desktop",
-    "Desktop icon"
+    "Desktop shortcut"
   ],
   "setup.install": [
     "Instalează",
@@ -342,7 +342,7 @@
   ],
   "setup.asking": [
     "Se așteaptă permisiunea Windows…",
-    "Waiting for Windows' permission…"
+    "Waiting for Windows permission…"
   ],
   "setup.installing": [
     "Se instalează… {p} %",
@@ -350,11 +350,11 @@
   ],
   "setup.installingHelp": [
     "Durează câteva secunde.",
-    "It takes a few seconds."
+    "This takes a few seconds."
   ],
   "setup.done": [
     "Imnuri Creștine e instalat",
-    "Imnuri Creștine is installed"
+    "SDAHymns is installed"
   ],
   "setup.open": [
     "Deschide",
@@ -366,23 +366,23 @@
   ],
   "setup.failed": [
     "Nu s-a instalat",
-    "It was not installed"
+    "Installation didn't finish"
   ],
   "setup.failed.denied": [
     "Windows nu a primit permisiunea pentru acest loc. Încearcă din nou sau instalează doar pentru tine, fără administrator.",
-    "Windows did not get permission for this place. Try again, or install just for you, without an administrator."
+    "Windows didn't get permission for this location. Try again, or install it just for you, which needs no administrator."
   ],
   "setup.failed.inUse": [
     "Aplicația sau un fișier al ei e încă deschis. Închide-l și încearcă din nou.",
-    "The app, or one of its files, is still open. Close it and try again."
+    "The app or one of its files is still open. Close it and try again."
   ],
   "setup.failed.damaged": [
     "Fișierul descărcat nu e întreg. Descarcă-l din nou.",
-    "The downloaded file is not whole. Download it again."
+    "This download is incomplete. Please download it again."
   ],
   "setup.failed.other": [
     "Ce era instalat a rămas la fel. Detaliile sunt în {path}.",
-    "What was installed is unchanged. The details are in {path}."
+    "Nothing was changed. Details: {path}"
   ],
   "setup.retry": [
     "Încearcă din nou",
@@ -394,10 +394,34 @@
   ],
   "setup.failed.room": [
     "Nu e destul loc pe {drive}: trebuie {mb} MB liberi cât se instalează.",
-    "Not enough room on {drive}: {mb} MB are needed while it installs."
+    "Not enough free space on {drive}: {mb} MB needed during installation."
   ],
   "setup.failed.notUndone": [
     "Versiunea dinainte nu a putut fi pusă la loc încă. Apasă „Încearcă din nou”: începe cu asta.",
-    "The previous version could not be put back yet. Press Try again: it starts with that."
+    "The previous version couldn't be restored yet. Press Try again to restore it and continue."
+  ],
+  "setup.repair": [
+    "Repară",
+    "Repair"
+  ],
+  "setup.move": [
+    "Mută",
+    "Move"
+  ],
+  "setup.note.same": [
+    "Versiunea {v} e deja instalată aici. Reparația îi pune fișierele la loc. Istoricul și setările rămân.",
+    "Version {v} is already installed here. Repair puts its files back. Your history and settings are kept."
+  ],
+  "setup.note.broken": [
+    "Aici e o instalare care nu mai e întreagă. Reparația o face la loc. Istoricul și setările rămân.",
+    "There is a broken installation here. Repair makes it whole again. Your history and settings are kept."
+  ],
+  "setup.repairing": [
+    "Se repară… {p} %",
+    "Repairing… {p} %"
+  ],
+  "setup.repaired": [
+    "Imnuri Creștine e reparat",
+    "SDAHymns is repaired"
   ]
 }

@@ -643,16 +643,22 @@
   <data name="setup.installing" xml:space="preserve"><value>Se instalează… {p} %</value></data>
   <data name="setup.installingHelp" xml:space="preserve"><value>Durează câteva secunde.</value></data>
   <data name="setup.justMe" xml:space="preserve"><value>Doar pentru mine</value></data>
+  <data name="setup.move" xml:space="preserve"><value>Mută</value></data>
   <data name="setup.note.admin" xml:space="preserve"><value>Windows îți cere o singură dată permisiunea de administrator.</value></data>
+  <data name="setup.note.broken" xml:space="preserve"><value>Aici e o instalare care nu mai e întreagă. Reparația o face la loc. Istoricul și setările rămân.</value></data>
   <data name="setup.note.moves" xml:space="preserve"><value>Se mută aici din {path}. Istoricul și setările rămân.</value></data>
   <data name="setup.note.older" xml:space="preserve"><value>Ai deja o versiune mai nouă, {v}. O înlocuiește pe aceea.</value></data>
   <data name="setup.note.replaces" xml:space="preserve"><value>Înlocuiește versiunea {v}. Istoricul și setările rămân.</value></data>
   <data name="setup.note.running" xml:space="preserve"><value>Aplicația e deschisă: se închide când începe instalarea.</value></data>
+  <data name="setup.note.same" xml:space="preserve"><value>Versiunea {v} e deja instalată aici. Reparația îi pune fișierele la loc. Istoricul și setările rămân.</value></data>
   <data name="setup.open" xml:space="preserve"><value>Deschide</value></data>
   <data name="setup.pick" xml:space="preserve"><value>Alege unde se instalează</value></data>
   <data name="setup.problem.files" xml:space="preserve"><value>Aici sunt deja alte fișiere ({names}). Alege alt loc.</value></data>
   <data name="setup.problem.space" xml:space="preserve"><value>Nu e destul loc pe disc: trebuie {mb} MB liberi.</value></data>
   <data name="setup.problem.unsuitable" xml:space="preserve"><value>Aici nu se poate instala. Alege un loc de pe discul calculatorului.</value></data>
+  <data name="setup.repair" xml:space="preserve"><value>Repară</value></data>
+  <data name="setup.repaired" xml:space="preserve"><value>Imnuri Creștine e reparat</value></data>
+  <data name="setup.repairing" xml:space="preserve"><value>Se repară… {p} %</value></data>
   <data name="setup.retry" xml:space="preserve"><value>Încearcă din nou</value></data>
   <data name="setup.title" xml:space="preserve"><value>Instalare</value></data>
   <data name="setup.update" xml:space="preserve"><value>Actualizează</value></data>

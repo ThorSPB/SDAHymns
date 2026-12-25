@@ -64,11 +64,12 @@ public partial class SetupWindow : Window
             start = parent;
         }
 
-        var picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        var options = new FolderPickerOpenOptions
         {
             Title = Strings.Get("setup.pick"),
             SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(start),
-        });
+        };
+        var picked = await FolderDialog.OpenAsync(() => StorageProvider.OpenFolderPickerAsync(options));
         if (picked.Count > 0 && picked[0].TryGetLocalPath() is { } folder)
         {
             vm.Choose(folder);
