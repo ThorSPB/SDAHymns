@@ -423,5 +423,37 @@
   "setup.repaired": [
     "Imnuri Creștine e reparat",
     "SDAHymns is repaired"
+  ],
+  "update.window.repairTitle": [
+    "Imnuri Creștine se repară",
+    "SDAHymns is being repaired"
+  ],
+  "update.window.repairing": [
+    "Se repară · pornește singură",
+    "Repairing · it opens by itself"
+  ],
+  "settings.repair": [
+    "Ceva nu mai merge cum trebuie?",
+    "Something not working properly?"
+  ],
+  "settings.repair.help": [
+    "Repară pune la loc fișierele aplicației și toate imnurile. Istoricul, coada și setările rămân.",
+    "Repair puts back the app's files and every hymn. Your history, queue and settings are kept."
+  ],
+  "settings.repair.sure": [
+    "Aplicația și ecranul se închid, apoi aplicația revine singură în câteva secunde.",
+    "The app and the display close, then the app comes back by itself in a few seconds."
+  ],
+  "settings.repair.failed": [
+    "Reparația nu a pornit. Descarcă programul de instalare și apasă Repair.",
+    "The repair did not start. Download the installer and press Repair."
+  ],
+  "settings.repair.button": [
+    "Repară",
+    "Repair"
+  ],
+  "settings.repair.cancel": [
+    "Renunță",
+    "Cancel"
   ]
 }

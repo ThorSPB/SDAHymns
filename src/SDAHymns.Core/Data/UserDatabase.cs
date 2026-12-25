@@ -36,17 +36,36 @@ public static class UserDatabase
         return Path.Combine(root, "SDAHymns");
     }
 
-    /// <summary>Makes the user's database current and returns its path.</summary>
-    public static string Prepare(string shippedPath, string dataDirectory)
+    /// <summary>Asks for a repair at the next start (Setări › Despre › Repară): every hymn is put in again (D39).</summary>
+    public static void AskRepair(string dataDirectory) => File.WriteAllText(RepairMark(dataDirectory), "");
+
+    private static string RepairMark(string dataDirectory) => Path.Combine(dataDirectory, "repair");
+
+    /// <summary>
+    /// Makes the user's database current and returns its path. A damaged one is replaced by the last start's
+    /// copy, or by the shipped one when that is damaged too, and kept beside it (D39).
+    /// </summary>
+    /// <param name="shippedPath">The hymns that came with the app.</param>
+    /// <param name="dataDirectory">The user's data folder.</param>
+    /// <param name="log">Told when a damaged database was replaced.</param>
+    public static string Prepare(string shippedPath, string dataDirectory, Action<string>? log = null)
     {
         Directory.CreateDirectory(dataDirectory);
         var userPath = Path.Combine(dataDirectory, FileName);
         var stamp = Stamp(shippedPath);
+        var repair = File.Exists(RepairMark(dataDirectory));
+
+        // Before the copy below: a damaged database used to be copied over the last good one.
+        if (File.Exists(userPath) && !IsWhole(userPath, repair))
+        {
+            Rescue(userPath, log);
+        }
 
         if (!File.Exists(userPath))
         {
             File.Copy(shippedPath, userPath);
             WriteStamp(userPath, stamp);
+            File.Delete(RepairMark(dataDirectory));
             return userPath;
         }
 
@@ -57,13 +76,72 @@ public static class UserDatabase
             context.Database.Migrate();
         }
 
-        if (ReadStamp(userPath) != stamp)
+        if (repair || ReadStamp(userPath) != stamp)
         {
             RefreshHymns(userPath, shippedPath);
             WriteStamp(userPath, stamp);
+            File.Delete(RepairMark(dataDirectory));
         }
 
         return userPath;
+    }
+
+    /// <summary>
+    /// Whether SQLite finds the file sound and it holds hymns. Only what says "damaged" counts: a database that is
+    /// busy or cannot be read just now is not one to throw away.
+    /// </summary>
+    private static bool IsWhole(string path, bool thorough = false)
+    {
+        try
+        {
+            using var connection = Connect(path);
+            using var command = connection.CreateCommand();
+            command.CommandTimeout = 5;   // held by another program: not the 30 s of the default, at every start
+            command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Hymns'";
+            if (command.ExecuteScalar() is not 1L)
+            {
+                return false;
+            }
+
+            command.CommandText = thorough ? "PRAGMA integrity_check(1)" : "PRAGMA quick_check(1)";
+            return command.ExecuteScalar() is "ok";
+        }
+        catch (SqliteException ex) when (ex.SqliteErrorCode is Corrupt or NotADatabase)
+        {
+            return false;
+        }
+    }
+
+    private const int Corrupt = 11;
+    private const int NotADatabase = 26;
+
+    /// <summary>Puts a damaged database aside, dated, and the last start's copy in its place when that one is sound.</summary>
+    private static void Rescue(string userPath, Action<string>? log)
+    {
+        var folder = Path.GetDirectoryName(userPath)!;
+        var aside = Path.Combine(folder, $"hymns.damaged-{DateTime.Now:yyyyMMdd-HHmmss}.db");
+        File.Move(userPath, aside, overwrite: true);
+        foreach (var part in new[] { "-wal", "-shm", "-journal" })
+        {
+            // They belong to the damaged file: beside another one they would damage that too.
+            if (File.Exists(userPath + part))
+            {
+                File.Move(userPath + part, aside + part, overwrite: true);
+            }
+        }
+
+        var backup = userPath + ".bak";
+        var restored = File.Exists(backup) && IsWhole(backup);
+        if (restored)
+        {
+            File.Copy(backup, userPath);
+        }
+
+        log?.Invoke($"the database was damaged: {(restored ? "the last start's copy is in its place" : "a new one is in its place, its copy was damaged too")}; it is kept as {Path.GetFileName(aside)}");
+        foreach (var old in Directory.EnumerateFiles(folder, "hymns.damaged-*.db").Order(StringComparer.Ordinal).SkipLast(3).ToList())
+        {
+            File.Delete(old);
+        }
     }
 
     private static HymnsContext Open(string path) =>

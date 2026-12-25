@@ -604,6 +604,12 @@
   <data name="settings.remoteCardHelp" xml:space="preserve"><value>Arată ce e pe ecran și ce urmează. Pornit implicit.</value></data>
   <data name="settings.remoteSection" xml:space="preserve"><value>TELECOMANDA</value></data>
   <data name="settings.remoteSize" xml:space="preserve"><value>Mărime</value></data>
+  <data name="settings.repair" xml:space="preserve"><value>Ceva nu mai merge cum trebuie?</value></data>
+  <data name="settings.repair.button" xml:space="preserve"><value>Repară</value></data>
+  <data name="settings.repair.cancel" xml:space="preserve"><value>Renunță</value></data>
+  <data name="settings.repair.failed" xml:space="preserve"><value>Reparația nu a pornit. Descarcă programul de instalare și apasă Repair.</value></data>
+  <data name="settings.repair.help" xml:space="preserve"><value>Repară pune la loc fișierele aplicației și toate imnurile. Istoricul, coada și setările rămân.</value></data>
+  <data name="settings.repair.sure" xml:space="preserve"><value>Aplicația și ecranul se închid, apoi aplicația revine singură în câteva secunde.</value></data>
   <data name="settings.search.typos" xml:space="preserve"><value>Iartă greșelile de tastare</value></data>
   <data name="settings.size.bar" xml:space="preserve"><value>Bară</value></data>
   <data name="settings.size.compact" xml:space="preserve"><value>Compactă</value></data>
@@ -725,6 +731,8 @@
   <data name="update.window.installing" xml:space="preserve"><value>Se instalează · pornește singură</value></data>
   <data name="update.window.installingHelp" xml:space="preserve"><value>Durează câteva secunde.</value></data>
   <data name="update.window.progress" xml:space="preserve"><value>{p} % · {d} din {t} MB</value></data>
+  <data name="update.window.repairTitle" xml:space="preserve"><value>Imnuri Creștine se repară</value></data>
+  <data name="update.window.repairing" xml:space="preserve"><value>Se repară · pornește singură</value></data>
   <data name="update.window.skip" xml:space="preserve"><value>Pornește fără actualizare</value></data>
   <data name="update.window.skipHelp" xml:space="preserve"><value>Actualizarea continuă în fundal și se instalează când închizi.</value></data>
   <data name="update.window.startNow" xml:space="preserve"><value>Pornește acum</value></data>

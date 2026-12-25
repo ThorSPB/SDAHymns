@@ -129,6 +129,43 @@ public class UpdateNoticeTests
         order.Should().Equal("cover 0.18.1", "install");
     }
 
+    /// <summary>Setări › Despre › Repară: the same version once more, under the same cover (D39).</summary>
+    [Fact]
+    public async Task Repair_InstallsThisVersionAgainUnderTheCover()
+    {
+        var order = new List<string>();
+        _updates.Setup(u => u.CurrentVersion).Returns("0.25.0");
+        _updates.Setup(u => u.CanReinstall).Returns(true);
+        _updates.Setup(u => u.ReinstallAndRestart()).Callback(() => order.Add("install"));
+        _notice.Cover = (from, to) =>
+        {
+            order.Add($"cover {from} {to}");
+            return Task.CompletedTask;
+        };
+
+        (await _notice.RepairAsync()).Should().BeTrue();
+
+        order.Should().Equal("cover 0.25.0 0.25.0", "install");
+        _notice.InstallOnExit();
+        _updates.Verify(u => u.ApplyOnExit(It.IsAny<UpdateInfo>()), Times.Never);
+        var cover = UpdateNotice.Installing(_updates.Object, "0.25.0");
+        cover.IsRepair.Should().BeTrue();
+        cover.Versions.Should().NotContain("→");
+        UpdateNotice.Installing(_updates.Object, "0.26.0").IsRepair.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Repair_ThatCannotStart_SaysSo_AndTheAppGoesOn()
+    {
+        _updates.Setup(u => u.CurrentVersion).Returns("0.25.0");
+        (await _notice.RepairAsync()).Should().BeFalse("no package is kept: a copy run from a folder");
+
+        _updates.Setup(u => u.CanReinstall).Returns(true);
+        _updates.Setup(u => u.ReinstallAndRestart()).Throws(new InvalidOperationException("no Update.exe"));
+        (await _notice.RepairAsync()).Should().BeFalse();
+        _logged.Should().Contain("repair");
+    }
+
     [Fact]
     public async Task Restart_GoesOnWithoutACoverThatFails()
     {
