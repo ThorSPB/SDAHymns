@@ -888,6 +888,7 @@ remote's tile should show the remote at its real size (it was small and odd).
   "Windows 10" method and title matching shows the lyrics with the projector out of Alt+Tab. The "Automatic" method
   gets a black picture from this app with or without the change, and a source without title matching finds the
   window only until it is closed: Avalonia gives each window a new class name.
+<<<<<<< HEAD
 
 ## D38 — Our own installer and update window, Velopack out of sight (2026-12-25)
 
@@ -949,3 +950,5 @@ Windows' settings still shows Velopack's dialog.
 - After the operator's try on his PC: the folder window complete in its first frame (60 fps, twice); Repair over a
   copy with a missing library and a ruined hymns file, and over one with `current` gone: whole again, the app opens.
 - `InstallTests`: a power cut, a full drive and held files, with the temp folder on the same drive and on another.
+=======
+>>>>>>> origin/main
