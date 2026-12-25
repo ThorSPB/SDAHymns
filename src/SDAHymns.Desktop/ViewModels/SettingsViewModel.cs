@@ -664,6 +664,64 @@ public partial class SettingsViewModel : ViewModelBase
     public bool IsStableChannel => !IsDevChannel;
 
     /// <summary>Stabil | Dezvoltare: kept in the preferences; the switch asks the new channel at once.</summary>
+    // ------------------------------------------------------------------ Repară (D39)
+
+    /// <summary>An installed app; a copy run from a folder has nothing to be repaired from.</summary>
+    public bool CanRepair => _updates?.CanRepair == true;
+
+    /// <summary>Pressed once: the row says what will happen and asks again.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RepairHelp))]
+    private bool _isRepairAsked;
+
+    [ObservableProperty]
+    private bool _isRepairing;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RepairHelp))]
+    private bool _repairFailed;
+
+    public string RepairHelp => Strings.Get(RepairFailed ? "settings.repair.failed" : IsRepairAsked ? "settings.repair.sure" : "settings.repair.help");
+
+    [RelayCommand]
+    private void AskRepair()
+    {
+        RepairFailed = false;
+        IsRepairAsked = true;
+    }
+
+    [RelayCommand]
+    private void CancelRepair() => IsRepairAsked = false;
+
+    [RelayCommand]
+    private async Task RepairAsync()
+    {
+        if (_updates is null || IsRepairing)
+        {
+            return;
+        }
+
+        IsRepairing = true;
+        try
+        {
+            // The app's files now, by Velopack; the hymns at the start that follows.
+            SDAHymns.Core.Data.UserDatabase.AskRepair(DataFolder);
+            RepairFailed = !await _updates.RepairAsync();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Services.ErrorLog.Write("repair", ex);
+            RepairFailed = true;
+        }
+        finally
+        {
+            IsRepairing = IsRepairAsked = false;
+        }
+    }
+
+    /// <summary>Tests: not the real user's.</summary>
+    internal string DataFolder { get; set; } = SDAHymns.Core.Data.UserDatabase.DefaultDirectory();
+
     [RelayCommand]
     private void SetUpdateChannel(string channel)
     {

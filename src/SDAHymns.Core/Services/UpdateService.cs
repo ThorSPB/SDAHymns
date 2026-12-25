@@ -16,6 +16,12 @@ public interface IUpdateService
     /// exits, never earlier: the updater kills the app if it is still running after 60 s (D18).
     /// </summary>
     void ApplyOnExit(UpdateInfo updateInfo);
+
+    /// <summary>This version's package is kept beside it, so it can be installed once more without internet (D39).</summary>
+    bool CanReinstall { get; }
+
+    /// <summary>Installs the kept package over the app, unseen, and starts it again (Repară). Does not return.</summary>
+    void ReinstallAndRestart();
     bool IsUpdateAvailable { get; }
     string? LatestVersion { get; }
 
@@ -178,6 +184,29 @@ public class UpdateService : IUpdateService
     /// </summary>
     public void ApplyOnExit(UpdateInfo updateInfo) =>
         _updateManager.WaitExitThenApplyUpdates(updateInfo, silent: true, restart: false);
+
+    public bool CanReinstall => KeptPackage() is not null;
+
+    public void ReinstallAndRestart()
+    {
+        var package = KeptPackage() ?? throw new InvalidOperationException("No package is kept beside this app.");
+        _updateManager.WaitExitThenApplyUpdates(package, silent: true, restart: true);
+        Environment.Exit(0);
+    }
+
+    /// <summary>The newest package in the app's folder: this version's, or an update already downloaded.</summary>
+    private VelopackAsset? KeptPackage()
+    {
+        try
+        {
+            return _updateManager.IsInstalled ? Velopack.Locators.VelopackLocator.Current.GetLatestLocalFullPackage() : null;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "The kept packages could not be read.");
+            return null;
+        }
+    }
 
     /// <summary>
     /// Velopack's own ApplyUpdatesAndRestart, but silent: that one opens a plain Windows dialog while it

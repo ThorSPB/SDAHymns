@@ -949,3 +949,24 @@ Windows' settings still shows Velopack's dialog.
 - After the operator's try on his PC: the folder window complete in its first frame (60 fps, twice); Repair over a
   copy with a missing library and a ruined hymns file, and over one with `current` gone: whole again, the app opens.
 - `InstallTests`: a power cut, a full drive and held files, with the temp folder on the same drive and on another.
+
+## D39 — Repair, in the installer and in the app (2026-12-25)
+
+**Request (the operator, after trying D38).** The installer sees that a folder already holds the app: offer to repair it
+there; maybe something in the app too, "some sort of repair system if needed".
+
+**Decision.**
+- **Installer:** Repair over the same version or what is left of a broken copy (D38).
+- **Setări › Despre › Repară** (installed copies only) puts this version's files in once more, from the package Velopack
+  keeps beside them, so without internet, silently and under the update's cover ("Imnuri Creștine se repară"). It leaves a
+  mark in the data folder, and the start that follows checks the database thoroughly and puts every hymn in again.
+  History, queue, favourites and settings stay. It asks once more in place, since the app and the display close.
+- **A damaged database repairs itself at start.** Until now it was copied over its own backup first, and the app then
+  ran on the shipped file, forgetting everything at each update. Now it is checked before the copy (`quick_check`); a
+  damaged one is set aside (`hymns.damaged-<date>.db`, the last three are kept) and the last start's copy takes its
+  place, or the shipped hymns when that is damaged too. `errors.log` says so.
+- A database that is only busy is never taken for a damaged one.
+
+**Verification (ThorSPB desktop, an installed copy).** `Resources/hymns.db` ruined, Repară pressed: 12 s to the remote,
+the file whole, the mark gone. 200 KB of the user's database overwritten with noise: the app opened as usual on the last
+start's copy. `UserDatabaseTests`: damaged pages, junk, an empty file, both copies damaged, a busy database, a repair.

@@ -604,6 +604,12 @@
   <data name="settings.remoteCardHelp" xml:space="preserve"><value>Shows what is on screen and what comes next. On by default.</value></data>
   <data name="settings.remoteSection" xml:space="preserve"><value>REMOTE</value></data>
   <data name="settings.remoteSize" xml:space="preserve"><value>Size</value></data>
+  <data name="settings.repair" xml:space="preserve"><value>Something not working properly?</value></data>
+  <data name="settings.repair.button" xml:space="preserve"><value>Repair</value></data>
+  <data name="settings.repair.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="settings.repair.failed" xml:space="preserve"><value>The repair did not start. Download the installer and press Repair.</value></data>
+  <data name="settings.repair.help" xml:space="preserve"><value>Repair puts back the app's files and every hymn. Your history, queue and settings are kept.</value></data>
+  <data name="settings.repair.sure" xml:space="preserve"><value>The app and the display close, then the app comes back by itself in a few seconds.</value></data>
   <data name="settings.search.typos" xml:space="preserve"><value>Forgive typos</value></data>
   <data name="settings.size.bar" xml:space="preserve"><value>Bar</value></data>
   <data name="settings.size.compact" xml:space="preserve"><value>Compact</value></data>
@@ -725,6 +731,8 @@
   <data name="update.window.installing" xml:space="preserve"><value>Installing · it starts by itself</value></data>
   <data name="update.window.installingHelp" xml:space="preserve"><value>It takes a few seconds.</value></data>
   <data name="update.window.progress" xml:space="preserve"><value>{p} % · {d} of {t} MB</value></data>
+  <data name="update.window.repairTitle" xml:space="preserve"><value>SDAHymns is being repaired</value></data>
+  <data name="update.window.repairing" xml:space="preserve"><value>Repairing · it opens by itself</value></data>
   <data name="update.window.skip" xml:space="preserve"><value>Start without updating</value></data>
   <data name="update.window.skipHelp" xml:space="preserve"><value>The update keeps downloading and installs when you close the app.</value></data>
   <data name="update.window.startNow" xml:space="preserve"><value>Start now</value></data>

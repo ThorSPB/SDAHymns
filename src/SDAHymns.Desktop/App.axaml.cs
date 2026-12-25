@@ -249,7 +249,7 @@ public partial class App : Application
         var shipped = Path.Combine(AppContext.BaseDirectory, "Resources", "hymns.db");
         try
         {
-            return UserDatabase.Prepare(shipped, UserDatabase.DefaultDirectory());
+            return UserDatabase.Prepare(shipped, UserDatabase.DefaultDirectory(), what => ErrorLog.Write("database", new InvalidDataException(what)));
         }
         catch (Exception ex)
         {
