@@ -243,23 +243,6 @@
                 <TextBlock Classes="micro" Text="{l:Str remote.tile.card}" HorizontalAlignment="Center"/>
               </StackPanel>
             </Button>
-            <!-- the normal remote / the compact one (D33) -->
-            <Button Classes="tile" Command="{Binding ToggleCompactCommand}">
-              <ToolTip.Tip>
-                <Panel>
-                  <TextBlock Text="{l:Str remote.tile.toCompact}" IsVisible="{Binding !IsCompact}"/>
-                  <TextBlock Text="{l:Str remote.tile.toNormal}" IsVisible="{Binding IsCompact}"/>
-                </Panel>
-              </ToolTip.Tip>
-              <StackPanel Spacing="4">
-                <Panel HorizontalAlignment="Center">
-                  <c:Icon Classes="lg" Data="{StaticResource Icon.Remote}" IsVisible="{Binding !IsCompact}"/>
-                  <c:Icon Classes="lg" Data="{StaticResource Icon.LayoutTemplate}" IsVisible="{Binding IsCompact}"/>
-                </Panel>
-                <TextBlock Classes="micro" Text="{l:Str remote.size.compact}" HorizontalAlignment="Center" IsVisible="{Binding !IsCompact}"/>
-                <TextBlock Classes="micro" Text="{l:Str remote.size.normal}" HorizontalAlignment="Center" IsVisible="{Binding IsCompact}"/>
-              </StackPanel>
-            </Button>
             <Button Classes="tile" Command="{Binding ToggleCollapsedCommand}">
               <ToolTip.Tip>
                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -1115,7 +1098,12 @@
         <!-- the compact remote's body (D33): two slots, the live line, the transport, the keypad (or the queue,
              the history, the search in its place), one big button per slot; its height never changes -->
         <StackPanel Name="CompactFlow" Margin="8,9,8,8" IsVisible="{Binding IsCompact}">
-          <Grid ColumnDefinitions="88,4,88" Height="14">
+          <!-- one plain field (Setări › Un singur câmp, D36): the normal remote's field, never the queue's -->
+          <TextBlock Classes="label slotlabel on" Text="{l:Str remote.compact.single}" Height="14" IsVisible="{Binding CompactSingle}"/>
+          <TextBox Name="SingleField" Classes="slot" Text="{Binding Input}" Margin="0,4,0,0" IsVisible="{Binding CompactSingle}"/>
+          <TextBlock Classes="small" Text="{Binding HelperText}" Height="18" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                     Foreground="{DynamicResource Brush.Text2}" IsVisible="{Binding CompactSingle}"/>
+          <Grid ColumnDefinitions="88,4,88" Height="14" IsVisible="{Binding CompactSlots}">
             <TextBlock Classes="label slotlabel" Classes.on="{Binding !ClosingFocused}" Text="{l:Str remote.compact.opening}" VerticalAlignment="Center"/>
             <Grid Grid.Column="2" ColumnDefinitions="*,Auto">
               <TextBlock Classes="label slotlabel" Classes.on="{Binding ClosingFocused}" Text="{l:Str remote.compact.closing}" VerticalAlignment="Center"/>
@@ -1124,7 +1112,7 @@
               </Button>
             </Grid>
           </Grid>
-          <Grid ColumnDefinitions="88,4,88" Height="40" Margin="0,4,0,0">
+          <Grid ColumnDefinitions="88,4,88" Height="40" Margin="0,4,0,0" IsVisible="{Binding CompactSlots}">
             <Panel>
               <TextBox Name="OpeningSlot" Classes="slot" Text="{Binding OpeningText}" Classes.sung="{Binding OpeningIsSung}"/>
               <Ellipse Classes="slotdot" IsVisible="{Binding OpeningIsLive}"/>
@@ -1136,7 +1124,7 @@
               <c:Icon Classes="sm slotcheck" Data="{StaticResource Icon.Check}" IsVisible="{Binding ClosingIsSung}"/>
             </Panel>
           </Grid>
-          <Grid ColumnDefinitions="88,4,88" Height="18" Margin="0,2,0,0">
+          <Grid ColumnDefinitions="88,4,88" Height="18" Margin="0,2,0,0" IsVisible="{Binding CompactSlots}">
             <TextBlock Classes="small" Text="{Binding OpeningTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                        Foreground="{DynamicResource Brush.Text2}" Classes.sung="{Binding OpeningIsSung}"/>
             <TextBlock Grid.Column="2" Classes="small" Text="{Binding ClosingTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
@@ -1228,7 +1216,13 @@
             </Border>
           </Panel>
           <!-- ▶ 24 DESCHIDERE · ▶ 471 ÎNCHIDERE: the old Imn început / Imn închidere -->
-          <Grid ColumnDefinitions="88,4,88" Height="44" Margin="0,6,0,0">
+          <Button Classes="slotbtn" Classes.primary="{Binding CanShow}" Margin="0,6,0,0" Command="{Binding ShowCommand}" IsVisible="{Binding CompactSingle}">
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+              <c:Icon Classes="sm" Data="{StaticResource Icon.Play}"/>
+              <TextBlock Classes="body-strong" Text="{l:Str remote.show}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Grid ColumnDefinitions="88,4,88" Height="44" Margin="0,6,0,0" IsVisible="{Binding CompactSlots}">
             <Button Classes="slotbtn" Classes.primary="{Binding OpeningIsNext}" Classes.onscreen="{Binding OpeningIsLive}" Command="{Binding ShowOpeningCommand}">
               <StackPanel HorizontalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">

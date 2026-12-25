@@ -356,9 +356,9 @@ public partial class AppWindow : Window
             }
 
             // Plain keys type, except F-keys, a clicker's Page Down / Page Up, and ← → while the field is
-            // empty (nothing to move the caret through): those drive the slides.
+            // empty (nothing to move the caret through): those drive the slides. So does Space, with a show open.
             var drives = e.Key is (>= Key.F1 and <= Key.F24) or Key.PageDown or Key.PageUp
-                || (e.Key is Key.Left or Key.Right && string.IsNullOrEmpty(Search.Text));
+                || (string.IsNullOrEmpty(Search.Text) && (e.Key is Key.Left or Key.Right || (e.Key == Key.Space && vm.IsLive)));
             if (e.KeyModifiers == KeyModifiers.None && !drives)
             {
                 return;

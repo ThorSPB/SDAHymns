@@ -1,7 +1,7 @@
 # The compact remote (D33): two slots that are the queue's first and last hymns, the keypad types into the
 # slot used last, ▶ shows a slot's hymn, letters in a slot search the titles, Reset empties both.
 wait 2500
-vm ToggleCompact
+remote-size compact
 wait 1500
 mark compact-empty
 key 2

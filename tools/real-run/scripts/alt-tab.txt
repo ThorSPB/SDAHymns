@@ -1,0 +1,68 @@
+# Alt+Tab with a show open (D37): the projector is not in it, the remote's picture is the remote as it is now;
+# back on the remote the arrows and Space move the slides, even with the keyboard in its (empty) field.
+wait 2500
+key 2
+key 4
+key enter
+wait 1500
+windows-list
+alt-tab-shot remote
+alt-tab 1500
+wait 400
+activate
+wait 400
+vm ToggleQueue
+wait 600
+alt-tab-shot side
+alt-tab 1500
+wait 400
+vm ToggleQueue
+activate
+wait 300
+slide
+key space
+wait 400
+slide
+key right
+wait 400
+slide
+key left
+wait 400
+slide
+field
+# the main window: Space and the arrows move the slides from there too, whatever in it was clicked last
+open-app
+wait 2500
+windows-list
+alt-tab 900
+wait 300
+key space
+wait 300
+slide
+app-click Search
+wait 200
+key space
+wait 300
+slide
+key left
+wait 300
+slide
+app-click HymnList
+wait 400
+key space
+wait 300
+slide
+key right
+wait 300
+slide
+vm CloseDisplay
+wait 600
+# Setări › Proiectorul în Alt+Tab
+projector-alt-tab on
+activate
+key 2
+key 5
+key enter
+wait 1200
+windows-list
+quit

@@ -332,7 +332,8 @@ Pentru Domnul zilnic vom lucra!
 Umăr lângă umăr vom lucra,
 Pentru Domnul zilnic vom lucra!
 ### 016.ppt | #16 | În lumea aceasta | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 În lumea-aceasta toate-s trecătoare
 În valuri vin și toate vor pieri
 Și tot ce-apasă inima și doare
@@ -721,7 +722,8 @@ Când peste aștri în zbor,
 Pe-aripi de slavă pornim
 Călători spre căminul divin.
 ### 031.ppt | #31 | Tot mai sus | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Domnul te cheamă, urcă pe munte, urcă tot mai sus
 El te-ntărește, îți dă putere ca să reușești
 Pentru totdeauna vei primi cununa doar dacă Îl iubești, da, vino
@@ -807,7 +809,8 @@ Fii vesel că ești credincios,
 Toți să găsească în tine
 Chipul lui Hristos.
 ### 034.ppt | #34 | Azi inimi am deschis | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Azi inimi am deschis
 Să ne pună în ele Cuvânt
 Cu-al Său deget El a scris
@@ -869,7 +872,8 @@ Dragostea Lui pe toți ne-adună!
 Ne ocrotește, ne poartă spre cer
 În mâna Sa cea bună!
 ### 036.ppt | #36 | Dragostea Ta | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Dă-mi în inimă dragostea Ta!
 Dă-mi în inimă dragostea Ta!
 Zi de zi eu să cresc,
@@ -1215,7 +1219,9 @@ Căci Isus e apă vie,
 Fericire, mântuire,
 Pentru toți cei însetați!
 ### 051.ppt | #51 | Dăruire | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+note: refrain added after stanza 2; the deck shows it only after some
+--- 1 Verse 1 (inferred)
 Nici o bucurie nu-i de-ajuns
 Nici o alinare n-ai în plâns
 Dacă-n nici un suflet nu găsești ecou
@@ -1230,6 +1236,11 @@ Calea dăruirii nu e grea
 Lasă bucurie în urma ta
 Să întinzi o mână să răspunzi frumos
 Ferice-i să fii de folos!
+--- 4 Refrain
+Vreau să fiu ca roua pe-ntins hotar
+Ca o rază vesel din nou să răsar
+Vreau să fiu prieten bun cu cerul,
+Mână-n mână cu Isus!
 ### 052.PPT | #52 | Mugur înflorit | title-from=LegacyIndex
 --- 1 Verse 1
 Un mugur s-a'ntâlnit cu-o rază

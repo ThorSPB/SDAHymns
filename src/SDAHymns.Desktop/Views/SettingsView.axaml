@@ -293,6 +293,14 @@
               <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.projectorAltTab}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.projectorAltTabHelp}" TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding ProjectorInAltTab}" VerticalAlignment="Center"/>
+              </Grid>
+              <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{l:Str settings.aspect}"/>
                 </StackPanel>
                 <Border Grid.Column="1" Classes="segmented">
@@ -321,6 +329,13 @@
                     <Button Content="{l:Str settings.size.bar}" Classes.on="{Binding IsBarRemote}" Command="{Binding SetRemoteSizeCommand}" CommandParameter="bar"/>
                   </StackPanel>
                 </Border>
+              </Grid>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto" IsVisible="{Binding IsCompactRemote}">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.remote.single}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remote.singleHelp}" TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <ToggleButton Theme="{StaticResource Switch}" Grid.Column="1" IsChecked="{Binding CompactSingle}" VerticalAlignment="Center"/>
               </Grid>
               <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
               <Grid Classes="setting" ColumnDefinitions="*,Auto">

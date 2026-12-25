@@ -71,14 +71,16 @@ Frumos e să deschizi, curată, palma dreaptă,
 E unitate-n diversitate,
 E votul nostru: "Pentru Domnul!" "Gata oricând!":]
 ### 005.ppt | #5 | Mergem înainte | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+note: unnumbered slide treated as stanza 2 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Mergem înainte, Domnul e cu noi,
 Niciodată-n luptă nu vom da 'napoi!
 Răul, sus pe cruce, El a biruit,
 Drumul spre victorii El ne-a pregătit!
 Iată, se zărește al măririi prag,
 Mergem înainte sub același steag!
---- 2 Continuation
+--- 2 Verse 2 (inferred)
 Mergem înainte, spre același țel,
 Noi suntem oștirea, Rege este El!
 În unire sfântă, trecem zi de zi,
@@ -469,7 +471,8 @@ Slavă Lui, Domnului, preamăriți iubirea Lui!
 Tresăltați, Lui cântați, Aleluia, slavă Lui!
 Aleluia, slavă Lui! Aleluia, slavă Lui!
 ### 026.ppt | #26 | El ascultă rugăciunea | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 El ascultă rugăciunea,
 El dă viață-n dar,
 El nădejdea noastră este,
@@ -576,7 +579,8 @@ Doamne, Doamne, noi Te lăudăm!
 Doamne, Ție, preamărire
 Doamne, Doamne, noi Te lăudăm!
 ### 032.ppt | #32 | Psalmul 118,1 | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Lăudați, lăudați,
 Lăudați pe Domnul nostru bun,
 Până în veac ține mare mila Sa,
@@ -599,7 +603,8 @@ Fiindcă atât de mult a iubit Dumnezeu lumea,
 Pentru ca oricine crede-n El să nu piară,
 Ci să aibă viață veșnică!
 ### 034.ppt | #34 | 1 Ioan 3, 1-2 | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Vedeți ce dragoste, prin Isus,
 Tatăl nostru ne-a arătat!
 Vedeți ce dragoste, prin Isus,
@@ -621,7 +626,8 @@ vom rămâne în veșnicii!
 Copii ai lui Dumnezeu suntem!
 Copii ai lui Dumnezeu suntem!
 ### 035.ppt | #35 | Miel și Păstor | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 În turma de mioare
 Eu sunt un miel plăpând,
 Dar Tu mi-ești apărare,
@@ -642,7 +648,8 @@ Toiagul și nuiaua mă mângâie pe drum ...
 La ape de odină mă-ndrept așa voios,
 Că nu-i în lume tihnă ca pacea lui Hristos!
 ### 036.ppt | #36 | O singură turmă | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 O singură turmă și un singur Păstor,
 Pășim împreună spre-al păcii izvor,
 Pe cărări de lumină prin soare și ploi,
@@ -658,7 +665,8 @@ Vom fi împreună la veșnic izvor ...
 Călători fără țară, străini, obosiți,
 În staul, acasă, vom fi bine primiți.
 ### 037.ppt | #37 | Vin cu drag | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Vin cu drag la ora de-nchinare
 Îți aduc onoare, bun Isus!
 Să primești micuța-mi jertfă
@@ -680,7 +688,8 @@ Domnului slujind mereu,
 Am citit de David împăratul,
 Vreau ca el să fiu și eu.
 ### 038.ppt | #38 | Când intri în Casa Domnului | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Când intri în Casa Domnului,
 Adu-I onoare numai Lui,
 Să fii plăcut în tot ce faci, în tot ce spui,
@@ -696,7 +705,8 @@ Predându-I toată viața ta,
 Să fii plăcut în tot ce faci, în tot ce spui,
 Să-ți dea binecuvântarea Lui!
 ### 039.ppt | #39 | Am fost creat să Te slăvesc | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Am fost creat să Te slăvesc,
 Am fost creat să Te iubesc, Isus,
 În orice-mprejurări
@@ -715,7 +725,8 @@ Cât voi trăi Ți-nchin ființa mea
 Cu mâna Ta Tu m-ai creat
 Și-Ți mulțumesc!
 ### 040.ppt | #40 | Ora a început | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Ora a început!
 Doamne, Te invităm
 Să vii, Te rugăm, în acest loc la noi,
@@ -747,7 +758,8 @@ Căci nu-i alt nume mai presus,
 În al Tău Sfânt Nume vrem să ne-nchinăm,
 Toată slava și mărirea Ți-o cântăm!
 ### 042.ppt | #42 | Ca Isus să viețuiești | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Ca Isus să viețuiești,
 Ca Isus să și vorbești
 Orișiunde te găsești,
@@ -768,7 +780,8 @@ Pâinea dragostei cerești,
 Orișiunde te găsești,
 Fii ca El în toate!
 ### 043.ppt | #43 | Dacă vântul | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Dacă vântul ar urla turbat,
 Tot nu ne va clinti,
 Căci în mari furtuni am învățat
@@ -791,7 +804,8 @@ Dacă ești stea, luminează-n drum!
 Dacă ești om, fii iubire
 Cântec de fericire!
 ### 045.ppt | #45 | Nu mă tem | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Nu mă tem, nu mă tem,
 De întuneric nu mă tem,
 Nu mă tem, pe Isus în rugă eu Îl chem!
@@ -813,7 +827,8 @@ Domnul, Domnul e tăria mea,
 Cu dușmanii El Se va lupta,
 Nu mă tem, pe Isus în rugă eu Îl chem!
 ### 046.ppt | #46 | Așteptăm să vină Domnul | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Așteptăm să vină Domnul pe pământ,
 Știm că nu-i în lume altceva mai sfânt!
 Totu-i rău și-nșelător, tot ce-i bun e trecător,
@@ -829,7 +844,8 @@ Unde lacrimi și durere nu mai sunt,
 Răutatea va pieri și dreptatea va domni,
 Așteptăm Împărăția Celui Sfânt!
 ### 047.ppt | #47 | Frumoasa veșnicie | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Să ne ducă pe un Nou Pământ
 Ne-a promis Isus 'n-al Său Sfânt Cuvânt
 Știm că El va reveni curând
@@ -885,7 +901,8 @@ Vreau să fiu sus în cer,
 Lângă Domnul Hristos,
 Vreau să fiu sus în cer bucuros!
 ### 051.ppt | #51 | Călător sunt | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Trecător sunt, călător sunt,
 Locuința mea e-un cort!
 Trecător sunt, călător sunt,
@@ -915,7 +932,8 @@ Coboară-al nostru Împărat
 În mare strălucire
 Să-aducă mântuire!
 ### 053.ppt | #53 | Merg cântând spre casă | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Merg cântând spre casă,
 Merg cu mare bucurie,
 Vreau să-L văd pe Domnul,
@@ -941,7 +959,8 @@ Prin jertfa Lui m-a salvat,
 Da, sunt salvat, ce minunat!
 Prin El acum trăiesc!
 ### 054.ppt | #54 | Sunt un peregrin | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Sunt un peregrin pe acest pământ străin,
 Sus e țara mea, plâng întruna după ea ...
 Doamne, mâna Ta, dă-mi-o Tu să pot urca
@@ -969,7 +988,7 @@ Inima Ți-o dăm în dar!
 Ne e dor de cer, vrem cu Tine-a sta
 Mereu privind fața Ta!
 ### 056.ppt | #56 | Cerul de tot chemă | title-from=LegacyIndex
-note: unnumbered slide treated as stanza 2 (the deck skips it)
+note: unnumbered slide treated as stanza 2 (the deck does not state it)
 --- 1 Verse 1
 Cerul ne tot cheamă, n-avem nici o teamă,
 Drumul oricât ar fi de greu!
@@ -991,7 +1010,8 @@ Ca valdenzii știm a fi,
 Știm ca ei a și muri,
 Răsplătire, nemurire vom primi!
 ### 057.ppt | #57 | Din zori | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Din zori cu Isus am pornit,
 Cu El mă simt liber și fericit!
 Dacă simt mâna mea în mâna Sa,
@@ -1017,7 +1037,8 @@ Dar nu mi-e teamă,
 Domnul mă cheamă mai sus, spre înălțimi.
 ### 059.ppt | #59 | Pe aripi de vultur | title-from=LegacyIndex
 note: 3 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Purtăm în noi speranțe și lumini ...
 Privim tot peste zări cu ochi senini,
 Pământul ne atrage mai puțin,
@@ -1049,7 +1070,8 @@ Pe aripi de vultur,
 Zburăm pe brațul lui Isus!
 ### 060.ppt | #60 | S-a născut Emanuel | title-from=LegacyIndex
 note: 3 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Ninge liniștit, totu-i adormit,
 Cântă îngerii în coruri "Pace pe pământ!"
 Cântă inima: "Slavă, Osana!"
@@ -1084,7 +1106,8 @@ Saltă inima și cântă:
 Mare bucurie, inima o știe
 Toată bucuria noastră este El!
 ### 061.ppt | #61 | Isus, Domnul nostru | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 S-a născut în Betleem, Aleluia
 Prinț ceresc Emanuel, Aleluia!
 --- 2 Verse 2
@@ -1097,7 +1120,8 @@ Este Rege-ncoronat, Aleluia!
 Iată, vine în curând, Aleluia,
 Să ne de-a un Nou Pământ, Aleluia!
 ### 062.ppt | #62 | Ceru-ntreg veni la noi | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Ceru-ntreg veni la noi plin de har,
 Cântec de îngeri ne-a adus speranță iar!
 De bucurie plini, în grabă-am plecat,
@@ -1139,7 +1163,8 @@ Pe Tine, Doamne, Te voi saluta
 Când vei veni în mărirea Ta!
 ### 065.ppt | #65 | Printre munți și dealuri | title-from=LegacyIndex
 note: 4 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Printre munți și dealuri
 Simt pe Dumnezeu!
 Ape cristaline cântă tot mereu!
@@ -1178,7 +1203,8 @@ Ne vom duce toți cei care mângâiere, vindecare
 Am găsit la Domnul nostru scump, Isus.
 ### 067.ppt | #67 | Să fii vesel | title-from=LegacyIndex
 note: 3 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Să fii vesel, să zâmbești mereu,
 Cu toată inima să cânți,
 Chiar când ploaia bate-n geamul tău
@@ -1219,7 +1245,8 @@ Când noaptea a venit
 De El sunt ocrotit
 Și-n El mă odihnesc.
 ### 069.ppt | #69 | Când Soarele apune | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Când soarele apune-n văpăi de raze mii
 Și când natura se pregătește de-odihnă după-o zi,
 Totul în rugă sfântă se pleacă chiar acum
@@ -1251,7 +1278,8 @@ Doar o strălucire lină se coboară dinspre cer ...
 Cerul plin cu mii de stele parcă e un cor cântând
 Oglindit pe-ntins de ape și pe Domnul lăudând!
 ### 071.ppt | #71 | Cântec de seară | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 O cât de frumos se aude-n apus
 Cum curge izvorul 'n-al lunii surâs,
 Iar frunzele pomilor se grăbesc
@@ -1267,7 +1295,8 @@ Se 'nalță un cântec ce trece de nori
 Și mână în mână toți ne unim
 Să spunem în rugă: "Isus te iubim!"
 ### 072.ppt | #72 | Tainic coboară | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Tainic coboară în suflet,
 Dor pe-nserat, dor ceresc
 [:Să fiu cu Domnul în Paradis
@@ -1328,7 +1357,8 @@ Tu ești lumină când e noaptea grea,
 Știu că asculți, fierbinte , ruga mea,
 Eu mă încred mereu în mila Ta!
 ### 075.ppt | #75 | Dimineața și seara | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Dimineața și seara eu mă rog lui Isus
 Să-mi trimită lumină și putere de sus,
 Să-mi de-a har și credință, să m-avânt tot mai sus,
@@ -1377,7 +1407,8 @@ Dulce-adie vântul
 Parcă-ar vrea să spună:
 Noapte bună!
 ### 078.ppt | #78 | Somn ușor | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Focu-acum s-a stins, focu-acum s-a stins
 Peste pajiște este liniște...
 Dorul necuprins, dorul necuprins
@@ -1405,7 +1436,8 @@ Temerarii călători către cerul de minuni,
 Suntem mici exploratori,
 cu Isus prieteni buni!
 ### 080.ppt | #80 | Printre stele | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Ce frumoasă, tainică e noaptea,
 Sus pe cer, cât mister!
 Când se văd atâtea constelații,
@@ -1421,7 +1453,8 @@ Cum ai spus, în cer, sus,
 Ca să fim cu Tine-n veșnicie
 În cer sus, cum ai spus!
 ### 081.ppt | #81 | Rugă de seară | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Mulțumesc, Isuse, pentru al zilei dar,
 Tu mi-ai fost lumină înc-o zi de har!
 Tu mi-ai fost lumină înc-o zi de har!
@@ -1438,7 +1471,8 @@ Pacea Ta să-mi fie peste-al nopții vis
 Scară luminoasă către Paradis!
 Scară luminoasă către Paradis!
 ### 082.ppt | #82 | În fiecare dimineață | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 În fiecare dimineață vesel cânt,
 Că Tu Isuse ești cu mine orișicând,
 Deschizi în calea mea o poartă către cer
@@ -1454,7 +1488,8 @@ Trimiți și umbre mari din suflet Tu alungi
 Pădurea în lumina caldă-a soarelui
 E ca un colț din lumea raiului.
 ### 083.ppt | #83 | Rază de soare | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Rază de soare blând ne răsare,
 Încă o zi de mari îndurări,
 Chiar dimineața ne umple viața
@@ -1470,7 +1505,8 @@ Spre Tine, Sfânt și bun Dumnezeu,
 A Ta-ndurare ne e scăpare
 De tot ce e rău.
 ### 084.ppt | #84 | Raze de culori | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Raze de culori au răsărit
 Zâmbete de flori au întâlnit,
 Primul ciripit înmiresmat
@@ -1499,7 +1535,8 @@ Scoală degrab'! Nu lenevi!
 La-nviorare să nu-ntârzii!
 ### 086.ppt | #86 | Cântec de primăvară | title-from=LegacyIndex
 note: 3 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Prin văzduh răsună iar ciripit de păsărele,
 Să asculte, se trezesc, mugurași pe rămurele.
 --- 2 Refrain (by repetition)
@@ -1534,7 +1571,8 @@ Iar exploratorii cântă
 Mereu, voioși,
 Căci pădurea îi ascultă.
 ### 088.ppt | #88 | Frumoasă e natura | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Frumoasă e natura cu râuri șerpuind,
 Frumoasă e pădurea cu păsări mii cântând.
 Cu-cu! Cu-cu! Ne place s-ascultăm,
@@ -1550,7 +1588,8 @@ Frumoasă-i biruința când cerul e senin!
 Așa, așa ne-ndeamnă inima!
 Așa, așa cântăm spre slava Sa!
 ### 089.ppt | #89 | Natura îmi arată | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Din zborul vrăbiuței vreau să-nvăț mereu
 Pe aripa credinței cum să zbor și eu.
 Natura îmi arată tot ce-i de-nvățat,
@@ -1572,7 +1611,8 @@ Natura îmi arată tot ce-i de-nvățat,
 Izvor de îndurare-i Cel ce ne-a creat.
 ### 090.ppt | #90 | Și peștișoru-n apă | title-from=LegacyIndex
 note: 4 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Și peștișoru-n apă și cerbul din câmpii
 Și pasărea ce zboară și floarea cum o știi.
 --- 2 Refrain (by repetition)
@@ -1628,7 +1668,8 @@ O sete cum are cerbul,
 O sete cum are cerbul,
 Doar Tu mi-ai dăruit și-s fericit.
 ### 092.ppt | #92 | Cum m-a creat Isus | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Ca primăvara, toată numai flori,
 Ca și curcubeul pictat în vii culori,
 La fel am fost și eu cioplit,
@@ -1657,7 +1698,8 @@ Chip frumos Dumnezeu mi-a zidit,
 Îi voi cânta, necontenit,
 Domnului meu iubit.
 ### 093.ppt | #93 | Creator minunat | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Clipocind se aude-un pârâiaș printre stânci,
 Florile-și varsă-aroma în zăvoi,
 Munți înalți cu păduri și dealuri și văi adânci,
@@ -1684,7 +1726,8 @@ Să-L înălțați în cânt!
 Creator îndurător, Te iubim și-Ți mulțumim!
 ### 094.ppt | #94 | Primăvara a sosit | title-from=LegacyIndex
 note: 3 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Primăvara a sosit,
 Iarna și gerul iute au fugit,
 De-acuma soar'le ne va bucura,
@@ -1715,7 +1758,8 @@ E anotimpul florilor.
 Cântăm cu toți în vesel cor,
 Slăvind pe bunul Creator!
 ### 095.ppt | #95 | Fir de iarbă | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Fir de iarbă, stropi de rouă,
 Toate Domnul le-a creat,
 Munți înalți și nori ce plouă,
@@ -1756,7 +1800,8 @@ El ne-a dat Cuvântul Lui,
 Ca și norii cerului,
 Să cunoaștem semnele sfârșitului!
 ### 097.ppt | #97 | Fulgi de zăpadă | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Fulgi de zăpadă, stele căzătoare,
 Ninge, ninge-ncetișor,
 Totul se-mbracă-n haină lucitoare,
@@ -1821,7 +1866,8 @@ Căci Domnu-a fost ca tine
 și exemplul Său ți-a dat!
 ### 099.ppt | #99 | Îți mulțumim | title-from=LegacyIndex
 note: 4 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Pentru soare-Ți mulțumim,
 Pentru lumina cerului senin,
 Îți mulțumim, Isuse, pentru nor,
@@ -1862,7 +1908,8 @@ Că tot ce-i bun în dar primim,
 Îți mulțumim și Te iubim,
 Doamne, Isuse-Ți mulțumim!
 ### 100.ppt | #100 | Raze triste de toamnă | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Raze triste-au pornit printre pânze de nori,
 Și în inimi s-au oprit cu ai toamnei reci fiori...
 Vântul iar pe câmpii a pornit fără rost,
@@ -1879,7 +1926,8 @@ Suflă astăzi peste noi de mânie încărcat ...
 Să ne scape de el, cine oare-ar putea?
 Te-așteptăm, scump Isus, așteptăm ziua Ta!
 ### 101.ppt | #101 | Bate vântul | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Bate vântul furios, vrea să de-a copacii jos,
 Dar o rădăcină tare-i ține în picioare.
 --- 2 Verse 2
@@ -1893,7 +1941,8 @@ Vântul bate furios, marea urlă zgomotos,
 Dar în lupta-ngrozitoare Domnul e mai tare!
 ### 102.ppt | #102 | În drumeție | title-from=LegacyIndex
 note: 3 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 În drumeție noi plecăm acum,
 Rucsacul este gata pentru drum!
 Bocanci avem și-s bine lustruiți,
@@ -1924,7 +1973,8 @@ Drum bun! Drum bun, țineți pas vioi!
 Drum bun! Drum bun, noi nu ne oprim,
 Drumeție, te iubim!
 ### 103.ppt | #103 | El ține toată lumea | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 El ține toată lumea în mâna Sa,
 Întreg pământul nostru în mâna Sa,
 El ține Universul în mâna Sa,
@@ -1950,7 +2000,8 @@ Pe tine El te ține în mâna Sa,
 Pe noi Isus ne ține în mâna Sa,
 Exploratorii sunt în mâna Sa!
 ### 104.ppt | #104 | Povestea cucului | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 E zarvă în pădure, o zarvă cu ecou:
 Că-n cuibul unei mierle a apărut un ou!...
 "Al cui? Al cui?" "Ce grea-ntrebare pui!
@@ -1972,7 +2023,8 @@ Cucu! Cucu! El singur și-o făcu,
 De-aceea-și strigă-ntruna doar numele acu': "CUCUUUU!!!"
 ### 105.ppt | #105 | Greieraș | title-from=LegacyIndex
 note: 2 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Cântă un greier aproape de casă:
 Cri, cri, cri, cri, cri, cri, cri, cri, cri, cri!
 Ce-o fi găsit el în iarba cea deasă?
@@ -1993,7 +2045,8 @@ Cri, cri, cri, cri, cri, cri, cri, cri, cri, cri!
 Cântă și tu, și-o vei afla:
 Osana! Osana! Aleluia!
 ### 106.ppt | #106 | Olario | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Păsărele-n cântul lor preamăresc pe Creator,
 Cântă tril de bucurie, plin e codrul de-armonie!
 Olario, rio, rio, olario, rio, ra, olario, rio, rio, olara!
@@ -2014,7 +2067,8 @@ Se-nserează pe pământ, stele-n cer se-aprind pe rând,
 Focu-n jurul lui ne-adună, glasuri vesele răsună:
 Olario, rio, rio, olario, rio, ra,olario, rio rio, olara!
 ### 107.ppt | #107 | Printre dealuri | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Printre dealuri, glasuri se adună,
 Cântece răsună pân' la nori
 Căci exploratorii au pornit cu zorii
@@ -2036,7 +2090,8 @@ Liniștea cuprinde orice loc;
 Tabăra se-adună, cântece răsună,
 Lângă foc, lângă foc.
 ### 108.ppt | #108 | Din zori | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Din zori se-aude ciocănitoarea:
 Cioc, cioc, cioc,
 Ea niciodată nu se oprește:
@@ -2134,7 +2189,8 @@ Un drum ce urcă tot mereu spre țel
 Isus e cel mai sfânt model
 Vrem să ajungem sus, la El!
 ### 111.ppt | #111 | Veniți, prieteni | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Plecăm în drumeție,
 Plecăm ne-ntârziat!
 Prieteni buni, veniți cu noi,
@@ -2155,7 +2211,8 @@ Frumoasă e natura,
 Veniți cu noi, prieteni buni,
 Pe drumul către cer!
 ### 112.ppt | #112 | Iubim natura | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Pornim la drum încolonați,
 Pădurea ne așteaptă,
 Frunze "fâș, fâș, fâș",
@@ -2184,7 +2241,8 @@ Păsări, peștișori,
 Toate le-ocrotim
 Căci mult iubim natura!
 ### 113.ppt | #113 | Pornim voioși degrabă | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Pornim voioși, degrabă, în drumeție iar!
 Ne-am luat bocanci de munte,
 Rucsaci, dar nu prea mari!
@@ -2252,7 +2310,8 @@ Soarele ne-mbie, fericit,
 Sus în pomi se-aude tril voios,
 Doamne, cât e de frumos!
 ### 116.ppt | #116 | Explorând culorile | title-from=LegacyIndex
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Explorând mereu natura,
 Îl cunoaștem pe Isus,
 Ca izvor al vieții noastre
@@ -2286,7 +2345,8 @@ Minunat e-n veci tot ce El ne-a dat,
 Tot ce Domnul a creat!
 ### 117.ppt | #117 | Privește-n jurul tău | title-from=LegacyIndex
 note: 3 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 Privește-n jurul tău
 Și vezi pe Dumnezeu
 În tot ce a creat
@@ -2318,7 +2378,8 @@ Vrem pentru a Sa iubire,
 În veci să-L preamărim!
 ### 118.ppt | #118 | E primăvară | title-from=LegacyIndex
 note: 3 refrain slide(s) identified by repetition, not by a label
---- 1 Continuation
+note: unnumbered slide treated as stanza 1 (the deck does not state it)
+--- 1 Verse 1 (inferred)
 De ce zăpada s-a topit și vântul e mai cald?
 De ce pământul s-a-nnoit cu fire de smarald?
 --- 2 Refrain (by repetition)

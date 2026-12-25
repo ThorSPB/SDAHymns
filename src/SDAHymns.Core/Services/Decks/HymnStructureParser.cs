@@ -41,7 +41,8 @@ public sealed partial class HymnStructureParser
 
         var number = NumberFromFileName(deck.Path);
         var (title, source, bodyStart) = ResolveTitle(slides, number, notes);
-        var segments = SplitIntoBlocks(slides.Skip(bodyStart));
+        var body = WithoutSecondCopy(slides.Skip(bodyStart).ToList(), title, notes);
+        var segments = WithoutRepeatedSlides(SplitIntoBlocks(body), notes);
         var sections = Classify(segments, notes);
 
         // The same observation can arise from several slides; report it once.
@@ -162,14 +163,62 @@ public sealed partial class HymnStructureParser
                                     .Select(l => l.Trim())).Trim();
     }
 
+    /// <summary>
+    /// One deck (tineret 2) holds its hymn twice: after the last stanza comes the title slide again and a
+    /// second, retyped copy. Shown in full, the hymn started over half way. When the title comes again and
+    /// the slide after it opens with the same line as the first stanza, the deck ends before that title.
+    /// </summary>
+    private static List<string> WithoutSecondCopy(List<string> body, string title, List<string> notes)
+    {
+        static string FirstLine(string slide) =>
+            FoldDiacritics(Digits().Replace(HymnTextNormalizer.NormalizeForComparison(slide.Split('\n')[0]), "")).Trim(' ', '.', ',');
+
+        for (var i = 1; i + 1 < body.Count; i++)
+        {
+            if (SameTitle(body[i], title) && FirstLine(body[i + 1]).Length > 0 && FirstLine(body[i + 1]) == FirstLine(body[0]))
+            {
+                notes.Add("the deck holds the hymn twice; the second copy left out");
+                return body.Take(i).ToList();
+            }
+        }
+
+        return body;
+    }
+
     // ---------- segmentation ----------
+
+    /// <summary>
+    /// The same numbered stanza on two slides in a row is one slide copied by mistake (hymn 434: "1." twice,
+    /// the first without its refrain). It is shown once; numbered again as a new stanza it pushed every later
+    /// number up by one, and the congregation got stanza 1, no refrain, stanza 1 again as "2.".
+    /// </summary>
+    private static List<Block> WithoutRepeatedSlides(List<Block> blocks, List<string> notes)
+    {
+        static string Key(Block block) => HymnTextNormalizer.NormalizeForComparison(string.Join("\n", block.Lines));
+
+        var kept = new List<Block>(blocks.Count);
+        foreach (var block in blocks)
+        {
+            if (kept.Count > 0 && kept[^1] is { Number: { } before } previous && block.Number == before
+                && block.Slide != previous.Slide && Key(block) == Key(previous))
+            {
+                notes.Add($"stanza {before} is on two slides in a row; shown once");
+                continue;
+            }
+
+            kept.Add(block);
+        }
+
+        return kept;
+    }
 
     /// <param name="ContinuesStanza">
     /// Set when the deck marks the slide "(continuare - N)": a stanza too long for one
     /// slide, explicitly carried on.
     /// </param>
     /// <param name="Slide">Which deck slide the text came from, so sections that shared one stay together on screen.</param>
-    private sealed record Block(string Head, List<string> Lines, int? Number, bool Labelled, int? ContinuesStanza = null, int Slide = 0);
+    /// <param name="Inferred">The number is worked out from the ones around it, not on the slide's text.</param>
+    private sealed record Block(string Head, List<string> Lines, int? Number, bool Labelled, int? ContinuesStanza = null, int Slide = 0, bool Inferred = false);
 
     /// <summary>
     /// Splits slides into sections. A slide can hold several, and one section can run
@@ -186,7 +235,8 @@ public sealed partial class HymnStructureParser
             slideIndex++;
             var lines = slide.Split('\n', StringSplitOptions.RemoveEmptyEntries)
                              .Select(l => l.Trim())
-                             .Where(l => l.Length > 0 && !NavigationLabel().IsMatch(l))
+                             .Where(l => l.Length > 0 && !NavigationLabel().IsMatch(l) && !Footer().IsMatch(l))
+                             .SelectMany(SplitAtRefrainLabel)
                              .ToList();
             if (lines.Count == 0)
             {
@@ -248,6 +298,13 @@ public sealed partial class HymnStructureParser
         }
 
         return segments;
+    }
+
+    /// <summary>"... au căzut! Refren:" at the end of a lyric line (tineret 5 and 34): the label is a line of its own.</summary>
+    private static IEnumerable<string> SplitAtRefrainLabel(string line)
+    {
+        var match = RefrainLabelAtLineEnd().Match(line);
+        return match.Success ? [match.Groups[1].Value, match.Groups[2].Value] : [line];
     }
 
     /// <summary>
@@ -353,6 +410,8 @@ public sealed partial class HymnStructureParser
         }
 
         PromoteGapFillingVerses(segments, kinds, notes);
+        (segments, kinds) = InNumberOrder(segments, kinds, notes);
+        (segments, kinds) = WithRefrainAfterEveryStanza(segments, kinds, notes);
 
         // A hymn that never states a number still has stanzas; without this every slide
         // would be a continuation of nothing.
@@ -373,84 +432,136 @@ public sealed partial class HymnStructureParser
     }
 
     /// <summary>
-    /// Turns an unlabelled slide into a stanza when it is the only candidate for a number
-    /// the deck skipped - the "1. ... 3. ..." shape, where verse 2 simply lost its digit.
-    /// Anything less clear-cut stays a continuation, which preserves order without
-    /// inventing a stanza number.
+    /// Turns unlabelled slides into the stanzas whose numbers the deck does not state, when there are exactly
+    /// as many of them as missing numbers: "_ 2. 3.", "_ _ 3.", "1. _ 3.".
     /// </summary>
+    /// <remarks>
+    /// In 133 decks PowerPoint draws the first stanza's "1." as an automatic list number, which is not in the
+    /// slide's text (its editor turns a typed "1. " into one), so the first slide looked like a continuation
+    /// and was projected without its number. Any other count is ambiguous: guessing would caption the wrong
+    /// stanza, so those stay continuations, which preserves order without inventing a number.
+    /// </remarks>
     private static void PromoteGapFillingVerses(List<Block> segments, SectionKind[] kinds, List<string> notes)
     {
+        var candidates = new List<int>();
+        var previous = 0;
         for (var i = 0; i < segments.Count; i++)
         {
-            if (kinds[i] != SectionKind.Continuation || segments[i].ContinuesStanza is not null)
+            if (kinds[i] == SectionKind.Continuation && segments[i].ContinuesStanza is null)
+            {
+                candidates.Add(i);
+                continue;
+            }
+
+            if (kinds[i] != SectionKind.Verse || segments[i].Number is not { } stated)
             {
                 continue;
             }
 
-            var previous = LastVerseNumberBefore(segments, kinds, i);
-            var next = NextVerseNumberAfter(segments, kinds, i);
-            if (previous is null || next is null || next - previous != 2)
+            var missing = stated - previous - 1;
+            if (missing > 0 && candidates.Count == missing)
             {
-                continue;
-            }
-
-            // Only when this slide is the single unlabelled one inside the gap.
-            var others = 0;
-            for (var j = i + 1; j < segments.Count && kinds[j] != SectionKind.Verse; j++)
-            {
-                if (kinds[j] == SectionKind.Continuation)
+                for (var k = 0; k < candidates.Count; k++)
                 {
-                    others++;
+                    kinds[candidates[k]] = SectionKind.Verse;
+                    segments[candidates[k]] = segments[candidates[k]] with { Number = previous + k + 1, Inferred = true };
+                    notes.Add($"unnumbered slide treated as stanza {previous + k + 1} (the deck does not state it)");
                 }
             }
-
-            for (var j = i - 1; j >= 0 && kinds[j] != SectionKind.Verse; j--)
+            else if (previous == 0 && missing == 1 && candidates.Count > 1)
             {
-                if (kinds[j] == SectionKind.Continuation)
-                {
-                    others++;
-                }
+                // Whatever the others are, a hymn opens with its first stanza (exploratori 43: "_ _ 2.").
+                kinds[candidates[0]] = SectionKind.Verse;
+                segments[candidates[0]] = segments[candidates[0]] with { Number = 1, Inferred = true };
+                notes.Add("unnumbered slide treated as stanza 1 (the deck does not state it)");
+            }
+            else if (missing > 0 && candidates.Count > 0)
+            {
+                notes.Add($"{missing} stanza number(s) missing before {stated} and {candidates.Count} unlabelled slides could be them; left unnumbered");
             }
 
-            if (others == 0)
-            {
-                kinds[i] = SectionKind.Verse;
-                notes.Add($"unnumbered slide treated as stanza {previous + 1} (the deck skips it)");
-            }
-            else
-            {
-                // Several unlabelled slides compete for one missing number and nothing in
-                // the text says which. Guessing would caption the wrong stanza, so they
-                // stay continuations and the ambiguity is recorded instead.
-                notes.Add($"stanza {previous + 1} is missing and {others + 1} unlabelled slides could be it; left unnumbered");
-            }
+            candidates.Clear();
+            previous = Math.Max(previous, stated);
         }
     }
 
-    private static int? LastVerseNumberBefore(List<Block> segments, SectionKind[] kinds, int index)
+    /// <summary>
+    /// A labelled refrain is sung after every stanza. Five decks (companioni 51, tineret 6, 12, 14, 54) show
+    /// it after some stanzas only, as a hymnbook prints it once; the others get it too. Only when the deck
+    /// has one refrain, labelled, right after its first stanza: a hymn that opens with its refrain, or has
+    /// several, is left as the deck has it.
+    /// </summary>
+    private static (List<Block> Segments, SectionKind[] Kinds) WithRefrainAfterEveryStanza(
+        List<Block> segments, SectionKind[] kinds, List<string> notes)
     {
-        for (var i = index - 1; i >= 0; i--)
+        static string Key(Block block) => HymnTextNormalizer.NormalizeForComparison(string.Join("\n", block.Lines));
+
+        var refrains = Enumerable.Range(0, segments.Count).Where(i => kinds[i] == SectionKind.Refrain).ToList();
+        if (refrains.Count == 0 || refrains.Any(i => !segments[i].Labelled || segments[i].Lines.Count == 0)
+            || refrains.Select(i => Key(segments[i])).Distinct().Count() != 1
+            || segments.Count == 0 || kinds[0] != SectionKind.Verse || kinds.Take(refrains[0]).Count(k => k == SectionKind.Verse) != 1)
         {
-            if (kinds[i] == SectionKind.Verse && segments[i].Number is { } n)
+            return (segments, kinds);
+        }
+
+        var refrain = segments[refrains[0]];
+        var filled = new List<Block>();
+        var filledKinds = new List<SectionKind>();
+        var added = new List<int>();
+        var stanza = 0;
+        for (var i = 0; i < segments.Count; i++)
+        {
+            filled.Add(segments[i]);
+            filledKinds.Add(kinds[i]);
+            if (kinds[i] == SectionKind.Verse)
             {
-                return n;
+                stanza++;
+            }
+
+            // The end of a stanza (its continuations included) with no refrain after it.
+            var ends = kinds[i] != SectionKind.Refrain && (i + 1 == segments.Count || kinds[i + 1] == SectionKind.Verse);
+            if (ends)
+            {
+                filled.Add(refrain with { Slide = -1 - i });   // a slide of its own, like the deck's
+                filledKinds.Add(SectionKind.Refrain);
+                added.Add(stanza);
             }
         }
 
-        return null;
+        if (added.Count == 0)
+        {
+            return (segments, kinds);
+        }
+
+        notes.Add($"refrain added after stanza {string.Join(", ", added)}; the deck shows it only after some");
+        return (filled, [.. filledKinds]);
     }
 
-    private static int? NextVerseNumberAfter(List<Block> segments, SectionKind[] kinds, int index)
+    /// <summary>
+    /// 721 has the slide with "2." before the one with "1.": when the stanzas state every number from 1 up once,
+    /// they are sung in that order, each with its refrain and continuations. Any other mix is left to
+    /// <see cref="Number"/>, which cannot tell a wrong place from a wrong number.
+    /// </summary>
+    private static (List<Block> Segments, SectionKind[] Kinds) InNumberOrder(
+        List<Block> segments, SectionKind[] kinds, List<string> notes)
     {
-        for (var i = index + 1; i < segments.Count; i++)
+        var starts = Enumerable.Range(0, segments.Count).Where(i => kinds[i] == SectionKind.Verse).ToList();
+        var numbers = starts.Select(i => segments[i].Number ?? 0).ToList();
+        if (numbers.SequenceEqual(numbers.Order()) || !numbers.Order().SequenceEqual(Enumerable.Range(1, numbers.Count)))
         {
-            if (kinds[i] == SectionKind.Verse && segments[i].Number is { } n)
-            {
-                return n;
-            }
+            return (segments, kinds);
         }
 
-        return null;
+        var order = Enumerable.Range(0, starts[0]).Concat(
+            Enumerable.Range(0, starts.Count)
+                .OrderBy(stanza => numbers[stanza])
+                .SelectMany(stanza =>
+                {
+                    var end = stanza + 1 < starts.Count ? starts[stanza + 1] : segments.Count;
+                    return Enumerable.Range(starts[stanza], end - starts[stanza]);
+                })).ToList();
+        notes.Add($"stanzas put in order; the deck has them as {string.Join(", ", numbers)}");
+        return (order.Select(i => segments[i]).ToList(), order.Select(i => kinds[i]).ToArray());
     }
 
     /// <summary>
@@ -511,7 +622,7 @@ public sealed partial class HymnStructureParser
 
             sections.Add(new HymnSection(
                 kinds[i], number, content, order++,
-                WasNumbered: segment.Number is not null,
+                WasNumbered: segment.Number is not null && !segment.Inferred,
                 WasLabelled: segment.Labelled,
                 Caption: segment.ContinuesStanza is { } continued ? ContinuationCaption(continued) : null,
                 SharesSlideWithPrevious: previousSlide == segment.Slide));
@@ -544,8 +655,19 @@ public sealed partial class HymnStructureParser
     [GeneratedRegex(@"^\(?\s*continuare\s*[-–—]?\s*(\d{1,3})\s*\)?\s*\.?\s*", RegexOptions.IgnoreCase)]
     private static partial Regex ContinuationMarker();
 
-    /// <summary>"1." or "12)" at the start of a line, with or without a following space.</summary>
-    [GeneratedRegex(@"^(\d{1,3})[.)]\s*")]
+    /// <summary>
+    /// The footer of the 2013 decks (737-920): "845/920" and "IMNURI CREȘTINE 2013", small and grey at the
+    /// bottom of every slide. Read as lyrics, they were projected as the last two lines of every stanza.
+    /// </summary>
+    [GeneratedRegex(@"^(?:\d{1,3}\s*/\s*\d{3}|IMNURI CREȘTINE(?:\s+\d{4})?)$")]
+    private static partial Regex Footer();
+
+    /// <summary>A lyric line that ends in the refrain's label.</summary>
+    [GeneratedRegex(@"^(.*\S)\s+(refren\s*:)$", RegexOptions.IgnoreCase)]
+    private static partial Regex RefrainLabelAtLineEnd();
+
+    /// <summary>"1.", "12)" or "1 ." (814) at the start of a line, with or without a following space.</summary>
+    [GeneratedRegex(@"^(\d{1,3})\s?[.)]\s*")]
     private static partial Regex NumberedLine();
 
     /// <summary>A line that is nothing but a number - some decks title a hymn that way.</summary>
@@ -560,8 +682,11 @@ public sealed partial class HymnStructureParser
     /// "Corul" are ordinary Romanian words that begin lyric lines. Matching them as labels
     /// silently splits a stanza in two. Every label spelling in the library satisfies this.
     /// </para>
+    /// <para>
+    /// The 2013 decks (737-920) write "R." ("R:" in 869), and hymn 713 ends on a "Refren final:".
+    /// </para>
     /// </summary>
-    [GeneratedRegex(@"^refren(?:ul)?\s*(?::\s*|$)", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(?:refren(?:ul)?(?:\s+final)?\s*(?::\s*|$)|(?-i:R)\s?[.:]\s*)", RegexOptions.IgnoreCase)]
     private static partial Regex RefrainLabel();
 
     [GeneratedRegex(@"^\s*imnul\s+\d+\s*", RegexOptions.IgnoreCase)]

@@ -15,6 +15,8 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
 - The show ends like PowerPoint: end slide, then the next press closes the display; Blank is separate (D3).
 - Romanian is the default UI language; every user-facing string goes through the string table (D4).
 - Deck parsing changes are judged by `scripts/verify-decks/` against LibreOffice, never by a second reader of our own (D1).
+- A deck's own mistakes are put right in `HymnStructureParser` by a rule that covers every deck like it, never by
+  editing one hymn; then `snapshot-decks`, `verify_decks.py` and `import-verses --force` for every book (D36).
 - The app runs on the user's copy of the database in their data folder; `Resources/hymns.db` is only the
   source of hymns, merged in on start when it changes (D11). Ship hymn fixes by updating that file.
 - Search folds case, diacritics, punctuation and word order and tolerates typos; exact forms rank first;
@@ -34,6 +36,10 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
   anything added goes between (D33). Title slides break by `TitleLayout`, never by TextWrapping (D28).
 - Every press is timed on the machine in `presses.log` beside the user's database (D27): a delay he felt at
   church is read with `tools/installed/press-report.py --host winbox`, not guessed at.
+- Projector windows stay out of Alt+Tab and the taskbar through a tool-window *owner*, never the tool-window
+  style (OBS's Window Capture skips such windows); their title "SDA Hymns - Display" is what OBS sources
+  match on, so it never changes (D37).
+- With a show open, Space and the arrows drive the slides from any window of ours, an empty field included (D37).
 - One app per user and one queue switch (`ShowQueue.AutoContinue`); UI exceptions go to `errors.log`, the
   app keeps running (D15).
 - Every start opens the remote; each window closes by itself and the app ends when none is left; Continuă
@@ -160,7 +166,7 @@ SDAHymns/
 ├── setup.sh / setup.ps1          # First-time setup scripts
 ├── SETUP.md                      # Setup instructions
 ├── Resources/
-│   └── hymns.db                  # SQLite database (1,254 hymns, 4,629 verses)
+│   └── hymns.db                  # SQLite database (1,254 hymns)
 ├── scripts/
 │   ├── pre-commit                # Git pre-commit hook (format check + build)
 │   ├── install-hooks.sh          # Hook installer (Linux/macOS)
@@ -484,7 +490,7 @@ RemoteWidget uses PowerPoint-style controls: Space/Right/Down/PgDn/Enter for nex
 4. **Imnuri licurici** - Firefly hymns/children's songs (83 hymns)
 5. **Imnuri tineret** - Youth hymns (69 hymns)
 
-**Total:** 1,254 hymns, 4,629 verses imported (99.6% success rate)
+**Total:** 1,254 hymns
 
 ## Important Notes
 

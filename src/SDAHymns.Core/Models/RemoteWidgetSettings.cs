@@ -39,14 +39,19 @@ public class RemoteWidgetSettings
     /// </summary>
     public bool Upgrade()
     {
-        if (PrefsVersion >= 5)
+        if (PrefsVersion >= 6)
         {
             return false;
         }
 
         if (PrefsVersion >= 4)
         {
-            UpgradeTo5();
+            if (PrefsVersion < 5)
+            {
+                UpgradeTo5();
+            }
+
+            UpgradeTo6();
             return true;
         }
 
@@ -67,6 +72,7 @@ public class RemoteWidgetSettings
         // screen of the other shape, so it goes back to Automat once.
         AspectMode = "auto";
         UpgradeTo5();
+        UpgradeTo6();
         return true;
     }
 
@@ -79,6 +85,22 @@ public class RemoteWidgetSettings
         TextCeilingOn = true;
         TextCeiling = 86;
         PrefsVersion = 5;
+    }
+
+    /// <summary>
+    /// Version 6 (D36): the remote at 90 % unless a smaller size was chosen (the operator's pick after three
+    /// weeks of services), and the ceiling back on once for everyone: the settings page switched it off by itself
+    /// with Echilibrat, and it stayed off after going back to Per imn, where it looks like a choice.
+    /// </summary>
+    private void UpgradeTo6()
+    {
+        if (Scale >= 100)
+        {
+            Scale = 90;
+        }
+
+        TextCeilingOn = true;
+        PrefsVersion = 6;
     }
 
     /// <summary>
@@ -103,14 +125,17 @@ public class RemoteWidgetSettings
     /// <summary>The compact remote (D33): the old Imnuri AZS face, two slots and a keypad.</summary>
     public bool IsCompact { get; set; }
 
+    /// <summary>The compact remote with one plain field, which never touches the queue, instead of two slots (D36).</summary>
+    public bool CompactSingle { get; set; }
+
     /// <summary>The queue's last hymn is the closing one (ÎNCHIDERE), kept last (D33).</summary>
     public bool ClosingPinned { get; set; }
 
     /// <summary>The queue and the history open beside the remote (true, the default) or in the keypad's place (D34).</summary>
     public bool PanelsBeside { get; set; } = true;
 
-    /// <summary>The remote's scale in percent (100, 90, 80, 70): everything in it, evenly (D35).</summary>
-    public int Scale { get; set; } = 100;
+    /// <summary>The remote's scale in percent (100, 90, 80, 70): everything in it, evenly (D35; 90 since D36).</summary>
+    public int Scale { get; set; } = 90;
 
     /// <summary>Continuă cu următorul imn: the end slide names the queue's next hymn and a press shows it (D7; off by default, D13).</summary>
     public bool QueueGoesOn { get; set; }
@@ -176,4 +201,7 @@ public class RemoteWidgetSettings
 
     /// <summary>Also a projector in a window of its own (for OBS or a stream), like OBS's windowed projector.</summary>
     public bool ProjectorWindow { get; set; }
+
+    /// <summary>The first projector stays in Alt+Tab and the taskbar; off, only the remote and the main window are there (D37).</summary>
+    public bool ProjectorInAltTab { get; set; }
 }

@@ -160,11 +160,14 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
             ? Settings.ProjectorScreens
             : Settings.ProjectorScreen is { } one ? [one] : [];
         DisplayHost.WindowedProjector = Settings.ProjectorWindow;
-        Rendering.TextSize.Set(Settings.EffectiveTextSizeMode, Settings.TextCeilingOn ? Settings.TextCeiling : 0);
+        DisplayHost.ProjectorInAltTab = Settings.ProjectorInAltTab;
+        // Upgraded before anything is applied: the first start after an update used the old values (D36).
         if (Settings.Upgrade())
         {
             SaveSettings();
         }
+
+        Rendering.TextSize.Set(Settings.EffectiveTextSizeMode, Settings.TextCeilingOn ? Settings.TextCeiling : 0);
 
         DisplayHost.AspectMode = Settings.AspectMode;
         OnPropertyChanged(nameof(AspectAuto));
@@ -182,6 +185,8 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(ShowsCompact));
         OnPropertyChanged(nameof(ShowsFull));
         OnPropertyChanged(nameof(RemoteWidth));
+        OnPropertyChanged(nameof(CompactSingle));
+        OnPropertyChanged(nameof(CompactSlots));
         SyncSlots();
 
         var books = await Query(_hymns.GetBooksAsync);
