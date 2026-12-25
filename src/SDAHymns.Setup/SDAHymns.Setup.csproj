@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Windows installer people download (D38): our own window, with Velopack's setup carried at the end of the
+    file (SDAHymns.CLI attach-setup). It shares the app's look, strings and controls as linked files instead of
+    referencing the app, which would triple its size.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <!-- the linked strings and controls keep the names they have in the app -->
+    <RootNamespace>SDAHymns.Desktop</RootNamespace>
+    <ApplicationIcon>..\SDAHymns.Desktop\Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>Imnuri Creștine</Product>
+    <AssemblyTitle>Imnuri Creștine</AssemblyTitle>
+    <Description>Imnuri Creștine</Description>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NeutralLanguage>ro</NeutralLanguage>
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SDAHymns.Core\Setup\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <Compile Include="..\SDAHymns.Desktop\Localization\*.cs" Link="Localization\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\SDAHymns.Desktop\Localization\Strings.resx" Link="Localization\Strings.resx" />
+    <EmbeddedResource Include="..\SDAHymns.Desktop\Localization\Strings.en.resx" Link="Localization\Strings.en.resx" />
+    <Compile Include="..\SDAHymns.Desktop\Controls\Icon.cs" Link="Controls\Icon.cs" />
+    <Compile Include="..\SDAHymns.Desktop\Controls\LineProgress.cs" Link="Controls\LineProgress.cs" />
+    <Compile Include="..\SDAHymns.Desktop\Controls\Reveal.cs" Link="Controls\Reveal.cs" />
+    <Compile Include="..\SDAHymns.Desktop\Controls\ReorderDrag.cs" Link="Controls\ReorderDrag.cs" />
+    <Compile Include="..\SDAHymns.Desktop\Controls\SmoothBrushTransition.cs" Link="Controls\SmoothBrushTransition.cs" />
+    <Compile Include="..\SDAHymns.Desktop\Styles\Motion.g.cs" Link="Styles\Motion.g.cs" />
+    <AvaloniaXaml Include="..\SDAHymns.Desktop\Styles\*.axaml" Link="Styles\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\SDAHymns.Desktop\Assets\app-256.png" Link="Assets\app-256.png" />
+    <AvaloniaResource Include="..\SDAHymns.Desktop\Assets\app.ico" Link="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.9" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.9" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.9" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.9" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+</Project>

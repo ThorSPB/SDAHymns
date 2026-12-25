@@ -179,8 +179,13 @@ public class UpdateService : IUpdateService
     public void ApplyOnExit(UpdateInfo updateInfo) =>
         _updateManager.WaitExitThenApplyUpdates(updateInfo, silent: true, restart: false);
 
+    /// <summary>
+    /// Velopack's own ApplyUpdatesAndRestart, but silent: that one opens a plain Windows dialog while it
+    /// installs. The app shows its own window instead (UpdateCover, D38).
+    /// </summary>
     public void ApplyUpdatesAndRestart(UpdateInfo updateInfo)
     {
-        _updateManager.ApplyUpdatesAndRestart(updateInfo);
+        _updateManager.WaitExitThenApplyUpdates(updateInfo, silent: true, restart: true);
+        Environment.Exit(0);
     }
 }

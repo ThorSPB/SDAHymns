@@ -15,6 +15,9 @@ public static class Strings
     /// <summary>The languages the UI offers, by culture name.</summary>
     public static readonly IReadOnlyList<string> Languages = ["ro", "en"];
 
+    /// <summary>The language in use: "ro" or "en".</summary>
+    public static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "en" : "ro";
+
     /// <summary>Switches the UI language; anything else than a known one falls back to Romanian.</summary>
     public static void Use(string? language)
     {

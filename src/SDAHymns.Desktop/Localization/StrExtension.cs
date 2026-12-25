@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
@@ -20,6 +21,9 @@ public sealed class StrExtension : MarkupExtension
 
     public string Key { get; set; } = "";
 
+    // The binding finds Version by name: the setup program is trimmed, and without this its labels were empty (D38).
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(LanguageSource))]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The one property it reads is kept above.")]
     public override object ProvideValue(IServiceProvider serviceProvider) =>
         new Binding(nameof(LanguageSource.Version))
         {

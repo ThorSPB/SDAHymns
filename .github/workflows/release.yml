@@ -264,6 +264,42 @@ jobs:
             --icon ./src/SDAHymns.Desktop/Assets/app.ico `
             --outputDir ./Releases
 
+      # Everything is made and the installers tried before the first upload: a release is whole or not there (D38).
+      # The installer people download is ours (D38), with the one Velopack made carried inside it.
+      - name: Make the installer
+        if: needs.create-release.outputs.channel != 'dev'
+        shell: pwsh
+        run: |
+          $payload = (Get-ChildItem -Path ./Releases -Filter "*Setup.exe" | Select-Object -First 1).FullName
+          ./tools/setup/make-setup.ps1 -Version ${{ needs.create-release.outputs.version }} -Payload $payload `
+            -App "$PWD/publish/win-x64" -Out "$PWD/SDAHymns-Windows-Setup.exe"
+          ./tools/setup/try-setup.ps1 -Setup "$PWD/SDAHymns-Windows-Setup.exe" -Version ${{ needs.create-release.outputs.version }}
+          echo "SETUP_FILE=$PWD/SDAHymns-Windows-Setup.exe" >> $env:GITHUB_ENV
+
+      # The developer channel (D22): every build, stable or dev, is also packed with --channel dev, so a
+      # dev machine gets test builds and stable releases alike. Its files carry the channel in their
+      # names (releases.dev.json, RELEASES-dev, SDAHymns-<v>-dev-full.nupkg), beside the stable ones.
+      - name: Create Velopack Release (developer channel)
+        run: |
+          vpk pack --packId ${{ env.APP_NAME }} `
+            --packVersion ${{ needs.create-release.outputs.version }} `
+            --packDir ./publish/win-x64 `
+            --mainExe SDAHymns.Desktop.exe `
+            --icon ./src/SDAHymns.Desktop/Assets/app.ico `
+            --channel dev `
+            --outputDir ./Releases-dev
+
+      - name: Make the developer-channel installer
+        shell: pwsh
+        run: |
+          $payload = (Get-ChildItem -Path ./Releases-dev -Filter "*-dev-Setup.exe" | Select-Object -First 1).FullName
+          $setup = "$PWD/Releases-dev/SDAHymns-Windows-Setup-dev.exe"
+          ./tools/setup/make-setup.ps1 -Version ${{ needs.create-release.outputs.version }} -Payload $payload `
+            -App "$PWD/publish/win-x64" -Out $setup
+          Remove-Item $payload
+          ./tools/setup/try-setup.ps1 -Setup $setup -Version ${{ needs.create-release.outputs.version }}
+          Get-ChildItem ./Releases-dev | Select-Object Name, Length | Format-Table -AutoSize
+
       - name: Upload Velopack RELEASES file
         if: needs.create-release.outputs.channel != 'dev'
         uses: softprops/action-gh-release@v2
@@ -280,18 +316,7 @@ jobs:
           files: ./Releases/releases.win.json
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Find and Rename Velopack Setup
-        if: needs.create-release.outputs.channel != 'dev'
-        shell: pwsh
-        run: |
-          $setupFile = Get-ChildItem -Path ./Releases -Filter "*Setup.exe" | Select-Object -First 1
-          if ($setupFile) {
-            $renamedFile = Join-Path (Split-Path $setupFile.FullName) "SDAHymns-Windows-Setup.exe"
-            Move-Item -Path $setupFile.FullName -Destination $renamedFile -Force
-            echo "SETUP_FILE=$renamedFile" >> $env:GITHUB_ENV
-          }
-
-      - name: Upload Velopack Setup.exe
+      - name: Upload the installer
         uses: softprops/action-gh-release@v2
         if: needs.create-release.outputs.channel != 'dev' && env.SETUP_FILE != ''
         with:
@@ -329,26 +354,6 @@ jobs:
           tag_name: v${{ needs.create-release.outputs.version }}
           files: ./${{ env.APP_NAME }}-v${{ needs.create-release.outputs.version }}-windows-x64.zip
           token: ${{ secrets.GITHUB_TOKEN }}
-
-      # The developer channel (D22): every build, stable or dev, is also packed with --channel dev, so a
-      # dev machine gets test builds and stable releases alike. Its files carry the channel in their
-      # names (releases.dev.json, RELEASES-dev, SDAHymns-<v>-dev-full.nupkg), beside the stable ones.
-      - name: Create Velopack Release (developer channel)
-        run: |
-          vpk pack --packId ${{ env.APP_NAME }} `
-            --packVersion ${{ needs.create-release.outputs.version }} `
-            --packDir ./publish/win-x64 `
-            --mainExe SDAHymns.Desktop.exe `
-            --icon ./src/SDAHymns.Desktop/Assets/app.ico `
-            --channel dev `
-            --outputDir ./Releases-dev
-
-      - name: Name the developer-channel Setup
-        shell: pwsh
-        run: |
-          $setup = Get-ChildItem -Path ./Releases-dev -Filter "*-dev-Setup.exe" | Select-Object -First 1
-          Move-Item -Path $setup.FullName -Destination ./Releases-dev/SDAHymns-Windows-Setup-dev.exe -Force
-          Get-ChildItem ./Releases-dev | Select-Object Name, Length | Format-Table -AutoSize
 
       - name: Upload the developer channel
         uses: softprops/action-gh-release@v2

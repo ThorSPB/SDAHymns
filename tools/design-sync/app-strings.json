@@ -275,5 +275,153 @@
   "settings.projectorAltTabHelp": [
     "Un singur ecran proiectat apare în Alt+Tab și în bara de activități. Fără el, doar telecomanda și fereastra principală.",
     "One projected screen shows in Alt+Tab and the taskbar. Without it, only the remote and the main window do."
+  ],
+  "setup.title": [
+    "Instalare",
+    "Setup"
+  ],
+  "setup.version": [
+    "Versiunea {v}",
+    "Version {v}"
+  ],
+  "setup.folder": [
+    "Unde se instalează",
+    "Install location"
+  ],
+  "setup.change": [
+    "Schimbă…",
+    "Change…"
+  ],
+  "setup.pick": [
+    "Alege unde se instalează",
+    "Choose where to install"
+  ],
+  "setup.note.admin": [
+    "Windows îți cere o singură dată permisiunea de administrator.",
+    "Windows will ask for administrator permission once."
+  ],
+  "setup.note.moves": [
+    "Se mută aici din {path}. Istoricul și setările rămân.",
+    "Moves here from {path}. Your history and settings are kept."
+  ],
+  "setup.note.replaces": [
+    "Înlocuiește versiunea {v}. Istoricul și setările rămân.",
+    "Replaces version {v}. Your history and settings are kept."
+  ],
+  "setup.note.older": [
+    "Ai deja o versiune mai nouă, {v}. O înlocuiește pe aceea.",
+    "A newer version ({v}) is already installed. This one replaces it."
+  ],
+  "setup.note.running": [
+    "Aplicația e deschisă: se închide când începe instalarea.",
+    "The app is open and will close when you continue."
+  ],
+  "setup.problem.files": [
+    "Aici sunt deja alte fișiere ({names}). Alege alt loc.",
+    "There are other files here ({names}). Choose another location."
+  ],
+  "setup.problem.unsuitable": [
+    "Aici nu se poate instala. Alege un loc de pe discul calculatorului.",
+    "The app can't be installed here. Choose a folder on this computer."
+  ],
+  "setup.problem.space": [
+    "Nu e destul loc pe disc: trebuie {mb} MB liberi.",
+    "Not enough free space: {mb} MB needed."
+  ],
+  "setup.desktopIcon": [
+    "Pictogramă pe desktop",
+    "Desktop shortcut"
+  ],
+  "setup.install": [
+    "Instalează",
+    "Install"
+  ],
+  "setup.update": [
+    "Actualizează",
+    "Update"
+  ],
+  "setup.asking": [
+    "Se așteaptă permisiunea Windows…",
+    "Waiting for Windows permission…"
+  ],
+  "setup.installing": [
+    "Se instalează… {p} %",
+    "Installing… {p} %"
+  ],
+  "setup.installingHelp": [
+    "Durează câteva secunde.",
+    "This takes a few seconds."
+  ],
+  "setup.done": [
+    "Imnuri Creștine e instalat",
+    "SDAHymns is installed"
+  ],
+  "setup.open": [
+    "Deschide",
+    "Open"
+  ],
+  "setup.close": [
+    "Închide",
+    "Close"
+  ],
+  "setup.failed": [
+    "Nu s-a instalat",
+    "Installation didn't finish"
+  ],
+  "setup.failed.denied": [
+    "Windows nu a primit permisiunea pentru acest loc. Încearcă din nou sau instalează doar pentru tine, fără administrator.",
+    "Windows didn't get permission for this location. Try again, or install it just for you, which needs no administrator."
+  ],
+  "setup.failed.inUse": [
+    "Aplicația sau un fișier al ei e încă deschis. Închide-l și încearcă din nou.",
+    "The app or one of its files is still open. Close it and try again."
+  ],
+  "setup.failed.damaged": [
+    "Fișierul descărcat nu e întreg. Descarcă-l din nou.",
+    "This download is incomplete. Please download it again."
+  ],
+  "setup.failed.other": [
+    "Ce era instalat a rămas la fel. Detaliile sunt în {path}.",
+    "Nothing was changed. Details: {path}"
+  ],
+  "setup.retry": [
+    "Încearcă din nou",
+    "Try again"
+  ],
+  "setup.justMe": [
+    "Doar pentru mine",
+    "Just for me"
+  ],
+  "setup.failed.room": [
+    "Nu e destul loc pe {drive}: trebuie {mb} MB liberi cât se instalează.",
+    "Not enough free space on {drive}: {mb} MB needed during installation."
+  ],
+  "setup.failed.notUndone": [
+    "Versiunea dinainte nu a putut fi pusă la loc încă. Apasă „Încearcă din nou”: începe cu asta.",
+    "The previous version couldn't be restored yet. Press Try again to restore it and continue."
+  ],
+  "setup.repair": [
+    "Repară",
+    "Repair"
+  ],
+  "setup.move": [
+    "Mută",
+    "Move"
+  ],
+  "setup.note.same": [
+    "Versiunea {v} e deja instalată aici. Reparația îi pune fișierele la loc. Istoricul și setările rămân.",
+    "Version {v} is already installed here. Repair puts its files back. Your history and settings are kept."
+  ],
+  "setup.note.broken": [
+    "Aici e o instalare care nu mai e întreagă. Reparația o face la loc. Istoricul și setările rămân.",
+    "There is a broken installation here. Repair makes it whole again. Your history and settings are kept."
+  ],
+  "setup.repairing": [
+    "Se repară… {p} %",
+    "Repairing… {p} %"
+  ],
+  "setup.repaired": [
+    "Imnuri Creștine e reparat",
+    "SDAHymns is repaired"
   ]
 }

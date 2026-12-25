@@ -147,6 +147,7 @@ public partial class RemoteWidget : Window
         // Shown once it is in its place (it opens hidden: see the frame's Opacity in the XAML).
         Dispatcher.UIThread.Post(() => Frame.Opacity = 1, DispatcherPriority.Render);
         Dispatcher.UIThread.Post(WarmUp, DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(UpdateCover.Done, DispatcherPriority.Background);   // after an update: its window may go
         if (DisplayHost.FourByThree(vm.Settings.AspectMode, Screens) is { } fourByThree)
         {
             vm.Presentation.IsAspectRatio43 = fourByThree;

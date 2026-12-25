@@ -167,6 +167,9 @@ public partial class App : Application
     {
         var notice = services.GetRequiredService<UpdateNotice>();
         var beacon = services.GetRequiredService<UpdateBeacon>();
+        notice.Cover = async (from, to) =>
+            await Services.UpdateCover.ShowAsync(from, to, await services.GetRequiredService<ISettingsService>().LoadRemoteWidgetSettingsAsync());
+        notice.PrepareCover = to => _ = Services.UpdateCover.PrepareAsync(to);
         void Open()
         {
             OpenRemote(services);
@@ -186,6 +189,7 @@ public partial class App : Application
                 window = new UpdateWindow { DataContext = notice };
                 window.Place(await services.GetRequiredService<ISettingsService>().LoadRemoteWidgetSettingsAsync());
                 window.StartWithout += Open;
+                window.Opened += (_, _) => Services.UpdateCover.Done();
                 window.Show();
                 if (!await notice.UpdateNowAsync(latest))
                 {
@@ -211,6 +215,7 @@ public partial class App : Application
 
         if (notice.CurrentVersion is not null)
         {
+            _ = Task.Delay(TimeSpan.FromSeconds(20)).ContinueWith(_ => Services.UpdateCover.CleanUp(), TaskScheduler.Default);
             _ = beacon.ListenAsync(v => Dispatcher.UIThread.Post(() => notice.Heard(v)), CancellationToken.None);
         }
     }
@@ -255,6 +260,13 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime cover && Services.UpdateCover.IsCover(cover.Args ?? []))
+        {
+            Services.UpdateCover.Open(cover, cover.Args ?? []);
+            base.OnFrameworkInitializationCompleted();
+            return;
+        }
+
         // Romanian unless the user chose otherwise (docs/DECISIONS.md D4). The choice will be
         // read from settings once the settings screen offers it.
         SDAHymns.Desktop.Localization.Strings.Use(Environment.GetEnvironmentVariable("SDAHYMNS_LANGUAGE"));
@@ -263,7 +275,7 @@ public partial class App : Application
         // and other tools start the app without Main, and the update service still needs it.
         if (!Program.VelopackStarted)
         {
-            VelopackApp.Build().Run();
+            VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
         }
 
         // The show must go on: an error in a click or an animation is written down and the app keeps

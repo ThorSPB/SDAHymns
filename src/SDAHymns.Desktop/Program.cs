@@ -12,8 +12,18 @@ sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // Velopack's install and update hooks come first: they run with their own arguments and exit.
-        VelopackApp.Build().Run();
+        // The window that stands in while an update replaces the app: a copy of this exe, not an app (D38).
+        if (Services.UpdateCover.IsCover(args))
+        {
+            VelopackStarted = true;
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+            return;
+        }
+
+        // Velopack's install and update hooks come first: they run with their own arguments and exit. An update left
+        // downloaded by a run that ended badly is not applied here, behind Velopack's dialog: the check at start finds it
+        // again, already downloaded, and it goes the usual way (D38).
+        VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
         VelopackStarted = true;
 
         // One app at a time (D15): a second start brings the running one forward. If the running one

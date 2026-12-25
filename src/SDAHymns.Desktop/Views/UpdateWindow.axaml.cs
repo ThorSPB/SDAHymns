@@ -86,6 +86,13 @@ public partial class UpdateWindow : Window
         Close();
     }
 
+    /// <summary>The frame fades as it came.</summary>
+    public async Task FadeOutAsync()
+    {
+        Frame.Opacity = 0;
+        await Task.Delay(180);
+    }
+
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);

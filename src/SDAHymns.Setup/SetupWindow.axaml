@@ -1,0 +1,109 @@
+<!--
+  The installer (D38), in the update window's frame: where, installing, installed (or not, and why). One size
+  for every page; the pages crossfade 160 ms and nothing else moves.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="using:SDAHymns.Setup"
+        xmlns:c="using:SDAHymns.Desktop.Controls"
+        xmlns:l="using:SDAHymns.Desktop.Localization"
+        x:Class="SDAHymns.Setup.SetupWindow"
+        x:DataType="s:SetupViewModel"
+        Title="{l:Str app.name}"
+        Icon="/Assets/app.ico"
+        Width="456" Height="342"
+        CanResize="False"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        Classes="ds">
+  <Border Name="Frame" Margin="16" CornerRadius="12" ClipToBounds="True"
+          Background="{DynamicResource Brush.Panel}" BoxShadow="{DynamicResource Elevation.EWindow}">
+    <Panel>
+      <Grid Margin="20" RowDefinitions="44,20,*">
+        <Grid ColumnDefinitions="44,14,*,Auto">
+          <Image Width="44" Height="44" Source="/Assets/app-256.png" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+          <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Classes="heading" Text="{l:Str app.name}"/>
+            <TextBlock Classes="small" Text="{Binding Versions}" Foreground="{DynamicResource Brush.Text2}"/>
+          </StackPanel>
+          <Button Grid.Column="3" Classes="icon" VerticalAlignment="Top" Margin="0,-6,-6,0" Command="{Binding CloseCommand}" IsEnabled="{Binding CanClose}" IsTabStop="False">
+            <c:Icon Data="{StaticResource Icon.X}"/>
+          </Button>
+        </Grid>
+
+        <!-- 1 · where -->
+        <Grid Grid.Row="2" RowDefinitions="Auto,8,36,6,50,6,Auto,*,40" c:Reveal.IsOpen="{Binding IsReady}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160" IsEnabled="{Binding IsReady}">
+          <TextBlock Classes="small-strong" Text="{l:Str setup.folder}"/>
+          <Grid Grid.Row="2" ColumnDefinitions="*,8,Auto">
+            <Border CornerRadius="8" Background="{DynamicResource Brush.Raised}" Padding="10,0">
+              <TextBlock Name="FolderText" Classes="body" Text="{Binding Folder}" TextTrimming="PrefixCharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Folder}"/>
+            </Border>
+            <Button Name="Change" Grid.Column="2" Classes="secondary" Height="36" Padding="12,0" Content="{l:Str setup.change}" Click="Change_Click"/>
+          </Grid>
+          <TextBlock Grid.Row="4" Classes="small" Text="{Binding Note}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{Binding Note}" Classes.bad="{Binding !IsFolderOk}"/>
+          <Grid Grid.Row="6" ColumnDefinitions="*,Auto">
+            <TextBlock Classes="body" Text="{l:Str setup.desktopIcon}" VerticalAlignment="Center"/>
+            <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding DesktopIcon}"/>
+          </Grid>
+          <Button Name="Install" Grid.Row="8" Classes="primary" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="{Binding InstallText}" Command="{Binding InstallCommand}" IsDefault="{Binding IsReady}"/>
+        </Grid>
+
+        <!-- 2 · installing: no way back, a few seconds -->
+        <StackPanel Grid.Row="2" VerticalAlignment="Center" Spacing="10" Margin="0,0,0,24" c:Reveal.IsOpen="{Binding IsInstalling}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
+          <TextBlock Classes="body-strong" Text="{Binding ProgressText}"/>
+          <c:LineProgress Value="{Binding Progress}" IsIndeterminate="{Binding IsAsking}" Foreground="{DynamicResource Brush.Accent}" Track="{DynamicResource Brush.Raised}"/>
+          <TextBlock Classes="small" Text="{l:Str setup.installingHelp}" Foreground="{DynamicResource Brush.Text3}"/>
+        </StackPanel>
+
+        <!-- 3 · installed -->
+        <Grid Grid.Row="2" RowDefinitions="*,40" c:Reveal.IsOpen="{Binding IsDone}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160" IsEnabled="{Binding IsDone}">
+          <StackPanel VerticalAlignment="Center" Spacing="6" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <c:Icon Classes="lg" Data="{StaticResource Icon.CircleCheck}" Foreground="{DynamicResource Brush.Ok}" VerticalAlignment="Center"/>
+              <TextBlock Classes="heading" Text="{Binding DoneText}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Classes="small" Text="{Binding Folder}" TextTrimming="PrefixCharacterEllipsis" Foreground="{DynamicResource Brush.Text3}"/>
+          </StackPanel>
+          <Grid Grid.Row="1" ColumnDefinitions="*,10,2*">
+            <Button Classes="secondary" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:Str setup.close}" Command="{Binding CloseCommand}"/>
+            <Button Grid.Column="2" Classes="primary" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Content="{l:Str setup.open}" Command="{Binding OpenCommand}" IsDefault="{Binding IsDone}"/>
+          </Grid>
+        </Grid>
+
+        <!-- 4 · not installed, and what to do -->
+        <Grid Grid.Row="2" RowDefinitions="*,40" c:Reveal.IsOpen="{Binding IsFailed}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160" IsEnabled="{Binding IsFailed}">
+          <StackPanel VerticalAlignment="Center" Spacing="8" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <c:Icon Classes="lg" Data="{StaticResource Icon.TriangleAlert}" Foreground="{DynamicResource Brush.Warn}" VerticalAlignment="Center"/>
+              <TextBlock Classes="heading" Text="{l:Str setup.failed}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Classes="body" Text="{Binding Failure}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text2}"/>
+          </StackPanel>
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*">
+            <Button Classes="secondary" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:Str setup.close}"
+                    Command="{Binding CloseCommand}" IsVisible="{Binding !CanInstallJustForMe}"/>
+            <Button Classes="secondary" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:Str setup.justMe}"
+                    Command="{Binding InstallJustForMeCommand}" IsVisible="{Binding CanInstallJustForMe}"/>
+            <Border Grid.Column="1" Width="10"/>
+            <Button Grid.Column="2" Classes="primary" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Content="{l:Str setup.retry}" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}"/>
+          </Grid>
+        </Grid>
+      </Grid>
+      <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="12" IsHitTestVisible="False"/>
+    </Panel>
+  </Border>
+  <Window.Styles>
+    <Style Selector="TextBlock.small">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text3}"/>
+    </Style>
+    <Style Selector="TextBlock.small.bad">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}"/>
+    </Style>
+  </Window.Styles>
+</Window>
