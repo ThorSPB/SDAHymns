@@ -148,7 +148,7 @@ public sealed partial class SetupViewModel : ObservableObject
         catch (SetupException ex)
         {
             Installer.Log(ex.ToString());
-            Fail(ex.Reason);
+            Fail(ex.Reason, ex.Message);
         }
         catch (Exception ex)
         {
@@ -169,7 +169,7 @@ public sealed partial class SetupViewModel : ObservableObject
     [ObservableProperty]
     private bool _canRetry;
 
-    private void Fail(SetupFailure reason)
+    private void Fail(SetupFailure reason, string message = "")
     {
         CanInstallJustForMe = reason == SetupFailure.Denied && Folder != Installer.UserFolder;
         CanRetry = reason != SetupFailure.Damaged;
@@ -178,6 +178,8 @@ public sealed partial class SetupViewModel : ObservableObject
             SetupFailure.Denied => Strings.Get("setup.failed.denied"),
             SetupFailure.InUse => Strings.Get("setup.failed.inUse"),
             SetupFailure.Damaged => Strings.Get("setup.failed.damaged"),
+            SetupFailure.NoRoom => Strings.Format("setup.failed.room", ("drive", message.Split(' ')[0]), ("mb", message.Split(' ')[^1])),
+            SetupFailure.NotUndone => Strings.Get("setup.failed.notUndone"),
             _ => Strings.Format("setup.failed.other", ("path", Installer.LogFile)),
         };
         Stage = SetupStage.Failed;

@@ -275,7 +275,7 @@ public partial class App : Application
         // and other tools start the app without Main, and the update service still needs it.
         if (!Program.VelopackStarted)
         {
-            VelopackApp.Build().Run();
+            VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
         }
 
         // The show must go on: an error in a click or an animation is written down and the app keeps

@@ -22,6 +22,12 @@ public enum SetupFailure
     /// <summary>This file is not whole.</summary>
     Damaged,
 
+    /// <summary>The temp folder's drive is full; the message is "C:\ 260" (MB).</summary>
+    NoRoom,
+
+    /// <summary>It failed and the copy that was there is not back yet; trying again starts with that.</summary>
+    NotUndone,
+
     Other,
 }
 
@@ -81,6 +87,16 @@ public sealed class Installer
             Log(ex.ToString());
         }
 
+        // An installation that was cut short is undone before looking at what there is.
+        try
+        {
+            AppSwap.Recover(Work, Log);
+        }
+        catch (IOException ex)
+        {
+            Log(ex.ToString());   // tried again when installing
+        }
+
         return new Installer(payload, Find());
     }
 
@@ -117,7 +133,13 @@ public sealed class Installer
         Log($"--- installing {payload.Version} in {folder}; now: {Existing?.ToString() ?? "nothing"}");
         var icon = desktopIcon ?? (Existing is null || HasDesktopIcon);
         await Task.Run(() => Usable(folder));
-        if (!await Task.Run(() => InstallFolder.CanWrite(folder)))
+        if (Environment.IsPrivilegedProcess && OperatingSystem.IsWindows())
+        {
+            // Started as administrator: everything can be written now, but the app's own updates later could not.
+            var made = await Task.Run(() => PrepareAsAdministrator(folder, WindowsIdentity.GetCurrent().User!.Value));
+            Log($"the folder's rights: {made}");
+        }
+        else if (!await Task.Run(() => InstallFolder.CanWrite(folder)))
         {
             if (!askAdministrator)
             {
@@ -128,13 +150,17 @@ public sealed class Installer
         }
 
         await CloseAppAsync();
+        await UpdaterDoneAsync(folder);
         try
         {
             await Task.Run(() => Replace(payload, folder, icon, progress));
         }
+        catch (SwapNotUndoneException ex)
+        {
+            throw new SetupException(SetupFailure.NotUndone, ex.Message, ex);
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception)
         {
-            Log(ex.ToString());
             throw new SetupException(IsRunning || ex is not Win32Exception && IsHeld(ex) ? SetupFailure.InUse : SetupFailure.Other, ex.Message, ex);
         }
     }
@@ -154,78 +180,68 @@ public sealed class Installer
 
     private void Replace(SetupPayload payload, string folder, bool icon, IProgress<double> progress)
     {
+        AppSwap.Recover(Work, Log);
         if (Directory.Exists(Work))
         {
             Directory.Delete(Work, recursive: true);
         }
 
+        // A copy in another folder goes with the move, unless somebody's files are beside it.
+        var old = Existing is { } there && !Same(there.Folder, folder) ? there.Folder : null;
+        if (old is not null && !InstallFolder.Check(old).IsOk)
+        {
+            Log($"the old copy stays: {old} holds other files");
+            old = null;
+        }
+
+        RoomFor(payload, folder, old);
         Directory.CreateDirectory(Work);
         var setup = Path.Combine(Work, "velopack-setup.exe");
         payload.Extract(setup, p => progress.Report(p * 0.12));
-
-        // Both the copy being replaced here and one in another folder (the app moves) go aside, not away.
-        var aside = new List<AppSwap>();
-        var started = false;
-        try
+        AppSwap.Replace(Work, folder, old, () =>
         {
-            if (InstallFolder.HasApp(folder))
-            {
-                aside.Add(AppSwap.SetAside(folder, Path.Combine(Work, "here")));
-            }
-
-            if (Existing is { } old && !Same(old.Folder, folder))
-            {
-                if (InstallFolder.Check(old.Folder).IsOk)
-                {
-                    aside.Add(AppSwap.SetAside(old.Folder, Path.Combine(Work, "there")));
-                }
-                else
-                {
-                    Log($"the old copy stays: {old.Folder} holds other files");
-                }
-            }
-
             progress.Report(0.15);
             Usable(folder);
-            started = true;
             Run(setup, folder, payload, progress);
-        }
-        catch (Exception ex)
+        }, Log);
+
+        // Installed. What is left is tidying up: failing at it is not failing to install.
+        Tidy(() =>
         {
-            Log("put back: " + ex.Message);
-            foreach (var part in started ? InstallFolder.PartsIn(folder).ToList() : [])
+            if (!icon)
             {
-                if (Directory.Exists(part))
-                {
-                    Directory.Delete(part, recursive: true);
-                }
-                else
-                {
-                    File.Delete(part);
-                }
+                File.Delete(DesktopIcon);
             }
+        });
+        Tidy(() => Directory.Delete(Work, recursive: true));
+        progress.Report(1);
+        Log("installed");
+    }
 
-            aside.ForEach(a => a.PutBack());
-            throw;
-        }
-
-        aside.ForEach(a => a.Forget(folder));
-        if (!icon && File.Exists(DesktopIcon))
+    /// <summary>The temp folder's drive holds Velopack's setup, and the old copy too when that is on another drive.</summary>
+    private static void RoomFor(SetupPayload payload, string folder, string? old)
+    {
+        var drive = Path.GetPathRoot(Path.GetTempPath())!;
+        var needed = payload.Length + new[] { folder, old }
+            .Where(f => f is not null && !Same(Path.GetPathRoot(f)!, drive))
+            .Sum(f => InstallFolder.PartsIn(f!).Sum(part => File.Exists(part) ? new FileInfo(part).Length : SizeOf(part)));
+        needed += 50 << 20;
+        if (new DriveInfo(drive).AvailableFreeSpace < needed)
         {
-            File.Delete(DesktopIcon);
+            throw new SetupException(SetupFailure.NoRoom, $"{drive} {needed >> 20}");
         }
+    }
 
+    private static void Tidy(Action step)
+    {
         try
         {
-            Directory.Delete(Work, recursive: true);
+            step();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log("left in the temp folder: " + ex.Message);
+            Log("left behind: " + ex.Message);
         }
-
-        progress.Report(1);
-        Log("installed");
     }
 
     /// <summary>
@@ -365,6 +381,45 @@ public sealed class Installer
 
             await Task.Delay(300);
         }
+    }
+
+    /// <summary>
+    /// The app hands a downloaded update to its updater as it closes, which then works in the folder for some seconds:
+    /// it finishes first, then its result is replaced.
+    /// </summary>
+    private async Task UpdaterDoneAsync(string folder)
+    {
+        var folders = new[] { folder, Existing?.Folder }.OfType<string>().Select(f => Path.Combine(f, "Update.exe")).ToList();
+        for (var until = DateTime.UtcNow.AddSeconds(60); folders.Any(IsOpen);)
+        {
+            if (DateTime.UtcNow > until)
+            {
+                throw new SetupException(SetupFailure.InUse, "The updater does not finish.");
+            }
+
+            await Task.Delay(300);
+        }
+    }
+
+    private static bool IsOpen(string exe)
+    {
+        var open = false;
+        foreach (var process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe)))
+        {
+            using (process)
+            {
+                try
+                {
+                    open |= string.Equals(process.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase);
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+                {
+                    // Gone, or not this user's.
+                }
+            }
+        }
+
+        return open;
     }
 
     /// <summary>Opens the installed app, as the user even when this setup was started as administrator.</summary>

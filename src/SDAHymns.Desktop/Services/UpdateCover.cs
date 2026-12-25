@@ -30,6 +30,11 @@ public static partial class UpdateCover
     private const string ShownEvent = @"Local\SDAHymns-update-cover-shown";
     private const string DoneEvent = @"Local\SDAHymns-update-done";
 
+    /// <summary>The copy is made while the update downloads; a slow disk may not hold the restart up.</summary>
+    private static readonly TimeSpan CopiedWithin = TimeSpan.FromSeconds(12);
+
+    private static EventWaitHandle? _done;
+
     /// <summary>How long the old app waits for its cover before going without one.</summary>
     private static readonly TimeSpan ShownWithin = TimeSpan.FromSeconds(5);
 
@@ -107,8 +112,11 @@ public static partial class UpdateCover
 
                 return open.Position;
             });
-            var copy = await PrepareAsync(to) ?? throw new IOException("no copy to show");
+            var copy = await PrepareAsync(to).WaitAsync(CopiedWithin) ?? throw new IOException("no copy to show");
 
+            // Made here, before the cover: calling the restart off reaches a cover that is still starting.
+            _done ??= new EventWaitHandle(false, EventResetMode.ManualReset, DoneEvent);
+            _done.Reset();
             using var shown = new EventWaitHandle(false, EventResetMode.ManualReset, ShownEvent);
             shown.Reset();
 
@@ -188,8 +196,7 @@ public static partial class UpdateCover
 
         var (from, to, exe) = (given[0], given[1], given[5]);
         Strings.Use(given[4]);
-        var done = new EventWaitHandle(false, EventResetMode.ManualReset, DoneEvent);
-        done.Reset();
+        var done = new EventWaitHandle(false, EventResetMode.ManualReset, DoneEvent);   // set already: called off
 
         var window = new UpdateWindow
         {

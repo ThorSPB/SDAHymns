@@ -240,7 +240,15 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
         }
 
         // The same window, in a process of its own, stays while this one is replaced (D38).
-        await Cover(CurrentVersion, Version);
+        try
+        {
+            await Cover(CurrentVersion, Version);
+        }
+        catch (Exception ex)
+        {
+            LogError("update cover", ex);   // without it, then
+        }
+
         if (!_restartWhenReady)
         {
             Services.UpdateCover.Done();

@@ -129,6 +129,18 @@ public class UpdateNoticeTests
         order.Should().Equal("cover 0.18.1", "install");
     }
 
+    [Fact]
+    public async Task Restart_GoesOnWithoutACoverThatFails()
+    {
+        Offers("0.18.1");
+        _notice.Cover = (_, _) => throw new InvalidOperationException("no settings");
+
+        await _notice.UpdateNowAsync("0.18.1");
+
+        _updates.Verify(u => u.ApplyUpdatesAndRestart(It.IsAny<UpdateInfo>()), Times.Once);
+        _logged.Should().Contain("update cover");
+    }
+
     /// <summary>Alt+F4 on the update window while the cover starts: this version opens, nothing is installed under it.</summary>
     [Fact]
     public async Task Restart_CalledOffWhileTheCoverStarts_InstallsNothing()

@@ -391,5 +391,13 @@
   "setup.justMe": [
     "Doar pentru mine",
     "Just for me"
+  ],
+  "setup.failed.room": [
+    "Nu e destul loc pe {drive}: trebuie {mb} MB liberi cât se instalează.",
+    "Not enough room on {drive}: {mb} MB are needed while it installs."
+  ],
+  "setup.failed.notUndone": [
+    "Versiunea dinainte nu a putut fi pusă la loc încă. Apasă „Încearcă din nou”: începe cu asta.",
+    "The previous version could not be put back yet. Press Try again: it starts with that."
   ]
 }

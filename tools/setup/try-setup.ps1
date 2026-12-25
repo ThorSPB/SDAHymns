@@ -1,6 +1,6 @@
 # Tries a finished installer on this machine before it is released: its window opens (a mistake in the window's XAML
 # only shows when it is opened), it installs into a folder without asking anything, a second time over itself, and it
-# leaves alone a folder that holds other files. For a build machine: it installs the app and removes it again.
+# leaves alone a folder that holds other files. It runs before anything of a release is uploaded. For a build machine: it installs the app and removes it again.
 param([Parameter(Mandatory)][string]$Setup, [Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference = "Stop"
 $log = Join-Path $env:TEMP "SDAHymns-setup.log"

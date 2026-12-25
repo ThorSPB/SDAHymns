@@ -111,55 +111,174 @@ public sealed class InstallTests : IDisposable
         Directory.Exists(At("nou")).Should().BeFalse("asking leaves nothing behind");
     }
 
+    /// <summary>A removal or an installation cut short: the installer must be able to repair it.</summary>
+    [Fact]
+    public void What_is_left_of_a_broken_copy_can_be_installed_over()
+    {
+        Installed(At("SDAHymns"));
+        Directory.Delete(At("SDAHymns", "current"), recursive: true);
+
+        InstallFolder.Check(At("SDAHymns")).Should().Match<FolderCheck>(c => c.IsOk && !c.HasApp);
+
+        File.WriteAllText(At("SDAHymns", "document.txt"), "important");
+        InstallFolder.Check(At("SDAHymns")).Problem.Should().Be(FolderProblem.HoldsFiles);
+
+        Directory.CreateDirectory(At("altul", "SDAHymns", "packages"));
+        InstallFolder.Check(At("altul", "SDAHymns")).Problem.Should().Be(FolderProblem.HoldsFiles, "a folder called packages says nothing");
+    }
+
     // ---------- the old copy ----------
 
-    [Fact]
-    public void Replacing_in_place_leaves_the_folder_empty_for_the_new_copy_then_forgets_the_old()
+    private static readonly SwapOptions Quick = new(TimeSpan.Zero);
+
+    /// <summary>As when the app and the temp folder are on two drives.</summary>
+    private static readonly SwapOptions TwoDrives = new(TimeSpan.Zero, AlwaysCopy: true);
+
+    private static SwapOptions On(bool twoDrives) => twoDrives ? TwoDrives : Quick;
+
+    private void IsWhole(string folder, string version = "0.24.0")
     {
-        var folder = Installed(At("SDAHymns"));
-
-        var old = AppSwap.SetAside(folder, At("aside"));
-        Directory.EnumerateFileSystemEntries(folder).Should().BeEmpty();
-
-        Installed(folder, "0.25.0");
-        old.Forget(folder);
-
-        InstallFolder.InstalledVersion(folder).Should().Be("0.25.0");
-        Directory.Exists(At("aside")).Should().BeFalse();
-    }
-
-    [Fact]
-    public void Moving_to_another_folder_removes_the_old_one()
-    {
-        var folder = Installed(At("AppData", "SDAHymns"));
-
-        var old = AppSwap.SetAside(folder, At("aside"));
-        Installed(At("Programe", "SDAHymns"), "0.25.0");
-        old.Forget(At("Programe", "SDAHymns"));
-
-        Directory.Exists(folder).Should().BeFalse();
-        Directory.Exists(At("AppData")).Should().BeTrue();
-        InstallFolder.InstalledVersion(At("Programe", "SDAHymns")).Should().Be("0.25.0");
-    }
-
-    [Fact]
-    public void A_failed_install_puts_the_old_copy_back_over_the_half_done_one()
-    {
-        var folder = Installed(At("SDAHymns"));
-
-        var old = AppSwap.SetAside(folder, At("aside"));
-        Directory.CreateDirectory(Path.Combine(folder, "current"));
-        File.WriteAllText(Path.Combine(folder, "current", "half.dll"), "half");
-        old.PutBack();
-
-        InstallFolder.InstalledVersion(folder).Should().Be("0.24.0");
+        InstallFolder.InstalledVersion(folder).Should().Be(version);
+        File.ReadAllText(Path.Combine(folder, "current", "SDAHymns.Desktop.exe")).Should().Be("app " + version);
         File.ReadAllText(Path.Combine(folder, "current", "Resources", "hymns.db")).Should().Be("hymns");
-        File.Exists(Path.Combine(folder, "current", "half.dll")).Should().BeFalse();
-        Directory.Exists(At("aside")).Should().BeFalse();
+        Directory.EnumerateFileSystemEntries(folder).Select(e => Path.GetFileName(e)).Should().BeEquivalentTo("current", "packages", "SDAHymns.exe", "Update.exe");
+        if (Directory.Exists(At("work")))
+        {
+            Directory.EnumerateFileSystemEntries(At("work")).Should().BeEmpty("nothing is left waiting to be undone");
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Replacing_in_place_installs_into_an_empty_folder(bool twoDrives)
+    {
+        var folder = Installed(At("SDAHymns"));
+
+        AppSwap.Replace(At("work"), folder, folder, () =>
+        {
+            Directory.EnumerateFileSystemEntries(folder).Should().BeEmpty();
+            Installed(folder, "0.25.0");
+        }, options: On(twoDrives));
+
+        IsWhole(folder, "0.25.0");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Moving_to_another_folder_removes_the_old_one(bool twoDrives)
+    {
+        var old = Installed(At("AppData", "SDAHymns"));
+        var folder = At("Programe", "SDAHymns");
+
+        AppSwap.Replace(At("work"), folder, old, () => Installed(folder, "0.25.0"), options: On(twoDrives));
+
+        IsWhole(folder, "0.25.0");
+        Directory.Exists(old).Should().BeFalse();
+        Directory.Exists(At("AppData")).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_failed_install_leaves_everything_as_it_was(bool twoDrives)
+    {
+        var here = Installed(At("aici", "SDAHymns"));
+        var there = Installed(At("acolo", "SDAHymns"), "0.23.0");
+
+        var act = () => AppSwap.Replace(At("work"), here, there, () =>
+        {
+            Directory.CreateDirectory(Path.Combine(here, "current"));
+            File.WriteAllText(Path.Combine(here, "current", "half.dll"), "half");
+            throw new IOException("the disk is full");
+        }, options: On(twoDrives));
+
+        act.Should().Throw<IOException>().WithMessage("the disk is full");
+        IsWhole(here);
+        IsWhole(there, "0.23.0");
+        File.Exists(Path.Combine(here, "current", "half.dll")).Should().BeFalse();
     }
 
     [Fact]
-    public void A_copy_in_use_stays_whole()
+    public void A_failed_first_install_leaves_nothing_of_itself()
+    {
+        var act = () => AppSwap.Replace(At("work"), At("SDAHymns"), null, () =>
+        {
+            Installed(At("SDAHymns"), "0.25.0");
+            throw new IOException("it did not start");
+        }, options: Quick);
+
+        act.Should().Throw<IOException>();
+        Directory.EnumerateFileSystemEntries(At("SDAHymns")).Should().BeEmpty();
+        InstallFolder.Check(At("SDAHymns")).IsOk.Should().BeTrue("it can be tried again");
+    }
+
+    /// <summary>The setup was ended, or the power went, while Velopack's was running.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_installation_cut_short_is_undone_the_next_time(bool twoDrives)
+    {
+        var folder = Installed(At("SDAHymns"));
+        CutShort(folder, On(twoDrives), () => Installed(folder, "0.25.0"));
+        InstallFolder.InstalledVersion(folder).Should().Be("0.25.0", "it looks installed, and nothing says it is whole");
+
+        AppSwap.Recover(At("work"), options: On(twoDrives));
+
+        IsWhole(folder);
+        AppSwap.Recover(At("work"), options: On(twoDrives));
+        IsWhole(folder);
+    }
+
+    /// <summary>Runs a replacement up to the end of <paramref name="install"/>, then stops as a power cut does.</summary>
+    private void CutShort(string folder, SwapOptions options, Action install)
+    {
+        AppSwap.Replace(At("work"), folder, null, () =>
+        {
+            install();
+            CopyAll(At("work"), At("cut-work"));
+            CopyAll(folder, At("cut-folder"));
+        }, options: options);
+        Directory.Delete(folder, recursive: true);
+        Directory.Delete(At("work"), recursive: true);
+        CopyAll(At("cut-work"), At("work"));
+        CopyAll(At("cut-folder"), folder);
+    }
+
+    private static void CopyAll(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var folder in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories))
+        {
+            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, folder)));
+        }
+
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            File.Copy(file, Path.Combine(to, Path.GetRelativePath(from, file)), overwrite: true);
+        }
+    }
+
+    /// <summary>The temp folder's drive filled up while the old copy was being copied there: half of it must never win.</summary>
+    [Fact]
+    public void A_half_copied_part_never_replaces_the_whole_one()
+    {
+        var folder = Installed(At("SDAHymns"));
+        Directory.CreateDirectory(At("work", "here", "parts"));
+        Directory.CreateDirectory(At("work", "here", "coming", "current"));
+        File.WriteAllText(At("work", "here", "coming", "current", "SDAHymns.Desktop.exe"), "ap");
+        File.WriteAllLines(At("work", "here.swap"), ["moving", folder]);
+
+        AppSwap.Recover(At("work"), options: TwoDrives);
+
+        IsWhole(folder);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_copy_in_use_stays_whole(bool twoDrives)
     {
         if (!OperatingSystem.IsWindows())
         {
@@ -169,13 +288,36 @@ public sealed class InstallTests : IDisposable
         var folder = Installed(At("SDAHymns"));
         using (File.Open(Path.Combine(folder, "current", "SDAHymns.Desktop.exe"), FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            var act = () => AppSwap.SetAside(folder, At("aside"), TimeSpan.Zero);
+            var act = () => AppSwap.Replace(At("work"), folder, null, () => throw new InvalidOperationException("must not get this far"), options: On(twoDrives));
             act.Should().Throw<Exception>().Which.Should().Match(e => e is IOException || e is UnauthorizedAccessException);
         }
 
-        InstallFolder.InstalledVersion(folder).Should().Be("0.24.0");
-        File.Exists(Path.Combine(folder, "Update.exe")).Should().BeTrue();
-        Directory.Exists(Path.Combine(folder, "packages")).Should().BeTrue();
+        IsWhole(folder);
+    }
+
+    /// <summary>A file of the failed install is still held: the old copy waits, whole, and the next try puts it back.</summary>
+    [Fact]
+    public void An_undo_that_cannot_finish_says_so_and_finishes_later()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var folder = Installed(At("SDAHymns"));
+        FileStream? held = null;
+        var act = () => AppSwap.Replace(At("work"), folder, null, () =>
+        {
+            Directory.CreateDirectory(Path.Combine(folder, "current"));
+            held = File.Open(Path.Combine(folder, "current", "half.dll"), FileMode.Create, FileAccess.Write, FileShare.None);
+            throw new IOException("failed");
+        }, options: Quick);
+
+        act.Should().Throw<SwapNotUndoneException>();
+        held!.Dispose();
+        AppSwap.Recover(At("work"), options: Quick);
+
+        IsWhole(folder);
     }
 
     /// <summary>Installing again seconds after an install: the new files were still held for a moment.</summary>
@@ -185,13 +327,12 @@ public sealed class InstallTests : IDisposable
         var folder = Installed(At("SDAHymns"));
         var held = File.Open(Path.Combine(folder, "current", "SDAHymns.Desktop.exe"), FileMode.Open, FileAccess.Read, FileShare.Read);
 
-        var moving = Task.Run(() => AppSwap.SetAside(folder, At("aside"), TimeSpan.FromSeconds(20)));
+        var replacing = Task.Run(() => AppSwap.Replace(At("work"), folder, null, () => Installed(folder, "0.25.0"), options: new SwapOptions(TimeSpan.FromSeconds(20))));
         await Task.Delay(600);
         await held.DisposeAsync();
-        await moving;
+        await replacing;
 
-        InstallFolder.InstalledVersion(At("aside")).Should().Be("0.24.0");
-        Directory.EnumerateFileSystemEntries(folder).Should().BeEmpty();
+        IsWhole(folder, "0.25.0");
     }
 
     // ---------- one file ----------

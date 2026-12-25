@@ -635,7 +635,9 @@
   <data name="setup.failed.damaged" xml:space="preserve"><value>The downloaded file is not whole. Download it again.</value></data>
   <data name="setup.failed.denied" xml:space="preserve"><value>Windows did not get permission for this place. Try again, or install just for you, without an administrator.</value></data>
   <data name="setup.failed.inUse" xml:space="preserve"><value>The app, or one of its files, is still open. Close it and try again.</value></data>
+  <data name="setup.failed.notUndone" xml:space="preserve"><value>The previous version could not be put back yet. Press Try again: it starts with that.</value></data>
   <data name="setup.failed.other" xml:space="preserve"><value>What was installed is unchanged. The details are in {path}.</value></data>
+  <data name="setup.failed.room" xml:space="preserve"><value>Not enough room on {drive}: {mb} MB are needed while it installs.</value></data>
   <data name="setup.folder" xml:space="preserve"><value>Where it is installed</value></data>
   <data name="setup.install" xml:space="preserve"><value>Install</value></data>
   <data name="setup.installing" xml:space="preserve"><value>Installing… {p} %</value></data>

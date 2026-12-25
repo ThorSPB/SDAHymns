@@ -42,6 +42,11 @@ public static class InstallFolder
         "current", "packages", "Update.exe", "SDAHymns.exe", "velopack.log", "desktop.ini",
     };
 
+    /// <summary>Added to the name of a part that is being deleted (<see cref="AppSwap"/>).</summary>
+    internal const string Going = ".going";
+
+    private static bool IsPart(string name) => Parts.Contains(name.EndsWith(Going, StringComparison.Ordinal) ? name[..^Going.Length] : name);
+
     /// <summary>
     /// The folder the app goes in when <paramref name="picked"/> was chosen: a folder of its own inside it, unless
     /// that is what was picked ("…\SDAHymns", or a folder with an installed copy in it).
@@ -76,7 +81,8 @@ public static class InstallFolder
         {
             app = HasApp(folder);
             var names = Directory.EnumerateFileSystemEntries(folder).Select(e => Path.GetFileName(e)!);
-            var strangers = names.Where(n => !(app && Parts.Contains(n))).Order(StringComparer.OrdinalIgnoreCase).Take(3).ToList();
+            var ours = app || IsLeftover(folder);
+            var strangers = names.Where(n => !(ours && IsPart(n))).Order(StringComparer.OrdinalIgnoreCase).Take(3).ToList();
             if (strangers.Count > 0)
             {
                 return Says(FolderProblem.HoldsFiles, app, strangers);
@@ -88,6 +94,24 @@ public static class InstallFolder
 
     /// <summary>An installed copy of this app (not only a folder named like it).</summary>
     public static bool HasApp(string folder) => File.Exists(Path.Combine(folder, "Update.exe")) && InstalledVersion(folder) is not null;
+
+    /// <summary>
+    /// What is left of a copy of this app that no longer works (an installation or a removal cut short): the updater
+    /// or one of the app's own packages, and no other app's name on it. The installer may put a new one over it.
+    /// </summary>
+    public static bool IsLeftover(string folder)
+    {
+        try
+        {
+            return !File.Exists(Path.Combine(folder, "current", "sq.version"))
+                && (File.Exists(Path.Combine(folder, Name + ".exe"))
+                    || (Directory.Exists(Path.Combine(folder, "packages")) && Directory.EnumerateFiles(Path.Combine(folder, "packages"), Name + "-*.nupkg").Any()));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
 
     /// <summary>The version installed in a folder, from Velopack's own file; null when it is not this app.</summary>
     public static string? InstalledVersion(string folder)
@@ -112,7 +136,7 @@ public static class InstallFolder
     /// <summary>The parts of an installed copy, to set aside or to clear.</summary>
     public static IEnumerable<string> PartsIn(string folder) =>
         Directory.Exists(folder)
-            ? Directory.EnumerateFileSystemEntries(folder).Where(e => Parts.Contains(Path.GetFileName(e)))
+            ? Directory.EnumerateFileSystemEntries(folder).Where(e => IsPart(Path.GetFileName(e)))
             : [];
 
     /// <summary>

@@ -635,7 +635,9 @@
   <data name="setup.failed.damaged" xml:space="preserve"><value>Fișierul descărcat nu e întreg. Descarcă-l din nou.</value></data>
   <data name="setup.failed.denied" xml:space="preserve"><value>Windows nu a primit permisiunea pentru acest loc. Încearcă din nou sau instalează doar pentru tine, fără administrator.</value></data>
   <data name="setup.failed.inUse" xml:space="preserve"><value>Aplicația sau un fișier al ei e încă deschis. Închide-l și încearcă din nou.</value></data>
+  <data name="setup.failed.notUndone" xml:space="preserve"><value>Versiunea dinainte nu a putut fi pusă la loc încă. Apasă „Încearcă din nou”: începe cu asta.</value></data>
   <data name="setup.failed.other" xml:space="preserve"><value>Ce era instalat a rămas la fel. Detaliile sunt în {path}.</value></data>
+  <data name="setup.failed.room" xml:space="preserve"><value>Nu e destul loc pe {drive}: trebuie {mb} MB liberi cât se instalează.</value></data>
   <data name="setup.folder" xml:space="preserve"><value>Unde se instalează</value></data>
   <data name="setup.install" xml:space="preserve"><value>Instalează</value></data>
   <data name="setup.installing" xml:space="preserve"><value>Se instalează… {p} %</value></data>
