@@ -190,17 +190,22 @@ public class RemotePreferencesTests
         new RemoteWidgetSettings().Scale.Should().Be(90);
     }
 
-    /// <summary>The settings page switched the ceiling off by itself with Echilibrat; per hymn, off was a choice.</summary>
+    /// <summary>The settings page switched the ceiling off by itself with Echilibrat, and it stayed off in any mode after.</summary>
     [Theory]
-    [InlineData("balanced", true)]
-    [InlineData("hymn", false)]
-    public void Version_5_gets_back_a_ceiling_the_app_itself_switched_off(string mode, bool on)
+    [InlineData("balanced")]
+    [InlineData("hymn")]
+    public void Version_5_gets_back_a_ceiling_the_app_itself_switched_off(string mode)
     {
         var prefs = new RemoteWidgetSettings { PrefsVersion = 5, TextSizeMode = mode, TextCeilingOn = false };
 
         prefs.Upgrade();
 
-        prefs.TextCeilingOn.Should().Be(on);
+        prefs.TextCeilingOn.Should().BeTrue();
+        prefs.TextSizeMode.Should().Be(mode);
+
+        prefs.TextCeilingOn = false;
+        prefs.Upgrade();
+        prefs.TextCeilingOn.Should().BeFalse("switched off after the upgrade: kept");
     }
 
     [Fact]

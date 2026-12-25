@@ -89,8 +89,8 @@ public class RemoteWidgetSettings
 
     /// <summary>
     /// Version 6 (D36): the remote at 90 % unless a smaller size was chosen (the operator's pick after three
-    /// weeks of services), and the ceiling back on where the settings page may have switched it off by itself
-    /// (it did so only with a text size other than per hymn).
+    /// weeks of services), and the ceiling back on once for everyone: the settings page switched it off by itself
+    /// with Echilibrat, and it stayed off after going back to Per imn, where it looks like a choice.
     /// </summary>
     private void UpgradeTo6()
     {
@@ -99,11 +99,7 @@ public class RemoteWidgetSettings
             Scale = 90;
         }
 
-        if (!TextCeilingOn && EffectiveTextSizeMode != "hymn")
-        {
-            TextCeilingOn = true;
-        }
-
+        TextCeilingOn = true;
         PrefsVersion = 6;
     }
 

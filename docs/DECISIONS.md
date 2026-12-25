@@ -840,8 +840,10 @@ with edits to a hymn. All 1,254 hymns were gone through for each; 324 changed:
 
 **"Niciodată mai mare de 86" switched itself off.** The settings page loads with the main window. With Echilibrat
 saved, setting the size mode while loading ran `ApplyTextSize` before the saved ceiling had been read, and saved
-"off". Applying does nothing while the page loads. Preferences version 6 puts the ceiling back on once where
-the mode is not "per imn", and makes 90 % the remote's size for whoever still had 100 %.
+"off". With Per imn it stayed on, but any limit other than 86 went back to 86. The church's `presses.log` shows
+Echilibrat at every show from 6 to 19 December and the limit going off and on; Per imn since 19 December, and the
+limit staying, a restart included. Applying does nothing while the page loads. Preferences version 6 puts the
+ceiling back on once for everyone, and makes 90 % the remote's size for whoever still had 100 %.
 
 **Compact remote.** Setări › Un singur câmp: one plain field instead of Deschidere / Închidere; what is typed is
 shown and never enters the queue. The compact / normal tile left the remote's ⋯ menu; the choice is in Setări.
