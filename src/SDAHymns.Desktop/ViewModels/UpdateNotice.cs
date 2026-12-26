@@ -99,7 +99,8 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
         : $"{Progress} %";
 
     /// <summary>"0.17.0 → 0.18.0".</summary>
-    public string Versions => Strings.Format("update.window.versions", ("from", CurrentVersion ?? "?"), ("to", Version));
+    public string Versions => IsRepair ? Strings.Format("setup.version", ("v", Version))
+        : Strings.Format("update.window.versions", ("from", CurrentVersion ?? "?"), ("to", Version));
 
     /// <summary>The tooltip: downloading (keep working) or ready (installs on close; click to restart).</summary>
     public string Tip => IsReady
@@ -309,9 +310,55 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     /// <summary>Gets the cover ready while the update downloads (set by the app).</summary>
     internal Action<string> PrepareCover { get; set; } = _ => { };
 
-    /// <summary>What the cover shows: "0.24.0 → 0.25.0", installing.</summary>
+    /// <summary>What the cover shows: "0.24.0 → 0.25.0", installing; or with the same version, a repair.</summary>
     internal static UpdateNotice Installing(IUpdateService updates, string to) =>
-        new(updates) { Version = to, Progress = 100, Stage = UpdateStage.Ready, IsInstalling = true };
+        new(updates) { Version = to, Progress = 100, Stage = UpdateStage.Ready, IsInstalling = true, IsRepair = updates.CurrentVersion == to };
+
+    /// <summary>The version running is being installed once more (D39).</summary>
+    public bool IsRepair { get; private init; }
+
+    /// <summary>"Imnuri Creștine se actualizează", or "… se repară".</summary>
+    public string WindowTitle => Strings.Get(IsRepair ? "update.window.repairTitle" : "update.window.title");
+
+    public string InstallingText => Strings.Get(IsRepair ? "update.window.repairing" : "update.window.installing");
+
+    /// <summary>Setări › Despre offers Repară: an installed app with its package beside it.</summary>
+    public bool CanRepair => CurrentVersion is not null && updates.CanReinstall;
+
+    /// <summary>
+    /// Installs this version once more under the cover and starts it again (D39). False when it could not be
+    /// started; the app then goes on as it was.
+    /// </summary>
+    public async Task<bool> RepairAsync()
+    {
+        if (_applying || !CanRepair)
+        {
+            return false;
+        }
+
+        try
+        {
+            await Cover(CurrentVersion, CurrentVersion!);
+        }
+        catch (Exception ex)
+        {
+            LogError("update cover", ex);
+        }
+
+        try
+        {
+            _applying = true;
+            updates.ReinstallAndRestart();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _applying = false;
+            Services.UpdateCover.Done();
+            LogError("repair", ex);
+            return false;
+        }
+    }
 
     /// <summary>Where errors the app survived go (tests: not the real user's errors.log).</summary>
     internal Action<string, Exception> LogError { get; set; } = ErrorLog.Write;
@@ -340,6 +387,7 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
         }
 
         updates.UseChannel(channel);
+        _lookingFor = null;
         if (!_applying)
         {
             _update = null;
@@ -357,9 +405,55 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     {
         if (UpdateBeacon.IsNewer(version, CurrentVersion) && !(IsReady && version == Version))
         {
-            _ = CheckAsync();
+            _ = LookForAsync(version);
         }
     }
+
+    private string? _lookingFor;
+
+    /// <summary>
+    /// Asks for an announced version, and again if it is not there yet: GitHub can list a release a while before
+    /// its files, and one early question used to mean no update until the next start (the church, D41).
+    /// </summary>
+    private async Task LookForAsync(string version)
+    {
+        if (_lookingFor == version)
+        {
+            await CheckAsync();   // announced again while waiting: now, and the waiting goes on
+            return;
+        }
+
+        _lookingFor = version;
+        await CheckAsync();
+        foreach (var pause in AskAgainAfter)
+        {
+            if (Settled())
+            {
+                break;
+            }
+
+            await Pause(pause);
+            if (Settled())
+            {
+                break;
+            }
+
+            await CheckAsync();
+        }
+
+        if (_lookingFor == version)
+        {
+            _lookingFor = null;
+        }
+
+        // Found (that one or a later one), or something else is looked for now, or the app is on its way out.
+        bool Settled() => _lookingFor != version || _applying || (IsFound && !UpdateBeacon.IsNewer(version, Version));
+    }
+
+    private static readonly TimeSpan[] AskAgainAfter = [TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5)];
+
+    /// <summary>Waits (tests: not).</summary>
+    internal Func<TimeSpan, Task> Pause { get; set; } = Task.Delay;
 
     /// <summary>
     /// The startup window: download and restart into the new version straight away. False when there

@@ -36,7 +36,7 @@
           <Image Width="32" Height="32" VerticalAlignment="Top" Source="/Assets/app-256.png" RenderOptions.BitmapInterpolationMode="HighQuality"/>
           <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Top">
             <Panel>
-              <TextBlock Classes="body-strong" Text="{l:Str update.window.title}" TextTrimming="CharacterEllipsis"
+              <TextBlock Classes="body-strong" Text="{Binding WindowTitle}" TextTrimming="CharacterEllipsis"
                          c:Reveal.IsOpen="{Binding !IsFailed}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160"/>
               <StackPanel Orientation="Horizontal" Spacing="6" c:Reveal.IsOpen="{Binding IsFailed}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
                 <c:Icon Data="{StaticResource Icon.TriangleAlert}" Foreground="{DynamicResource Brush.Warn}" VerticalAlignment="Center"/>
@@ -63,7 +63,7 @@
         <!-- 2 · installing: no way back now, a few seconds -->
         <StackPanel Grid.Row="2" Grid.RowSpan="2" c:Reveal.IsOpen="{Binding IsInstalling}" c:Reveal.OpenMs="160" c:Reveal.CloseMs="160">
           <c:LineProgress IsIndeterminate="{Binding IsInstalling}" Foreground="{DynamicResource Brush.Accent}" Track="{DynamicResource Brush.Raised}"/>
-          <TextBlock Classes="small" Margin="0,8,0,0" Text="{l:Str update.window.installing}" Foreground="{DynamicResource Brush.Text2}"/>
+          <TextBlock Classes="small" Margin="0,8,0,0" Text="{Binding InstallingText}" Foreground="{DynamicResource Brush.Text2}"/>
         </StackPanel>
         <TextBlock Grid.Row="3" Classes="small" Text="{l:Str update.window.installingHelp}" Foreground="{DynamicResource Brush.Text3}"
                    VerticalAlignment="Bottom" Margin="0,0,0,10"

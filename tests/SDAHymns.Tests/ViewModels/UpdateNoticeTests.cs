@@ -129,6 +129,83 @@ public class UpdateNoticeTests
         order.Should().Equal("cover 0.18.1", "install");
     }
 
+    /// <summary>The church, 26 December 2026: announced at once, listed by GitHub without its files for a minute (D41).</summary>
+    [Fact]
+    public void Heard_AVersionThatIsNotThereYet_IsAskedForAgain()
+    {
+        _updates.Setup(u => u.CurrentVersion).Returns("0.25.0");
+        var asked = 0;
+        _updates.Setup(u => u.CheckForUpdatesAsync()).ReturnsAsync(() => ++asked < 3 ? null : Release("0.25.1"));
+        _updates.Setup(u => u.DownloadUpdatesAsync(It.IsAny<UpdateInfo>(), It.IsAny<IProgress<int>?>())).ReturnsAsync(true);
+        var waited = new List<TimeSpan>();
+        _notice.Pause = pause =>
+        {
+            waited.Add(pause);
+            return Task.CompletedTask;
+        };
+
+        _notice.Heard("0.25.1");
+
+        _notice.IsReady.Should().BeTrue();
+        asked.Should().Be(3);
+        waited.Should().Equal(TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(2));
+        _notice.Heard("0.25.1");
+        asked.Should().Be(3, "the beacon's repeats are for apps that do not have it");
+    }
+
+    [Fact]
+    public void Heard_AVersionThatNeverComes_IsGivenUp_UntilItIsAnnouncedAgain()
+    {
+        _updates.Setup(u => u.CurrentVersion).Returns("0.25.0");
+        Offers(null);
+        _notice.Pause = _ => Task.CompletedTask;
+
+        _notice.Heard("0.25.1");
+
+        _updates.Verify(u => u.CheckForUpdatesAsync(), Times.Exactly(4));
+        _notice.IsFound.Should().BeFalse();
+        Offers("0.25.1");
+        _notice.Heard("0.25.1");
+        _notice.IsReady.Should().BeTrue();
+    }
+
+    /// <summary>Setări › Despre › Repară: the same version once more, under the same cover (D39).</summary>
+    [Fact]
+    public async Task Repair_InstallsThisVersionAgainUnderTheCover()
+    {
+        var order = new List<string>();
+        _updates.Setup(u => u.CurrentVersion).Returns("0.25.0");
+        _updates.Setup(u => u.CanReinstall).Returns(true);
+        _updates.Setup(u => u.ReinstallAndRestart()).Callback(() => order.Add("install"));
+        _notice.Cover = (from, to) =>
+        {
+            order.Add($"cover {from} {to}");
+            return Task.CompletedTask;
+        };
+
+        (await _notice.RepairAsync()).Should().BeTrue();
+
+        order.Should().Equal("cover 0.25.0 0.25.0", "install");
+        _notice.InstallOnExit();
+        _updates.Verify(u => u.ApplyOnExit(It.IsAny<UpdateInfo>()), Times.Never);
+        var cover = UpdateNotice.Installing(_updates.Object, "0.25.0");
+        cover.IsRepair.Should().BeTrue();
+        cover.Versions.Should().NotContain("→");
+        UpdateNotice.Installing(_updates.Object, "0.26.0").IsRepair.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Repair_ThatCannotStart_SaysSo_AndTheAppGoesOn()
+    {
+        _updates.Setup(u => u.CurrentVersion).Returns("0.25.0");
+        (await _notice.RepairAsync()).Should().BeFalse("no package is kept: a copy run from a folder");
+
+        _updates.Setup(u => u.CanReinstall).Returns(true);
+        _updates.Setup(u => u.ReinstallAndRestart()).Throws(new InvalidOperationException("no Update.exe"));
+        (await _notice.RepairAsync()).Should().BeFalse();
+        _logged.Should().Contain("repair");
+    }
+
     [Fact]
     public async Task Restart_GoesOnWithoutACoverThatFails()
     {

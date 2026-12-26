@@ -19,6 +19,8 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
   editing one hymn; then `snapshot-decks`, `verify_decks.py` and `import-verses --force` for every book (D36).
 - The app runs on the user's copy of the database in their data folder; `Resources/hymns.db` is only the
   source of hymns, merged in on start when it changes (D11). Ship hymn fixes by updating that file.
+- The user's database is checked before anything writes to it or its backup; only SQLite's own "damaged" replaces it,
+  never "busy" or unreadable (D39).
 - Search folds case, diacritics, punctuation and word order and tolerates typos; exact forms rank first;
   titles before lyrics (D5).
 - Lyrics always fit; per hymn by default, Echilibrat (up to +25 % where a slide has room) or per slide

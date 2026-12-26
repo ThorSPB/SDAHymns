@@ -135,4 +135,127 @@ public sealed class UserDatabaseTests : IDisposable
         using var check = Open(path);
         check.Verses.First().Content.Should().Be("edited by hand", "nothing new was shipped, so nothing is merged");
     }
+
+    // ---------- damaged, and repaired (D39) ----------
+
+    private string User => Path.Combine(DataDirectory, "hymns.db");
+
+    private void Favourite()
+    {
+        using var context = Open(User);
+        context.Hymns.Single(h => h.Number == 24).IsFavorite = true;
+        context.SaveChanges();
+    }
+
+    private bool IsFavourite()
+    {
+        using var context = Open(User);
+        return context.Hymns.Single(h => h.Number == 24).IsFavorite;
+    }
+
+    /// <summary>What a power cut or a bad disk leaves: a header that looks right and pages that are not.</summary>
+    private static void Damage(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        new Random(3).NextBytes(bytes.AsSpan(4096, Math.Min(bytes.Length - 4096, 200_000)));
+        File.WriteAllBytes(path, bytes);
+    }
+
+    [Theory]
+    [InlineData("pages")]
+    [InlineData("junk")]
+    [InlineData("empty")]
+    public void A_damaged_database_is_replaced_by_the_last_starts_copy(string how)
+    {
+        Ship();
+        UserDatabase.Prepare(Shipped, DataDirectory);
+        Favourite();
+        UserDatabase.Prepare(Shipped, DataDirectory);   // this start's copy has the favourite
+        switch (how)
+        {
+            case "pages": Damage(User); break;
+            case "junk": File.WriteAllText(User, "not a database at all, and long enough to be looked at as one"); break;
+            default: File.WriteAllBytes(User, []); break;
+        }
+
+        var said = new List<string>();
+        UserDatabase.Prepare(Shipped, DataDirectory, said.Add);
+
+        IsFavourite().Should().BeTrue("the settings, favourites and history come back");
+        said.Should().ContainSingle().Which.Should().Contain("last start's copy");
+        Directory.GetFiles(DataDirectory, "hymns.damaged-*.db").Should().ContainSingle("it is kept, for whoever wants to look");
+        UserDatabase.Prepare(Shipped, DataDirectory, said.Add);
+        said.Should().HaveCount(1, "it is sound again");
+        IsFavourite().Should().BeTrue();
+    }
+
+    [Fact]
+    public void With_its_copy_damaged_too_the_shipped_hymns_take_their_place()
+    {
+        Ship();
+        UserDatabase.Prepare(Shipped, DataDirectory);
+        UserDatabase.Prepare(Shipped, DataDirectory);
+        Damage(User);
+        Damage(User + ".bak");
+
+        UserDatabase.Prepare(Shipped, DataDirectory);
+
+        using var context = Open(User);
+        context.Hymns.Count().Should().Be(2);
+        context.Verses.Single(v => v.Hymn.Number == 24).Content.Should().Be("Cântați toți iubirea-I cea mare");
+    }
+
+    /// <summary>A second app, a virus scan, a backup program: busy is not damaged.</summary>
+    [Fact]
+    public void A_database_that_is_busy_is_never_thrown_away()
+    {
+        Ship();
+        UserDatabase.Prepare(Shipped, DataDirectory);
+        Favourite();
+        using (var other = new SqliteConnection($"Data Source={User};Pooling=False;Default Timeout=1"))
+        {
+            other.Open();
+            using var command = other.CreateCommand();
+            command.CommandText = "BEGIN EXCLUSIVE";
+            command.ExecuteNonQuery();
+
+            var act = () => UserDatabase.Prepare(Shipped, DataDirectory);
+            act.Should().Throw<SqliteException>();
+        }
+
+        Directory.GetFiles(DataDirectory, "hymns.damaged-*").Should().BeEmpty();
+        IsFavourite().Should().BeTrue();
+    }
+
+    [Fact]
+    public void A_repair_puts_every_hymn_in_again_and_keeps_what_is_the_users()
+    {
+        Ship();
+        UserDatabase.Prepare(Shipped, DataDirectory);
+        Favourite();
+        using (var context = Open(User))
+        {
+            context.Verses.RemoveRange(context.Verses.Where(v => v.Hymn.Number == 24));
+            context.Hymns.Remove(context.Hymns.Single(h => h.Number == 471));
+            context.SaveChanges();
+        }
+
+        UserDatabase.Prepare(Shipped, DataDirectory);
+        using (var context = Open(User))
+        {
+            context.Hymns.Count().Should().Be(1, "nothing new was shipped, so an ordinary start leaves it");
+        }
+
+        UserDatabase.AskRepair(DataDirectory);
+        UserDatabase.Prepare(Shipped, DataDirectory);
+
+        using (var context = Open(User))
+        {
+            context.Hymns.Count().Should().Be(2);
+            context.Verses.Single(v => v.Hymn.Number == 24).Content.Should().Be("Cântați toți iubirea-I cea mare");
+        }
+
+        IsFavourite().Should().BeTrue();
+        File.Exists(Path.Combine(DataDirectory, "repair")).Should().BeFalse("once is enough");
+    }
 }

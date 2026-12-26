@@ -436,6 +436,22 @@
               </Border>
             </Grid>
           </Border>
+          <!-- Repară (D39): this version once more, and its hymns; asked again in place, since the app closes for it -->
+          <Border Classes="group" Margin="0,16,0,0" IsVisible="{Binding CanRepair}">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
+                <TextBlock Text="{l:Str settings.repair}"/>
+                <TextBlock Classes="small" Text="{Binding RepairHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+              <Panel Grid.Column="1" VerticalAlignment="Center">
+                <Button Classes="secondary" Height="32" Padding="14,0" Content="{l:Str settings.repair.button}" Command="{Binding AskRepairCommand}" IsVisible="{Binding !IsRepairAsked}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsRepairAsked}" IsEnabled="{Binding !IsRepairing}">
+                  <Button Classes="secondary" Height="32" Padding="14,0" Content="{l:Str settings.repair.cancel}" Command="{Binding CancelRepairCommand}"/>
+                  <Button Classes="primary" Height="32" Padding="14,0" Content="{l:Str settings.repair.button}" Command="{Binding RepairCommand}"/>
+                </StackPanel>
+              </Panel>
+            </Grid>
+          </Border>
         </StackPanel>
       </Panel>
     </ScrollViewer>

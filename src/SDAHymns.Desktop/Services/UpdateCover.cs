@@ -290,6 +290,8 @@ public static partial class UpdateCover
         public Task<bool> DownloadUpdatesAsync(UpdateInfo updateInfo, IProgress<int>? progress = null) => Task.FromResult(false);
         public void ApplyUpdatesAndRestart(UpdateInfo updateInfo) { }
         public void ApplyOnExit(UpdateInfo updateInfo) { }
+        public bool CanReinstall => false;
+        public void ReinstallAndRestart() { }
         public void UseChannel(string channel) { }
     }
 
