@@ -11,6 +11,9 @@ a dropped stream reconnects after 5 s, growing to 5 min while the Pi is unreacha
 | `GET /latest` | `{"version":"0.18.0"}`: the app's startup check (capped at 1.2 s) |
 | `POST /notify` | `{"version":"x.y.z"}` with `Authorization: Bearer $BEACON_TOKEN`: the release workflow |
 
+Each announcement is repeated after 1 and 5 minutes, unless a newer one has come: GitHub can list a release before its
+files, and an app that asked too early would not ask again (D41). An app that already has the version ignores it.
+
 - Service: `sdahymns-beacon.service` (copy of `sdahymns-beacon.service` here into `/etc/systemd/system/`),
   stdlib Python, unix socket `/run/sdahymns-beacon/beacon.sock` (thorsp:www-data 0660), nginx location
   `^~ /sdahymns/updates/` in the thorsp.net server block (buffering off, 1 h read timeout).
