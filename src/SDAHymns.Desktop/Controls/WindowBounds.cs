@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 
 namespace SDAHymns.Desktop.Controls;
 
@@ -76,7 +77,10 @@ public static partial class WindowBounds
 
         ShowWindow(owner, ShowNoActivate);
         SetWindowLongPtrW(hwnd, OwnerIndex, owner);
-        window.Closed += (_, _) => DestroyWindow(owner);
+
+        // Once the window is gone, not while it is going: destroying an owner destroys what it owns, and from inside
+        // Closed that closed the same window again, 31 deep, with everything that listens to it (D40).
+        window.Closed += (_, _) => Dispatcher.UIThread.Post(() => DestroyWindow(owner), DispatcherPriority.Background);
     }
 
     private const uint ToolWindow = 0x00000080;

@@ -984,6 +984,7 @@ and Windows activates a window created that way, whatever its no-activate style 
 `just-opened.txt` presses right after a hymn opens, with nothing activated by the script, and again after closing it; it
 fails on 0.25.0 and gives the same results as with the projector kept in Alt+Tab.
 
+<<<<<<< Updated upstream
 ## D41 — An update announced before GitHub lists its files (2026-12-26)
 
 **What happened.** The church app heard 0.25.1-dev.63 from the beacon at 16:57:49 and asked GitHub at once. Its
@@ -994,3 +995,8 @@ the next announcement or a restart; a second announcement by hand, four minutes 
 - The beacon repeats each announcement after 1 and 5 minutes unless a newer one has come, which helps every version
   already installed. An app that has the version ignores the repeat.
 - The app, told of a version it cannot find yet, asks again by itself after 30 s, 2 min and 5 min.
+=======
+**Also.** The same log had 31 "closed" lines for every show. The helper window was destroyed from inside the projector's
+`Closed`: destroying an owner destroys what it owns, so the projector was closed again inside its own closing, until
+Windows' nesting limit. It is destroyed afterwards now; `just-opened.txt` must leave one "closed" line per show.
+>>>>>>> Stashed changes
