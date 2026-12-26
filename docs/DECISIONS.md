@@ -1015,7 +1015,8 @@ the next announcement or a restart; a second announcement by hand, four minutes 
   run from a build never does. Uninstalling on Windows removes the entry.
 
 **Verification.** ThorSPB, an installed copy: the switch clicked, Task Manager's mark set, clicked again, the app moved by
-the installer, uninstalled; the list was right after each. `StartWithComputerTests` cover the three systems' files. macOS
+the installer, uninstalled; the list was right after each. Then a real restart and sign-in (the first after
+Windows was reinstalled over itself): the app opened by itself, two minutes after the desktop, with the rest of the list. `StartWithComputerTests` cover the three systems' files. macOS
 and Linux were not tried on a real machine.
 
 **Also.** A database another program holds is waited for 5 s at start, not 30. The settings' help lines limited in width
