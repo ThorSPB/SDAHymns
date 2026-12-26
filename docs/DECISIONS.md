@@ -983,3 +983,14 @@ and Windows activates a window created that way, whatever its no-activate style 
 **Why it was missed.** Every recording of D37 brought the remote to the front by itself before pressing a key.
 `just-opened.txt` presses right after a hymn opens, with nothing activated by the script, and again after closing it; it
 fails on 0.25.0 and gives the same results as with the projector kept in Alt+Tab.
+
+## D41 — An update announced before GitHub lists its files (2026-12-26)
+
+**What happened.** The church app heard 0.25.1-dev.63 from the beacon at 16:57:49 and asked GitHub at once. Its
+`velopack.log`: "No assets found in GitHub Release". It took that for "no update" and would not have asked again before
+the next announcement or a restart; a second announcement by hand, four minutes later, was enough.
+
+**Decision.**
+- The beacon repeats each announcement after 1 and 5 minutes unless a newer one has come, which helps every version
+  already installed. An app that has the version ignores the repeat.
+- The app, told of a version it cannot find yet, asks again by itself after 30 s, 2 min and 5 min.
