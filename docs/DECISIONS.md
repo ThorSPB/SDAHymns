@@ -998,3 +998,25 @@ the next announcement or a restart; a second announcement by hand, four minutes 
 - The beacon repeats each announcement after 1 and 5 minutes unless a newer one has come, which helps every version
   already installed. An app that has the version ignores the repeat.
 - The app, told of a version it cannot find yet, asks again by itself after 30 s, 2 min and 5 min.
+
+## D42 — Pornește odată cu Windows (2026-12-26)
+
+**Request (the operator).** Starting with Windows, and its equivalent on the other systems, somewhere in the settings.
+
+**Decision.**
+- Setări › Esențiale › Aplicația, off by default (D2). The remote opens as at any start; nothing else changes.
+- The answer lives where the system keeps it, never in the app's settings, so it cannot disagree with the system's own
+  list (`StartWithComputer`):
+  - Windows: the user's `Run` list. Switched off in Task Manager, the entry stays and is marked (`StartupApproved`):
+    the switch shows off, and switching it on clears the mark.
+  - macOS: a launch agent in `~/Library/LaunchAgents` that opens the bundle.
+  - Linux: an entry in `~/.config/autostart`; for an AppImage, the image itself.
+- An installed app puts its own place in the entry at each start, and the installer does when it moves the app. A copy
+  run from a build never does. Uninstalling on Windows removes the entry.
+
+**Verification.** ThorSPB, an installed copy: the switch clicked, Task Manager's mark set, clicked again, the app moved by
+the installer, uninstalled; the list was right after each. `StartWithComputerTests` cover the three systems' files. macOS
+and Linux were not tried on a real machine.
+
+**Also.** A database another program holds is waited for 5 s at start, not 30. The settings' help lines limited in width
+were centred under their titles; they start at the left.

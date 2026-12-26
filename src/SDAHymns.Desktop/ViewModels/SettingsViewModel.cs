@@ -105,8 +105,10 @@ public partial class SettingsViewModel : ViewModelBase
         MainWindowViewModel live,
         RemoteWidgetViewModel? remote = null,
         UpdateNotice? updates = null,
-        Services.UpdateBeacon? beacon = null)
+        Services.UpdateBeacon? beacon = null,
+        SDAHymns.Core.Setup.StartWithComputer? start = null)
     {
+        _start = start;
         _updates = updates;
         _beacon = beacon;
         _settings = settings;
@@ -582,6 +584,9 @@ public partial class SettingsViewModel : ViewModelBase
         Language = language;
         _prefs.Language = language;
         Strings.Use(language);   // live: every label re-binds (StrExtension), view models re-word
+        OnPropertyChanged(nameof(StartText));
+        OnPropertyChanged(nameof(StartHelp));
+        OnPropertyChanged(nameof(RepairHelp));
         Save();
     }
 
@@ -664,6 +669,56 @@ public partial class SettingsViewModel : ViewModelBase
     public bool IsStableChannel => !IsDevChannel;
 
     /// <summary>Stabil | Dezvoltare: kept in the preferences; the switch asks the new channel at once.</summary>
+    // ------------------------------------------------------------------ Pornește odată cu calculatorul (D42)
+
+    private readonly SDAHymns.Core.Setup.StartWithComputer? _start;
+
+    public bool CanStartWithComputer => _start is not null;
+
+    public string StartText => Strings.Format("settings.start", ("os",
+        OperatingSystem.IsWindows() ? "Windows" : OperatingSystem.IsMacOS() ? "macOS" : Strings.Get("settings.start.computer")));
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StartHelp))]
+    private bool _startRefused;
+
+    public string StartHelp => Strings.Get(StartRefused ? "settings.start.refused" : "settings.start.help");
+
+    /// <summary>Asked of the system each time: it can be switched off in Task Manager too.</summary>
+    public bool StartsWithComputer
+    {
+        get => Ask(() => _start?.IsOn == true);
+        set
+        {
+            StartRefused = !Ask(() =>
+            {
+                _start?.Set(value);
+                return true;
+            });
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>The page is opened: Task Manager may have had the last word since.</summary>
+    public void LookAtStart()
+    {
+        StartRefused = false;
+        OnPropertyChanged(nameof(StartsWithComputer));
+    }
+
+    private static bool Ask(Func<bool> system)
+    {
+        try
+        {
+            return system();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            Services.ErrorLog.Write("start with the computer", ex);
+            return false;
+        }
+    }
+
     // ------------------------------------------------------------------ Repară (D39)
 
     /// <summary>An installed app; a copy run from a folder has nothing to be repaired from.</summary>

@@ -228,6 +228,7 @@ public sealed class Installer
             }
         });
         Tidy(() => Directory.Delete(Work, recursive: true));
+        Tidy(() => StartWithComputer.For(Path.Combine(folder, "current", AppExe))?.Refresh());   // it may have moved
         progress.Report(1);
         Log("installed");
     }

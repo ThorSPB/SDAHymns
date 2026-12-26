@@ -455,5 +455,25 @@
   "settings.repair.cancel": [
     "Renunță",
     "Cancel"
+  ],
+  "settings.appGroup": [
+    "APLICAȚIA",
+    "APP"
+  ],
+  "settings.start": [
+    "Pornește odată cu {os}",
+    "Start with {os}"
+  ],
+  "settings.start.computer": [
+    "calculatorul",
+    "the computer"
+  ],
+  "settings.start.help": [
+    "Telecomanda se deschide singură după ce te conectezi.",
+    "The remote opens by itself after you sign in."
+  ],
+  "settings.start.refused": [
+    "Calculatorul nu a permis schimbarea.",
+    "The computer did not allow the change."
   ]
 }

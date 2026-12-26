@@ -468,6 +468,7 @@
   <data name="settings.advanced" xml:space="preserve"><value>Advanced settings</value></data>
   <data name="settings.advancedHelp" xml:space="preserve"><value>Profiles, queue, shortcuts, audio, search</value></data>
   <data name="settings.app" xml:space="preserve"><value>App</value></data>
+  <data name="settings.appGroup" xml:space="preserve"><value>APP</value></data>
   <data name="settings.aspect" xml:space="preserve"><value>Aspect ratio</value></data>
   <data name="settings.aspectHelp" xml:space="preserve"><value>Auto: every screen gets the slide in its own shape (4:3, 16:9 …), with no black bars. Pick 16:9 or 4:3 only for a projector that reports the wrong shape.</value></data>
   <data name="settings.audio.browse" xml:space="preserve"><value>Browse…</value></data>
@@ -614,6 +615,10 @@
   <data name="settings.size.bar" xml:space="preserve"><value>Bar</value></data>
   <data name="settings.size.compact" xml:space="preserve"><value>Compact</value></data>
   <data name="settings.size.normal" xml:space="preserve"><value>Standard</value></data>
+  <data name="settings.start" xml:space="preserve"><value>Start with {os}</value></data>
+  <data name="settings.start.computer" xml:space="preserve"><value>the computer</value></data>
+  <data name="settings.start.help" xml:space="preserve"><value>The remote opens by itself after you sign in.</value></data>
+  <data name="settings.start.refused" xml:space="preserve"><value>The computer did not allow the change.</value></data>
   <data name="settings.startup" xml:space="preserve"><value>STARTUP</value></data>
   <data name="settings.style" xml:space="preserve"><value>SCREEN STYLE</value></data>
   <data name="settings.styleHelp" xml:space="preserve"><value>Built-in styles never change: duplicate one to customise it.</value></data>
