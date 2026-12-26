@@ -41,6 +41,8 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
 - Projector windows stay out of Alt+Tab and the taskbar through a tool-window *owner*, never the tool-window
   style (OBS's Window Capture skips such windows); their title "SDA Hymns - Display" is what OBS sources
   match on, so it never changes (D37).
+- After any change to how windows open, run `tools/real-run/scripts/just-opened.txt`: keys must move the slides right
+  after a hymn opens, with nothing clicked and no `activate` in the script (D40).
 - With a show open, Space and the arrows drive the slides from any window of ours, an empty field included (D37).
 - One app per user and one queue switch (`ShowQueue.AutoContinue`); UI exceptions go to `errors.log`, the
   app keeps running (D15).

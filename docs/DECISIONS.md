@@ -970,3 +970,16 @@ there; maybe something in the app too, "some sort of repair system if needed".
 **Verification (ThorSPB desktop, an installed copy).** `Resources/hymns.db` ruined, Repară pressed: 12 s to the remote,
 the file whole, the mark gone. 200 KB of the user's database overwritten with noise: the app opened as usual on the last
 start's copy. `UserDatabaseTests`: damaged pages, junk, an empty file, both copies damaged, a busy database, a repair.
+
+## D40 — The projector's helper window took the keyboard (2026-12-26)
+
+**What happened.** With 0.25.0 at church, after every hymn opened no key and no clicker press did anything until the
+remote was clicked. Its `presses.log`: "background foreground=?" some 0.3 s after each of the hymns opened that day, and
+"foreground" 4 to 29 s later. The empty tool window that keeps the projector out of Alt+Tab (D37) was created visible,
+and Windows activates a window created that way, whatever its no-activate style says.
+
+**Decision.** It is created hidden and disabled, and shown without activating it.
+
+**Why it was missed.** Every recording of D37 brought the remote to the front by itself before pressing a key.
+`just-opened.txt` presses right after a hymn opens, with nothing activated by the script, and again after closing it; it
+fails on 0.25.0 and gives the same results as with the projector kept in Alt+Tab.

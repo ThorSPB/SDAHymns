@@ -387,6 +387,7 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
         }
 
         updates.UseChannel(channel);
+        _lookingFor = null;
         if (!_applying)
         {
             _update = null;
@@ -404,9 +405,55 @@ public sealed partial class UpdateNotice(IUpdateService updates) : ObservableObj
     {
         if (UpdateBeacon.IsNewer(version, CurrentVersion) && !(IsReady && version == Version))
         {
-            _ = CheckAsync();
+            _ = LookForAsync(version);
         }
     }
+
+    private string? _lookingFor;
+
+    /// <summary>
+    /// Asks for an announced version, and again if it is not there yet: GitHub can list a release a while before
+    /// its files, and one early question used to mean no update until the next start (the church, D41).
+    /// </summary>
+    private async Task LookForAsync(string version)
+    {
+        if (_lookingFor == version)
+        {
+            await CheckAsync();   // announced again while waiting: now, and the waiting goes on
+            return;
+        }
+
+        _lookingFor = version;
+        await CheckAsync();
+        foreach (var pause in AskAgainAfter)
+        {
+            if (Settled())
+            {
+                break;
+            }
+
+            await Pause(pause);
+            if (Settled())
+            {
+                break;
+            }
+
+            await CheckAsync();
+        }
+
+        if (_lookingFor == version)
+        {
+            _lookingFor = null;
+        }
+
+        // Found (that one or a later one), or something else is looked for now, or the app is on its way out.
+        bool Settled() => _lookingFor != version || _applying || (IsFound && !UpdateBeacon.IsNewer(version, Version));
+    }
+
+    private static readonly TimeSpan[] AskAgainAfter = [TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5)];
+
+    /// <summary>Waits (tests: not).</summary>
+    internal Func<TimeSpan, Task> Pause { get; set; } = Task.Delay;
 
     /// <summary>
     /// The startup window: download and restart into the new version straight away. False when there
