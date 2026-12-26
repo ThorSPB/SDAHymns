@@ -34,10 +34,12 @@ VERSION = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
 CHANNELS = ("stable", "dev")
 MAX_CLIENTS = 2000
 HEARTBEAT_S = 25
+REPEAT_S = tuple(float(x) for x in os.environ.get("BEACON_REPEAT_S", "60,240").split(","))  # after the first: at 1 and 5 min
 HEADER_TIMEOUT_S = 10
 MAX_BODY = 1024
 
 clients: dict[asyncio.Queue, str] = {}  # each open stream and its channel
+repeats: set[asyncio.Task] = set()
 latest = {"version": None, "dev": None}  # "version" = the stable channel (the state file's old key)
 
 
@@ -148,6 +150,28 @@ async def notify(writer, headers: dict, body: bytes, token: str, state: pathlib.
         return
     latest["dev" if channel == "dev" else "version"] = version
     save_state(state)
+    told = announce(version, channel)
+    print(f"beacon: {version} ({channel}) announced to {told} app(s)", file=sys.stderr)
+    again = asyncio.create_task(announce_again(version, channel))
+    repeats.add(again)  # asyncio keeps only a weak reference to a task
+    again.add_done_callback(repeats.discard)
+    await respond(writer, "200 OK", json.dumps({"version": version, "channel": channel, "told": told}).encode())
+
+
+async def announce_again(version: str, channel: str) -> None:
+    """
+    GitHub can list a release for a minute or so before its files: an app that asks at once finds nothing, and asks
+    again only at the next announcement (the church, 26 December 2026). An app that has the version ignores a repeat.
+    """
+    for wait in REPEAT_S:
+        await asyncio.sleep(wait)
+        if latest["dev" if channel == "dev" else "version"] != version:
+            return  # something newer has been announced since
+        told = announce(version, channel)
+        print(f"beacon: {version} ({channel}) announced again to {told} app(s)", file=sys.stderr)
+
+
+def announce(version: str, channel: str) -> int:
     told = 0
     for queue, listening in list(clients.items()):
         # A dev build reaches dev apps only; a stable release reaches everyone (dev apps get it too,
@@ -160,8 +184,7 @@ async def notify(writer, headers: dict, body: bytes, token: str, state: pathlib.
             continue  # a client that stopped reading misses this; it reconnects and gets the latest
         queue.put_nowait(event(version))
         told += 1
-    print(f"beacon: {version} ({channel}) announced to {told} app(s)", file=sys.stderr)
-    await respond(writer, "200 OK", json.dumps({"version": version, "channel": channel, "told": told}).encode())
+    return told
 
 
 async def handle(reader, writer, token: str, state: pathlib.Path) -> None:
