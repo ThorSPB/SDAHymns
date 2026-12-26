@@ -949,3 +949,16 @@ Windows' settings still shows Velopack's dialog.
 - After the operator's try on his PC: the folder window complete in its first frame (60 fps, twice); Repair over a
   copy with a missing library and a ruined hymns file, and over one with `current` gone: whole again, the app opens.
 - `InstallTests`: a power cut, a full drive and held files, with the temp folder on the same drive and on another.
+
+## D40 — The projector's helper window took the keyboard (2026-12-26)
+
+**What happened.** With 0.25.0 at church, after every hymn opened no key and no clicker press did anything until the
+remote was clicked. Its `presses.log`: "background foreground=?" some 0.3 s after each of the hymns opened that day, and
+"foreground" 4 to 29 s later. The empty tool window that keeps the projector out of Alt+Tab (D37) was created visible,
+and Windows activates a window created that way, whatever its no-activate style says.
+
+**Decision.** It is created hidden and disabled, and shown without activating it.
+
+**Why it was missed.** Every recording of D37 brought the remote to the front by itself before pressing a key.
+`just-opened.txt` presses right after a hymn opens, with nothing activated by the script, and again after closing it; it
+fails on 0.25.0 and gives the same results as with the projector kept in Alt+Tab.
