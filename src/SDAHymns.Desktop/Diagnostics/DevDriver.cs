@@ -427,6 +427,19 @@ public static partial class DevDriver
                 }
 
                 break;
+            case "foreground":
+                // which window has the keyboard, by Windows and by Avalonia
+                {
+                    var front = GetForegroundWindow();
+                    var name = new char[128];
+                    var length = GetWindowTextW(front, name, name.Length);
+                    _ = GetWindowThreadProcessId(front, out var owner);
+                    var active = (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?
+                        .Windows.Where(w => w.IsActive).Select(w => w.GetType().Name);
+                    await Log($"foreground '{new string(name, 0, Math.Max(0, length))}' {(owner == Environment.ProcessId ? "ours" : $"pid {owner}")}; active here: {string.Join(", ", active ?? [])}");
+                }
+
+                break;
             case "alt-tab":
                 // Alt+Tab held open for MS, then dismissed (Esc), or let go with "alt-tab MS switch"
                 keybd_event(0x12, 0, 0, 0);
@@ -754,6 +767,9 @@ public static partial class DevDriver
 
         return found;
     }
+
+    [LibraryImport("user32.dll")]
+    private static partial nint GetForegroundWindow();
 
     [LibraryImport("user32.dll")]
     private static partial nint GetDesktopWindow();

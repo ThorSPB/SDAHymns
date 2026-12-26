@@ -1,0 +1,42 @@
+# Right after a hymn opens, with nothing clicked and nothing activated by the script: do keys and clicks move the slides (D40)?
+wait 2500
+projector-alt-tab off
+key 2
+key 4
+key enter
+wait 1500
+foreground
+slide
+key space
+wait 400
+slide
+key pagedown
+wait 400
+slide
+key right
+wait 400
+slide
+click-screen 600 400
+wait 500
+slide
+click-screen 600 400
+wait 500
+slide
+foreground
+# closed from the projector: the keyboard comes back to the remote, and the next hymn opens and moves
+key esc
+wait 900
+foreground
+slide
+key 2
+key 5
+key enter
+wait 1500
+foreground
+key space
+wait 400
+slide
+vm CloseDisplay
+wait 900
+foreground
+quit

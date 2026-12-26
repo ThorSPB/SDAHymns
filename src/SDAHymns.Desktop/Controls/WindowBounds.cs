@@ -65,12 +65,16 @@ public static partial class WindowBounds
             return;
         }
 
-        var owner = CreateWindowExW(ToolWindow | NoActivateStyle, "Static", null, Popup | Visible, -32000, -32000, 1, 1, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        // Made hidden and then shown without activating it, and disabled: made visible, it took the keyboard from the
+        // projector and the remote, and after every hymn opened no key did anything until the remote was clicked
+        // (the church, 26 December 2026; D40).
+        var owner = CreateWindowExW(ToolWindow | NoActivateStyle, "Static", null, Popup | Disabled, -32000, -32000, 1, 1, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
         if (owner == IntPtr.Zero)
         {
             return;
         }
 
+        ShowWindow(owner, ShowNoActivate);
         SetWindowLongPtrW(hwnd, OwnerIndex, owner);
         window.Closed += (_, _) => DestroyWindow(owner);
     }
@@ -78,11 +82,16 @@ public static partial class WindowBounds
     private const uint ToolWindow = 0x00000080;
     private const uint NoActivateStyle = 0x08000000;
     private const uint Popup = 0x80000000;
-    private const uint Visible = 0x10000000;
+    private const uint Disabled = 0x08000000;
+    private const int ShowNoActivate = 4;
     private const int OwnerIndex = -8;
 
     [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
     private static partial IntPtr CreateWindowExW(uint exStyle, string className, string? title, uint style, int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool ShowWindow(IntPtr hwnd, int how);
 
     [LibraryImport("user32.dll", SetLastError = true)]
     private static partial IntPtr SetWindowLongPtrW(IntPtr hwnd, int index, IntPtr value);
