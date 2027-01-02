@@ -27,7 +27,8 @@ namespace SDAHymns.Desktop.Services;
 /// until that frame was done. Plus garbage collections and their pauses meanwhile, and memory.</item>
 /// <item>While a show is open: <c>stall</c> when the UI thread could not take input for over 150 ms,
 /// <c>background</c> / <c>foreground</c> when another program took the keyboard (a clicker's keys then
-/// go to it), and at the show's close a summary.</item>
+/// go to it), with what lies over each projector then ("none": nothing, whatever the screen shows), <c>covered</c>
+/// when a projector was hidden by another program and brought forward (D43), and at the show's close a summary.</item>
 /// </list>
 /// It costs a few timestamps a press, a frame callback until the change is drawn, and a line written
 /// off the UI thread. Logging never throws into the app: the first failure goes to errors.log and the
@@ -76,6 +77,7 @@ public sealed partial class PressLog
         InputElement.PointerReleasedEvent.AddClassHandler<TopLevel>((top, _) => Safe(() => Handled(top)), RoutingStrategies.Bubble, handledEventsToo: true);
         WindowBase.IsActiveProperty.Changed.AddClassHandler<WindowBase>((_, _) => Safe(ActiveChanged));
         _host.IsOpenChanged += () => Safe(ShowOpenedOrClosed);
+        _host.Uncovered += (window, by, when) => Safe(() => Write("covered", $"screen={ScreenOf(window)}", $"by={by}", $"at={when}"));
 
         Write("start", $"version={version}", $"os={RuntimeInformation.OSDescription}", $"cores={Environment.ProcessorCount}",
             $"ram={GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024 * 1024)}");
@@ -319,17 +321,21 @@ public sealed partial class PressLog
         }
     }
 
+    /// <summary>"3840x2160: obs64 'Projector - …', 1600x1200: none": what hides each projector now.</summary>
+    private string Covers() => string.Join(", ", _host.Windows.Select(w => $"{ScreenOf(w)}: {Controls.WindowOrder.Cover(w) ?? "none"}"));
+
+    private static string ScreenOf(Window w)
+    {
+        var screen = w.Screens.ScreenFromWindow(w);
+        return screen is null
+            ? $"window {w.ClientSize.Width:0}x{w.ClientSize.Height:0}"
+            : $"{screen.Bounds.Width}x{screen.Bounds.Height}@{screen.Scaling * 100:0}%{(w.WindowState == WindowState.FullScreen ? "" : " windowed")}";
+    }
+
     private void DescribeShow()
     {
-        var screens = _host.Windows.Select(w =>
-        {
-            var screen = w.Screens.ScreenFromWindow(w);
-            return screen is null
-                ? $"window {w.ClientSize.Width:0}x{w.ClientSize.Height:0}"
-                : $"{screen.Bounds.Width}x{screen.Bounds.Height}@{screen.Scaling * 100:0}%{(w.WindowState == WindowState.FullScreen ? "" : " windowed")}";
-        });
         var look = _show.ActiveProfile;
-        Write("opened", $"screens={string.Join(", ", screens)}", $"look={look?.Name ?? "-"}", $"size={TextSize.Mode}",
+        Write("opened", $"screens={string.Join(", ", _host.Windows.Select(ScreenOf))}", $"ontop={string.Join(",", _host.Windows.Select(w => w.Topmost ? "yes" : "no"))}", $"look={look?.Name ?? "-"}", $"size={TextSize.Mode}",
             $"ceiling={TextSize.Ceiling}", $"aspect={DisplayHost.AspectMode}");
     }
 
@@ -375,7 +381,7 @@ public sealed partial class PressLog
             {
                 _inBackground = true;
                 _backgroundSince = DateTime.Now;
-                Write("background", $"foreground={ForegroundTitle()}");
+                Write("background", $"foreground={ForegroundTitle()}", $"over={Covers()}");
             }
             else if (active && _inBackground)
             {

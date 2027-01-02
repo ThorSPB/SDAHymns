@@ -575,6 +575,8 @@
   <data name="settings.projectorAltTab" xml:space="preserve"><value>Proiectorul în Alt+Tab</value></data>
   <data name="settings.projectorAltTabHelp" xml:space="preserve"><value>Un singur ecran proiectat apare în Alt+Tab și în bara de activități. Fără el, doar telecomanda și fereastra principală.</value></data>
   <data name="settings.projectorHelp" xml:space="preserve"><value>Fereastra de afișare se deschide pe tot ecranul acesta.</value></data>
+  <data name="settings.projectorOnTop" xml:space="preserve"><value>Ecranul proiectat rămâne deasupra</value></data>
+  <data name="settings.projectorOnTopHelp" xml:space="preserve"><value>Cât timp e deschis un imn, OBS sau alt program nu îl acoperă. Fără asta, revine în față la fiecare slide.</value></data>
   <data name="settings.projectorWindow" xml:space="preserve"><value>Fereastră de proiecție</value></data>
   <data name="settings.projectorWindowHelp" xml:space="preserve"><value>Și o fereastră separată, de capturat în OBS sau într-o transmisie.</value></data>
   <data name="settings.projectorsHelp" xml:space="preserve"><value>Alege unul sau mai multe ecrane; pe fiecare apare aceeași imagine.</value></data>

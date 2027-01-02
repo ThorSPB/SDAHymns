@@ -290,6 +290,14 @@
                 </StackPanel>
                 <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding ProjectorWindow}" VerticalAlignment="Center"/>
               </Grid>
+              <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}" IsVisible="{x:Static vm:SettingsViewModel.CanKeepProjectorOnTop}"/>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto" IsVisible="{x:Static vm:SettingsViewModel.CanKeepProjectorOnTop}">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.projectorOnTop}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.projectorOnTopHelp}" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding ProjectorOnTop}" VerticalAlignment="Center"/>
+              </Grid>
               <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="2">

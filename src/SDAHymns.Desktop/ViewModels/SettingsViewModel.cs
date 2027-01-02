@@ -386,6 +386,22 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The projectors stay above the other programs; off, they come forward at every slide (D43).</summary>
+    public bool ProjectorOnTop
+    {
+        get => _prefs.ProjectorOnTop;
+        set
+        {
+            _prefs.ProjectorOnTop = value;
+            Services.DisplayHost.KeepOnTop = value;
+            OnPropertyChanged();
+            Save();
+        }
+    }
+
+    /// <summary>macOS gives a full-screen window a space of its own, where nothing covers it.</summary>
+    public static bool CanKeepProjectorOnTop => !OperatingSystem.IsMacOS();
+
     /// <summary>One projector window kept in Alt+Tab and the taskbar, from the next show on (D37).</summary>
     public bool ProjectorInAltTab
     {

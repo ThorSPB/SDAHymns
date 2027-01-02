@@ -1021,3 +1021,37 @@ and Linux were not tried on a real machine.
 
 **Also.** A database another program holds is waited for 5 s at start, not 30. The settings' help lines limited in width
 were centred under their titles; they start at the left.
+
+## D43 — The projected screen stays on top (2027-01-02)
+
+**What happened (the operator, at church).** With a hymn open, using OBS put OBS's own projector over ours, on the
+church hall's TV only. `presses.log` and OBS's log agree on the moment: each time he had just switched OBS's Program
+scene. He closed the hymn and opened it again, several times.
+
+**Decision.**
+- Setări › Ecran › "Ecranul proiectat rămâne deasupra", **on by default** at his request: the full-screen projectors are
+  always-on-top windows while a show is open.
+- Never where the remote or the main window is (a laptop alone, the remote dragged onto that screen): it could not be
+  reached any more. Looked at again when one of them moves or is activated.
+- On or off, at every slide, blank and opening, a projector another program hides is brought forward, without taking the
+  keyboard (`WindowOrder`). Hidden = another program's window over at least half of it. Another always-on-top window
+  that comes over ours is beaten at the next slide, not fought over all the time.
+- On the remote's own screen it goes right under the remote.
+- Windows ignored "always on top" once, for the projector right under the window that had the keyboard: after it is set,
+  the order is looked at again.
+- `presses.log`: `covered` says which program hid which screen; `background` says what lies over each projector as
+  another program takes the keyboard.
+
+**Not explained: why the TV only.** With OBS 33.1.0 and screens like the church's (3840×2160 at 300 %, 1600×1200), a click
+in OBS, a transition and Multiview left the order of the windows alone. What did put OBS's projectors over ours: one of
+them activated or opened after the hymn, and a hymn opened while another program had the keyboard (both screens then).
+If it happens again and `background` says `none` for that screen, the windows are in the right order and the picture is
+wrong: the graphics driver (that PC draws the TV with a GTX 1080 and display overlays on), not this app's order.
+
+**Verification (ThorSPB, its screen and two virtual ones; the driver removed afterwards).**
+- On: OBS's main window, either projector brought forward, a new projector opened on the TV: the hymn stays in front on
+  both. OBS's projector itself set always on top: in front until the next slide.
+- Off: OBS's projectors cover both screens; the next slide brings both back, the keyboard stays in OBS.
+- A hymn opened while OBS has the keyboard: in front with the option on and off (before: behind).
+- One screen: the remote, clicked, is over the hymn; with OBS over both, the next slide gives remote, hymn, OBS.
+- 0.03 ms a slide.

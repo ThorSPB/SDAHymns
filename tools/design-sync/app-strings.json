@@ -268,6 +268,14 @@
     "Fără Închidere: numărul scris se afișează direct, nu intră în coadă.",
     "No Closing: the number typed is shown directly and does not go into the queue."
   ],
+  "settings.projectorOnTop": [
+    "Ecranul proiectat rămâne deasupra",
+    "The projected screen stays on top"
+  ],
+  "settings.projectorOnTopHelp": [
+    "Cât timp e deschis un imn, OBS sau alt program nu îl acoperă. Fără asta, revine în față la fiecare slide.",
+    "While a hymn is open, OBS or another program does not cover it. Without this, it comes back to the front at every slide."
+  ],
   "settings.projectorAltTab": [
     "Proiectorul în Alt+Tab",
     "The projector in Alt+Tab"

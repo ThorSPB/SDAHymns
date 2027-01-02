@@ -21,6 +21,7 @@ public partial class AppWindow : Window
     public AppWindow()
     {
         InitializeComponent();
+        PositionChanged += (_, _) => SDAHymns.Desktop.Services.DisplayHost.WindowMoved();
 #if DEBUG
         this.AttachDevTools();
 #endif

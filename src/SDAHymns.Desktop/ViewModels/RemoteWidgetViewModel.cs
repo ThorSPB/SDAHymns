@@ -161,6 +161,7 @@ public partial class RemoteWidgetViewModel : ViewModelBase, IDisposable
             : Settings.ProjectorScreen is { } one ? [one] : [];
         DisplayHost.WindowedProjector = Settings.ProjectorWindow;
         DisplayHost.ProjectorInAltTab = Settings.ProjectorInAltTab;
+        DisplayHost.KeepOnTop = Settings.ProjectorOnTop;
         // Upgraded before anything is applied: the first start after an update used the old values (D36).
         if (Settings.Upgrade())
         {

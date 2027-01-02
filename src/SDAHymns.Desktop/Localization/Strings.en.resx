@@ -575,6 +575,8 @@
   <data name="settings.projectorAltTab" xml:space="preserve"><value>The projector in Alt+Tab</value></data>
   <data name="settings.projectorAltTabHelp" xml:space="preserve"><value>One projected screen shows in Alt+Tab and the taskbar. Without it, only the remote and the main window do.</value></data>
   <data name="settings.projectorHelp" xml:space="preserve"><value>The display window opens full screen here.</value></data>
+  <data name="settings.projectorOnTop" xml:space="preserve"><value>The projected screen stays on top</value></data>
+  <data name="settings.projectorOnTopHelp" xml:space="preserve"><value>While a hymn is open, OBS or another program does not cover it. Without this, it comes back to the front at every slide.</value></data>
   <data name="settings.projectorWindow" xml:space="preserve"><value>Projector window</value></data>
   <data name="settings.projectorWindowHelp" xml:space="preserve"><value>Also a separate window, to capture in OBS or a stream.</value></data>
   <data name="settings.projectorsHelp" xml:space="preserve"><value>Pick one or more screens; each shows the same picture.</value></data>
