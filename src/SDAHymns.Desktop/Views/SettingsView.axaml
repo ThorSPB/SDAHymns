@@ -214,7 +214,7 @@
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{l:Str settings.textSize.mode}"/>
                   <TextBlock Classes="small" Text="{l:Str settings.textSize.help}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsHymnSize}"/>
-                  <TextBlock Classes="small" Text="{l:Str settings.textSize.balancedHelp}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsBalancedSize}" TextWrapping="Wrap" MaxWidth="420"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.textSize.balancedHelp}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding IsBalancedSize}" TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left"/>
                   <TextBlock Classes="small" Text="{l:Str settings.textSize.slideHelp}" Foreground="{DynamicResource Brush.Text3}" IsVisible="{Binding PerSlide}"/>
                 </StackPanel>
                 <Border Grid.Column="1" Classes="segmented">
@@ -290,11 +290,19 @@
                 </StackPanel>
                 <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding ProjectorWindow}" VerticalAlignment="Center"/>
               </Grid>
+              <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}" IsVisible="{x:Static vm:SettingsViewModel.CanKeepProjectorOnTop}"/>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto" IsVisible="{x:Static vm:SettingsViewModel.CanKeepProjectorOnTop}">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{l:Str settings.projectorOnTop}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.projectorOnTopHelp}" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
+                </StackPanel>
+                <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding ProjectorOnTop}" VerticalAlignment="Center"/>
+              </Grid>
               <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}"/>
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{l:Str settings.projectorAltTab}"/>
-                  <TextBlock Classes="small" Text="{l:Str settings.projectorAltTabHelp}" TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource Brush.Text3}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.projectorAltTabHelp}" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
                 </StackPanel>
                 <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding ProjectorInAltTab}" VerticalAlignment="Center"/>
               </Grid>
@@ -320,7 +328,7 @@
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{l:Str settings.remoteSize}"/>
-                  <TextBlock Classes="small" Text="{l:Str settings.remote.sizeHelp}" TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource Brush.Text3}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remote.sizeHelp}" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
                 </StackPanel>
                 <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center">
                   <StackPanel Orientation="Horizontal" Spacing="2">
@@ -333,7 +341,7 @@
               <Grid Classes="setting" ColumnDefinitions="*,Auto" IsVisible="{Binding IsCompactRemote}">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{l:Str settings.remote.single}"/>
-                  <TextBlock Classes="small" Text="{l:Str settings.remote.singleHelp}" TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource Brush.Text3}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remote.singleHelp}" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
                 </StackPanel>
                 <ToggleButton Theme="{StaticResource Switch}" Grid.Column="1" IsChecked="{Binding CompactSingle}" VerticalAlignment="Center"/>
               </Grid>
@@ -341,7 +349,7 @@
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{l:Str settings.remote.panels}"/>
-                  <TextBlock Classes="small" Text="{l:Str settings.remote.panelsHelp}" TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource Brush.Text3}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remote.panelsHelp}" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
                 </StackPanel>
                 <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center">
                   <StackPanel Orientation="Horizontal" Spacing="2">
@@ -354,7 +362,7 @@
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="2">
                   <TextBlock Text="{l:Str settings.remote.scale}"/>
-                  <TextBlock Classes="small" Text="{l:Str settings.remote.scaleHelp}" TextWrapping="Wrap" MaxWidth="460" Foreground="{DynamicResource Brush.Text3}"/>
+                  <TextBlock Classes="small" Text="{l:Str settings.remote.scaleHelp}" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" Foreground="{DynamicResource Brush.Text3}"/>
                 </StackPanel>
                 <Border Grid.Column="1" Classes="segmented" VerticalAlignment="Center">
                   <StackPanel Orientation="Horizontal" Spacing="2">
@@ -377,8 +385,9 @@
             </StackPanel>
           </Border>
 
-          <TextBlock Classes="heading2" Text="{l:Str settings.langUpdates}"/>
+          <TextBlock Classes="heading2" Text="{l:Str settings.appGroup}"/>
           <Border Classes="group">
+            <StackPanel>
             <Grid Classes="setting" ColumnDefinitions="*,Auto">
               <StackPanel VerticalAlignment="Center" Spacing="2">
                 <TextBlock Text="{l:Str settings.language}"/>
@@ -390,6 +399,16 @@
                 </StackPanel>
               </Border>
             </Grid>
+            <!-- Pornește odată cu Windows / macOS / calculatorul (D42) -->
+            <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}" IsVisible="{Binding CanStartWithComputer}"/>
+            <Grid Classes="setting" ColumnDefinitions="*,Auto" IsVisible="{Binding CanStartWithComputer}">
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{Binding StartText}"/>
+                <TextBlock Classes="small" Text="{Binding StartHelp}" Foreground="{DynamicResource Brush.Text3}"/>
+              </StackPanel>
+              <ToggleButton Grid.Column="1" Theme="{StaticResource Switch}" IsChecked="{Binding StartsWithComputer}" VerticalAlignment="Center"/>
+            </Grid>
+            </StackPanel>
           </Border>
         </StackPanel>
 

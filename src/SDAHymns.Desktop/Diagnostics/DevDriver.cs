@@ -465,6 +465,16 @@ public static partial class DevDriver
                 }
 
                 break;
+            case "projector-screens":
+                // "others" = every screen but the primary one; "primary" = only that one; "none" = the default choice
+                Services.DisplayHost.PreferredScreens = parts[1] != "none" && TopLevel.GetTopLevel(window)?.Screens is { } all
+                    ? [.. all.All.Where(s => s.IsPrimary == (parts[1] == "primary")).Select(Services.DisplayHost.Bounds)]
+                    : [];
+                await Log("projector-screens " + string.Join(" ", Services.DisplayHost.PreferredScreens));
+                break;
+            case "projector-on-top":
+                Services.DisplayHost.KeepOnTop = parts[1] == "on";
+                break;
             case "projector-alt-tab":
                 Services.DisplayHost.ProjectorInAltTab = parts[1] == "on";
                 break;

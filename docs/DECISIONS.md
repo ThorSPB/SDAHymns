@@ -998,3 +998,91 @@ the next announcement or a restart; a second announcement by hand, four minutes 
 - The beacon repeats each announcement after 1 and 5 minutes unless a newer one has come, which helps every version
   already installed. An app that has the version ignores the repeat.
 - The app, told of a version it cannot find yet, asks again by itself after 30 s, 2 min and 5 min.
+
+## D42 — Pornește odată cu Windows (2026-12-26)
+
+**Request (the operator).** Starting with Windows, and its equivalent on the other systems, somewhere in the settings.
+
+**Decision.**
+- Setări › Esențiale › Aplicația, off by default (D2). The remote opens as at any start; nothing else changes.
+- The answer lives where the system keeps it, never in the app's settings, so it cannot disagree with the system's own
+  list (`StartWithComputer`):
+  - Windows: the user's `Run` list. Switched off in Task Manager, the entry stays and is marked (`StartupApproved`):
+    the switch shows off, and switching it on clears the mark.
+  - macOS: a launch agent in `~/Library/LaunchAgents` that opens the bundle.
+  - Linux: an entry in `~/.config/autostart`; for an AppImage, the image itself.
+- An installed app puts its own place in the entry at each start, and the installer does when it moves the app. A copy
+  run from a build never does. Uninstalling on Windows removes the entry.
+
+**Verification.** ThorSPB, an installed copy: the switch clicked, Task Manager's mark set, clicked again, the app moved by
+the installer, uninstalled; the list was right after each. Then a real restart and sign-in (the first after
+Windows was reinstalled over itself): the app opened by itself, two minutes after the desktop, with the rest of the list. `StartWithComputerTests` cover the three systems' files. macOS
+and Linux were not tried on a real machine.
+
+**Also.** A database another program holds is waited for 5 s at start, not 30. The settings' help lines limited in width
+were centred under their titles; they start at the left.
+
+## D43 — The projected screen stays on top (2027-01-02)
+
+**What happened (the operator, at church).** With a hymn open, using OBS put OBS's own projector over ours, on the
+church hall's TV only. `presses.log` and OBS's log agree on the moment: each time he had just switched OBS's Program
+scene. He closed the hymn and opened it again, several times.
+
+**Decision.**
+- Setări › Ecran › "Ecranul proiectat rămâne deasupra", **on by default** at his request: the full-screen projectors are
+  always-on-top windows while a show is open.
+- Never where the remote or the main window is (a laptop alone, the remote dragged onto that screen): it could not be
+  reached any more. Looked at again when one of them moves or is activated.
+- On or off, at every slide, blank and opening, a projector another program hides is brought forward, without taking the
+  keyboard (`WindowOrder`). Hidden = another program's window over at least half of it. Another always-on-top window
+  that comes over ours is beaten at the next slide, not fought over all the time.
+- On the remote's own screen it goes right under the remote.
+- Windows ignored "always on top" once, for the projector right under the window that had the keyboard: after it is set,
+  the order is looked at again.
+- `presses.log`: `covered` says which program hid which screen; `background` says what lies over each projector as
+  another program takes the keyboard.
+
+**Not explained: why the TV only.** With OBS 33.1.0 and screens like the church's (3840×2160 at 300 %, 1600×1200), a click
+in OBS, a transition and Multiview left the order of the windows alone. What did put OBS's projectors over ours: one of
+them activated or opened after the hymn, and a hymn opened while another program had the keyboard (both screens then).
+If it happens again and `background` says `none` for that screen, the windows are in the right order and the picture is
+wrong: the graphics driver (that PC draws the TV with a GTX 1080 and display overlays on), not this app's order.
+
+**Verification (ThorSPB, its screen and two virtual ones; the driver removed afterwards).**
+- On: OBS's main window, either projector brought forward, a new projector opened on the TV: the hymn stays in front on
+  both. OBS's projector itself set always on top: in front until the next slide.
+- Off: OBS's projectors cover both screens; the next slide brings both back, the keyboard stays in OBS.
+- A hymn opened while OBS has the keyboard: in front with the option on and off (before: behind).
+- One screen: the remote, clicked, is over the hymn; with OBS over both, the next slide gives remote, hymn, OBS.
+- 0.03 ms a slide.
+
+*Correction (2027-01-02, evening): the TV only has a likely explanation, D44.*
+
+## D44 — The picture fills the projector whatever scaling Windows reports (2027-01-02)
+
+**What happened.** With 0.25.3-dev.69 (D43) the church hall's TV (3840×2160 at 300 %) showed the hymn small in its corner; the
+projector (100 %) was right. Found with the church's screens copied exactly, the primary one at 100 %: the window was the size
+of the screen, the picture in it was not. The test of D43 had looked only at the windows' places and sizes.
+
+**Cause.**
+- The empty window that owns the projector to keep it out of Alt+Tab (D37, 0.25.0) stood at −32000, −32000, where Windows
+  counts it to the primary screen. Windows gave the projector its owner's scaling, then its own screen's again, several times
+  while it opened and later whenever its place among the windows changed.
+- The window's size in pixels stays the same then, so Avalonia was not told it again and kept the size in units of the
+  scaling before. Scaling down, the picture is a third of the screen, in the corner; up, three times too big: the title
+  slide is then off the screen and the TV **black**.
+- So "OBS hides ours, on the TV only" (D43) was probably this, and not OBS: it fits the TV alone going wrong and the
+  projector at 100 % never. Not proven: here OBS did not make Windows change the scaling.
+
+**Decision.**
+- The owner stands in the corner of the projector's own screen, under it: the scaling no longer changes after opening.
+- Whenever it does change, the window is put to its screen's size again and told its size (`WindowBounds.Fill`).
+- A projector is put on top (D43) only once it is full screen.
+- `presses.log`: `background` adds "(drawn W×H)" when a projector's picture is not its window's size.
+- **Setări open, the slide keys still move the show.** The main window ignored them on its settings pages: four Page Downs at
+  12:07 and 12:09 that day. Space and the arrows stay with a field, list or slider that has the keyboard; Page Down / Page Up
+  always move.
+
+**Verification (ThorSPB, three virtual screens: 1600×1200 at 100 %, 3840×2160 at 300 %, 1920×1080 at 150 %), by picture of every
+screen:** opened, covered by OBS and brought back, next slide, on top and not, kept in Alt+Tab, opened three times in a row,
+the TV's scaling changed to 200 % and back during a hymn.

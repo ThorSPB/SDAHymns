@@ -30,6 +30,7 @@ public partial class RemoteWidget : Window
     public RemoteWidget()
     {
         InitializeComponent();
+        PositionChanged += (_, _) => SDAHymns.Desktop.Services.DisplayHost.WindowMoved();
 
 #if DEBUG
         this.AttachDevTools();

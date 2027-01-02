@@ -67,6 +67,11 @@ public partial class App : Application
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<AppShellViewModel>();
         services.AddSingleton<UpdateNotice>();
+        if (SDAHymns.Core.Setup.StartWithComputer.For(Environment.ProcessPath) is { } start)
+        {
+            services.AddSingleton(start);
+        }
+
         services.AddSingleton<UpdateBeacon>();
         SDAHymns.Desktop.Views.Settings.SettingsPages.Register(services);
     }
@@ -216,6 +221,19 @@ public partial class App : Application
         if (notice.CurrentVersion is not null)
         {
             _ = Task.Delay(TimeSpan.FromSeconds(20)).ContinueWith(_ => Services.UpdateCover.CleanUp(), TaskScheduler.Default);
+
+            // Only an installed app: a copy run from a build must not take the installed one's place at sign-in.
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    services.GetService<SDAHymns.Core.Setup.StartWithComputer>()?.Refresh();
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+                {
+                    ErrorLog.Write("start with the computer", ex);
+                }
+            });
             _ = beacon.ListenAsync(v => Dispatcher.UIThread.Post(() => notice.Heard(v)), CancellationToken.None);
         }
     }

@@ -21,6 +21,7 @@ public partial class AppWindow : Window
     public AppWindow()
     {
         InitializeComponent();
+        PositionChanged += (_, _) => SDAHymns.Desktop.Services.DisplayHost.WindowMoved();
 #if DEBUG
         this.AttachDevTools();
 #endif
@@ -294,6 +295,22 @@ public partial class AppWindow : Window
                 }
 
                 e.Handled = true;
+                return;
+            }
+
+            // Setări open while a hymn is on show: the keys that move the slides still do (D44).
+            if (vm.IsLive && SlideKey(e) is { } forward)
+            {
+                if (forward)
+                {
+                    vm.Live.NextVerse();
+                }
+                else
+                {
+                    vm.Live.PreviousVerse();
+                }
+
+                e.Handled = true;
             }
 
             return;
@@ -412,6 +429,32 @@ public partial class AppWindow : Window
             }),
             "QuitApp" => Do(() => (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown()),
             _ => e.KeyModifiers == KeyModifiers.None && e.Key == Key.Back ? Do(vm.Live.PreviousVerse) : false,
+        };
+    }
+
+    /// <summary>
+    /// On the settings pages, whether this key moves the show: on (true), back (false), or not at all (null). A
+    /// clicker's Page Down / Page Up always do; the other slide keys unless what has the keyboard uses them itself (a
+    /// field, a list, a slider) or a shortcut is being recorded.
+    /// </summary>
+    private bool? SlideKey(KeyEventArgs e)
+    {
+        if (Services?.GetService<ViewModels.Settings.ShortcutsViewModel>() is { IsCapturing: true }
+            || (e.Key is not (Key.PageDown or Key.PageUp) && FocusManager?.GetFocusedElement() is Visual focused
+                && focused.GetSelfAndVisualAncestors().Any(v => v is TextBox or NumericUpDown or ComboBox or ComboBoxItem or ListBox or Slider)))
+        {
+            return null;
+        }
+
+        var action = Services?.GetService<SDAHymns.Core.Services.IHotKeyManager>() is { } keys
+            ? Settings.ShortcutKeys.Action(keys, e, ViewModels.Settings.ShortcutScope.App)
+            : null;
+        return action switch
+        {
+            "NextVerse" or "NextVerseArrow" or "NextVersePage" => true,
+            "PreviousVerse" or "PreviousVerseArrow" or "PreviousVersePage" => false,
+            _ when e.KeyModifiers == KeyModifiers.None && e.Key is Key.Down or Key.Up => e.Key == Key.Down,
+            _ => null,
         };
     }
 

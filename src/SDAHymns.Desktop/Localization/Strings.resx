@@ -468,6 +468,7 @@
   <data name="settings.advanced" xml:space="preserve"><value>Setări avansate</value></data>
   <data name="settings.advancedHelp" xml:space="preserve"><value>Profiluri, coadă, scurtături, audio, căutare</value></data>
   <data name="settings.app" xml:space="preserve"><value>Aplicația</value></data>
+  <data name="settings.appGroup" xml:space="preserve"><value>APLICAȚIA</value></data>
   <data name="settings.aspect" xml:space="preserve"><value>Format</value></data>
   <data name="settings.aspectHelp" xml:space="preserve"><value>Automat: fiecare ecran primește slide-ul în forma lui (4:3, 16:9 …), fără benzi negre. Alege 16:9 sau 4:3 doar pentru un proiector care își raportează greșit forma.</value></data>
   <data name="settings.audio.browse" xml:space="preserve"><value>Răsfoiește…</value></data>
@@ -574,6 +575,8 @@
   <data name="settings.projectorAltTab" xml:space="preserve"><value>Proiectorul în Alt+Tab</value></data>
   <data name="settings.projectorAltTabHelp" xml:space="preserve"><value>Un singur ecran proiectat apare în Alt+Tab și în bara de activități. Fără el, doar telecomanda și fereastra principală.</value></data>
   <data name="settings.projectorHelp" xml:space="preserve"><value>Fereastra de afișare se deschide pe tot ecranul acesta.</value></data>
+  <data name="settings.projectorOnTop" xml:space="preserve"><value>Ecranul proiectat rămâne deasupra</value></data>
+  <data name="settings.projectorOnTopHelp" xml:space="preserve"><value>Cât timp e deschis un imn, OBS sau alt program nu îl acoperă. Fără asta, revine în față la fiecare slide.</value></data>
   <data name="settings.projectorWindow" xml:space="preserve"><value>Fereastră de proiecție</value></data>
   <data name="settings.projectorWindowHelp" xml:space="preserve"><value>Și o fereastră separată, de capturat în OBS sau într-o transmisie.</value></data>
   <data name="settings.projectorsHelp" xml:space="preserve"><value>Alege unul sau mai multe ecrane; pe fiecare apare aceeași imagine.</value></data>
@@ -614,6 +617,10 @@
   <data name="settings.size.bar" xml:space="preserve"><value>Bară</value></data>
   <data name="settings.size.compact" xml:space="preserve"><value>Compactă</value></data>
   <data name="settings.size.normal" xml:space="preserve"><value>Normală</value></data>
+  <data name="settings.start" xml:space="preserve"><value>Pornește odată cu {os}</value></data>
+  <data name="settings.start.computer" xml:space="preserve"><value>calculatorul</value></data>
+  <data name="settings.start.help" xml:space="preserve"><value>Telecomanda se deschide singură după ce te conectezi.</value></data>
+  <data name="settings.start.refused" xml:space="preserve"><value>Calculatorul nu a permis schimbarea.</value></data>
   <data name="settings.startup" xml:space="preserve"><value>PORNIRE</value></data>
   <data name="settings.style" xml:space="preserve"><value>STIL PE ECRAN</value></data>
   <data name="settings.styleHelp" xml:space="preserve"><value>Stilurile incluse nu se schimbă: duplică unul ca să-l personalizezi.</value></data>

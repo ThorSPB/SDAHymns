@@ -96,7 +96,6 @@ public static class UserDatabase
         {
             using var connection = Connect(path);
             using var command = connection.CreateCommand();
-            command.CommandTimeout = 5;   // held by another program: not the 30 s of the default, at every start
             command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Hymns'";
             if (command.ExecuteScalar() is not 1L)
             {
@@ -145,11 +144,14 @@ public static class UserDatabase
     }
 
     private static HymnsContext Open(string path) =>
-        new(new DbContextOptionsBuilder<HymnsContext>().UseSqlite($"Data Source={path};Pooling=False").Options);
+        new(new DbContextOptionsBuilder<HymnsContext>().UseSqlite(At(path)).Options);
+
+    /// <summary>A file another program holds is waited for 5 s, not the default 30: this runs before any window opens.</summary>
+    private static string At(string path) => $"Data Source={path};Pooling=False;Default Timeout=5";
 
     private static SqliteConnection Connect(string path)
     {
-        var connection = new SqliteConnection($"Data Source={path};Pooling=False");
+        var connection = new SqliteConnection(At(path));
         connection.Open();
         return connection;
     }

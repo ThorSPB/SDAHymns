@@ -204,4 +204,7 @@ public class RemoteWidgetSettings
 
     /// <summary>The first projector stays in Alt+Tab and the taskbar; off, only the remote and the main window are there (D37).</summary>
     public bool ProjectorInAltTab { get; set; }
+
+    /// <summary>The projectors stay above the other programs while a show is open (D43; on by default).</summary>
+    public bool ProjectorOnTop { get; set; } = true;
 }

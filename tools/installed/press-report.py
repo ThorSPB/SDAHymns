@@ -104,7 +104,7 @@ def shows_of(events, since):
                 (target.nothing if f.get("result") == "nothing" else target.presses).append((at, f))
             elif kind == "stall":
                 target.stalls.append((at, f))
-            elif kind in ("background", "foreground"):
+            elif kind in ("background", "foreground", "covered"):
                 target.away.append((at, kind, f))
     return shows, outside
 
@@ -145,8 +145,12 @@ def report(show, slow, every):
         for at, f in show.stalls:
             print(f"  {at:%H:%M:%S}  {f.get('ms')} ms  gc {f.get('gc')} {f.get('pause')} ms  mem {f.get('ws')} MB")
     for at, kind, f in show.away:
+        if kind == "covered":
+            print(f"  {at:%H:%M:%S}  projector {f.get('screen')} was hidden by {f.get('by')}, brought forward ({f.get('at')})")
+            continue
         detail = f.get("foreground") if kind == "background" else f"after {f.get('after')}"
-        print(f"  {at:%H:%M:%S}  {'another program had the keyboard: ' if kind == 'background' else 'back to SDAHymns '}{detail}")
+        over = f"  [over the projectors: {f['over']}]" if "over" in f else ""
+        print(f"  {at:%H:%M:%S}  {'another program had the keyboard: ' if kind == 'background' else 'back to SDAHymns '}{detail}{over}")
     listed = moved + opened if every else [(at, f) for at, f in moved + opened if (total(f) or 0) >= slow]
     if listed:
         print(f"    {'every press' if every else f'presses of {slow:.0f} ms or more'}:")

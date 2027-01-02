@@ -23,7 +23,14 @@ sealed class Program
         // Velopack's install and update hooks come first: they run with their own arguments and exit. An update left
         // downloaded by a run that ended badly is not applied here, behind Velopack's dialog: the check at start finds it
         // again, already downloaded, and it goes the usual way (D38).
-        VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
+        var velopack = VelopackApp.Build().SetAutoApplyOnStartup(false);
+        if (OperatingSystem.IsWindows())
+        {
+            // Uninstalled: nothing left in Windows' list of what starts at sign-in (D42).
+            velopack.OnBeforeUninstallFastCallback(_ => SDAHymns.Core.Setup.StartWithComputer.For(Environment.ProcessPath)?.Set(false));
+        }
+
+        velopack.Run();
         VelopackStarted = true;
 
         // One app at a time (D15): a second start brings the running one forward. If the running one
