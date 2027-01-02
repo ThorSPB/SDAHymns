@@ -230,21 +230,32 @@ public sealed class DisplayHost : IDisplayHost
         var listed = ProjectorInAltTab && _screenOf.Count == 0;
         window.ShowInTaskbar = listed;
         window.FullScreenTarget = true;
+        window.TargetScreen = screen.Bounds;
         window.DataContext = _presentation;
         window.WindowStartupLocation = WindowStartupLocation.Manual;
         window.Position = screen.Bounds.Position;
         _screenOf[window] = Bounds(screen);
         window.Closed += (_, _) => _screenOf.Remove(window);
         Track(window);
-        window.Show();
-        window.WindowState = WindowState.FullScreen;
+        _opening = true;
+        try
+        {
+            window.Show();
+            window.WindowState = WindowState.FullScreen;
+        }
+        finally
+        {
+            _opening = false;
+        }
+
         if (!listed)
         {
-            WindowBounds.LeaveAltTab(window);
+            WindowBounds.LeaveAltTab(window, screen.Bounds.Position);
         }
 
         // Opened while another program has the keyboard, it is under all of that program's windows.
         PinEach();
+        window.FillScreen();
         BringForwardSoon("opened");
     }
 
@@ -255,10 +266,15 @@ public sealed class DisplayHost : IDisplayHost
     public static bool StaysOnTop(bool keepOnTop, string screen, IEnumerable<string> ownWindowScreens) =>
         keepOnTop && !ownWindowScreens.Contains(screen);
 
+    /// <summary>
+    /// A projector is being shown and is not full screen yet: its place among the windows is left alone until it is (D44).
+    /// </summary>
+    private bool _opening;
+
     private void PinEach()
     {
         // macOS gives a full-screen window a space of its own, where nothing covers it.
-        if (_screenOf.Count == 0 || OperatingSystem.IsMacOS())
+        if (_opening || _screenOf.Count == 0 || OperatingSystem.IsMacOS())
         {
             return;
         }

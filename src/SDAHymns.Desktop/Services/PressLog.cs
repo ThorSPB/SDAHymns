@@ -322,7 +322,8 @@ public sealed partial class PressLog
     }
 
     /// <summary>"3840x2160: obs64 'Projector - …', 1600x1200: none": what hides each projector now.</summary>
-    private string Covers() => string.Join(", ", _host.Windows.Select(w => $"{ScreenOf(w)}: {Controls.WindowOrder.Cover(w) ?? "none"}"));
+    private string Covers() => string.Join(", ", _host.Windows.Select(w => $"{ScreenOf(w)}: {Controls.WindowOrder.Cover(w) ?? "none"}"
+        + (Controls.WindowBounds.WrongPicture(w) is { } drawn ? $" (drawn {drawn.Width}x{drawn.Height})" : "")));
 
     private static string ScreenOf(Window w)
     {

@@ -1055,3 +1055,34 @@ wrong: the graphics driver (that PC draws the TV with a GTX 1080 and display ove
 - A hymn opened while OBS has the keyboard: in front with the option on and off (before: behind).
 - One screen: the remote, clicked, is over the hymn; with OBS over both, the next slide gives remote, hymn, OBS.
 - 0.03 ms a slide.
+
+*Correction (2027-01-02, evening): the TV only has a likely explanation, D44.*
+
+## D44 — The picture fills the projector whatever scaling Windows reports (2027-01-02)
+
+**What happened.** With 0.25.3-dev.69 (D43) the church hall's TV (3840×2160 at 300 %) showed the hymn small in its corner; the
+projector (100 %) was right. Found with the church's screens copied exactly, the primary one at 100 %: the window was the size
+of the screen, the picture in it was not. The test of D43 had looked only at the windows' places and sizes.
+
+**Cause.**
+- The empty window that owns the projector to keep it out of Alt+Tab (D37, 0.25.0) stood at −32000, −32000, where Windows
+  counts it to the primary screen. Windows gave the projector its owner's scaling, then its own screen's again, several times
+  while it opened and later whenever its place among the windows changed.
+- The window's size in pixels stays the same then, so Avalonia was not told it again and kept the size in units of the
+  scaling before. Scaling down, the picture is a third of the screen, in the corner; up, three times too big: the title
+  slide is then off the screen and the TV **black**.
+- So "OBS hides ours, on the TV only" (D43) was probably this, and not OBS: it fits the TV alone going wrong and the
+  projector at 100 % never. Not proven: here OBS did not make Windows change the scaling.
+
+**Decision.**
+- The owner stands in the corner of the projector's own screen, under it: the scaling no longer changes after opening.
+- Whenever it does change, the window is put to its screen's size again and told its size (`WindowBounds.Fill`).
+- A projector is put on top (D43) only once it is full screen.
+- `presses.log`: `background` adds "(drawn W×H)" when a projector's picture is not its window's size.
+- **Setări open, the slide keys still move the show.** The main window ignored them on its settings pages: four Page Downs at
+  12:07 and 12:09 that day. Space and the arrows stay with a field, list or slider that has the keyboard; Page Down / Page Up
+  always move.
+
+**Verification (ThorSPB, three virtual screens: 1600×1200 at 100 %, 3840×2160 at 300 %, 1920×1080 at 150 %), by picture of every
+screen:** opened, covered by OBS and brought back, next slide, on top and not, kept in Alt+Tab, opened three times in a row,
+the TV's scaling changed to 200 % and back during a hymn.

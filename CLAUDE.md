@@ -43,6 +43,8 @@ SDAHymns is a modern, cross-platform desktop application for displaying hymns in
   match on, so it never changes (D37).
 - Full-screen projectors are always on top while a show is open (Setări, on by default), never on a screen that has the
   remote or the main window; hidden anyway, they come forward at every slide without taking the keyboard (D43).
+- A change to the projector windows is checked by **pictures** of several screens with different scaling (one at 300 %, the
+  primary at 100 %, as at the church), never by window sizes alone; their Alt+Tab owner stays on their own screen (D44).
 - After any change to how windows open, run `tools/real-run/scripts/just-opened.txt`: keys must move the slides right
   after a hymn opens, with nothing clicked and no `activate` in the script (D40).
 - With a show open, Space and the arrows drive the slides from any window of ours, an empty field included (D37).

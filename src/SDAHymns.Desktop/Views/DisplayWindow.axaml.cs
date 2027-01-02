@@ -33,6 +33,12 @@ public partial class DisplayWindow : Window
         Closed += (_, _) => DisplayHost.ScreenCheckChanged -= ShowCheck;
 
         // Clicks drive the show like PowerPoint's (D15): left = next, right = back.
+        // Windows changes its scaling, at once and later: its size in the app's units has to follow (D44).
+        ScalingChanged += (_, _) =>
+        {
+            Diagnostics.DevDriver.Note($"projector scaling {RenderScaling:0.##}, {ClientSize.Width:0}x{ClientSize.Height:0}, {WindowState}");
+            Avalonia.Threading.Dispatcher.UIThread.Post(FillScreen, Avalonia.Threading.DispatcherPriority.Send);
+        };
         Activated += (_, _) => _activatedAt = System.Diagnostics.Stopwatch.GetTimestamp();
         PointerPressed += OnPointerPressed;
     }
@@ -56,6 +62,18 @@ public partial class DisplayWindow : Window
     /// nothing about the screen, so the slide is laid out only once it is full screen.
     /// </summary>
     public bool FullScreenTarget { get; set; }
+
+    /// <summary>The screen it is full screen on, in pixels.</summary>
+    public PixelRect? TargetScreen { get; set; }
+
+    /// <summary>Full screen: fills its screen, with the picture laid out for it (D44).</summary>
+    public void FillScreen()
+    {
+        if (TargetScreen is { } screen && IsVisible && WindowState == WindowState.FullScreen)
+        {
+            Controls.WindowBounds.Fill(this, screen);
+        }
+    }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
